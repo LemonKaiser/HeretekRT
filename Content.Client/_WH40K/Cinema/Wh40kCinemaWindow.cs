@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client.Administration.Managers;
 using Content.Shared._WH40K.Cinema;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
@@ -24,9 +25,11 @@ public sealed class Wh40kCinemaWindow : DefaultWindow
     private readonly Button _stop;
     private readonly TabContainer _tabs;
     private readonly GridContainer _transport;
+    private readonly BoxContainer _controls;
     private readonly BoxContainer _queue;
 
     private readonly EntityUid _screen;
+    private readonly IClientAdminManager _admins;
     private readonly Wh40kCinemaSystem _cinema;
     private Wh40kCinemaUiState? _state;
     private string? _lastPreviewStatus;
@@ -37,6 +40,7 @@ public sealed class Wh40kCinemaWindow : DefaultWindow
     public Wh40kCinemaWindow(EntityUid screen)
     {
         _screen = screen;
+        _admins = IoCManager.Resolve<IClientAdminManager>();
         _cinema = IoCManager.Resolve<IEntityManager>().System<Wh40kCinemaSystem>();
         Title = Loc.GetString("wh40k-cinema-menu");
         SetSize = new Vector2(640, 520);
@@ -95,12 +99,19 @@ public sealed class Wh40kCinemaWindow : DefaultWindow
         _stop = AddControl(_transport, Wh40kCinemaAction.Stop, "wh40k-cinema-stop");
         _stop.ToolTip = Loc.GetString("wh40k-cinema-stop-tooltip");
 
+        _controls = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            SeparationOverride = 7,
+            Visible = _admins.IsAdmin(),
+        };
+        _controls.AddChild(_transport);
+        _controls.AddChild(_link);
+        _controls.AddChild(input);
+        _controls.AddChild(_feedback);
         playback.AddChild(_current);
         playback.AddChild(video);
-        playback.AddChild(_transport);
-        playback.AddChild(_link);
-        playback.AddChild(input);
-        playback.AddChild(_feedback);
+        playback.AddChild(_controls);
 
         _queue = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4 };
         _tabs = new TabContainer();
@@ -127,27 +138,55 @@ public sealed class Wh40kCinemaWindow : DefaultWindow
             : Loc.GetString(state.Paused ? "wh40k-cinema-paused" : "wh40k-cinema-playing", ("video", state.VideoId));
         _pause.Text = Loc.GetString(state.Paused ? "wh40k-cinema-resume" : "wh40k-cinema-pause");
         _tabs.SetTabTitle(1, Loc.GetString("wh40k-cinema-queue", ("count", state.Queue.Length)));
+        UpdateQueue(state);
+        UpdateButtons();
+    }
+
+    protected override void EnteredTree()
+    {
+        base.EnteredTree();
+        _admins.AdminStatusUpdated += RefreshAdminAccess;
+        RefreshAdminAccess();
+    }
+
+    protected override void ExitedTree()
+    {
+        _admins.AdminStatusUpdated -= RefreshAdminAccess;
+        base.ExitedTree();
+    }
+
+    private void RefreshAdminAccess()
+    {
+        _controls.Visible = _admins.IsAdmin();
+        if (_state is { } state)
+            UpdateQueue(state);
+    }
+
+    private void UpdateQueue(Wh40kCinemaUiState state)
+    {
         _queue.RemoveAllChildren();
+        var canControl = _admins.IsAdmin();
 
         for (var index = 0; index < state.Queue.Length; index++)
         {
-            var entry = index;
             var row = new BoxContainer { SeparationOverride = 4 };
             row.AddChild(new Label
             {
                 Text = Loc.GetString("wh40k-cinema-queue-entry", ("position", index + 1), ("video", state.Queue[index])),
                 HorizontalExpand = true,
             });
-            var remove = new Button { Text = "×", ToolTip = Loc.GetString("wh40k-cinema-remove") };
-            remove.OnPressed += _ => SendControl(Wh40kCinemaAction.Remove, queueIndex: entry);
-            row.AddChild(remove);
+            if (canControl)
+            {
+                var entry = index;
+                var remove = new Button { Text = "×", ToolTip = Loc.GetString("wh40k-cinema-remove") };
+                remove.OnPressed += _ => SendControl(Wh40kCinemaAction.Remove, queueIndex: entry);
+                row.AddChild(remove);
+            }
             _queue.AddChild(row);
         }
 
         if (state.Queue.Length == 0)
             _queue.AddChild(new Label { Text = Loc.GetString("wh40k-cinema-queue-empty") });
-
-        UpdateButtons();
     }
 
     public void ShowResult(Wh40kCinemaControlResult result)
@@ -238,7 +277,7 @@ public sealed class Wh40kCinemaWindow : DefaultWindow
 
     private void SendControl(Wh40kCinemaAction action, string? url = null, int queueIndex = -1)
     {
-        if (_state != null)
+        if (_state != null && _admins.IsAdmin())
             OnControl?.Invoke(new Wh40kCinemaControlMessage(action, _state.Revision, url, queueIndex));
     }
 }

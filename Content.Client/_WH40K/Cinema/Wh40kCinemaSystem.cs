@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Numerics;
+using Content.Client.Administration.Managers;
 using Content.Shared._WH40K.Cinema;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
@@ -22,6 +23,7 @@ namespace Content.Client._WH40K.Cinema;
 
 public sealed partial class Wh40kCinemaSystem : EntitySystem
 {
+    [Dependency] private IClientAdminManager _admins = default!;
     [Dependency] private IDependencyCollection _dependencies = default!;
     [Dependency] private IClyde _clyde = default!;
     [Dependency] private IConfigurationManager _config = default!;
@@ -262,7 +264,8 @@ public sealed partial class Wh40kCinemaSystem : EntitySystem
             _activationRequested = false;
         }
 
-        RaiseNetworkEvent(new Wh40kCinemaPlaybackReportEvent(GetNetEntity(screen), playbackId, value));
+        if (_admins.IsAdmin())
+            RaiseNetworkEvent(new Wh40kCinemaPlaybackReportEvent(GetNetEntity(screen), playbackId, value));
     }
 
     public void OpenPreview(EntityUid screen) => _previewScreen = screen;

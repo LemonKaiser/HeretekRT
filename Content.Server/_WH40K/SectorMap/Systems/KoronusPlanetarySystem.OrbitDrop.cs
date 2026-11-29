@@ -3,6 +3,7 @@ using Content.Server._WH40K.SectorMap.Components;
 using Content.Server.Light.EntitySystems;
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared._CE.ZLevels.Core.EntitySystems;
+using Content.Shared._CE.ZLevels.Damage;
 using Content.Shared.Inventory;
 using Content.Shared.Light.Components;
 using Content.Shared.Mobs.Components;
@@ -21,11 +22,13 @@ public sealed partial class KoronusPlanetarySystem
 
     private static readonly EntProtoId ParachuteCanopy = "KoronusParachuteDeployed";
     private const float ParachuteFallSpeed = 0.75f;
+    private const float OrbitFallDamageMultiplier = 3.5f;
 
     private void InitializeOrbitDrops()
     {
         SubscribeLocalEvent<MobStateComponent, EntParentChangedMessage>(OnOrbitMobParentChanged);
         SubscribeLocalEvent<KoronusOrbitFallComponent, CEGetZVelocityEvent>(OnOrbitFallVelocity);
+        SubscribeLocalEvent<KoronusOrbitFallComponent, CEZFallingDamageCalculateEvent>(OnOrbitFallDamage);
         SubscribeLocalEvent<KoronusOrbitFallComponent, CEZLevelMapMoveEvent>(OnOrbitFallMapMove);
         SubscribeLocalEvent<KoronusOrbitFallComponent, ComponentShutdown>(OnOrbitFallShutdown);
     }
@@ -73,6 +76,14 @@ public sealed partial class KoronusPlanetarySystem
 
         entity.Comp.Canopy ??= SpawnAttachedTo(ParachuteCanopy, new EntityCoordinates(entity, Vector2.Zero));
         args.Target.Comp.Velocity = MathF.Max(args.Target.Comp.Velocity, -ParachuteFallSpeed);
+    }
+
+    private void OnOrbitFallDamage(Entity<KoronusOrbitFallComponent> entity, ref CEZFallingDamageCalculateEvent args)
+    {
+        if (args.Fallen != entity.Owner || entity.Comp.Canopy != null)
+            return;
+
+        args.DamageMultiplier *= OrbitFallDamageMultiplier;
     }
 
     private void OnOrbitFallMapMove(Entity<KoronusOrbitFallComponent> entity, ref CEZLevelMapMoveEvent args)

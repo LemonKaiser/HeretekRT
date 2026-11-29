@@ -1,3 +1,4 @@
+using Content.Server.Administration.Managers;
 using Content.Shared._WH40K.Cinema;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Interaction;
@@ -8,6 +9,7 @@ namespace Content.Server._WH40K.Cinema;
 
 public sealed partial class Wh40kCinemaSystem : EntitySystem
 {
+    [Dependency] private IAdminManager _admins = default!;
     [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -47,7 +49,8 @@ public sealed partial class Wh40kCinemaSystem : EntitySystem
     private void OnControl(EntityUid uid, Wh40kCinemaComponent component, Wh40kCinemaControlMessage request)
     {
         if (!request.UiKey.Equals(Wh40kCinemaUiKey.Key) ||
-            !CanControl(request.Actor, uid))
+            !_admins.IsAdmin(request.Actor) ||
+            !CanInteractWithScreen(request.Actor, uid))
             return;
 
         var screen = new Entity<Wh40kCinemaComponent>(uid, component);
@@ -60,7 +63,7 @@ public sealed partial class Wh40kCinemaSystem : EntitySystem
             new Wh40kCinemaControlResult(error, editsLink && error == null ? request.Url : null), request.Actor);
     }
 
-    private bool CanControl(EntityUid actor, EntityUid screen)
+    private bool CanInteractWithScreen(EntityUid actor, EntityUid screen)
         => _blocker.CanInteract(actor, screen) && _interaction.InRangeUnobstructed(actor, screen, InteractionRange);
 
     private string? ApplyControl(Entity<Wh40kCinemaComponent> screen, Screening screening, Wh40kCinemaControlMessage request)
@@ -116,7 +119,8 @@ public sealed partial class Wh40kCinemaSystem : EntitySystem
 
     private void OnPlaybackReport(Wh40kCinemaPlaybackReportEvent request, EntitySessionEventArgs args)
     {
-        if (args.SenderSession.AttachedEntity is not { } user ||
+        if (!_admins.IsAdmin(args.SenderSession) ||
+            args.SenderSession.AttachedEntity is not { } user ||
             !TryGetEntity(request.Screen, out var uid) ||
             !TryComp<Wh40kCinemaComponent>(uid, out var component) ||
             component.VideoId == null || component.PlaybackId != request.PlaybackId)
@@ -136,7 +140,7 @@ public sealed partial class Wh40kCinemaSystem : EntitySystem
         else
         {
             var error = (Wh40kCinemaPlaybackError) request.Result;
-            if (!Enum.IsDefined(error) || !CanControl(user, screen))
+            if (!Enum.IsDefined(error) || !CanInteractWithScreen(user, screen))
                 return;
 
             SetVideo(screen, screening, null);
