@@ -43,13 +43,13 @@
 
 - type: guideEntry
   id: TSFMC_SOP
-  name: S.O.P.
+  name: guide-entry-monolith-faction-tsfmc-sop
   text: "/ServerInfo/_Mono/Guidebook/Factions/TSFMC_SOP.xml"
   priority: 0
 
 - type: guideEntry
   id: TSFMC_org
-  name: Structure
+  name: guide-entry-monolith-faction-tsfmc-structure
   text: "/ServerInfo/_Mono/Guidebook/Factions/TSFMC_org.xml"
   priority: 3
   children:
@@ -58,19 +58,19 @@
 
 - type: guideEntry
   id: TSFMC_Brigade
-  name: 21st Brigade
+  name: guide-entry-monolith-faction-tsfmc-brigade
   text: "/ServerInfo/_Mono/Guidebook/Factions/TSFMC_Brigade.xml"
   priority: 0
 
 - type: guideEntry
   id: TSFMC_Ranks
-  name: Ranks
+  name: guide-entry-monolith-faction-tsfmc-ranks
   text: "/ServerInfo/_Mono/Guidebook/Factions/TSFMC_Ranks.xml"
   priority: 0
 
 - type: guideEntry
   id: TSFMC_Culture
-  name: Culture
+  name: guide-entry-monolith-faction-tsfmc-culture
   text: "/ServerInfo/_Mono/Guidebook/Factions/TSFMC_Culture.xml"
   priority: 0
 
@@ -103,18 +103,18 @@
 
 - type: guideEntry
   id: MMC
-  name: Mieyo Manufacturing Concern
+  name: guide-entry-monolith-faction-mmc
   text: "/ServerInfo/_Mono/Guidebook/Factions/mmc.xml"
   priority: 12
 
 - type: guideEntry
   id: Caelestinus
-  name: Caelestinus
+  name: guide-entry-monolith-faction-caelestinus
   text: "/ServerInfo/_Mono/Guidebook/Factions/caelestinus.xml"
   priority: 4
 
 - type: guideEntry
   id: Underground
-  name: Underground Black Market
+  name: guide-entry-monolith-faction-underground
   text: "/ServerInfo/_Mono/Guidebook/Factions/underground.xml"
   priority: 13

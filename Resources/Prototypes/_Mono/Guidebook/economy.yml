@@ -9,7 +9,7 @@
 
 - type: guideEntry
   id: Introduction
-  name: Introduction
+  name: guide-entry-monolith-economy-introduction
   text: "/ServerInfo/_Mono/Guidebook/Economy/Basics.xml"
   priority: 2
 
@@ -32,7 +32,7 @@
 
 - type: guideEntry
   id: PrecisionAssembler
-  name: Precision Assembler Recipes
+  name: guide-entry-monolith-precision-assembler-recipes
   text: "/ServerInfo/_Mono/Guidebook/Economy/PrecisionAssembler.xml"
   priority: 3
   filterEnabled: True
