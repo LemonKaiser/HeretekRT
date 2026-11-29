@@ -98,6 +98,10 @@ namespace Content.Client.Entry
             LocalizationCultureHandshakeSystem.RegisterNetworkMessages(IoCManager.Resolve<INetManager>());
             IoCManager.InjectDependencies(this);
 
+            // WebView logs full request URLs at Debug on the root logger.
+            if (_configManager.GetCVar(CVars.LaunchLauncher) && _logManager.RootSawmill.Level is < LogLevel.Info)
+                _logManager.RootSawmill.Level = LogLevel.Info;
+
             _configManager.OverrideDefault(CVars.LocCultureName, "ru-RU");
             _contentLoc.Initialize();
             _componentFactory.DoAutoRegistrations();

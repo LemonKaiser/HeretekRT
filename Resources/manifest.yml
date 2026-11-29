@@ -1,3 +1,5 @@
 defaultWindowTitle: Heretek | Rogue Trader
 windowIconSet: /Textures/_WH40K/Logo/icon
 splashLogo: /Textures/_WH40K/Logo/logo.png
+modules:
+- Robust.Client.WebView

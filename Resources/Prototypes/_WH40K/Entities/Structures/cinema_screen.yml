@@ -1,0 +1,182 @@
+- type: entity
+  id: WH40KCinemaScreen
+  parent: BaseStructure
+  name: ent-WH40KCinemaScreen
+  description: ent-WH40KCinemaScreen-desc
+  placement:
+    mode: SnapgridCenter
+    snap:
+    - Wallmount
+  components:
+  - type: InteractionOutline
+  - type: WallMount
+    arc: 360
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.75,-0.10,0.75,0.35"
+        density: 75
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+  - type: Sprite
+    drawdepth: WallMountedItems
+    texture: _WH40K/Structures/Cinema/screen_1x1.png
+    noRot: true
+  - type: Wh40kCinema
+    videoSize: 1.5,0.9375
+  - type: ActivatableUI
+    key: enum.Wh40kCinemaUiKey.Key
+    verbText: wh40k-cinema-menu
+  - type: UserInterface
+    interfaces:
+      enum.Wh40kCinemaUiKey.Key:
+        type: Wh40kCinemaBoundUserInterface
+        interactionRange: 3
+
+- type: entity
+  id: WH40KCinemaScreen1x2
+  parent: WH40KCinemaScreen
+  name: ent-WH40KCinemaScreen1x2
+  description: ent-WH40KCinemaScreen1x2-desc
+  components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,1.5,0.5"
+        density: 75
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+  - type: Sprite
+    texture: _WH40K/Structures/Cinema/screen_1x2.png
+    offset: 0.5,0
+  - type: Wh40kCinema
+    videoSize: 1.9375,0.9375
+    videoOffset: 0.5,0
+
+- type: entity
+  id: WH40KCinemaScreen2x2
+  parent: WH40KCinemaScreen
+  name: ent-WH40KCinemaScreen2x2
+  description: ent-WH40KCinemaScreen2x2-desc
+  components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,1.5,1.5"
+        density: 75
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+  - type: Sprite
+    texture: _WH40K/Structures/Cinema/screen_2x2.png
+    offset: 0.5,0.5
+  - type: Wh40kCinema
+    videoSize: 1.9375,1.9375
+    videoOffset: 0.5,0.5
+
+- type: entity
+  id: WH40KCinemaScreen2x3
+  parent: WH40KCinemaScreen
+  name: ent-WH40KCinemaScreen2x3
+  description: ent-WH40KCinemaScreen2x3-desc
+  components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.5,-0.5,1.5,1.5"
+        density: 75
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+  - type: Sprite
+    texture: _WH40K/Structures/Cinema/screen_2x3.png
+    offset: 0,0.5
+  - type: Wh40kCinema
+    videoSize: 2.9375,1.9375
+    videoOffset: 0,0.5
+
+- type: entity
+  id: WH40KCinemaScreen3x3
+  parent: WH40KCinemaScreen
+  name: ent-WH40KCinemaScreen3x3
+  description: ent-WH40KCinemaScreen3x3-desc
+  components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.5,-1.5,1.5,1.5"
+        density: 75
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+  - type: Sprite
+    texture: _WH40K/Structures/Cinema/screen_3x3.png
+    offset: 0,0
+  - type: Wh40kCinema
+    videoSize: 2.9375,2.9375
+    videoOffset: 0,0
+
+- type: entity
+  id: WH40KCinemaScreen3x4
+  parent: WH40KCinemaScreen
+  name: ent-WH40KCinemaScreen3x4
+  description: ent-WH40KCinemaScreen3x4-desc
+  components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.5,-1.5,2.5,1.5"
+        density: 75
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+  - type: Sprite
+    texture: _WH40K/Structures/Cinema/screen_3x4.png
+    offset: 0.5,0
+  - type: Wh40kCinema
+    videoSize: 3.9375,2.9375
+    videoOffset: 0.5,0
+
+- type: entity
+  id: WH40KCinemaScreen4x4
+  parent: WH40KCinemaScreen
+  name: ent-WH40KCinemaScreen4x4
+  description: ent-WH40KCinemaScreen4x4-desc
+  components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.5,-1.5,2.5,2.5"
+        density: 75
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+  - type: Sprite
+    texture: _WH40K/Structures/Cinema/screen_4x4.png
+    offset: 0.5,0.5
+  - type: Wh40kCinema
+    videoSize: 3.9375,3.9375
+    videoOffset: 0.5,0.5

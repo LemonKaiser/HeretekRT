@@ -1,0 +1,247 @@
+using Content.Shared._WH40K.Cinema;
+using Content.Shared.ActionBlocker;
+using Content.Shared.Interaction;
+using Robust.Server.GameObjects;
+using Robust.Shared.Timing;
+
+namespace Content.Server._WH40K.Cinema;
+
+public sealed partial class Wh40kCinemaSystem : EntitySystem
+{
+    [Dependency] private ActionBlockerSystem _blocker = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
+
+    private const int QueueLimit = 10;
+    private const float InteractionRange = 3f;
+    private static readonly TimeSpan RequestInterval = TimeSpan.FromSeconds(0.5);
+    private readonly Dictionary<EntityUid, Screening> _screenings = new();
+
+    private sealed class Screening
+    {
+        public readonly List<string> Queue = new();
+        public uint Revision;
+        public TimeSpan NextRequest;
+        public Wh40kCinemaPlaybackError? LastError;
+    }
+
+    public override void Initialize()
+    {
+        SubscribeLocalEvent<Wh40kCinemaComponent, ComponentShutdown>(OnScreenShutdown);
+        SubscribeLocalEvent<Wh40kCinemaComponent, BoundUIOpenedEvent>(OnUiOpened);
+        SubscribeLocalEvent<Wh40kCinemaComponent, Wh40kCinemaControlMessage>(OnControl);
+        SubscribeNetworkEvent<Wh40kCinemaPlaybackReportEvent>(OnPlaybackReport);
+    }
+
+    private void OnScreenShutdown(Entity<Wh40kCinemaComponent> screen, ref ComponentShutdown args)
+        => _screenings.Remove(screen);
+
+    private void OnUiOpened(Entity<Wh40kCinemaComponent> screen, ref BoundUIOpenedEvent args)
+    {
+        if (args.UiKey.Equals(Wh40kCinemaUiKey.Key))
+            Publish(screen, GetScreening(screen));
+    }
+
+    private void OnControl(EntityUid uid, Wh40kCinemaComponent component, Wh40kCinemaControlMessage request)
+    {
+        if (!request.UiKey.Equals(Wh40kCinemaUiKey.Key) ||
+            !CanControl(request.Actor, uid))
+            return;
+
+        var screen = new Entity<Wh40kCinemaComponent>(uid, component);
+        var screening = GetScreening(uid);
+        var editsLink = request.Action is Wh40kCinemaAction.Queue or Wh40kCinemaAction.PlayNow;
+        var error = screening.NextRequest > _timing.RealTime
+            ? "wh40k-cinema-slow-down"
+            : ApplyControl(screen, screening, request);
+        _ui.ServerSendUiMessage(uid, Wh40kCinemaUiKey.Key,
+            new Wh40kCinemaControlResult(error, editsLink && error == null ? request.Url : null), request.Actor);
+    }
+
+    private bool CanControl(EntityUid actor, EntityUid screen)
+        => _blocker.CanInteract(actor, screen) && _interaction.InRangeUnobstructed(actor, screen, InteractionRange);
+
+    private string? ApplyControl(Entity<Wh40kCinemaComponent> screen, Screening screening, Wh40kCinemaControlMessage request)
+    {
+        if (request.Revision != screening.Revision && request.Action != Wh40kCinemaAction.Queue)
+            return "wh40k-cinema-screen-changed";
+
+        if (request.Action is Wh40kCinemaAction.Queue or Wh40kCinemaAction.PlayNow)
+        {
+            var error = AddVideo(screen, screening, request.Url, request.Action == Wh40kCinemaAction.PlayNow);
+            if (error == null)
+                screening.NextRequest = _timing.RealTime + RequestInterval;
+
+            return error;
+        }
+
+        switch (request.Action)
+        {
+            case Wh40kCinemaAction.TogglePause when screen.Comp.VideoId != null:
+                if (screen.Comp.PausedAt is { } pausedAt)
+                {
+                    screen.Comp.StartedAt += _timing.RealTime - pausedAt;
+                    screen.Comp.PausedAt = null;
+                }
+                else
+                {
+                    screen.Comp.PausedAt = _timing.RealTime;
+                }
+
+                Dirty(screen, screen.Comp);
+                break;
+            case Wh40kCinemaAction.Restart when screen.Comp.VideoId != null:
+                SetVideo(screen, screening, screen.Comp.VideoId);
+                break;
+            case Wh40kCinemaAction.Skip when screen.Comp.VideoId != null || screening.Queue.Count > 0:
+                PlayNext(screen, screening);
+                break;
+            case Wh40kCinemaAction.Stop:
+                screening.Queue.Clear();
+                SetVideo(screen, screening, null);
+                break;
+            case Wh40kCinemaAction.Remove when request.QueueIndex >= 0 && request.QueueIndex < screening.Queue.Count:
+                screening.Queue.RemoveAt(request.QueueIndex);
+                break;
+            default:
+                return "wh40k-cinema-screen-changed";
+        }
+
+        screening.NextRequest = _timing.RealTime + RequestInterval;
+        PublishChange(screen, screening);
+        return null;
+    }
+
+    private void OnPlaybackReport(Wh40kCinemaPlaybackReportEvent request, EntitySessionEventArgs args)
+    {
+        if (args.SenderSession.AttachedEntity is not { } user ||
+            !TryGetEntity(request.Screen, out var uid) ||
+            !TryComp<Wh40kCinemaComponent>(uid, out var component) ||
+            component.VideoId == null || component.PlaybackId != request.PlaybackId)
+            return;
+
+        var screen = new Entity<Wh40kCinemaComponent>(uid.Value, component);
+        var screening = GetScreening(screen);
+        if (request.Result > 0)
+        {
+            if (component.PausedAt != null ||
+                TimeSpan.FromSeconds(request.Result) > _timing.RealTime - component.StartedAt + TimeSpan.FromSeconds(1) ||
+                !_transform.GetMapCoordinates(user).InRange(_transform.GetMapCoordinates(uid.Value), Wh40kCinemaComponent.AudienceRange + 1))
+                return;
+
+            PlayNext(screen, screening);
+        }
+        else
+        {
+            var error = (Wh40kCinemaPlaybackError) request.Result;
+            if (!Enum.IsDefined(error) || !CanControl(user, screen))
+                return;
+
+            SetVideo(screen, screening, null);
+            screening.LastError = error;
+            screening.NextRequest = TimeSpan.Zero;
+        }
+
+        PublishChange(screen, screening);
+    }
+
+    private string? AddVideo(Entity<Wh40kCinemaComponent> screen, Screening screening, string? url, bool playNow)
+    {
+        if (!TryGetVideoId(url, out var videoId))
+            return "wh40k-cinema-invalid-link";
+
+        if (playNow || screen.Comp.VideoId == null)
+        {
+            SetVideo(screen, screening, videoId);
+        }
+        else
+        {
+            if (screening.Queue.Count >= QueueLimit)
+                return "wh40k-cinema-queue-full";
+
+            screening.Queue.Add(videoId);
+        }
+
+        PublishChange(screen, screening);
+        return null;
+    }
+
+    private Screening GetScreening(EntityUid screen)
+    {
+        if (!_screenings.TryGetValue(screen, out var screening))
+            _screenings.Add(screen, screening = new Screening());
+
+        return screening;
+    }
+
+    private void PlayNext(Entity<Wh40kCinemaComponent> screen, Screening screening)
+    {
+        if (screening.Queue.Count == 0)
+        {
+            SetVideo(screen, screening, null);
+            return;
+        }
+
+        var next = screening.Queue[0];
+        screening.Queue.RemoveAt(0);
+        SetVideo(screen, screening, next);
+    }
+
+    private void SetVideo(Entity<Wh40kCinemaComponent> screen, Screening screening, string? videoId)
+    {
+        screening.LastError = null;
+        screen.Comp.VideoId = videoId;
+        // The client's ServerTime is synchronized to the server's RealTime.
+        screen.Comp.StartedAt = _timing.RealTime;
+        screen.Comp.PausedAt = null;
+        screen.Comp.PlaybackId++;
+        Dirty(screen, screen.Comp);
+    }
+
+    private void PublishChange(Entity<Wh40kCinemaComponent> screen, Screening screening)
+    {
+        screening.Revision++;
+        Publish(screen, screening);
+    }
+
+    private void Publish(Entity<Wh40kCinemaComponent> screen, Screening screening)
+    {
+        if (_ui.HasUi(screen.Owner, Wh40kCinemaUiKey.Key))
+            _ui.SetUiState(screen.Owner, Wh40kCinemaUiKey.Key,
+                new Wh40kCinemaUiState(
+                    screen.Comp.VideoId, screen.Comp.PausedAt != null, screening.Queue.ToArray(), screening.Revision, screening.LastError));
+    }
+
+    private static bool TryGetVideoId(string? url, out string videoId)
+    {
+        videoId = string.Empty;
+        if (string.IsNullOrWhiteSpace(url) || url.Length > Wh40kCinemaComponent.MaximumLinkLength ||
+            !Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri) ||
+            uri.Scheme != Uri.UriSchemeHttps || !uri.IsDefaultPort || uri.UserInfo.Length != 0)
+            return false;
+
+        var path = uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (uri.Host == "youtu.be" && path.Length == 1)
+            videoId = path[0];
+        else if (uri.Host is "youtube.com" or "www.youtube.com" or "m.youtube.com")
+        {
+            if (path.Length == 2 && path[0] is "shorts" or "embed" or "live")
+                videoId = path[1];
+            else if (uri.AbsolutePath == "/watch")
+            {
+                foreach (var parameter in uri.Query.TrimStart('?').Split('&'))
+                {
+                    if (!parameter.StartsWith("v=", StringComparison.Ordinal))
+                        continue;
+
+                    videoId = parameter[2..];
+                    break;
+                }
+            }
+        }
+
+        return Wh40kCinemaComponent.IsValidVideoId(videoId);
+    }
+}
