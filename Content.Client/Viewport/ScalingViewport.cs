@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using Content.Client._WH40K.Visuals.WorldEffects;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
 using Robust.Client.UserInterface;
@@ -24,6 +25,7 @@ namespace Content.Client.Viewport
         [Dependency] private IClyde _clyde = default!;
         [Dependency] private IEntityManager _entityManager = default!;
         [Dependency] private IInputManager _inputManager = default!;
+        [Dependency] private IOverlayManager _overlays = default!;
 
         // Internal viewport creation is deferred.
         private IClydeViewport? _viewport;
@@ -159,7 +161,7 @@ namespace Content.Client.Viewport
             DebugTools.AssertNotNull(_viewport);
 
             if (!TryRenderZLevels(handle, _viewport!))
-                _viewport!.Render();
+                RenderViewport(_viewport!);
 
             if (_queuedScreenshots.Count != 0)
             {
@@ -190,6 +192,14 @@ namespace Content.Client.Viewport
         public void Screenshot(CopyPixelsDelegate<Rgba32> callback)
         {
             _queuedScreenshots.Add(callback);
+        }
+
+        private void RenderViewport(IClydeViewport viewport)
+        {
+            if (_overlays.TryGetOverlay<WallOcclusionOverlay>(out var occlusion))
+                occlusion.RenderViewport(viewport);
+            else
+                viewport.Render();
         }
 
         // Draw box in pixel coords to draw the viewport at.

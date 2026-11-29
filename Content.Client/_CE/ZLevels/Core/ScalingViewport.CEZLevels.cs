@@ -321,7 +321,7 @@ public sealed partial class ScalingViewport
 
             viewport.ClearColor = first ? Color.Black : null;
             first = false;
-            viewport.Render();
+            RenderViewport(viewport);
 
             if (wispColor != null)
                 DrawCloudWisps(renderHandle, viewport, wispColor.Value);
@@ -360,7 +360,7 @@ public sealed partial class ScalingViewport
         _transitViewport.Eye = zEye;
         // "Why aren't you using Color.Transparent" because it's LIES it is entirely white
         _transitViewport.ClearColor = new Color(0f, 0f, 0f, 0f);
-        _transitViewport.Render();
+        RenderViewport(_transitViewport);
 
         var hazeColor = new Vector3(0, 0, 1);
         if (_entityManager.TryGetComponent(transitMap, out MapLightComponent? mapLight))

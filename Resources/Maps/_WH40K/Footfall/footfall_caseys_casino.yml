@@ -5477,13 +5477,10 @@ entities:
     - type: Transform
       pos: 3.5,-8.5
       parent: 2
-- proto: GunSafe
+- proto: WH40KFootfallWinningsSafe
   entities:
   - uid: 180
     components:
-    - type: MetaData
-      desc: Keep whats in your safe, safe.
-      name: winnings safe
     - type: Transform
       anchored: True
       pos: -7.5,0.5

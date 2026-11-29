@@ -1,0 +1,16 @@
+light_mode unshaded;
+
+#include "/Shaders/Internal/shadow_cast_shared.swsl"
+
+const highp float g_MinVariance = 0.0;
+uniform sampler2D depthMap;
+uniform highp vec2 offset;
+uniform highp vec2 size;
+uniform highp vec4 occludeColor;
+
+void fragment() {
+    if (!doesOcclude(UV2 * size + offset, depthMap, 0.75, -0.75 / 32.0))
+        discard;
+
+    COLOR = vec4(occludeColor.rgb, 1.0);
+}

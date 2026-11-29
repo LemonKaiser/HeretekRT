@@ -24,8 +24,6 @@ public sealed partial class Wh40kWarmthSystem : SharedWh40kWarmthSystem
 
     private const float RefreshInterval = 0.25f;
     private const float HideDelay = 3f;
-    private const float WetShowThreshold = 0.2f;
-    private const float WetHideThreshold = 0.15f;
     private const int AirRecoveryMargin = 3;
     private const float HudGap = 8f;
 
@@ -36,7 +34,6 @@ public sealed partial class Wh40kWarmthSystem : SharedWh40kWarmthSystem
     private EntityUid? _hudBody;
     private bool _coldAir;
     private bool _hotAir;
-    private bool _damp;
 
     public override void Initialize()
     {
@@ -100,10 +97,9 @@ public sealed partial class Wh40kWarmthSystem : SharedWh40kWarmthSystem
         var here = warmth.HereCelsius;
         _coldAir = here <= Wh40kWarmthHud.ColdAirThreshold + (_coldAir ? AirRecoveryMargin : 0);
         _hotAir = here >= Wh40kWarmthHud.HotAirThreshold - (_hotAir ? AirRecoveryMargin : 0);
-        _damp = warmth.Wetness >= (_damp ? WetHideThreshold : WetShowThreshold);
 
         var temperatureChanging = warmth.Feel != Wh40kBodyFeel.Comfortable && warmth.Trend != Wh40kWarmthTrend.Steady;
-        if (here == null || _coldAir || _hotAir || _damp || warmth.Strain != Wh40kWarmthStrain.None || temperatureChanging)
+        if (here == null || _coldAir || _hotAir || warmth.Strain != Wh40kWarmthStrain.None || temperatureChanging)
             _visibleFor = HideDelay;
 
         _hud.Visible = _visibleFor > 0f;
@@ -113,7 +109,6 @@ public sealed partial class Wh40kWarmthSystem : SharedWh40kWarmthSystem
     {
         _coldAir = false;
         _hotAir = false;
-        _damp = false;
         _visibleFor = 0f;
         _hud.Visible = false;
     }

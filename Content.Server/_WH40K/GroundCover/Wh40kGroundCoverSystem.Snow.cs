@@ -34,6 +34,7 @@ public sealed partial class Wh40kGroundCoverSystem
     private readonly Queue<(EntityUid Grid, Vector2i Chunk)> _queue = new();
     private readonly HashSet<(EntityUid Grid, Vector2i Chunk)> _queued = new();
     private readonly List<(EntityUid Grid, Vector2i Chunk)> _view = new();
+    private List<Entity<MapGridComponent>> _gridsAboveGround = new();
     private TimeSpan _nextScan;
     private uint _snowRevision;
 
@@ -61,7 +62,7 @@ public sealed partial class Wh40kGroundCoverSystem
         }
     }
 
-    /// <summary>Snow stays on exposed surface grids. Landed shuttles shelter the ground beneath them.</summary>
+    /// <summary>Snow stays on surface grids with open sky.</summary>
     private bool CanHoldCover(EntityUid grid, EntityUid map)
     {
         return _wolfWeather.IsSurface(map) && !_wolfWeather.IsCoverGrid(grid);
@@ -127,31 +128,40 @@ public sealed partial class Wh40kGroundCoverSystem
         return changed;
     }
 
-    /// <summary>Lays some depth units on the chunk's open tiles and melts some seconds off its warm ones.</summary>
+    /// <summary>Lays snow on exposed ground and clears it after snowfall.</summary>
     private bool Apply(Entity<MapGridComponent, RoofComponent?> grid, EntityUid map, Vector2i index, Wh40kSnowChunk chunk, float fall, float meltSeconds)
     {
         var changed = false;
         var planet = _wolfWeather.IsOnPlanetSurface(grid.Owner);
+        _gridsAboveGround.Clear();
+        if (fall > 0f && grid.Owner == map)
+        {
+            var chunkSize = Wh40kSnowCover.ChunkSize * grid.Comp1.TileSize;
+            var bounds = Box2.FromDimensions((Vector2) index * chunkSize, new Vector2(chunkSize));
+            var worldBounds = _transform.GetWorldMatrix(grid.Owner).TransformBox(bounds);
+            _map.FindGridsIntersecting(map, worldBounds, ref _gridsAboveGround, approx: true, includeMap: false);
+        }
+
         for (var i = 0; i < Wh40kSnowCover.ChunkArea; i++)
         {
             var tile = Wh40kSnowCover.TileAt(index, i);
             var depth = (int) chunk.Depths[i];
             var tileRef = _map.GetTileRef(grid.Owner, grid.Comp1, tile);
 
-            if (tileRef.Tile.IsEmpty)
+            if (tileRef.Tile.IsEmpty || (fall > 0f || depth > 0) && !_wolfWeather.IsExposed(grid, tileRef))
             {
                 depth = 0;
             }
             else if (fall > 0f || meltSeconds > 0f && depth > 0)
             {
-                var open = _wolfWeather.IsExposed(grid, tileRef);
-                var temperature = TileTemperature(grid.Owner, map, tile, open && planet);
-                if (fall > 0f && open && temperature <= Freezing + SettleLimit
+                var temperature = TileTemperature(grid.Owner, map, tile, planet);
+                if (fall > 0f && temperature <= Freezing + SettleLimit
+                    && (_gridsAboveGround.Count == 0 || !IsGroundUnderGrid(grid, map, tile))
                     && !IsOpenWater(grid, tile))
                     depth = Math.Min(Wh40kSnowCover.MaxDepth, depth + (int) MathF.Round(fall * Wh40kSnowCover.Drift(tile)));
 
-                if (meltSeconds > 0f && depth > 0 && temperature > Freezing)
-                    depth = Math.Max(0, depth - (int) MathF.Ceiling(MeltRate(temperature) * meltSeconds / 60f * Wh40kSnowCover.UnitsPerLevel));
+                if (meltSeconds > 0f && depth > 0)
+                    depth = Math.Max(0, depth - (int) MathF.Round(MeltRate(temperature) * meltSeconds / 60f * Wh40kSnowCover.UnitsPerLevel));
             }
 
             if (depth == chunk.Depths[i])
@@ -256,7 +266,14 @@ public sealed partial class Wh40kGroundCoverSystem
             return false;
 
         var roofed = new Entity<MapGridComponent, RoofComponent?>(grid, gridComp, CompOrNull<RoofComponent>(grid));
-        return _wolfWeather.IsExposed(roofed, tileRef);
+        return _wolfWeather.IsExposed(roofed, tileRef)
+               && (!HasComp<MapComponent>(grid) || !IsGroundUnderGrid((grid, gridComp), grid, tile));
+    }
+
+    private bool IsGroundUnderGrid(Entity<MapGridComponent> ground, EntityUid map, Vector2i tile)
+    {
+        var position = _map.GridTileToWorldPos(ground.Owner, ground.Comp, tile);
+        return _map.TryFindGridAt(map, position, out var above, out _) && above != ground.Owner;
     }
 
     /// <summary>Strips snow a grid shouldn't hold, listing its chunks so the clients that were sent them are told it's gone.</summary>

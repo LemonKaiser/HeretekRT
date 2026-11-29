@@ -53,3 +53,7 @@
     stateBaseClosed: chaos_armory
     stateDoorOpen: chaos_armory_open
     stateDoorClosed: chaos_armory_door
+
+- type: entity
+  parent: GunSafe
+  id: WH40KFootfallWinningsSafe

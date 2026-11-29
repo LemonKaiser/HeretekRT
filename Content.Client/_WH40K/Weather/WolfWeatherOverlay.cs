@@ -175,6 +175,7 @@ public sealed partial class WolfWeatherOverlay : Overlay
 
                 var shader = GetShader((entry.Weather, entry.Start, i), layer, entry.Seed + i * 31);
                 SetMovingParameters(shader, args.WorldAABB, layer, state.Wind, _wolfWeather.Down, offsets.X[i], offsets.Y[i], strength, time);
+                shader.SetParameter("coverMask", mask.Raw!.Texture);
                 shader.SetParameter("mask", mask.Blurred!.Texture);
                 shader.SetParameter("maskOffset", args.WorldAABB.BottomLeft - mask.Rect.BottomLeft);
                 shader.SetParameter("maskSize", mask.Rect.Size);
@@ -296,7 +297,7 @@ public sealed partial class WolfWeatherOverlay : Overlay
         var texels = MathF.Min(MaskTexelsPerTile, MaxMaskSize / MathF.Max(rect.Width, rect.Height));
         var size = new Vector2i((int) MathF.Ceiling(rect.Width * texels), (int) MathF.Ceiling(rect.Height * texels));
 
-        EnsureTarget(ref mask.Raw, size, "wolfweather-mask-raw");
+        EnsureTarget(ref mask.Raw, size, "wolfweather-mask-raw", filter: false);
         EnsureTarget(ref mask.Across, size, "wolfweather-mask-across");
         EnsureTarget(ref mask.Blurred, size, "wolfweather-mask");
 
@@ -309,16 +310,17 @@ public sealed partial class WolfWeatherOverlay : Overlay
         _maskHandle = handle;
         _maskMapId = args.MapId;
         _maskRect = rect;
-        _maskMatrix = Matrix3x2.CreateTranslation(-rect.Left, -rect.Top) * Matrix3x2.CreateScale(texels, -texels);
+        var scale = (Vector2) size / rect.Size;
+        _maskMatrix = Matrix3x2.CreateTranslation(-rect.Left, -rect.Top) * Matrix3x2.CreateScale(scale.X, -scale.Y);
         handle.RenderInRenderTarget(mask.Raw!, _drawMask, ClearColor);
 
-        var radius = new Vector3(Feather, HardFeather, Feather) * texels;
-        Blur(handle, mask.Raw!, mask.Across!, _blurH, new Vector2(1f / size.X, 0f), radius);
-        Blur(handle, mask.Across!, mask.Blurred!, _blurV, new Vector2(0f, 1f / size.Y), radius);
+        var radius = new Vector3(Feather, HardFeather, Feather);
+        Blur(handle, mask.Raw!, mask.Across!, _blurH, new Vector2(1f / size.X, 0f), radius * scale.X);
+        Blur(handle, mask.Across!, mask.Blurred!, _blurV, new Vector2(0f, 1f / size.Y), radius * scale.Y);
         return mask;
     }
 
-    private void EnsureTarget(ref IRenderTexture? target, Vector2i size, string name)
+    private void EnsureTarget(ref IRenderTexture? target, Vector2i size, string name, bool filter = true)
     {
         if (target != null && target.Texture.Size == size)
             return;
@@ -326,7 +328,7 @@ public sealed partial class WolfWeatherOverlay : Overlay
         target?.Dispose();
         target = _clyde.CreateRenderTarget(size,
             new RenderTargetFormatParameters(RenderTargetColorFormat.Rgba8Srgb),
-            new TextureSampleParameters { Filter = true },
+            new TextureSampleParameters { Filter = filter },
             name);
     }
 
@@ -384,7 +386,7 @@ public sealed partial class WolfWeatherOverlay : Overlay
         MaskDiagonals(handle, grid);
     }
 
-    /// <summary>Open ground in blue, walls in green, other cover in red. Diagonal edge tiles are left for MaskDiagonals.</summary>
+    /// <summary>Open ground in blue, walls in green, other cover in red. Diagonal walls are drawn over open ground.</summary>
     private Color? MaskColor(Entity<MapGridComponent, RoofComponent?> grid, TileRef tile)
     {
         if (tile.Tile.IsEmpty)
@@ -397,7 +399,7 @@ public sealed partial class WolfWeatherOverlay : Overlay
         if ((flags & WolfWeatherTile.ExposedPastDiagonals) != 0 && BordersExposed(grid, tile))
         {
             _diagonalTiles.Add(tile.GridIndices);
-            return null;
+            return Open;
         }
 
         return (flags & WolfWeatherTile.Blocker) != 0 ? Hard : Soft;

@@ -15,6 +15,7 @@ uniform highp float mode;
 uniform highp float time;
 uniform highp float seed;
 uniform highp vec4 tint;
+uniform sampler2D coverMask;
 uniform sampler2D mask;
 uniform highp vec2 maskOffset;
 uniform highp vec2 maskSize;
@@ -104,12 +105,15 @@ highp float splash(highp vec2 cell, highp vec2 f, highp float h) {
     return 1.0 - frame * 0.25;
 }
 
-// The mask is blurred ahead of time. Red is cover that fades softly, green is walls that cut almost hard, blue is open
-// ground. Splashes invert the open ground, so they fade out where the ground stops.
-highp float cover(highp vec2 pos) {
-    highp vec2 uv = pos / maskSize;
+// The original mask clips walls and roofs. The blurred mask fades the weather on the exposed side of the edge.
+highp float cover(highp vec2 uv) {
+    highp vec3 raw = texture(coverMask, uv).rgb;
+    bool splashes = invert > 0.5;
+    if (max(raw.r, raw.g) > 0.5 || (splashes && raw.b < 0.5))
+        return 1.0;
+
     highp vec3 m = texture(mask, uv).rgb;
-    highp float soft = invert > 0.5 ? 1.0 - m.b : m.r;
+    highp float soft = splashes ? 1.0 - m.b : m.r;
     return max(soft, m.g);
 }
 
@@ -153,7 +157,7 @@ void fragment() {
     if (alpha <= 0.0)
         discard;
 
-    alpha *= clamp(1.0 - cover(UV2 * size + maskOffset) * 2.0, 0.0, 1.0);
+    alpha *= clamp(1.0 - cover((UV2 * size + maskOffset) / maskSize) * 2.0, 0.0, 1.0);
     if (alpha <= 0.0)
         discard;
 

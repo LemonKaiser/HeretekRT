@@ -217,7 +217,7 @@
   name: wh40k-reagent-name-naloxone
   group: Medicine
   desc: wh40k-reagent-desc-naloxone
-  physicalDesc: reagent-physical-desc-clear
+  physicalDesc: wh40k-reagent-physical-desc-clear
   flavor: bitter
   color: "#7dd3fc"
   metabolisms:

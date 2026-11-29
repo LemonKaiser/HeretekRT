@@ -72,3 +72,10 @@ ent-OrganInternalAirSystem = PD-VI LS-210 IAS
     .desc = Replaces the lungs, filters harmful gases and reduces breathing requirements. Requires breathable air.
 ent-OrganPDVAdvancedHeart = PD-VI VV/KE prosthetic heart
     .desc = Processes more reagents at once and improves survival under heavy damage, at the cost of stamina and slower medicine metabolism.
+
+ent-HeretekSurgeryOpenPowerCellSlot = Open cavity for power cell slot
+ent-HeretekSurgeryInsertPowerCellSlot = Insert power cell slot
+ent-HeretekSurgeryRemovePowerCellSlot = Remove power cell slot
+ent-HeretekSurgeryOpenArmAugment = Open cavity for arm augment
+ent-HeretekSurgeryInsertArmAugment = Insert arm augment
+ent-HeretekSurgeryRemoveArmAugment = Remove arm augment

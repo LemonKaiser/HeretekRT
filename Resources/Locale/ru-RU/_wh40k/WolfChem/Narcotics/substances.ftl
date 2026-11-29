@@ -12,6 +12,7 @@ wh40k-reagent-name-heroin = героин
 wh40k-reagent-desc-heroin = Очищенный опиоидный порошок. Глушит боль, замедляет дыхание; снимается Налоксоном.
 wh40k-reagent-name-naloxone = налоксон
 wh40k-reagent-desc-naloxone = Антагонист опиоидов, быстро снимающий опиоидное опьянение и передозировку.
+wh40k-reagent-physical-desc-clear = прозрачное
 wh40k-reagent-name-redline-base = основа Красной черты
 wh40k-reagent-desc-redline-base = Тёмный маслянистый полуфабрикат. Бесполезен до финального синтеза.
 wh40k-reagent-name-redline = Красная черта

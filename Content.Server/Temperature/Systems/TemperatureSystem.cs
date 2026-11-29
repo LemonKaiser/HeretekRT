@@ -7,6 +7,7 @@ using Content.Shared.Atmos;
 using Content.Shared.Damage;
 using Content.Shared.Database;
 using Content.Shared.Inventory;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Rejuvenate;
 using Content.Shared.Temperature;
 using Robust.Shared.Physics.Components;
@@ -269,7 +270,8 @@ public sealed partial class TemperatureSystem : EntitySystem
             var tempDamage = c / (1 + a * Math.Pow(Math.E, -heatK * diff)) - y;
             _damageable.TryChangeDamage(uid, temperature.HeatDamage * tempDamage, ignoreResistances: true, interruptsDoAfters: false);
         }
-        else if (temperature.CurrentTemperature <= coldDamageThreshold)
+        // Mob frostbite is handled by Wh40kWarmthSystem, including at a steady temperature.
+        else if (temperature.CurrentTemperature <= coldDamageThreshold && !HasComp<MobStateComponent>(uid))
         {
             if (!temperature.TakingDamage)
             {

@@ -13,10 +13,13 @@ public sealed partial class WorldVisualEffectsSystem : EntitySystem
     private LightSourceGlowOverlay? _sourceGlow;
     private ContactShadowOverlay? _shadows;
     private PuddleReflectionOverlay? _puddleReflections;
+    private WallOcclusionOverlay _wallOcclusion = default!;
 
     public override void Initialize()
     {
         base.Initialize();
+        _wallOcclusion = new WallOcclusionOverlay();
+        _overlays.AddOverlay(_wallOcclusion);
         _subscription = _config.SubscribeMultiple()
             .OnValueChanged(CCVars.WH40KWorldGlow, _ => UpdateGlow())
             .OnValueChanged(CCVars.WH40KContactShadows, _ => UpdateShadows())
@@ -103,6 +106,8 @@ public sealed partial class WorldVisualEffectsSystem : EntitySystem
 
     public override void Shutdown()
     {
+        _overlays.RemoveOverlay(_wallOcclusion);
+        _wallOcclusion.Dispose();
         _subscription.Dispose();
         RemoveGlow();
         RemoveShadows();

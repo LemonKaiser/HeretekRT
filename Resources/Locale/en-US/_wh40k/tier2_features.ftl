@@ -10,8 +10,6 @@ wh40k-warmth-here = Here { $celsius }°C
 wh40k-warmth-body = Body { $celsius }°C
 wh40k-warmth-here-vacuum = Here: vacuum
 wh40k-warmth-near = Near warmth
-wh40k-warmth-badge-damp = Damp
-wh40k-warmth-badge-soaked = Soaked
 
 wh40k-warmth-feel-freezing = Freezing
 wh40k-warmth-feel-cold = Cold
@@ -33,9 +31,6 @@ wh40k-warmth-heat-sign-2 = You feel dizzy from the heat.
 wh40k-warmth-heat-sign-3 = Your clothes cling to you, soaked with sweat.
 wh40k-warmth-shiver-others = { CAPITALIZE(THE($target)) } shivers violently from the cold.
 wh40k-warmth-sweat-others = { CAPITALIZE(THE($target)) } is drenched in sweat.
-
-wh40k-warmth-examine-soaked = [color=lightblue]{ CAPITALIZE(SUBJECT($target)) } { CONJUGATE-BE($target) } soaking wet.[/color]
-wh40k-warmth-examine-damp = [color=lightblue]{ CAPITALIZE(SUBJECT($target)) } { CONJUGATE-BE($target) } damp.[/color]
 
 wh40k-warmth-clothing-warm-to = [color=lightblue]On its own, keeps you warm down to about { $celsius }°C in still, dry air.[/color]
 wh40k-warmth-clothing-deep-cold = [color=lightblue]Keeps you warm even in deep cold.[/color]

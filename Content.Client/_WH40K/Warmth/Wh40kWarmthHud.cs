@@ -10,7 +10,7 @@ namespace Content.Client._WH40K.Warmth;
 
 /// <summary>
 /// WH40K Heritage-styled Thermal Auspex HUD badge displaying ambient air temperature,
-/// body thermal feel, wetness/fire status badges, and a segmented thermal gauge.
+/// body thermal feel, nearby warmth, and a segmented thermal gauge.
 /// </summary>
 public sealed class Wh40kWarmthHud : PanelContainer
 {
@@ -29,7 +29,6 @@ public sealed class Wh40kWarmthHud : PanelContainer
     private static readonly Color ColdAirText = Color.FromHex("#88C8F2");
     private static readonly Color HotAirText = Color.FromHex("#F0A44B");
     private static readonly Color VacuumText = Color.FromHex("#AD9F86");
-    private static readonly Color WetBadgeColor = Color.FromHex("#7CC6EE");
     private static readonly Color FireBadgeColor = Color.FromHex("#F0A44B");
 
     private readonly StyleBoxFlat _panelStyle;
@@ -38,7 +37,7 @@ public sealed class Wh40kWarmthHud : PanelContainer
     private readonly Label _hereLabel;
     private readonly Label _feelLabel;
     private readonly Label _bodyLabel;
-    private readonly Label _metaBadge;
+    private readonly Label _warmthBadge;
     private readonly Wh40kWarmthGauge _gauge;
 
     public Wh40kWarmthHud(IResourceCache resources)
@@ -150,8 +149,9 @@ public sealed class Wh40kWarmthHud : PanelContainer
             VerticalAlignment = VAlignment.Center,
             MouseFilter = MouseFilterMode.Ignore,
         };
-        _metaBadge = new Label
+        _warmthBadge = new Label
         {
+            Text = Loc.GetString("wh40k-warmth-near"),
             FontOverride = badgeFont,
             FontColorOverride = FireBadgeColor,
             VerticalAlignment = VAlignment.Center,
@@ -167,7 +167,7 @@ public sealed class Wh40kWarmthHud : PanelContainer
         };
         feelRow.AddChild(_feelLabel);
         feelRow.AddChild(_bodyLabel);
-        feelRow.AddChild(_metaBadge);
+        feelRow.AddChild(_warmthBadge);
         body.AddChild(feelRow);
 
         _gauge = new Wh40kWarmthGauge();
@@ -201,29 +201,7 @@ public sealed class Wh40kWarmthHud : PanelContainer
 
         _bodyLabel.Text = Loc.GetString("wh40k-warmth-body", ("celsius", comp.BodyCelsius));
 
-        if (comp.NearWarmth)
-        {
-            _metaBadge.Text = Loc.GetString("wh40k-warmth-near");
-            _metaBadge.FontColorOverride = FireBadgeColor;
-            _metaBadge.Visible = true;
-        }
-        else if (comp.Wetness >= 0.6f)
-        {
-            _metaBadge.Text = Loc.GetString("wh40k-warmth-badge-soaked");
-            _metaBadge.FontColorOverride = WetBadgeColor;
-            _metaBadge.Visible = true;
-        }
-        else if (comp.Wetness >= 0.2f)
-        {
-            _metaBadge.Text = Loc.GetString("wh40k-warmth-badge-damp");
-            _metaBadge.FontColorOverride = WetBadgeColor;
-            _metaBadge.Visible = true;
-        }
-        else
-        {
-            _metaBadge.Visible = false;
-        }
-
+        _warmthBadge.Visible = comp.NearWarmth;
         _gauge.Set(comp.Gauge, comp.Trend);
     }
 }

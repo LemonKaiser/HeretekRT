@@ -5,8 +5,8 @@
   id: TrinnitosStar
   system: Trinnitos
   bodyType: Star
-  displayName: Trinnitos
-  description: The star at the centre of the Trinnitos system.
+  displayName: koronus-body-trinnitos-star-name
+  description: koronus-body-trinnitos-star-description
   navVisualRadius: 800
   starColor: "#FFB45A"
 
@@ -14,8 +14,8 @@
   id: Foulstone
   system: Trinnitos
   bodyType: Planet
-  displayName: Фоулстоун
-  description: Внешний мир Триннитоса, бывший мёртвый мир и нынешний мир-святыня Ордена Молота.
+  displayName: koronus-body-foulstone-name
+  description: koronus-body-foulstone-description
   climate: koronus-planetary-climate-shrine-world
   # Фоулстоун — внешний мир Триннитоса; три внутренних тела занимают первые орбиты.
   orbitRadius: 7300
@@ -85,8 +85,8 @@
   id: TrinnitosDesertWorld
   system: Trinnitos
   bodyType: Planet
-  displayName: Мир-пустыня
-  description: Безымянный засушливый мир на внутренней орбите Триннитоса.
+  displayName: koronus-body-trinnitos-desert-world-name
+  description: koronus-body-trinnitos-desert-world-description
   climate: koronus-planetary-climate-arid
   orbitRadius: 4000
   orbitPhase: 33
@@ -150,8 +150,8 @@
   id: TrinnitosRockWorld
   system: Trinnitos
   bodyType: Planet
-  displayName: Скалистый мир
-  description: Безымянный скалистый мир на второй орбите Триннитоса.
+  displayName: koronus-body-trinnitos-rock-world-name
+  description: koronus-body-trinnitos-rock-world-description
   climate: koronus-planetary-climate-rocky
   orbitRadius: 5100
   orbitPhase: -42
@@ -218,8 +218,8 @@
   id: TrinnitosFlamingWorld
   system: Trinnitos
   bodyType: Planet
-  displayName: Пылающий мир
-  description: Безымянный вулканический мир на третьей орбите Триннитоса.
+  displayName: koronus-body-trinnitos-flaming-world-name
+  description: koronus-body-trinnitos-flaming-world-description
   climate: koronus-planetary-climate-volcanic
   orbitRadius: 6200
   orbitPhase: 118
@@ -272,8 +272,8 @@
   id: SottosTombStar
   system: SottosTomb
   bodyType: Star
-  displayName: Sotto's Tomb
-  description: Звезда в центре системы Sotto's Tomb.
+  displayName: koronus-body-sottos-tomb-star-name
+  description: koronus-body-sottos-tomb-star-description
   navVisualRadius: 400
   starColor: "#FF963F"
 
@@ -281,8 +281,8 @@
   id: SottosTombIceWorld
   system: SottosTomb
   bodyType: Planet
-  displayName: Ледяной мир
-  description: Далёкий ледяной мир системы Sotto's Tomb.
+  displayName: koronus-body-sottos-tomb-ice-world-name
+  description: koronus-body-sottos-tomb-ice-world-description
   climate: koronus-planetary-climate-frozen
   orbitRadius: 6600
   orbitPhase: 0
@@ -343,8 +343,8 @@
   id: AivoriusStar
   system: Aivorius
   bodyType: Star
-  displayName: Aivorius
-  description: Звезда в центре системы Aivorius.
+  displayName: koronus-body-aivorius-star-name
+  description: koronus-body-aivorius-star-description
   navVisualRadius: 800
   starColor: "#FF963F"
 
@@ -352,8 +352,8 @@
   id: AivoriusBurningWorld
   system: Aivorius
   bodyType: Planet
-  displayName: Пылающий мир
-  description: Безымянный пылающий мир на внутренней орбите Aivorius.
+  displayName: koronus-body-aivorius-burning-world-name
+  description: koronus-body-aivorius-burning-world-description
   climate: koronus-planetary-climate-burning
   orbitRadius: 4000
   orbitPhase: 125
@@ -404,8 +404,8 @@
   id: AivoriusJungleWorld
   system: Aivorius
   bodyType: Planet
-  displayName: Мир джунглей
-  description: Феодальный мир с тропической биосферой на второй орбите Aivorius.
+  displayName: koronus-body-aivorius-jungle-world-name
+  description: koronus-body-aivorius-jungle-world-description
   climate: koronus-planetary-climate-tropical
   orbitRadius: 5100
   orbitPhase: -148
@@ -468,8 +468,8 @@
   id: AivoriusDesertWorld
   system: Aivorius
   bodyType: Planet
-  displayName: Пустынный мир
-  description: Безымянный степной мир на третьей орбите Aivorius.
+  displayName: koronus-body-aivorius-desert-world-name
+  description: koronus-body-aivorius-desert-world-description
   climate: koronus-planetary-climate-steppe
   orbitRadius: 6200
   orbitPhase: 10
@@ -533,8 +533,8 @@
   id: AivoriusGasGiant
   system: Aivorius
   bodyType: Planet
-  displayName: Газовый гигант
-  description: Внешний газовый гигант системы Aivorius; посадка на него невозможна.
+  displayName: koronus-body-aivorius-gas-giant-name
+  description: koronus-body-aivorius-gas-giant-description
   climate: koronus-planetary-climate-gas-giant
   orbitRadius: 7300
   orbitPhase: 154
@@ -559,8 +559,8 @@
   id: FuribundusStar
   system: Footfall
   bodyType: Star
-  displayName: Фурибундус
-  description: The immense and violently active star at the centre of the Furibundus system.
+  displayName: koronus-body-furibundus-star-name
+  description: koronus-body-furibundus-star-description
   navVisualRadius: 600
   starColor: "#FFD07C"
 
@@ -568,8 +568,8 @@
   id: FootfallDeadWorld
   system: Footfall
   bodyType: Planet
-  displayName: Furibundus Secundus
-  description: A lifeless volcanic world scorched by Furibundus.
+  displayName: koronus-body-footfall-dead-world-name
+  description: koronus-body-footfall-dead-world-description
   climate: koronus-planetary-climate-volcanic
   orbitRadius: 4200
   orbitPhase: 180
@@ -626,8 +626,8 @@
   id: FootfallAsteroid
   system: Footfall
   bodyType: Asteroid
-  displayName: Алтарь-Темплум-Каликсис-Экс-17
-  description: An airless asteroid housing an Adeptus Mechanicus temple and a prepared landing site.
+  displayName: koronus-body-footfall-asteroid-name
+  description: koronus-body-footfall-asteroid-description
   climate: koronus-planetary-climate-airless-asteroid
   orbitRadius: 4700
   randomizePositionAngle: true

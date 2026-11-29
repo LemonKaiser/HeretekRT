@@ -2,6 +2,7 @@ wh40k-window-minimize = Свернуть окно
 wh40k-changelog-older = Показать более ранние обновления
 wh40k-ui-resume = Продолжить
 wh40k-ui-help = Справочник
+view-variables = Просмотр переменных
 wh40k-window-restore = Развернуть окно
 wh40k-window-popout-pop-out = Вынести в отдельное окно
 wh40k-window-popout-dock = Вернуть в окно игры

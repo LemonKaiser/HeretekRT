@@ -4,10 +4,10 @@
   sector: KoronusExpanse
   parallax: WH40KKoronusVeil
   spaceDescription: koronus-space-veil-description
-  displayName: Furibundus (Footfall)
+  displayName: koronus-system-footfall-name
   uiPosition: 0.541, 0.871
   initialGridSpawnDistance: 5200
-  initialGridDisplayName: Футфол
+  initialGridDisplayName: koronus-grid-footfall-name
   # The round-start Footfall grid is moved to a random angle at this radius from Furibundus.
   # These two local facilities are kept on the same map so the public transit shuttle can
   # cycle between the station, the casino and the bar without leaving the Footfall system.
@@ -40,11 +40,11 @@
   sector: KoronusExpanse
   parallax: WH40KKoronusEmber
   spaceDescription: koronus-space-ember-description
-  displayName: Aivorius
+  displayName: koronus-system-aivorius-name
   uiPosition: 0.525, 0.817
   # The authored derelict stays at the lower system marker; it is the Drifting Voidship from Aivorius.
   initialGridPath: /Maps/_WH40K/BrokenCruiser.yml
-  initialGridDisplayName: Дрейфующий пустотный корабль
+  initialGridDisplayName: koronus-grid-aivorius-name
   spaceMode: Planetary
   # The voidship grid is authored at 0,0, 6.6 kilometres below this stellar centre.
   stellarCenter: 0, -6600
@@ -61,10 +61,10 @@
   sector: KoronusExpanse
   parallax: WH40KKoronusFrost
   spaceDescription: koronus-space-frost-description
-  displayName: Sotto's Tomb
+  displayName: koronus-system-sottos-tomb-name
   uiPosition: 0.496, 0.841
   initialGridPath: /Maps/_WH40K/Citadel.yml
-  initialGridDisplayName: Цитадель Адептус Администратум
+  initialGridDisplayName: koronus-grid-sottos-tomb-name
   # The facility is kept away from the stellar centre and the planet's outer orbit.
   initialGridSpawnDistance: 3300
   spaceMode: Planetary
@@ -82,7 +82,7 @@
   sector: KoronusExpanse
   parallax: WH40KKoronusVeil
   spaceDescription: koronus-space-veil-description
-  displayName: Trinnitos (Foulstone)
+  displayName: koronus-system-trinnitos-name
   uiPosition: 0.529, 0.731
   initialGridPath: /Maps/_NF/POI/trade.yml
   initialGridSpawnDistance: 5600
@@ -125,35 +125,35 @@
 - type: koronusSystem
   id: SmaragdusMundos
   sector: KoronusExpanse
-  displayName: Smaragdus Mundos
+  displayName: koronus-system-smaragdus-mundos-name
   uiPosition: 0.454, 0.721
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: EmperorsPalm
   sector: KoronusExpanse
-  displayName: Emperor's Palm (Janus)
+  displayName: koronus-system-emperors-palm-name
   uiPosition: 0.387, 0.679
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: FrozenPrince
   sector: KoronusExpanse
-  displayName: Frozen Prince
+  displayName: koronus-system-frozen-prince-name
   uiPosition: 0.423, 0.668
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: NollaSeptum
   sector: KoronusExpanse
-  displayName: Nolla Septum
+  displayName: koronus-system-nolla-septum-name
   uiPosition: 0.340, 0.633
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: TenebrisAquae
   sector: KoronusExpanse
-  displayName: Tenebris Aquae
+  displayName: koronus-system-tenebris-aquae-name
   uiPosition: 0.379, 0.592
   initialGridPath: /Maps/Test/empty.yml
   bossPrototype: MobWh40kHiveShipBoss
@@ -162,140 +162,140 @@
 - type: koronusSystem
   id: AdermattII
   sector: KoronusExpanse
-  displayName: Adermatt II
+  displayName: koronus-system-adermatt-ii-name
   uiPosition: 0.405, 0.499
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: PortaSeptentum
   sector: KoronusExpanse
-  displayName: Porta Septentum
+  displayName: koronus-system-porta-septentum-name
   uiPosition: 0.352, 0.436
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: RaethTawi
   sector: KoronusExpanse
-  displayName: Raeth-Tawi
+  displayName: koronus-system-raeth-tawi-name
   uiPosition: 0.379, 0.361
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: LastChanceOfCyrene
   sector: KoronusExpanse
-  displayName: Last Chance of Cyrene
+  displayName: koronus-system-last-chance-of-cyrene-name
   uiPosition: 0.452, 0.323
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: LapidusMortus
   sector: KoronusExpanse
-  displayName: Lapidus Mortus
+  displayName: koronus-system-lapidus-mortus-name
   uiPosition: 0.456, 0.386
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: LitoribumMaledicta
   sector: KoronusExpanse
-  displayName: Litoribum Maledicta
+  displayName: koronus-system-litoribum-maledicta-name
   uiPosition: 0.500, 0.288
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: AtlasianReach
   sector: KoronusExpanse
-  displayName: Atlasian Reach
+  displayName: koronus-system-atlasian-reach-name
   uiPosition: 0.498, 0.221
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: MortusAcies
   sector: KoronusExpanse
-  displayName: Mortus Acies (Yheabos VI)
+  displayName: koronus-system-mortus-acies-name
   uiPosition: 0.560, 0.264
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: GartafalsCalamity
   sector: KoronusExpanse
-  displayName: Gartafal's Calamity
+  displayName: koronus-system-gartafals-calamity-name
   uiPosition: 0.593, 0.218
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: OdaenathusXI
   sector: KoronusExpanse
-  displayName: Odaenathus XI
+  displayName: koronus-system-odaenathus-xi-name
   uiPosition: 0.671, 0.282
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: NarmerIV
   sector: KoronusExpanse
-  displayName: Narmer IV
+  displayName: koronus-system-narmer-iv-name
   uiPosition: 0.598, 0.332
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: PeliumSolitas
   sector: KoronusExpanse
-  displayName: Pelium Solitas
+  displayName: koronus-system-pelium-solitas-name
   uiPosition: 0.569, 0.377
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: MundusValancius
   sector: KoronusExpanse
-  displayName: Mundus Valancius (Dargonus)
+  displayName: koronus-system-mundus-valancius-name
   uiPosition: 0.573, 0.427
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: MundusNullus
   sector: KoronusExpanse
-  displayName: Mundus Nullus
+  displayName: koronus-system-mundus-nullus-name
   uiPosition: 0.616, 0.511
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: SilenceOfMerSegrit
   sector: KoronusExpanse
-  displayName: Silence of Mer-Segrit
+  displayName: koronus-system-silence-of-mer-segrit-name
   uiPosition: 0.564, 0.591
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: PulvisPlatinum
   sector: KoronusExpanse
-  displayName: Pulvis Platinum
+  displayName: koronus-system-pulvis-platinum-name
   uiPosition: 0.536, 0.619
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: OrsellinProphecy
   sector: KoronusExpanse
-  displayName: Orsellin Prophecy
+  displayName: koronus-system-orsellin-prophecy-name
   uiPosition: 0.492, 0.578
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: AgathusArchides
   sector: KoronusExpanse
-  displayName: Agathus Archides
+  displayName: koronus-system-agathus-archides-name
   uiPosition: 0.467, 0.548
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: PillarsOfVidrice
   sector: KoronusExpanse
-  displayName: Pillars of Vidrice
+  displayName: koronus-system-pillars-of-vidrice-name
   uiPosition: 0.496, 0.509
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: CrossroadsOfAHundredDreams
   sector: KoronusExpanse
-  displayName: Crossroads of a Hundred Dreams
+  displayName: koronus-system-crossroads-of-ahundred-dreams-name
   uiPosition: 0.517, 0.544
   initialGridPath: /Maps/Test/empty.yml
 
@@ -339,14 +339,14 @@
 - type: koronusSystem
   id: JagerensBelt
   sector: KoronusExpanse
-  displayName: Jageren's Belt
+  displayName: koronus-system-jagerens-belt-name
   uiPosition: 0.624, 0.623
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: NamelessStar
   sector: KoronusExpanse
-  displayName: Nameless Star (Quetza Temern)
+  displayName: koronus-system-nameless-star-name
   uiPosition: 0.655, 0.672
   initialGridPath: /Maps/Test/empty.yml
 
@@ -365,98 +365,98 @@
 - type: koronusSystem
   id: JanxIV
   sector: KoronusExpanse
-  displayName: Janx IV
+  displayName: koronus-system-janx-iv-name
   uiPosition: 0.665, 0.756
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: Malezial
   sector: KoronusExpanse
-  displayName: Malezial
+  displayName: koronus-system-malezial-name
   uiPosition: 0.668, 0.823
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: MuRho79
   sector: KoronusExpanse
-  displayName: Mu-Rho 79
+  displayName: koronus-system-mu-rho79-name
   uiPosition: 0.638, 0.561
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: LatotiansPassage
   sector: KoronusExpanse
-  displayName: Latotian's Passage
+  displayName: koronus-system-latotians-passage-name
   uiPosition: 0.648, 0.467
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: Naduesh
   sector: KoronusExpanse
-  displayName: Naduesh
+  displayName: koronus-system-naduesh-name
   uiPosition: 0.689, 0.476
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: AubraysAnvil
   sector: KoronusExpanse
-  displayName: Aubray's Anvil
+  displayName: koronus-system-aubrays-anvil-name
   uiPosition: 0.730, 0.604
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: Feldarra
   sector: KoronusExpanse
-  displayName: Feldarra
+  displayName: koronus-system-feldarra-name
   uiPosition: 0.749, 0.636
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: Vargouris
   sector: KoronusExpanse
-  displayName: Vargouris
+  displayName: koronus-system-vargouris-name
   uiPosition: 0.697, 0.376
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: Raakata
   sector: KoronusExpanse
-  displayName: Raakata
+  displayName: koronus-system-raakata-name
   uiPosition: 0.675, 0.421
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: Damaris
   sector: KoronusExpanse
-  displayName: Damaris
+  displayName: koronus-system-damaris-name
   uiPosition: 0.407, 0.849
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: Rain
   sector: KoronusExpanse
-  displayName: Rain
+  displayName: koronus-system-rain-name
   uiPosition: 0.317, 0.799
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: Ritarmoren
   sector: KoronusExpanse
-  displayName: Ritarmoren
+  displayName: koronus-system-ritarmoren-name
   uiPosition: 0.292, 0.769
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: Grace
   sector: KoronusExpanse
-  displayName: Grace
+  displayName: koronus-system-grace-name
   uiPosition: 0.329, 0.867
   initialGridPath: /Maps/Test/empty.yml
 
 - type: koronusSystem
   id: Illisk
   sector: KoronusExpanse
-  displayName: Illisk
+  displayName: koronus-system-illisk-name
   uiPosition: 0.455, 0.188
   initialGridPath: /Maps/Test/empty.yml
 

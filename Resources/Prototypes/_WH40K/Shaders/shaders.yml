@@ -97,3 +97,8 @@
   id: WH40KWolfWeatherBlur
   kind: source
   path: "/Textures/_WH40K/Shaders/wolf_weather_blur.swsl"
+
+- type: shader
+  id: Wh40kWallOcclusion
+  kind: source
+  path: "/Textures/_WH40K/Shaders/wall_occlusion.swsl"

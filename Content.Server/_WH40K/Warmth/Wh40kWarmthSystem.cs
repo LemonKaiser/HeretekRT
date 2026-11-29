@@ -9,6 +9,7 @@ using Content.Shared._EinsteinEngines.Silicon.Components;
 using Content.Shared._WH40K.SectorMap.Prototypes;
 using Content.Shared._WH40K.Synthetics;
 using Content.Shared._WH40K.Weather;
+using Content.Shared.Damage;
 using Content.Shared.Examine;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Mobs.Components;
@@ -23,12 +24,12 @@ using Robust.Shared.Timing;
 namespace Content.Server._WH40K.Warmth;
 
 /// <summary>
-/// Tracks each mob's ambient air temperature, body thermal feel, rain/snow wetness, wind chill,
-/// radiant heat proximity, clothing thermal ratings, and pre-harm shivering/sweating warnings.
+/// Tracks each mob's thermal state, wind chill, radiant heat proximity and thermal warnings, and applies frostbite.
 /// </summary>
 public sealed partial class Wh40kWarmthSystem : SharedWh40kWarmthSystem
 {
     [Dependency] private AtmosphereSystem _atmos = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private EntityRadiusHeaterSystem _heaters = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private MobStateSystem _mobState = default!;
@@ -42,8 +43,7 @@ public sealed partial class Wh40kWarmthSystem : SharedWh40kWarmthSystem
     private static readonly TimeSpan HeaterScanInterval = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan StrainConfirmation = TimeSpan.FromSeconds(3);
 
-    private const float ShelterDrying = 2.5f;
-    private const float FireDrying = 6f;
+    private const float ColdDamageInterval = 2f;
     private const float SkinChill = 10f;
     private const float SkinWarm = 6f;
     private const float SkinDamageMargin = 3f;
@@ -61,8 +61,6 @@ public sealed partial class Wh40kWarmthSystem : SharedWh40kWarmthSystem
 
     private float _windChillPerSpeed;
     private float _windChillMax;
-    private float _wetCooling;
-    private float _drySeconds;
     private float _warningShare;
 
     private static readonly string[] ColdSigns =
@@ -76,13 +74,10 @@ public sealed partial class Wh40kWarmthSystem : SharedWh40kWarmthSystem
         base.Initialize();
         Subs.CVar(Cfg, Wh40kWarmthCVars.WindChillPerSpeed, value => _windChillPerSpeed = value, true);
         Subs.CVar(Cfg, Wh40kWarmthCVars.WindChillMax, value => _windChillMax = value, true);
-        Subs.CVar(Cfg, Wh40kWarmthCVars.WetCooling, value => _wetCooling = value, true);
-        Subs.CVar(Cfg, Wh40kWarmthCVars.DrySeconds, value => _drySeconds = value, true);
         Subs.CVar(Cfg, Wh40kWarmthCVars.WarningShare, value => _warningShare = value, true);
 
         SubscribeLocalEvent<EntityRadiusHeaterComponent, ComponentStartup>(OnHeaterStartup);
         SubscribeLocalEvent<Wh40kWarmthComponent, ModifyChangedTemperatureEvent>(OnModifyTemperature);
-        SubscribeLocalEvent<Wh40kWarmthComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<Wh40kWarmthComponent, PlayerAttachedEvent>(OnPlayerAttached);
         SubscribeLocalEvent<TemperatureProtectionComponent, ExaminedEvent>(OnClothingExamined);
     }
@@ -147,18 +142,19 @@ public sealed partial class Wh40kWarmthSystem : SharedWh40kWarmthSystem
             dirty = true;
         }
 
-        var open = _wolfWeather.TryGetOpenExposure(body, xform, out var wetting, out var wind);
-        comp.WindChill = open && wind > 0f
+        var wind = _wolfWeather.GetExposedWindSpeed(body, xform);
+        comp.WindChill = wind > 0f
             ? MathF.Min(1f + wind * _windChillPerSpeed, MathF.Max(1f, _windChillMax))
             : 1f;
 
         var nearFire = NearFire(xform);
-        dirty |= UpdateWetness(comp, open, nearFire, wetting, seconds);
         dirty |= UpdateFeel(body, comp, temperature);
         dirty |= UpdateGauge(body, comp, temperature.CurrentTemperature, nearFire, seconds);
 
         if (dirty && HasComp<ActorComponent>(body))
             Dirty(body, comp);
+
+        UpdateColdDamage(body, comp, temperature, seconds);
     }
 
     private void OnModifyTemperature(EntityUid uid, Wh40kWarmthComponent comp, ModifyChangedTemperatureEvent args)
@@ -166,37 +162,31 @@ public sealed partial class Wh40kWarmthSystem : SharedWh40kWarmthSystem
         if (args.AmbientTemperature == null || args.TemperatureDelta >= 0f)
             return;
 
-        args.TemperatureDelta *= comp.WindChill * (1f + MathF.Max(0f, _wetCooling) * comp.Wetness);
+        args.TemperatureDelta *= comp.WindChill;
     }
 
-    private void OnExamined(Entity<Wh40kWarmthComponent> ent, ref ExaminedEvent args)
+    private void UpdateColdDamage(EntityUid body, Wh40kWarmthComponent comp, TemperatureComponent temperature, float seconds)
     {
-        if (!args.IsInDetailsRange || ent.Comp.Wetness < 0.2f)
+        var coldThreshold = temperature.ParentColdDamageThreshold ?? temperature.ColdDamageThreshold;
+        if (comp.Feel is not (Wh40kBodyFeel.Cold or Wh40kBodyFeel.Freezing)
+            || coldThreshold <= 0f
+            || temperature.ColdDamage.DamageDict.GetValueOrDefault("Cold") <= 0
+            || _mobState.IsDead(body))
+        {
+            comp.ColdExposureSeconds = null;
             return;
-
-        var id = ent.Comp.Wetness >= 0.6f ? "wh40k-warmth-examine-soaked" : "wh40k-warmth-examine-damp";
-        args.PushMarkup(Loc.GetString(id, ("target", Identity.Entity(ent, EntityManager))));
-    }
-
-    private bool UpdateWetness(Wh40kWarmthComponent comp, bool open, bool nearFire, float wetting, float seconds)
-    {
-        var before = comp.Wetness;
-        if (wetting > 0f)
-        {
-            comp.Wetness = MathF.Min(1f, comp.Wetness + wetting * seconds);
-        }
-        else if (comp.Wetness > 0f)
-        {
-            var rate = _drySeconds > 0f ? 1f / _drySeconds : 1f;
-            if (!open)
-                rate *= ShelterDrying;
-            if (nearFire)
-                rate *= FireDrying;
-
-            comp.Wetness = MathF.Max(0f, comp.Wetness - rate * seconds);
         }
 
-        return Quantize(before) != Quantize(comp.Wetness);
+        var elapsed = comp.ColdExposureSeconds is { } previous ? previous + seconds : 0f;
+        if (elapsed < ColdDamageInterval)
+        {
+            comp.ColdExposureSeconds = elapsed;
+            return;
+        }
+
+        comp.ColdExposureSeconds = 0f;
+        var damage = new DamageSpecifier { DamageDict = { ["Cold"] = 1 } };
+        _damageable.TryChangeDamage(body, damage, ignoreResistances: true, interruptsDoAfters: false, ignoreGlobalModifiers: true);
     }
 
     public bool NearFire(TransformComponent xform)

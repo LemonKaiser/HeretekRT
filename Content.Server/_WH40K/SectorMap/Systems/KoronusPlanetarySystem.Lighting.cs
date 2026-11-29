@@ -51,14 +51,5 @@ public sealed partial class KoronusPlanetarySystem
             }
             Dirty(map, cycle);
         }
-
-        foreach (var grid in runtime.AuthoredBaseGrids)
-        {
-            // A closed wall or rock perimeter says nothing about the ceiling. Surface maps
-            // explicitly mark their actual roofs with RoofComponent, including enclosed yards.
-            // ImplicitRoof from a space-station template would shadow the entire terrain grid.
-            RemComp<ImplicitRoofComponent>(grid);
-            EnsureComp<RoofComponent>(grid);
-        }
     }
 }

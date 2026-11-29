@@ -187,10 +187,10 @@ public abstract partial class SharedWolfWeatherSystem : EntitySystem
                && layer.IsSurface;
     }
 
-    /// <summary>Whether a grid's tiles are always under cover on a planet surface, as a landed shuttle is.</summary>
+    /// <summary>Whether the entire grid is roofed, as with stations and shuttles.</summary>
     public bool IsCoverGrid(EntityUid grid)
     {
-        return IsOnPlanetSurface(grid) && _implicitRoofQuery.HasComp(grid);
+        return _implicitRoofQuery.HasComp(grid);
     }
 
     /// <summary>The map whose sky a body is under.</summary>
@@ -205,11 +205,9 @@ public abstract partial class SharedWolfWeatherSystem : EntitySystem
         if (tile.Tile.IsEmpty)
             return WolfWeatherTile.Exposed | WolfWeatherTile.ExposedPastDiagonals;
 
-        // On Koronus planetary surfaces, shuttles keep ImplicitRoofComponent and stay dry throughout,
-        // while terrain and authored bases use explicit RoofComponent + blockers.
-        var covered = IsOnPlanetSurface(grid.Owner)
-            ? _implicitRoofQuery.HasComp(grid.Owner) || (grid.Comp2 != null && InRoofMask(grid.Comp2, tile.GridIndices))
-            : !((ContentTileDefinition) _tileDefs[tile.Tile.TypeId]).Weather || (grid.Comp2 != null && InRoofMask(grid.Comp2, tile.GridIndices));
+        var covered = IsCoverGrid(grid.Owner)
+            || grid.Comp2 != null && InRoofMask(grid.Comp2, tile.GridIndices)
+            || !IsOnPlanetSurface(grid.Owner) && !((ContentTileDefinition) _tileDefs[tile.Tile.TypeId]).Weather;
         var coveredPastDiagonals = covered;
         var result = WolfWeatherTile.None;
 
@@ -217,7 +215,7 @@ public abstract partial class SharedWolfWeatherSystem : EntitySystem
         while (anchored.MoveNext(out var ent))
         {
             var blocker = _blockQuery.HasComponent(ent.Value);
-            var roof = grid.Comp2 != null && _isRoofQuery.TryComp(ent.Value, out var isRoof) && isRoof.Enabled;
+            var roof = _isRoofQuery.TryComp(ent.Value, out var isRoof) && isRoof.Enabled;
             if (!blocker && !roof)
                 continue;
 

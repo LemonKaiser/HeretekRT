@@ -9,7 +9,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WH40K.GroundCover;
 
 /// <summary>
-/// Wets open ground in rain and dries it after, and lays snow cover in snow weather that melts in warm air, worked
+/// Wets open ground in rain and dries it after, and lays snow cover that fades after snowfall, worked
 /// only near players and sent to them by chunk.
 /// </summary>
 public sealed partial class Wh40kGroundCoverSystem : EntitySystem
@@ -22,6 +22,9 @@ public sealed partial class Wh40kGroundCoverSystem : EntitySystem
 
     /// <summary>Cover levels a minute that melt just above freezing; warmer air melts faster.</summary>
     public const float MeltPerMinute = 0.5f;
+
+    /// <summary>Time for the deepest snow to clear after snowfall ends, even below freezing.</summary>
+    public const float SnowClearMinutes = 10f;
 
     /// <summary>Rain below this wets the ground but fills no puddles.</summary>
     public const float PuddleRain = 0.3f;
@@ -145,8 +148,8 @@ public sealed partial class Wh40kGroundCoverSystem : EntitySystem
         else
         {
             comp.MeltClock += seconds;
-            if (comp.BaseDepth > 0f && MapTemperature(map) is { } temperature && temperature > Freezing)
-                comp.BaseDepth = MathF.Max(0f, comp.BaseDepth - MeltRate(temperature) * seconds / 60f);
+            if (comp.BaseDepth > 0f)
+                comp.BaseDepth = MathF.Max(0f, comp.BaseDepth - MeltRate(MapTemperature(map) ?? 0f) * seconds / 60f);
         }
 
         // The puddles keep the colour of the last rain while they dry.
@@ -181,10 +184,11 @@ public sealed partial class Wh40kGroundCoverSystem : EntitySystem
         return ground.WetnessExact;
     }
 
-    /// <summary>Cover levels a minute melting in air of a temperature.</summary>
+    /// <summary>Cover levels lost per minute after snowfall. Warm air can clear it sooner.</summary>
     public static float MeltRate(float temperature)
     {
-        return MeltPerMinute * Math.Clamp((temperature - Freezing) / 10f, 0.25f, 2f);
+        return MathF.Max(Wh40kSnowCover.MaxLevels / SnowClearMinutes,
+            MeltPerMinute * Math.Clamp((temperature - Freezing) / 10f, 0f, 2f));
     }
 
     private float? MapTemperature(EntityUid map)

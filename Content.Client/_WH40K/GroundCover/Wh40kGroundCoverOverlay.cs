@@ -20,8 +20,7 @@ namespace Content.Client._WH40K.GroundCover;
 
 /// <summary>
 /// Draws wet open ground from the floor under it, puddles that mirror the scene with raindrop ripples, and snow cover,
-/// over the floor and under everything else. Tiles under a vessel are left out of the mask, so nothing is drawn on a ship
-/// that sits on the ground.
+/// over the floor and under everything else. Roofed tiles mask out any ground cover beneath them.
 /// </summary>
 public sealed partial class Wh40kGroundCoverOverlay : Overlay
 {
@@ -62,6 +61,7 @@ public sealed partial class Wh40kGroundCoverOverlay : Overlay
     private static readonly TimeSpan MaskMinAge = TimeSpan.FromSeconds(0.25);
 
     private static readonly Color ClearColor = new(0f, 0f, 0f, 0f);
+    private static readonly Color Covered = new(0f, 0f, 0f, 1f);
 
     [Dependency] private IClyde _clyde = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
@@ -112,6 +112,8 @@ public sealed partial class Wh40kGroundCoverOverlay : Overlay
 
     private int _coverStamp;
     private readonly List<Entity<MapGridComponent>> _coverGrids = new();
+    private readonly List<WorldRect> _coveredTiles = new();
+    private readonly List<(Matrix3x2 Transform, int Start, int Length)> _coverBatches = new();
 
     private float _wetness;
     private float _puddles;
@@ -479,6 +481,8 @@ public sealed partial class Wh40kGroundCoverOverlay : Overlay
         _maskWet = wet;
         _hasContent = false;
         _coverGrids.Clear();
+        _coveredTiles.Clear();
+        _coverBatches.Clear();
         _maskMatrix = Matrix3x2.CreateTranslation(-rect.Left, -rect.Top) * Matrix3x2.CreateScale(texels, -texels);
 
         // Snow is drawn sharp, then blurred so its edges round off; with none in view the mask is drawn as it is.
@@ -490,8 +494,8 @@ public sealed partial class Wh40kGroundCoverOverlay : Overlay
             Blur(args.WorldHandle, mask.Across!, mask.Target!, _blurV, new Vector2(0f, 1f / size.Y), radius);
         }
 
-        // Last, so the blur can't carry snow onto a ship's edge: a vessel's tiles are blanked, whatever lies below them.
-        if (_hasContent && _coverGrids.Count > 0)
+        // Erase cover after the blur so snow can't spill across a roof's edge.
+        if (_hasContent && (_coverGrids.Count > 0 || _anySnow && _coveredTiles.Count > 0))
             args.WorldHandle.RenderInRenderTarget(mask.Target!, _eraseCover, null);
 
         mask.HasContent = _hasContent;
@@ -576,6 +580,7 @@ public sealed partial class Wh40kGroundCoverOverlay : Overlay
         _grids.Clear();
         _map.FindGridsIntersecting(_maskMapId, _maskRect, ref _grids);
 
+        // The map grid comes first, so the floors above it overwrite its snow and wetness.
         foreach (var grid in _grids)
         {
             if (_wolfWeather.IsCoverGrid(grid.Owner))
@@ -585,51 +590,70 @@ public sealed partial class Wh40kGroundCoverOverlay : Overlay
             }
 
             var snow = _cover.HasSnow(grid.Owner);
-            if (!_maskWet && !snow)
-                continue;
-
-            handle.SetTransform(Matrix3x2.Multiply(_xform.GetWorldMatrix(grid.Owner), _maskMatrix));
+            var world = _xform.GetWorldMatrix(grid.Owner);
+            var transform = Matrix3x2.Multiply(world, _maskMatrix);
+            handle.SetTransform(transform);
             _roofQuery.TryComp(grid.Owner, out var roof);
             var roofed = new Entity<MapGridComponent, RoofComponent?>(grid.Owner, grid.Comp, roof);
             _rects.Clear();
+            var coverStart = _coveredTiles.Count;
             var any = false;
             var local = default(Box2);
 
             foreach (var tile in _map.GetTilesIntersecting(grid.Owner, grid.Comp, _maskRect))
             {
-                var open = _maskWet && _wolfWeather.IsExposed(roofed, tile) ? 1f : 0f;
-
-                var depth = snow ? _cover.GetDepth(grid.Owner, tile.GridIndices) / (float) Wh40kSnowCover.MaxDepth : 0f;
-                if (open <= 0f && depth <= 0f)
+                if (tile.Tile.IsEmpty)
                     continue;
 
                 var bounds = _lookup.GetLocalBounds(tile, grid.Comp.TileSize);
-                _rects.Add(new WorldRect(bounds, new Color(open, depth, depth > 0f ? 1f : 0f)));
+                if (!_wolfWeather.IsExposed(roofed, tile))
+                {
+                    var covered = new WorldRect(bounds, Covered);
+                    _rects.Add(covered);
+                    if (_anySnow)
+                        _coveredTiles.Add(covered);
+                    continue;
+                }
+
+                var depth = snow ? _cover.GetDepth(grid.Owner, tile.GridIndices) / (float) Wh40kSnowCover.MaxDepth : 0f;
+                _rects.Add(new WorldRect(bounds, new Color(_maskWet ? 1f : 0f, depth, depth > 0f ? 1f : 0f)));
+                if (!_maskWet && depth <= 0f)
+                    continue;
+
                 local = any ? local.Union(bounds) : bounds;
                 any = true;
             }
 
             handle.DrawRectsUnmodulated(CollectionsMarshal.AsSpan(_rects));
+            if (_coveredTiles.Count > coverStart)
+                _coverBatches.Add((transform, coverStart, _coveredTiles.Count - coverStart));
             if (any)
-                GrowContent(_xform.GetWorldMatrix(grid.Owner).TransformBox(local));
+                GrowContent(world.TransformBox(local));
         }
 
         handle.UseShader(null);
     }
 
-    /// <summary>Blanks the mask under every tile of the vessels the mask pass met, onto the finished mask.</summary>
+    /// <summary>Removes ground effects under roofs from the finished mask.</summary>
     private void EraseCover()
     {
         var handle = _maskHandle;
         handle.UseShader(_unshaded);
-        var black = new Color(0f, 0f, 0f, 1f);
+        var covered = CollectionsMarshal.AsSpan(_coveredTiles);
+        foreach (var (transform, start, length) in _coverBatches)
+        {
+            handle.SetTransform(transform);
+            handle.DrawRectsUnmodulated(covered.Slice(start, length));
+        }
+
         foreach (var grid in _coverGrids)
         {
             handle.SetTransform(Matrix3x2.Multiply(_xform.GetWorldMatrix(grid.Owner), _maskMatrix));
             _rects.Clear();
             foreach (var tile in _map.GetTilesIntersecting(grid.Owner, grid.Comp, _maskRect))
             {
-                _rects.Add(new WorldRect(_lookup.GetLocalBounds(tile, grid.Comp.TileSize), black));
+                if (!tile.Tile.IsEmpty)
+                    _rects.Add(new WorldRect(_lookup.GetLocalBounds(tile, grid.Comp.TileSize), Covered));
             }
 
             handle.DrawRectsUnmodulated(CollectionsMarshal.AsSpan(_rects));

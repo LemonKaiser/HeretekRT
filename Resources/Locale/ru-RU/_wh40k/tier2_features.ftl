@@ -10,8 +10,6 @@ wh40k-warmth-here = Здесь { $celsius }°C
 wh40k-warmth-body = Тело { $celsius }°C
 wh40k-warmth-here-vacuum = Здесь: вакуум
 wh40k-warmth-near = Рядом тепло
-wh40k-warmth-badge-damp = Влажно
-wh40k-warmth-badge-soaked = Промок
 
 wh40k-warmth-feel-freezing = Обморожение
 wh40k-warmth-feel-cold = Холодно
@@ -33,9 +31,6 @@ wh40k-warmth-heat-sign-2 = От жары кружится голова.
 wh40k-warmth-heat-sign-3 = Одежда прилипла к телу, насквозь пропитавшись потом.
 wh40k-warmth-shiver-others = { CAPITALIZE($target) } сильно дрожит от холода.
 wh40k-warmth-sweat-others = { CAPITALIZE($target) } обливается потом.
-
-wh40k-warmth-examine-soaked = [color=lightblue]{ CAPITALIZE($target) } насквозь в воде.[/color]
-wh40k-warmth-examine-damp = [color=lightblue]{ CAPITALIZE($target) } слегка в сырости.[/color]
 
 wh40k-warmth-clothing-warm-to = [color=lightblue]Само по себе сохраняет тепло примерно до { $celsius }°C в сухом безветренном воздухе.[/color]
 wh40k-warmth-clothing-deep-cold = [color=lightblue]Сохраняет тепло даже в экстремальном холоде.[/color]

@@ -12,6 +12,7 @@ wh40k-reagent-name-heroin = heroin
 wh40k-reagent-desc-heroin = A refined opioid powder. Kills pain, slows breathing, and Naloxone reverses it.
 wh40k-reagent-name-naloxone = naloxone
 wh40k-reagent-desc-naloxone = An opioid antagonist that rapidly reverses opioid intoxication and overdose.
+wh40k-reagent-physical-desc-clear = clear
 wh40k-reagent-name-redline-base = redline base
 wh40k-reagent-desc-redline-base = A dark, oily intermediate. Useless until it's finished.
 wh40k-reagent-name-redline = Redline

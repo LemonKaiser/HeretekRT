@@ -3277,18 +3277,18 @@ ent-psybelt = psyker belt
     .desc = Belt belonging to a sanctioned psyker
 ent-ClothingBackpackAstartesAquilaRaptorsPowerpack = Raptors Chapter Aquila power pack
     .desc = A compact power pack in Raptors Chapter livery, supplying the armour while leaving its wearer’s hands free for the hunt.
-    .desc = A Mk.VII Aquila-pattern helmet in the muted livery of the Raptors Chapter. Its autosenses serve the patient hunter in void and shadow alike.
 
 ent-ClothingBeltImperialFleetOfficer = Imperial Navy officer's dress belt
     .desc = A formal belt with a polished buckle and gold trim, with room for an officer's essential gear.
 
 ent-ClothingHeadHatImperialCitizen = hive citizen's cap
-    .desc = Durable workwear for docks and manufactorums. It has neither armor nor a vacuum seal.
+    .desc = A uniform cap for someone who still has somewhere to go after their shift.
 
 ent-ClothingHeadHatImperialFleetOfficer = Imperial Navy officer's peaked cap
     .desc = A gold-trimmed cap that signals command authority from the bridge to the lowest gun deck.
 
 ent-ClothingHeadHelmetAstartesAquilaRaptors = Raptors Chapter Aquila helmet
+    .desc = A Mk.VII Aquila-pattern helmet in the muted livery of the Raptors Chapter. Its autosenses serve the patient hunter in void and shadow alike.
 
 ent-ClothingHeadHoodImperialPilgrim = Imperial pilgrim's hood
     .desc = A modest hood that keeps dust and unwelcome attention away from a pilgrim's face.
@@ -3297,6 +3297,7 @@ ent-ClothingOuterArmorAstartesAquilaRaptors = Raptors Chapter Aquila power armor
     .desc = Camouflaged Mk.VII Aquila-pattern power armor worn by the loyal Raptors Chapter. Its muted colors favour the patient hunter over the parade ground.
 
 ent-ClothingOuterCoatImperialCitizen = hive citizen's coat
+    .desc = A modest coat that protects only against drafts in the hive's corridors.
 
 ent-ClothingOuterCoatImperialFleetOfficer = Imperial Navy officer's greatcoat
     .desc = A formal greatcoat of the Imperial Navy. Fold it in hand to wear it as a mantle around the neck, leaving the armour slot free.
@@ -3305,7 +3306,7 @@ ent-ClothingOuterRobeImperialPilgrim = Imperial pilgrim's robe
     .desc = A plain robe worn thin by dust roads, shrine stairs and long prayers to the God-Emperor. Its sewn-in hood can be raised or lowered.
 
 ent-ClothingOuterWorkSuitImperialCitizen = hive citizen's work coveralls
-    .desc = A modest coat that protects only against drafts in the hive's corridors.
+    .desc = Durable workwear for docks and manufactorums. It has neither armor nor a vacuum seal.
 
 ent-ClothingShoesImperialPilgrim = Imperial pilgrim's shoes
     .desc = Hard-wearing shoes made for the next thousand steps towards a distant shrine.
@@ -3314,31 +3315,31 @@ ent-ActionWH40KTogglePilgrimHood = Toggle hood
     .desc = Raise the pilgrim robe's hood or tuck it away.
 
 ent-ClothingUniformJumpsuitImperialCitizen = hive citizen's clothes
-    .desc = An unassuming shirt and vest. It will not protect against the dangers of the Imperium, but it is tidier than workwear.
+    .desc = A simple shirt and trousers made for everyday life in the cramped quarters of a hive.
 
 ent-ClothingUniformJumpsuitImperialCitizenVest = hive citizen's vest
-    .desc = A simple shirt and trousers made for everyday life in the cramped quarters of a hive.
+    .desc = An unassuming shirt and vest. It will not protect against the dangers of the Imperium, but it is tidier than workwear.
 
 ent-ClothingUniformJumpsuitImperialFleetOfficer = Imperial Navy officer's uniform
     .desc = A dark, sharply tailored uniform whose gold trim is meant to be seen before its wearer speaks.
 
 ent-WH40KBarrelBioWaste = bio-waste barrel
-    .desc = A compact reservoir for transporting liquids through the manufactorum. It can stop incoming fire.
+    .desc = A sealed barrel for organic waste. It can be refilled, but its contents are best left untouched.
 
 ent-WH40KBarrelIndustrial = industrial liquid barrel
+    .desc = A compact reservoir for transporting liquids through the manufactorum. It can stop incoming fire.
 
 ent-WH40KBarrelIrradiatedWaste = irradiated waste barrel
+    .desc = A shielded barrel for radioactive waste. Its reservoir is small, but its contents remain dangerous.
 
 ent-WH40KBarrelPromethium = promethium barrel
-    .desc = A sealed barrel for organic waste. It can be refilled, but its contents are best left untouched.
+    .desc = A compact fuel reservoir. It is useful for refilling tools and sturdy enough to serve as cover.
 
 ent-WH40KBarrelTrash1 = scrap barrel
     .desc = A battered barrel stuffed with refuse. It is only scenery, but still useful cover.
 
 ent-WH40KBarrelTrash2 = scrap barrel
     .desc = A battered barrel stuffed with refuse. It is only scenery, but still useful cover.
-    .desc = A shielded barrel for radioactive waste. Its reservoir is small, but its contents remain dangerous.
-    .desc = A compact fuel reservoir. It is useful for refilling tools and sturdy enough to serve as cover.
 
 ent-WH40KBarrelTrash3 = scrap barrel
     .desc = A battered barrel stuffed with refuse. It is only scenery, but still useful cover.
@@ -3353,31 +3354,31 @@ ent-WH40KClothingHandsGlovesKoronusMercenaryMedic = Koronus Free Company medic g
     .desc = Field medic gloves with flexible fingertips for emergency surgery.
 
 ent-WH40KClothingHeadBeretKoronusMercenarySergeant = Koronus Free Company sergeant beret
-    .desc = A flak helmet bearing the colors of a field medic; its wearer is still a target on the line.
-
-ent-WH40KClothingHeadCapKoronusMercenaryRecruit = Koronus Free Company recruit cap
-
-ent-WH40KClothingHeadCapKoronusMercenarySergeant = Koronus Free Company sergeant cap
     .desc = A sergeant's beret, kept neat enough to make the rest of the squad feel underdressed.
 
-ent-WH40KClothingHeadHelmetKoronusMercenaryMedic = Koronus Free Company medic helmet
-    .desc = A basic flak helmet for a recruit who has finally made it off the training deck.
-    .desc = A close-fitting helmet for pilots and vehicle crews.
+ent-WH40KClothingHeadCapKoronusMercenaryRecruit = Koronus Free Company recruit cap
+    .desc = A soft cap marking a new hire who has not yet earned a proper helmet.
 
-ent-WH40KClothingHeadHelmetKoronusMercenaryPilot = Koronus Free Company pilot helmet
+ent-WH40KClothingHeadCapKoronusMercenarySergeant = Koronus Free Company sergeant cap
     .desc = A peaked field cap reserved for a squad leader away from the front.
 
+ent-WH40KClothingHeadHelmetKoronusMercenaryMedic = Koronus Free Company medic helmet
+    .desc = A flak helmet bearing the colors of a field medic; its wearer is still a target on the line.
+
+ent-WH40KClothingHeadHelmetKoronusMercenaryPilot = Koronus Free Company pilot helmet
+    .desc = A close-fitting helmet for pilots and vehicle crews.
+
 ent-WH40KClothingHeadHelmetKoronusMercenaryRecruit = Koronus Free Company recruit helmet
+    .desc = A basic flak helmet for a recruit who has finally made it off the training deck.
 
 ent-WH40KClothingHeadHelmetKoronusMercenarySergeant = Koronus Free Company sergeant helmet
+    .desc = A hardened flak helmet with extra plating and command markings.
 
 ent-WH40KClothingHeadHelmetKoronusMercenarySergeantVoidsuit = Koronus Free Company sergeant voidsuit helmet
     .desc = The separate sealed helmet for the sergeant's voidsuit, reinforced around the visor and neck ring.
-    .desc = A standard flak helmet worn by the company's line soldiers.
-    .desc = A soft cap marking a new hire who has not yet earned a proper helmet.
 
 ent-WH40KClothingHeadHelmetKoronusMercenarySoldier = Koronus Free Company combat helmet
-    .desc = A hardened flak helmet with extra plating and command markings.
+    .desc = A standard flak helmet worn by the company's line soldiers.
 
 ent-WH40KClothingHeadHelmetKoronusMercenaryVoidsuit = Koronus Free Company voidsuit helmet
     .desc = The separate sealed helmet for a Koronus Free Company voidsuit. Without it, the suit cannot protect its wearer from vacuum.
@@ -3393,16 +3394,15 @@ ent-WH40KClothingOuterVestKoronusMercenaryMedic = Koronus Free Company medic ves
 
 ent-WH40KClothingOuterVestKoronusMercenaryPilot = Koronus Free Company pilot vest
     .desc = A compact flak vest for shuttle crews; it protects without restricting access to the controls.
-    .desc = A well-maintained flak vest worn by the company's line soldiers.
 
 ent-WH40KClothingOuterVestKoronusMercenaryRecruit = Koronus Free Company recruit vest
     .desc = Light flak protection issued to a recruit before they have earned a better contract.
 
 ent-WH40KClothingOuterVestKoronusMercenarySergeant = Koronus Free Company sergeant vest
     .desc = A veteran's flak vest with additional plates over the heart and spine.
-    .desc = Durable gloves with reinforced palms for handling weapons, cables and rough cargo.
 
 ent-WH40KClothingOuterVestKoronusMercenarySoldier = Koronus Free Company flak vest
+    .desc = A well-maintained flak vest worn by the company's line soldiers.
 
 ent-WH40KClothingShoesBootsKoronusMercenary = Koronus Free Company boots
     .desc = Hard-wearing boarding boots that hold their grip on shuttle decks and hive ferrocrete.

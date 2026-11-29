@@ -4,7 +4,7 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._WH40K.Warmth;
 
 /// <summary>
-/// Tracks a mob's felt thermal state: ambient tile temperature, body feel, strain severity, wetness,
+/// Tracks a mob's felt thermal state: ambient tile temperature, body feel, strain severity,
 /// gauge position, trend, and proximity to radiant warmth.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
@@ -33,10 +33,6 @@ public sealed partial class Wh40kWarmthComponent : Component
     [DataField, AutoNetworkedField]
     public float Severity;
 
-    /// <summary>How soaked the body is, from 0 (dry) to 1 (drenched).</summary>
-    [DataField, AutoNetworkedField]
-    public float Wetness;
-
     /// <summary>Position between cold harm (0) and heat harm (100), quantized in 5% steps.</summary>
     [DataField, AutoNetworkedField]
     public byte Gauge = 50;
@@ -63,6 +59,10 @@ public sealed partial class Wh40kWarmthComponent : Component
 
     [ViewVariables]
     public float WindChill = 1f;
+
+    /// <summary>Seconds of harmful cold since the last frostbite tick, or null outside harmful cold.</summary>
+    [ViewVariables]
+    public float? ColdExposureSeconds;
 
     [ViewVariables]
     public Wh40kWarmthStrain PendingStrain;
