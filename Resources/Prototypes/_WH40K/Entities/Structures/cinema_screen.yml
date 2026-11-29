@@ -1,5 +1,6 @@
 - type: entity
   id: WH40KCinemaScreen
+  abstract: true
   parent: BaseStructure
   name: ent-WH40KCinemaScreen
   description: ent-WH40KCinemaScreen-desc
@@ -11,23 +12,9 @@
   - type: InteractionOutline
   - type: WallMount
     arc: 360
-  - type: Fixtures
-    fixtures:
-      fix1:
-        shape:
-          !type:PhysShapeAabb
-          bounds: "-0.75,-0.10,0.75,0.35"
-        density: 75
-        mask:
-        - FullTileMask
-        layer:
-        - WallLayer
   - type: Sprite
     drawdepth: WallMountedItems
-    texture: _WH40K/Structures/Cinema/screen_1x1.png
     noRot: true
-  - type: Wh40kCinema
-    videoSize: 1.5,0.9375
   - type: ActivatableUI
     key: enum.Wh40kCinemaUiKey.Key
     verbText: wh40k-cinema-menu
@@ -180,3 +167,75 @@
   - type: Wh40kCinema
     videoSize: 3.9375,3.9375
     videoOffset: 0.5,0.5
+
+- type: entity
+  id: WH40KCinemaScreen8x4
+  parent: WH40KCinemaScreen
+  name: ent-WH40KCinemaScreen8x4
+  description: ent-WH40KCinemaScreen8x4-desc
+  components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-3.5,-1.5,4.5,2.5"
+        density: 75
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+  - type: Sprite
+    texture: _WH40K/Structures/Cinema/screen_8x4.png
+    offset: 0.5,0.5
+  - type: Wh40kCinema
+    videoSize: 7.9375,3.9375
+    videoOffset: 0.5,0.5
+
+- type: entity
+  id: WH40KCinemaScreen12x6
+  parent: WH40KCinemaScreen
+  name: ent-WH40KCinemaScreen12x6
+  description: ent-WH40KCinemaScreen12x6-desc
+  components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-5.5,-2.5,6.5,3.5"
+        density: 75
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+  - type: Sprite
+    texture: _WH40K/Structures/Cinema/screen_12x6.png
+    offset: 0.5,0.5
+  - type: Wh40kCinema
+    videoSize: 11.9375,5.9375
+    videoOffset: 0.5,0.5
+
+- type: entity
+  id: WH40KCinemaScreen16x9
+  parent: WH40KCinemaScreen
+  name: ent-WH40KCinemaScreen16x9
+  description: ent-WH40KCinemaScreen16x9-desc
+  components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-7.5,-4.5,8.5,4.5"
+        density: 75
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+  - type: Sprite
+    texture: _WH40K/Structures/Cinema/screen_16x9.png
+    offset: 0.5,0
+  - type: Wh40kCinema
+    videoSize: 15.9375,8.9375
+    videoOffset: 0.5,0

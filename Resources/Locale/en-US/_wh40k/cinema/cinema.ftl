@@ -1,4 +1,4 @@
-ent-WH40KCinemaScreen = cinema screen (1×1)
+ent-WH40KCinemaScreen = cinema screen
     .desc = A wall-mounted screen for shared screenings of YouTube videos.
 ent-WH40KCinemaScreen1x2 = cinema screen (1×2)
     .desc = { ent-WH40KCinemaScreen.desc }
@@ -11,6 +11,12 @@ ent-WH40KCinemaScreen3x3 = cinema screen (3×3)
 ent-WH40KCinemaScreen3x4 = cinema screen (3×4)
     .desc = { ent-WH40KCinemaScreen.desc }
 ent-WH40KCinemaScreen4x4 = cinema screen (4×4)
+    .desc = { ent-WH40KCinemaScreen.desc }
+ent-WH40KCinemaScreen8x4 = cinema screen (8×4)
+    .desc = { ent-WH40KCinemaScreen.desc }
+ent-WH40KCinemaScreen12x6 = cinema screen (12×6)
+    .desc = { ent-WH40KCinemaScreen.desc }
+ent-WH40KCinemaScreen16x9 = cinema screen (16×9)
     .desc = { ent-WH40KCinemaScreen.desc }
 
 wh40k-cinema-menu = Cinema

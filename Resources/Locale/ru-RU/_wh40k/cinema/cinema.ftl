@@ -1,4 +1,4 @@
-ent-WH40KCinemaScreen = киноэкран (1×1)
+ent-WH40KCinemaScreen = киноэкран
     .desc = Настенный экран для совместного просмотра видео с YouTube.
 ent-WH40KCinemaScreen1x2 = киноэкран (1×2)
     .desc = { ent-WH40KCinemaScreen.desc }
@@ -11,6 +11,12 @@ ent-WH40KCinemaScreen3x3 = киноэкран (3×3)
 ent-WH40KCinemaScreen3x4 = киноэкран (3×4)
     .desc = { ent-WH40KCinemaScreen.desc }
 ent-WH40KCinemaScreen4x4 = киноэкран (4×4)
+    .desc = { ent-WH40KCinemaScreen.desc }
+ent-WH40KCinemaScreen8x4 = киноэкран (8×4)
+    .desc = { ent-WH40KCinemaScreen.desc }
+ent-WH40KCinemaScreen12x6 = киноэкран (12×6)
+    .desc = { ent-WH40KCinemaScreen.desc }
+ent-WH40KCinemaScreen16x9 = киноэкран (16×9)
     .desc = { ent-WH40KCinemaScreen.desc }
 
 wh40k-cinema-menu = Кинотеатр
