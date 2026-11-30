@@ -37,6 +37,11 @@
   # - Pilot # Frontier
   - Borg # Frontier
   - CrocusDockworker
+  - MedicalDoctor
+  - Chemist
+  - Paramedic
+  - Psychologist
+  - MedicalIntern
   - TsfCivilian
   - PdvCivilian
 

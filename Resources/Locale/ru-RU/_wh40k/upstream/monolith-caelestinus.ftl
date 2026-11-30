@@ -66,3 +66,13 @@ ent-WindoorSecureTsfmcLocked = бронированный стеклянный �
     .suffix = КМП ТСФ, заперт
 ent-ResearchAndDevelopmentServerCaelestinus = исследовательский сервер Целестинуса
     .desc = Хранит результаты исследований Целестинуса.
+ent-MDOverwatchComputer = медицинская консоль наблюдения
+    .desc = Показывает всех, у кого установлен медицинский имплант слежения Целестинуса.
+ent-MDHandheldOverwatchConsole = портативная медицинская консоль наблюдения
+    .desc = { ent-MDOverwatchComputer.desc }
+ent-CCTCOverwatchComputer = консоль наблюдения Целестинуса
+ent-CCHandheldOverwatchConsole = портативная консоль наблюдения Целестинуса
+ent-CCServiceWorkerNFIDCard = ID-карта работника Целестинуса
+    .desc = Удостоверение личности работника Целестинуса.
+
+examine-decapitation-tool = При казни этим оружием жертва лишается головы.

@@ -66,3 +66,13 @@ ent-WindoorSecureTsfmcLocked = secure windoor
     .suffix = TSFMC, Locked
 ent-ResearchAndDevelopmentServerCaelestinus = caelestinus R&D server
     .desc = Contains the collective knowledge of Caelestinus.
+ent-MDOverwatchComputer = medical overwatch console
+    .desc = Displays a readout of all people implanted with Caelestinus' medical tracking implant.
+ent-MDHandheldOverwatchConsole = MD handheld overwatch console
+    .desc = { ent-MDOverwatchComputer.desc }
+ent-CCTCOverwatchComputer = Caelestinus overwatch console
+ent-CCHandheldOverwatchConsole = Caelestinus handheld overwatch console
+ent-CCServiceWorkerNFIDCard = Caelestinus worker ID card
+    .desc = An identification card belonging to a Caelestinus worker.
+
+examine-decapitation-tool = Executing somebody with this weapon will behead them.
