@@ -49,6 +49,9 @@ public sealed partial class Wh40kIsolatedPartComponent : Component
 {
     [DataField]
     public bool CouldEnable = true;
+
+    [DataField]
+    public bool WorkingWithoutIsolation;
 }
 
 /// <summary>

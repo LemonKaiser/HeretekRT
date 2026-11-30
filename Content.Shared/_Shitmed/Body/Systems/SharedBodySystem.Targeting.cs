@@ -12,6 +12,7 @@ using Content.Shared.Popups;
 using Content.Shared.Standing;
 using Content.Shared._Shitmed.Targeting;
 using Content.Shared._Shitmed.Targeting.Events;
+using Content.Shared._WH40K.Synthetics;
 using Robust.Shared.CPUJob.JobQueues;
 using Robust.Shared.CPUJob.JobQueues.Queues;
 using Robust.Shared.Network;
@@ -83,6 +84,7 @@ public partial class SharedBodySystem
         var damage = damageable.TotalDamage;
 
         if (entity.Comp is { Body: { } body }
+            && !HasComp<Wh40kCyberneticChassisDamageComponent>(body)
             && damage > entity.Comp.MinIntegrity
             && damage <= entity.Comp.IntegrityThresholds[TargetIntegrity.HeavilyWounded]
             && _queryTargeting.HasComp(body)
@@ -118,6 +120,7 @@ public partial class SharedBodySystem
         if (_queryTargeting.TryComp(ent, out var targetEnt))
         {
             var damage = args.Damage;
+            var chassisDamage = HasComp<Wh40kCyberneticChassisDamageComponent>(ent);
             TargetBodyPart? targetPart = null;
 
             if (args.TargetPart != null)
@@ -128,7 +131,7 @@ public partial class SharedBodySystem
             {
                 targetPart = targeter.Target;
                 // If the target is Torso then have a 33% chance to hit another part
-                if (targetPart.Value == TargetBodyPart.Torso)
+                if (!chassisDamage && targetPart.Value == TargetBodyPart.Torso)
                 {
                     var additionalPart = GetRandomPartSpread(_random, 10);
                     targetPart = targetPart.Value | additionalPart;
@@ -159,6 +162,10 @@ public partial class SharedBodySystem
             if (damage?.AnyPositive() == true && targetPart.Value != TargetBodyPart.All)
                 targetEnt.LastDamagedPart = targetPart;
 
+            // Cybernetic chassis parts take their share of the damage actually applied to the chassis, after protection.
+            if (chassisDamage && args.Damage.AnyPositive())
+                return;
+
             if (!TryChangePartDamage(
                     ent,
                     args.Damage,
@@ -183,9 +190,9 @@ public partial class SharedBodySystem
 
     private void OnBodyDamageModify(Entity<BodyComponent> bodyEnt, ref DamageModifyEvent args)
     {
-        if (args.TargetPart != null)
+        if (args.TargetPart is { } target && !HasComp<Wh40kCyberneticChassisDamageComponent>(bodyEnt))
         {
-            var (targetType, _) = ConvertTargetBodyPart(args.TargetPart.Value);
+            var (targetType, _) = ConvertTargetBodyPart(target);
             args.Damage *= GetPartDamageModifier(targetType);
         }
     }
@@ -343,7 +350,10 @@ public partial class SharedBodySystem
         }
 
         // LIVE the body part
-        if (!partEnt.Comp.Enabled && integrity <= partEnt.Comp.IntegrityThresholds[partEnt.Comp.EnableIntegrity] && !severed)
+        var restoreAt = HasComp<Wh40kCyberneticChassisDamageComponent>(partEnt.Comp.Body)
+            ? Wh40kCyberneticChassisDamageComponent.GetPartCapacity(partEnt.Comp) * 0.3f
+            : partEnt.Comp.IntegrityThresholds[partEnt.Comp.EnableIntegrity];
+        if (!partEnt.Comp.Enabled && integrity <= restoreAt && !severed)
         {
             var ev = new BodyPartEnableChangedEvent(true);
             RaiseLocalEvent(partEnt, ref ev);

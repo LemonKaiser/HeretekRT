@@ -18,6 +18,7 @@ public sealed class Wh40kChassisPartEntry
     public string Name = string.Empty;
     public bool Attached;
     public bool Isolated;
+    public bool Unpowered;
     public bool Working;
     public bool Loose;
     public int LoosePasses;
@@ -56,6 +57,7 @@ public sealed class Wh40kChassisPanelState : BoundUserInterfaceState
     public bool Overclocked;
     public bool LowPower;
     public bool Rebooting;
+    public bool Critical;
     public bool Dead;
 
     /// <summary>Battery charge 0..1, or -1 when no cell is present.</summary>
@@ -63,6 +65,8 @@ public sealed class Wh40kChassisPanelState : BoundUserInterfaceState
 
     /// <summary>Overall chassis structural integrity 0..1.</summary>
     public float Integrity = 1f;
+
+    public float Armor = -1f;
 
     /// <summary>Sensor/stamina headroom 0..1.</summary>
     public float Sensors = 1f;

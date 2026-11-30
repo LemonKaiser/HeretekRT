@@ -1,4 +1,6 @@
 using Content.Shared._Shitmed.Body.Events;
+using Content.Shared._Shitmed.Cybernetics;
+using Content.Shared._Shitmed.Targeting;
 using Content.Shared._WH40K.Synthetics;
 using Content.Shared.Body.Part;
 using Content.Shared.Damage;
@@ -20,6 +22,12 @@ public sealed partial class Wh40kChassisIsolationSystem : EntitySystem
 
     private TimeSpan _nextSweep;
 
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<Wh40kIsolatedPartComponent, DamageChangedEvent>(OnIsolatedPartDamage);
+    }
+
     public static bool CanIsolate(BodyPartComponent part) =>
         part.PartType is BodyPartType.Arm or BodyPartType.Hand or BodyPartType.Leg or BodyPartType.Foot;
 
@@ -35,6 +43,7 @@ public sealed partial class Wh40kChassisIsolationSystem : EntitySystem
 
         var isolated = EnsureComp<Wh40kIsolatedPartComponent>(part);
         isolated.CouldEnable = bodyPart.CanEnable;
+        isolated.WorkingWithoutIsolation = bodyPart.Enabled;
         Dirty(part, isolated);
 
         bodyPart.CanEnable = false;
@@ -52,6 +61,7 @@ public sealed partial class Wh40kChassisIsolationSystem : EntitySystem
             return false;
 
         var couldEnable = isolated.CouldEnable;
+        var working = isolated.WorkingWithoutIsolation;
         RemComp<Wh40kIsolatedPartComponent>(part);
         RemComp<Wh40kLowPowerPartComponent>(part);
 
@@ -59,9 +69,8 @@ public sealed partial class Wh40kChassisIsolationSystem : EntitySystem
             return true;
 
         bodyPart.CanEnable = couldEnable;
-        var functional = !TryComp<DamageableComponent>(part, out var dmg) ||
-                         dmg.TotalDamage.Float() < bodyPart.SeverIntegrity;
-        if (couldEnable && functional)
+        if (couldEnable && CompOrNull<CyberneticsComponent>(part)?.Disabled != true &&
+            (!TryComp<DamageableComponent>(part, out var damage) || CanWork(bodyPart, damage, working)))
         {
             var ev = new BodyPartEnableChangedEvent(true);
             RaiseLocalEvent(part, ref ev);
@@ -73,6 +82,24 @@ public sealed partial class Wh40kChassisIsolationSystem : EntitySystem
             _speed.RefreshMovementSpeedModifiers(body);
 
         return true;
+    }
+
+    private void OnIsolatedPartDamage(Entity<Wh40kIsolatedPartComponent> part, ref DamageChangedEvent args)
+    {
+        if (TryComp<BodyPartComponent>(part, out var bodyPart))
+            part.Comp.WorkingWithoutIsolation = CanWork(bodyPart, args.Damageable, part.Comp.WorkingWithoutIsolation);
+    }
+
+    private bool CanWork(BodyPartComponent part, DamageableComponent damage, bool wasWorking)
+    {
+        // Preserve the normal failure and recovery thresholds while isolation keeps Enabled false.
+        if (wasWorking)
+            return damage.TotalDamage < part.IntegrityThresholds[TargetIntegrity.CriticallyWounded];
+
+        var restoreAt = HasComp<Wh40kCyberneticChassisDamageComponent>(part.Body)
+            ? Wh40kCyberneticChassisDamageComponent.GetPartCapacity(part) * 0.3f
+            : part.IntegrityThresholds[part.EnableIntegrity];
+        return damage.TotalDamage <= restoreAt;
     }
 
     public bool IsUserIsolated(EntityUid part) =>

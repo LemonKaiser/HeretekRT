@@ -6,6 +6,7 @@ using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Item.ItemToggle;
 using Content.Shared.Popups;
+using Content.Shared.Rejuvenate;
 using Content.Shared.Storage;
 using Content.Shared.Storage.EntitySystems;
 using Robust.Shared.Timing;
@@ -38,6 +39,7 @@ public sealed partial class AugmentToolPanelSystem : SharedAugmentToolPanelSyste
 
         SubscribeLocalEvent<AugmentToolPanelComponent, AugmentLostPowerEvent>(OnLostPower);
         SubscribeLocalEvent<AugmentToolPanelComponent, EmpPulseEvent>(OnOrganEmpPulse);
+        SubscribeLocalEvent<AugmentToolPanelComponent, RejuvenateEvent>(OnRejuvenate);
         Subs.BuiEvents<AugmentToolPanelComponent>(AugmentToolPanelUiKey.Key, subs =>
         {
             subs.Event<AugmentToolPanelSwitchMessage>(OnSwitchTool);
@@ -47,6 +49,12 @@ public sealed partial class AugmentToolPanelSystem : SharedAugmentToolPanelSyste
     private void OnLostPower(Entity<AugmentToolPanelComponent> augment, ref AugmentLostPowerEvent args)
     {
         SwitchTool(augment, null, args.Body);
+    }
+
+    private void OnRejuvenate(Entity<AugmentToolPanelComponent> ent, ref RejuvenateEvent args)
+    {
+        ent.Comp.EmpDisabledUntil = TimeSpan.Zero;
+        Dirty(ent);
     }
 
     private void OnOrganEmpPulse(Entity<AugmentToolPanelComponent> augment, ref EmpPulseEvent args)

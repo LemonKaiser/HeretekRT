@@ -140,9 +140,18 @@ public partial class SharedBodySystem
         rootPart.Body = bodyEntity;
         Dirty(rootPartUid, rootPart);
 
-        // Setup the rest of the body entities.
-        SetupOrgans((rootPartUid, rootPart), protoRoot.Organs);
-        MapInitParts(rootPartUid, rootPart, prototype); // Shitmed Change
+        PopulateBody((rootPartUid, rootPart), prototype);
+    }
+
+    public void RestoreMissingBodyParts(Entity<BodyComponent> body)
+    {
+        if (body.Comp.Prototype is not { } id || !Prototypes.TryIndex(id, out var prototype))
+            return;
+
+        if (GetRootPartOrNull(body, body.Comp) is { } root)
+            PopulateBody((root.Entity, root.BodyPart), prototype);
+        else
+            MapInitBody(body, prototype);
     }
 
     private void OnBodyCanDrag(Entity<BodyComponent> ent, ref CanDragEvent args)
@@ -151,13 +160,14 @@ public partial class SharedBodySystem
     }
 
     /// <summary>
-    /// Sets up all of the relevant body parts for a particular body entity and root part.
+    /// Fills empty part and organ slots from the body prototype.
     /// </summary>
-    private void MapInitParts(EntityUid rootPartId, BodyPartComponent rootPart, BodyPrototype prototype) // Shitmed Change
+    private void PopulateBody(Entity<BodyPartComponent> root, BodyPrototype prototype)
     {
         // Start at the root part and traverse the body graph, setting up parts as we go.
         // Basic BFS pathfind.
         var rootSlot = prototype.Root;
+        SetupOrgans(root, prototype.Slots[rootSlot].Organs);
         var frontier = new Queue<string>();
         frontier.Enqueue(rootSlot);
 
@@ -166,11 +176,13 @@ public partial class SharedBodySystem
         cameFrom[rootSlot] = rootSlot;
         // Maps slot to its relevant entity.
         var cameFromEntities = new Dictionary<string, EntityUid>();
-        cameFromEntities[rootSlot] = rootPartId;
+        cameFromEntities[rootSlot] = root;
 
         while (frontier.TryDequeue(out var currentSlotId))
         {
             var currentSlot = prototype.Slots[currentSlotId];
+            var parentEntity = cameFromEntities[currentSlotId];
+            var parentPartComponent = Comp<BodyPartComponent>(parentEntity);
 
             foreach (var connection in currentSlot.Connections)
             {
@@ -180,11 +192,7 @@ public partial class SharedBodySystem
 
                 // Setup part
                 var connectionSlot = prototype.Slots[connection];
-                var parentEntity = cameFromEntities[currentSlotId];
-                var parentPartComponent = Comp<BodyPartComponent>(parentEntity);
-
-                // If a parent cybernetic limb already generated its child part (GenerateChildPart)
-                // during insertion, adopt that child part instead of spawning a duplicate.
+                // A parent cybernetic limb may have generated its child on insertion.
                 if (Containers.TryGetContainer(parentEntity, GetPartSlotContainerId(connection), out var existingCont) &&
                     existingCont is ContainerSlot existingSlot &&
                     existingSlot.ContainedEntity is { } existingChild &&
@@ -217,9 +225,7 @@ public partial class SharedBodySystem
                     continue;
                 }
 
-                // Add organs
                 SetupOrgans((childPart, childPartComponent), connectionSlot.Organs);
-
                 // Enqueue it so we can also get its neighbors.
                 frontier.Enqueue(connection);
             }
@@ -230,8 +236,12 @@ public partial class SharedBodySystem
     {
         foreach (var (organSlotId, organProto) in organs)
         {
+            var containerId = GetOrganContainerId(organSlotId);
+            if (Containers.TryGetContainer(ent, containerId, out var container) && container.ContainedEntities.Count > 0)
+                continue;
+
             TryCreateOrganSlot(ent, organSlotId, out var slot); // Shitmed Change
-            SpawnInContainerOrDrop(organProto, ent, GetOrganContainerId(organSlotId));
+            SpawnInContainerOrDrop(organProto, ent, containerId);
 
             if (slot is null)
             {

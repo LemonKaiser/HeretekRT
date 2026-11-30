@@ -107,9 +107,11 @@ public sealed partial class Wh40kChassisPanelSystem
         state.Overclocked = chassis?.Overclocked ?? false;
         state.LowPower = lowPower;
         state.Rebooting = rebooting;
+        state.Critical = critical;
         state.Dead = dead;
         state.Power = TryGetCell(body, out var cell) ? ChargeFraction(cell.Value.Comp) : -1f;
         state.Integrity = ComputeBodyIntegrity(body);
+        state.Armor = CompOrNull<Wh40kCyberneticChassisDamageComponent>(body)?.ArmorFraction ?? -1f;
         state.Sensors = ComputeSensorHeadroom(body);
         state.CoreTemperature = TryComp<TemperatureComponent>(body, out var temp) ? temp.CurrentTemperature : -1f;
         state.ChassisHeat = chassis != null ? Math.Clamp(chassis.ChassisHeat / OverclockHeatLimit, 0f, 1f) : 0f;
@@ -123,7 +125,12 @@ public sealed partial class Wh40kChassisPanelSystem
         }
 
         state.Radiation = _radCollector.GetExposure(body);
-        state.Status = dead ? "wh40k-chassis-status-dead"
+        var chassisDamage = CompOrNull<Wh40kCyberneticChassisDamageComponent>(body);
+        state.Status = chassisDamage?.CoreMelted == true ? "wh40k-chassis-status-core-melted"
+            : dead && chassisDamage?.PowerShutdown == true ? "wh40k-chassis-status-no-power"
+            : dead && chassisDamage != null && state.Organs.All(organ => organ.Slot is not ("brain" or "posbrain") || organ.Organ == null)
+                ? "wh40k-chassis-status-no-core"
+            : dead ? "wh40k-chassis-status-dead"
             : critical ? "wh40k-chassis-status-critical"
             : rebooting ? "wh40k-chassis-status-reboot"
             : lowPower ? "wh40k-chassis-status-low-power"
@@ -226,6 +233,21 @@ public sealed partial class Wh40kChassisPanelSystem
         if (bayOpen)
             faults.Add(new Wh40kCyberneticFault(TargetBodyPart.Torso, "wh40k-hud-fault-bay-open", Wh40kCyberneticSeverity.Info, "wh40k-hud-advice-bay-open"));
 
+        if (TryComp<Wh40kCyberneticChassisDamageComponent>(body, out var chassisDamage))
+        {
+            if (temp >= Wh40kCyberneticChassisDamageSystem.OverheatTemperature)
+            {
+                var severity = temp >= Wh40kCyberneticChassisDamageSystem.SevereOverheatTemperature
+                    ? Wh40kCyberneticSeverity.Crit : Wh40kCyberneticSeverity.Warn;
+                faults.Add(new Wh40kCyberneticFault(TargetBodyPart.Torso, "wh40k-hud-fault-chassis-melting", severity, "wh40k-hud-advice-overheat"));
+            }
+
+            if (chassisDamage.ArmorFraction <= 0f)
+                faults.Add(new Wh40kCyberneticFault(TargetBodyPart.Torso, "wh40k-hud-fault-brute", Wh40kCyberneticSeverity.Warn, "wh40k-hud-advice-brute"));
+            if (!_body.GetBodyOrgans(body).Any(organ => organ.Component.SlotId == "pump" && organ.Component.Enabled))
+                faults.Add(new Wh40kCyberneticFault(TargetBodyPart.Torso, "wh40k-hud-fault-chassis-pump", Wh40kCyberneticSeverity.Crit, "wh40k-hud-advice-chassis-pump"));
+        }
+
         if (TryComp<DamageableComponent>(body, out var damageable))
         {
             var brute = damageable.Damage.DamageDict.GetValueOrDefault("Blunt").Float() +
@@ -234,7 +256,7 @@ public sealed partial class Wh40kChassisPanelSystem
             var heatDmg = damageable.Damage.DamageDict.GetValueOrDefault("Heat").Float();
             var shockDmg = damageable.Damage.DamageDict.GetValueOrDefault("Shock").Float();
 
-            if (brute >= 20f)
+            if (brute >= 20f && !HasComp<Wh40kCyberneticChassisDamageComponent>(body))
                 faults.Add(new Wh40kCyberneticFault(TargetBodyPart.Torso, "wh40k-hud-fault-brute", brute >= 60f ? Wh40kCyberneticSeverity.Crit : Wh40kCyberneticSeverity.Warn, "wh40k-hud-advice-brute"));
             if (heatDmg >= 20f)
                 faults.Add(new Wh40kCyberneticFault(TargetBodyPart.Torso, "wh40k-hud-fault-heat", heatDmg >= 60f ? Wh40kCyberneticSeverity.Crit : Wh40kCyberneticSeverity.Warn, "wh40k-hud-advice-heat"));
@@ -328,7 +350,11 @@ public sealed partial class Wh40kChassisPanelSystem
             entry.LoosePasses = loose.RemainingPasses;
         }
 
-        entry.Working = attached.Comp.Enabled && !entry.Isolated && !HasComp<Wh40kLowPowerPartComponent>(attached);
+        entry.Unpowered = HasComp<Wh40kLowPowerPartComponent>(attached);
+        entry.Working = attached.Comp.Enabled && !entry.Isolated && !entry.Unpowered;
+        if (!entry.Working && target is TargetBodyPart.Head or TargetBodyPart.Torso)
+            entry.Faults.Insert(0, "wh40k-chassis-ui-fault-part-offline");
+
         entry.Integrity = ComputePartIntegrity(attached);
         entry.CanDetach = Wh40kChassisIsolationSystem.CanIsolate(attached.Comp);
         return entry;
@@ -390,6 +416,13 @@ public sealed partial class Wh40kChassisPanelSystem
                 : frac < 0.7f ? "wh40k-chassis-band-impaired"
                 : "wh40k-chassis-band-normal";
         }
+        else if (TryComp<Wh40kCyberneticChassisInternalComponent>(installed, out var internalPart) &&
+                 TryComp<DamageableComponent>(installed, out var internalDamage))
+        {
+            entry.Health = Math.Clamp(1f - internalDamage.TotalDamage.Float() / internalPart.MaxDamage, 0f, 1f);
+            entry.Band = CompOrNull<OrganComponent>(installed)?.Enabled == false ? "wh40k-chassis-band-failed"
+                : entry.Health < 0.7f ? "wh40k-chassis-band-impaired" : "wh40k-chassis-band-normal";
+        }
         else
         {
             entry.Health = 1f;
@@ -429,10 +462,13 @@ public sealed partial class Wh40kChassisPanelSystem
 
     private float ComputePartIntegrity(Entity<BodyPartComponent> part)
     {
-        if (!TryComp<DamageableComponent>(part, out var dmg) || part.Comp.SeverIntegrity <= 0f)
+        var capacity = part.Comp.Body is { } body && HasComp<Wh40kCyberneticChassisDamageComponent>(body)
+            ? Wh40kCyberneticChassisDamageComponent.GetPartCapacity(part.Comp)
+            : part.Comp.SeverIntegrity;
+        if (!TryComp<DamageableComponent>(part, out var dmg) || capacity <= 0f)
             return 1f;
 
-        return Math.Clamp(1f - dmg.TotalDamage.Float() / part.Comp.SeverIntegrity, 0f, 1f);
+        return Math.Clamp(1f - dmg.TotalDamage.Float() / capacity, 0f, 1f);
     }
 
     private float ComputeSensorHeadroom(EntityUid body)
@@ -441,7 +477,13 @@ public sealed partial class Wh40kChassisPanelSystem
         if (TryComp<StaminaComponent>(body, out var stam) && stam.CritThreshold > 0f)
             stamFrac = Math.Clamp(1f - stam.StaminaDamage / stam.CritThreshold, 0f, 1f);
 
-        return MathF.Min(stamFrac, ComputeBodyIntegrity(body));
+        if (!HasComp<Wh40kCyberneticChassisDamageComponent>(body))
+            return MathF.Min(stamFrac, ComputeBodyIntegrity(body));
+
+        foreach (var (uid, head) in _body.GetBodyChildrenOfType(body, BodyPartType.Head))
+            return head.Enabled ? MathF.Min(stamFrac, ComputePartIntegrity((uid, head))) : 0f;
+
+        return 0f;
     }
 
     private static float ChargeFraction(BatteryComponent battery) =>

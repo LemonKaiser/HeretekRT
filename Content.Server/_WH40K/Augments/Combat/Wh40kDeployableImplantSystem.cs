@@ -12,6 +12,7 @@ using Content.Shared.Emp;
 using Content.Shared.Hands.Components;
 using Content.Shared.Popups;
 using Content.Shared.Power.Components;
+using Content.Shared.Rejuvenate;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -59,11 +60,27 @@ public sealed partial class Wh40kDeployableImplantSystem : EntitySystem
         });
         SubscribeLocalEvent<T, Wh40kToggleDeployableImplantEvent>((Entity<T> ent, ref Wh40kToggleDeployableImplantEvent args) => Toggle(ent, ent.Comp, args));
         SubscribeLocalEvent<T, EmpPulseEvent>((Entity<T> ent, ref EmpPulseEvent args) => OnEmp(ent, ent.Comp, ref args));
+        SubscribeLocalEvent<T, RejuvenateEvent>(OnRejuvenate<T>);
         SubscribeLocalEvent<T, EntityUnpausedEvent>((Entity<T> ent, ref EntityUnpausedEvent args) =>
         {
             if (ent.Comp.EmpDisabledUntil > TimeSpan.Zero)
                 ent.Comp.EmpDisabledUntil += args.PausedTime;
         });
+    }
+
+    private void OnRejuvenate<T>(Entity<T> ent, ref RejuvenateEvent args) where T : Wh40kDeployableImplantComponent
+    {
+        ent.Comp.EmpDisabledUntil = TimeSpan.Zero;
+        ent.Comp.StoredCharge = null;
+        if (ent.Comp is Wh40kHandShieldComponent shield)
+        {
+            shield.Charge = shield.MaxCharge;
+            shield.Collapsed = false;
+            Dirty(ent.Owner, shield);
+        }
+
+        if (ent.Comp.Deployed is { } item && !TerminatingOrDeleted(item))
+            RaiseLocalEvent(item, args);
     }
 
     private void OnEmp(EntityUid implantUid, Wh40kDeployableImplantComponent implant, ref EmpPulseEvent args)

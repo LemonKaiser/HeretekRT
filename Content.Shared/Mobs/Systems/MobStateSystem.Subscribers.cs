@@ -1,4 +1,4 @@
-﻿using Content.Shared.Bed.Sleep;
+using Content.Shared.Bed.Sleep;
 using Content.Shared.Buckle.Components;
 using Content.Shared.CombatMode.Pacification;
 using Content.Shared.Damage.ForceSay;
@@ -20,6 +20,7 @@ using Robust.Shared.Physics.Components;
 
 // Mono
 using Content.Shared._White.Standing;
+using Content.Shared._WH40K.Synthetics;
 
 namespace Content.Shared.Mobs.Systems;
 
@@ -41,7 +42,7 @@ public partial class MobStateSystem
         SubscribeLocalEvent<MobStateComponent, DropAttemptEvent>(CheckAct);
         SubscribeLocalEvent<MobStateComponent, PickupAttemptEvent>(CheckAct);
         SubscribeLocalEvent<MobStateComponent, StartPullAttemptEvent>(CheckAct);
-        SubscribeLocalEvent<MobStateComponent, UpdateCanMoveEvent>(CheckAct);
+        SubscribeLocalEvent<MobStateComponent, UpdateCanMoveEvent>(OnMoveAttempt);
         SubscribeLocalEvent<MobStateComponent, StandAttemptEvent>(CheckAct);
         SubscribeLocalEvent<MobStateComponent, PointAttemptEvent>(CheckAct);
         SubscribeLocalEvent<MobStateComponent, TryingToSleepEvent>(OnSleepAttempt);
@@ -142,11 +143,22 @@ public partial class MobStateSystem
 
     private void OnSpeakAttempt(EntityUid uid, MobStateComponent component, SpeakAttemptEvent args)
     {
+        if (component.CurrentState == MobState.Critical && HasComp<Wh40kCyberneticChassisDamageComponent>(uid))
+            return;
+
         if (HasComp<AllowNextCritSpeechComponent>(uid))
         {
             RemCompDeferred<AllowNextCritSpeechComponent>(uid);
             return;
         }
+
+        CheckAct(uid, component, args);
+    }
+
+    private void OnMoveAttempt(EntityUid uid, MobStateComponent component, UpdateCanMoveEvent args)
+    {
+        if (component.CurrentState == MobState.Critical && HasComp<Wh40kCyberneticChassisDamageComponent>(uid))
+            return;
 
         CheckAct(uid, component, args);
     }

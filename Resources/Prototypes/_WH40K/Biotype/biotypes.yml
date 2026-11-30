@@ -25,8 +25,9 @@
   - PassiveDamage
   - ThermalRegulator
   - EmitSoundOnInternalsActive
-  - Bloodstream
   - TemperatureSpeed
+  - Destructible
+  - KillOnOverheat
   ensureComponents:
   - type: ItemSlots
     slots:
@@ -41,9 +42,20 @@
           tags:
           - PowerCage
   addComponents:
+  - type: Wh40kCyberneticChassisDamage
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      250: Critical
+      400: Dead
+    stateAlertDict:
+      Alive: BorgHealth
+      Critical: BorgCrit
+      Dead: BorgDead
   - type: Damageable
     damageContainer: Silicon
     damageModifierSet: Wh40kCyberneticMechanicus
+    additionalDamageTypes: [Bloodloss]
   - type: PowerCellSlot
     cellSlotId: cell_slot
     fitsInCharger: true

@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server.Body.Components;
 using Content.Shared._WH40K.Biotype;
 using Content.Shared.Alert;
 using Content.Shared.Body.Part;
@@ -118,7 +119,7 @@ public sealed partial class Wh40kBiotypeSystem : SharedWh40kBiotypeSystem
                 _alerts.ClearAlertCategory(mob, category);
         }
 
-        if (_proto.HasIndex(BleedAlert))
+        if (!HasComp<BloodstreamComponent>(mob) && _proto.HasIndex(BleedAlert))
             _alerts.ClearAlert(mob, BleedAlert);
 
         foreach (var (name, entry) in proto.EnsureComponents)

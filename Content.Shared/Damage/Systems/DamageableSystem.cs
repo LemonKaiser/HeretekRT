@@ -1,4 +1,5 @@
 using Content.Shared._Shitmed.Targeting;
+using Content.Shared._WH40K.Synthetics;
 // Shitmed Change
 using Content.Shared.Body.Systems;
 using Content.Shared.CCVar;
@@ -121,6 +122,9 @@ namespace Content.Shared.Damage
                         component.Damage.DamageDict.TryAdd(type, FixedPoint2.Zero);
                     }
                 }
+
+                foreach (var type in component.AdditionalDamageTypes)
+                    component.Damage.DamageDict.TryAdd(type, FixedPoint2.Zero);
             }
             else
             {
@@ -237,6 +241,10 @@ namespace Content.Shared.Damage
             try
             {
                 // Shitmed Change Start
+                var chassisDamage = HasComp<Wh40kCyberneticChassisDamageComponent>(uid.Value);
+                if (chassisDamage && originFlag == DamageOriginFlag.Explosion)
+                    targetPart = TargetBodyPart.All;
+
                 var partDamage = new TryChangePartDamageEvent(damage, origin, targetPart, ignoreResistances, canSever ?? true, canEvade ?? false, partMultiplier ?? 1.00f)
                 {
                     ResolvedTargetPart = targetPart,
@@ -263,7 +271,7 @@ namespace Content.Shared.Damage
                     var ev = new DamageModifyEvent(damage,
                         origin,
                         armorPenetration,
-                        targetPart,
+                        chassisDamage ? partDamage.ResolvedTargetPart : targetPart,
                         tool); // Shitmed Change
                     RaiseLocalEvent(uid.Value, ev);
                     damage = ev.Damage;
@@ -286,6 +294,13 @@ namespace Content.Shared.Damage
 
                 if (!ignoreGlobalModifiers)
                     damage = ApplyUniversalAllModifiers(damage);
+
+                if (chassisDamage)
+                {
+                    var incoming = new Wh40kCyberneticChassisIncomingDamageEvent(damage, ignoreResistances, originFlag, armorPenetration);
+                    RaiseLocalEvent(uid.Value, ref incoming);
+                    damage = incoming.Damage;
+                }
 
                 var delta = new DamageSpecifier();
                 delta.DamageDict.EnsureCapacity(damage.DamageDict.Count);

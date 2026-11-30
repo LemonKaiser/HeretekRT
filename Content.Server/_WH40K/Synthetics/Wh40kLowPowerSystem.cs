@@ -30,6 +30,7 @@ public sealed partial class Wh40kLowPowerSystem : SharedWh40kSyntheticsSystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SiliconChargeSystem _siliconCharge = default!;
     [Dependency] private Wh40kChassisIsolationSystem _isolation = default!;
+    [Dependency] private Wh40kCyberneticChassisDamageSystem _chassisDamage = default!;
 
     private TimeSpan _nextSweep;
 
@@ -68,6 +69,8 @@ public sealed partial class Wh40kLowPowerSystem : SharedWh40kSyntheticsSystem
 
         var hasCharge = _siliconCharge.TryGetSiliconBattery(body, out var battery) && battery.CurrentCharge > 0.01f;
         SetLowPower(body, !hasCharge);
+        if (TryComp<Wh40kCyberneticChassisDamageComponent>(body, out var chassisDamage))
+            _chassisDamage.UpdatePower((body, chassisDamage), hasCharge);
     }
 
     public bool SetLowPower(EntityUid body, bool low)

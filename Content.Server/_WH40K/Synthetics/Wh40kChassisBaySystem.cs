@@ -459,7 +459,7 @@ public sealed partial class Wh40kChassisBaySystem : SharedWh40kSyntheticsSystem
                _itemSlots.TryGetSlot(body, cellSlot.CellSlotId, out slot);
     }
 
-    private void RefreshPower(EntityUid body)
+    internal void RefreshPower(EntityUid body)
     {
         if (TryComp<SiliconComponent>(body, out var silicon) && silicon.BatteryPowered)
         {

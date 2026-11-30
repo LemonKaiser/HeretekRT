@@ -106,7 +106,7 @@ public sealed partial class Wh40kChassisPanelWindow : FancyWindow
         Style(PanelTitle, 15, AmberBright, true);
         Style(StatusLabel, 11, Alert, true);
         Style(DockStatusLabel, 10, AmberDim, true);
-        foreach (var label in new[] { PowerLabel, IntegrityLabel, SensorLabel, CoreLabel, RadCollectorLabel, RadiationLabel, HeatLabel })
+        foreach (var label in new[] { PowerLabel, IntegrityLabel, ArmorLabel, SensorLabel, CoreLabel, RadCollectorLabel, RadiationLabel, HeatLabel })
             Style(label, 11, Amber);
 
         RadCollectorLabel.ToolTip = Loc.GetString("wh40k-chassis-ui-tip-rad-collector");
@@ -227,16 +227,11 @@ public sealed partial class Wh40kChassisPanelWindow : FancyWindow
         Update(new Wh40kChassisPanelState());
     }
 
-    private bool _lowPower;
     private bool _bayOpen;
     private bool _tableReady;
 
-    private static bool IsArm(TargetBodyPart slot) =>
-        slot is TargetBodyPart.LeftArm or TargetBodyPart.RightArm or TargetBodyPart.LeftHand or TargetBodyPart.RightHand;
-
     public void Update(Wh40kChassisPanelState state)
     {
-        _lowPower = state.LowPower;
         _bayOpen = state.BayOpen;
         _tableReady = state.OnAugmentTable && state.AugmentTablePowered;
 
@@ -249,7 +244,7 @@ public sealed partial class Wh40kChassisPanelWindow : FancyWindow
 
         StatusLabel.Text = state.Status.Length > 0 ? Loc.GetString(state.Status) : string.Empty;
         StatusLabel.Visible = state.Status.Length > 0;
-        StatusLabel.FontColorOverride = state.Dead || state.LowPower ? Alert
+        StatusLabel.FontColorOverride = state.Dead || state.Critical || state.LowPower ? Alert
             : state.BayOpen || state.Overclocked || state.Rebooting ? AmberBright
             : Good;
 
@@ -270,7 +265,8 @@ public sealed partial class Wh40kChassisPanelWindow : FancyWindow
         }
 
         SetGauge(PowerLabel, "wh40k-chassis-ui-row-power", state.Power, state.Power >= 0f);
-        SetGauge(IntegrityLabel, "wh40k-chassis-ui-row-integrity", state.Integrity, true);
+        SetGauge(IntegrityLabel, state.Armor >= 0f ? "wh40k-chassis-ui-row-hull" : "wh40k-chassis-ui-row-integrity", state.Integrity, true);
+        SetGauge(ArmorLabel, "wh40k-chassis-ui-row-integrity", state.Armor, state.Armor >= 0f);
         SetGauge(SensorLabel, "wh40k-chassis-ui-row-sensors", state.Sensors, true);
 
         CoreLabel.Visible = state.CoreTemperature >= 0f;
@@ -479,9 +475,9 @@ public sealed partial class Wh40kChassisPanelWindow : FancyWindow
         {
             { Attached: false } => ("wh40k-chassis-ui-state-detached", Alert),
             { Isolated: true } => ("wh40k-chassis-ui-state-isolated", Cyan),
-            { Loose: true } => ("wh40k-chassis-ui-state-loose", AmberBright),
-            { Working: false } when _lowPower && IsArm(entry.Slot) => ("wh40k-chassis-ui-state-unpowered", AmberBright),
+            { Unpowered: true } => ("wh40k-chassis-ui-state-unpowered", AmberBright),
             { Working: false } => ("wh40k-chassis-ui-state-offline", Alert),
+            { Loose: true } => ("wh40k-chassis-ui-state-loose", AmberBright),
             _ => ("wh40k-chassis-ui-state-ok", Good),
         };
         row.State.Text = Loc.GetString(stateKey);
@@ -490,7 +486,7 @@ public sealed partial class Wh40kChassisPanelWindow : FancyWindow
         if (entry.Attached)
         {
             row.Integrity.Text = GaugeText(entry.Integrity);
-            row.Integrity.FontColorOverride = FractionColour(entry.Integrity);
+            row.Integrity.FontColorOverride = entry.Working ? FractionColour(entry.Integrity) : AmberDim;
         }
         else
         {
@@ -838,11 +834,13 @@ public sealed partial class Wh40kChassisPanelWindow : FancyWindow
         public PartRow()
         {
             Isolate.SetWidth = Detach.SetWidth = ButtonWidth;
+            var integrityCell = Holder(Integrity, GaugeColumn);
+            integrityCell.ToolTip = Loc.GetString("wh40k-chassis-ui-tip-part-integrity");
             Cells = new[]
             {
                 Holder(Name, NameWidth),
                 Holder(State, StateWidth),
-                Holder(Integrity, GaugeColumn),
+                integrityCell,
                 Holder(Faults, 0),
                 Holder(Isolate, ButtonWidth),
                 Holder(Detach, ButtonWidth),

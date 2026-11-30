@@ -1,4 +1,5 @@
 using Content.Shared._WH40K.CharacterCreation;
+using Content.Shared._WH40K.Synthetics;
 using Content.Server._WH40K.Combat.PhantomStep;
 using Content.Server._WH40K.ClassProgression;
 using Content.Server._WH40K.Progression;
@@ -118,7 +119,8 @@ public sealed partial class Wh40kCharacterStatsSpawnSystem : EntitySystem
         if (endurance == 0)
             return;
 
-        if (_mobThresholds.TryGetThresholdForState(uid, MobState.Critical, out var critical))
+        if (!HasComp<Wh40kCyberneticChassisDamageComponent>(uid) &&
+            _mobThresholds.TryGetThresholdForState(uid, MobState.Critical, out var critical))
         {
             _mobThresholds.SetMobStateThreshold(
                 uid,

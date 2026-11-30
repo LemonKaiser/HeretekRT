@@ -1,14 +1,20 @@
 using Content.Server._WH40K.Augments;
 using Content.Server.Popups;
+using Content.Server.Power.EntitySystems;
+using Content.Server.PowerCell;
+using Content.Server.Temperature.Systems;
 using Content.Shared._WH40K.Biotype;
 using Content.Shared._WH40K.Synthetics;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Systems;
 using Content.Shared.DoAfter;
 using Content.Shared.Humanoid;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
+using Content.Shared.Rejuvenate;
 using Content.Shared.Tools.Systems;
 using Robust.Server.GameObjects;
 using Robust.Shared.Prototypes;
@@ -55,6 +61,8 @@ public sealed partial class Wh40kChassisPanelSystem : SharedWh40kSyntheticsSyste
         SubscribeLocalEvent<Wh40kChassisPanelActionsComponent, Wh40kToggleOverclockActionEvent>(OnOverclockAction);
         SubscribeLocalEvent<Wh40kChassisComponent, AfterInteractUsingEvent>(OnAfterInteractUsing);
         SubscribeLocalEvent<Wh40kChassisComponent, Wh40kChassisPanelLinkDoAfterEvent>(OnLinkDoAfter);
+        SubscribeLocalEvent<Wh40kChassisComponent, RejuvenateEvent>(OnRejuvenate,
+            after: [typeof(DamageableSystem), typeof(TemperatureSystem), typeof(BatterySystem), typeof(PowerCellSystem), typeof(StaminaSystem)]);
 
         Subs.BuiEvents<Wh40kChassisComponent>(Wh40kChassisPanelUiKey.Key, subs =>
         {

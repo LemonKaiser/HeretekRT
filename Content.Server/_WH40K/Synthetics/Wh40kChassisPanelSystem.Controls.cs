@@ -2,6 +2,8 @@ using Content.Server.Power.EntitySystems;
 using Content.Server.Temperature.Components;
 using Content.Server.Temperature.Systems;
 using Content.Shared._EinsteinEngines.Silicon.Components;
+using Content.Shared._Shitmed.Body.Events;
+using Content.Shared._Shitmed.Cybernetics;
 using Content.Shared._WH40K.Synthetics;
 using Content.Shared.Body.Part;
 using Content.Shared.Cuffs.Components;
@@ -26,6 +28,8 @@ public sealed partial class Wh40kChassisPanelSystem
     public static readonly TimeSpan RebootTime = TimeSpan.FromSeconds(4);
     public static readonly TimeSpan RebootCooldown = TimeSpan.FromMinutes(2);
     public const float RebootCost = 0.10f;
+    private const float RebootMinLimbIntegrity = 0.05f;
+    private const float RebootLimbRecoveryChance = 0.50f;
 
     public static readonly TimeSpan OverclockTick = TimeSpan.FromSeconds(5);
     public const float OverclockDrawMultiplier = 3f;
@@ -161,9 +165,10 @@ public sealed partial class Wh40kChassisPanelSystem
             return false;
         }
 
-        var key = deferred && !isolate
-            ? "wh40k-chassis-restore-low-power"
-            : isolate ? "wh40k-chassis-isolate-done" : "wh40k-chassis-restore-done";
+        var key = isolate ? "wh40k-chassis-isolate-done"
+            : deferred ? "wh40k-chassis-restore-low-power"
+            : bodyPart.Enabled ? "wh40k-chassis-restore-done"
+            : "wh40k-chassis-restore-offline";
         _popup.PopupEntity(Loc.GetString(key, ("part", part)), body, user);
         PushState(body);
         return true;
@@ -257,6 +262,9 @@ public sealed partial class Wh40kChassisPanelSystem
 
     public void FinishReboot(EntityUid body)
     {
+        if (!HasComp<Wh40kChassisRebootComponent>(body))
+            return;
+
         RemComp<Wh40kChassisRebootComponent>(body);
         if (TerminatingOrDeleted(body))
             return;
@@ -282,11 +290,45 @@ public sealed partial class Wh40kChassisPanelSystem
             Dirty(body, chassis);
         }
 
+        var (attempted, restored) = RestoreLimbsOnReboot(body);
         var ev = new Wh40kChassisRebootedEvent();
         RaiseLocalEvent(body, ref ev);
         _audio.PlayPvs(RebootDoneSound, body);
-        _popup.PopupEntity(Loc.GetString("wh40k-chassis-reboot-done"), body, body);
+        var result = attempted > 0
+            ? Loc.GetString("wh40k-chassis-reboot-limbs", ("restored", restored), ("attempted", attempted))
+            : Loc.GetString("wh40k-chassis-reboot-done");
+        _popup.PopupEntity(result, body, body);
         PushState(body);
+    }
+
+    private (int Attempted, int Restored) RestoreLimbsOnReboot(EntityUid body)
+    {
+        if (!HasComp<Wh40kChassisComponent>(body) || _mobState.IsDead(body))
+            return (0, 0);
+
+        var attempted = 0;
+        var restored = 0;
+        foreach (var (uid, part) in _body.GetBodyChildren(body))
+        {
+            if (!Wh40kChassisIsolationSystem.CanIsolate(part) || part.Enabled || !part.CanEnable ||
+                HasComp<Wh40kIsolatedPartComponent>(uid) || HasComp<Wh40kLowPowerPartComponent>(uid) ||
+                CompOrNull<CyberneticsComponent>(uid)?.Disabled == true ||
+                ComputePartIntegrity((uid, part)) < RebootMinLimbIntegrity)
+            {
+                continue;
+            }
+
+            attempted++;
+            if (!_random.Prob(RebootLimbRecoveryChance))
+                continue;
+
+            var enable = new BodyPartEnableChangedEvent(true);
+            RaiseLocalEvent(uid, ref enable);
+            if (part.Enabled)
+                restored++;
+        }
+
+        return (attempted, restored);
     }
 
     public bool SetOverclock(EntityUid body, bool on, EntityUid user, bool quiet = false)
@@ -402,7 +444,7 @@ public sealed partial class Wh40kChassisPanelSystem
             _popup.PopupEntity(Loc.GetString("wh40k-chassis-overclock-short"), body, body, PopupType.MediumCaution);
         }
 
-        if (heat >= OverclockCookFromHeat)
+        if (heat >= OverclockCookFromHeat && !HasComp<Wh40kCyberneticChassisDamageComponent>(body))
         {
             _damageable.TryChangeDamage(
                 body,

@@ -1,4 +1,5 @@
 using Content.Shared._WH40K.Synthetics;
+using Content.Shared.Rejuvenate;
 using Content.Shared.Body.Organ;
 using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
@@ -45,6 +46,7 @@ public sealed partial class Wh40kRadCollectorSystem : EntitySystem
         SubscribeLocalEvent<Wh40kRadCollectorComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<Wh40kRadCollectorComponent, InteractUsingEvent>(OnInteractUsing);
         SubscribeLocalEvent<Wh40kRadCollectorComponent, Wh40kRadCollectorWeldDoAfterEvent>(OnWeldDone);
+        SubscribeLocalEvent<Wh40kRadCollectorComponent, RejuvenateEvent>(OnRejuvenate);
     }
 
     private void OnChassisShutdown(Entity<Wh40kChassisComponent> ent, ref ComponentShutdown args)
@@ -69,6 +71,13 @@ public sealed partial class Wh40kRadCollectorSystem : EntitySystem
 
     public bool IsSaturated(EntityUid body) =>
         GetCollector(body) is { } found && found.Comp.Charge >= found.Comp.Capacity;
+
+    private void OnRejuvenate(Entity<Wh40kRadCollectorComponent> ent, ref RejuvenateEvent args)
+    {
+        ent.Comp.Charge = 0f;
+        ent.Comp.Integrity = ent.Comp.MaxIntegrity;
+        Dirty(ent);
+    }
 
     public void FilterRadiationDamage(EntityUid body, ref DamageModifyEvent args)
     {

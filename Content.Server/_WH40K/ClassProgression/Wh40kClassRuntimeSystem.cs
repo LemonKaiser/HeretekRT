@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Server._WH40K.CharacterCreation;
 using Content.Server._WH40K.Progression;
 using Content.Server._WH40K.SectorMap.Systems;
+using Content.Shared._WH40K.Synthetics;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Events;
 using Content.Shared.Buckle.Components;
@@ -361,7 +362,7 @@ public sealed partial class Wh40kClassRuntimeSystem : EntitySystem
         var criticalBonus = desired
             .Where(effect => effect.Mechanic == Wh40kClassRuntimeMechanic.CriticalThresholdModifier)
             .Sum(effect => effect.Magnitude);
-        if (criticalBonus != 0 &&
+        if (criticalBonus != 0 && !HasComp<Wh40kCyberneticChassisDamageComponent>(ent) &&
             TryComp<MobThresholdsComponent>(ent, out var thresholds) &&
             _mobThresholds.TryGetThresholdForState(ent, MobState.Critical, out var criticalThreshold, thresholds) &&
             criticalThreshold is { } baseline)
@@ -399,6 +400,7 @@ public sealed partial class Wh40kClassRuntimeSystem : EntitySystem
     private void RestoreBodyModifiers(Entity<Wh40kClassRuntimeProfileComponent> ent)
     {
         if (ent.Comp.CriticalThresholdBaseline is { } criticalBaseline &&
+            !HasComp<Wh40kCyberneticChassisDamageComponent>(ent) &&
             TryComp<MobThresholdsComponent>(ent, out var thresholds))
         {
             _mobThresholds.SetMobStateThreshold(ent, criticalBaseline, MobState.Critical, thresholds);

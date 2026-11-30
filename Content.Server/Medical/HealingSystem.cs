@@ -26,13 +26,19 @@ using Robust.Shared.Audio;
 
 // Shitmed Change
 using Content.Shared._Shitmed.Targeting;
+using Content.Shared._WH40K.Synthetics;
 using Content.Shared.Body.Components;
+using Content.Shared.Damage.Prototypes;
+using Robust.Shared.Prototypes;
 using System.Linq;
 
 namespace Content.Server.Medical;
 
 public sealed partial class HealingSystem : EntitySystem
 {
+    private static readonly ProtoId<DamageContainerPrototype> BiologicalDamage = "Biological";
+    private static readonly ProtoId<DamageTypePrototype> BloodlossDamage = "Bloodloss";
+
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private IAdminLogManager _adminLogger = default!;
     [Dependency] private DamageableSystem _damageable = default!;
@@ -64,12 +70,9 @@ public sealed partial class HealingSystem : EntitySystem
         if (args.Handled || args.Cancelled)
             return;
 
-        if (healing.DamageContainers is not null &&
-            entity.Comp.DamageContainerID is { } containerId &&
-            !healing.DamageContainers.Contains(containerId))
-        {
+        if (!CanUseTreatment(entity, healing, out var bloodOnly) ||
+            bloodOnly && !NeedsBloodTreatment(entity, healing))
             return;
-        }
 
         var classModifier = new Wh40kClassHealingAttemptEvent(args.Used.Value, entity.Owner, completing: true);
         RaiseLocalEvent(args.User, classModifier);
@@ -98,9 +101,17 @@ public sealed partial class HealingSystem : EntitySystem
                 entity.Owner,
                 healing.ModifyBloodLevel * classModifier.HealingMultiplier);
 
+        var treatmentDamage = healing.Damage;
+        if (bloodOnly)
+        {
+            treatmentDamage = new DamageSpecifier();
+            if (healing.Damage.DamageDict.TryGetValue(BloodlossDamage, out var bloodloss))
+                treatmentDamage.DamageDict.Add(BloodlossDamage, bloodloss);
+        }
+
         var healed = _damageable.TryChangeDamage(
             entity.Owner,
-            healing.Damage * classModifier.HealingMultiplier,
+            treatmentDamage * classModifier.HealingMultiplier,
             true,
             origin: args.User,
             canSever: false); // Shitmed Change
@@ -138,7 +149,9 @@ public sealed partial class HealingSystem : EntitySystem
         _audio.PlayPvs(healing.HealingEndSound, entity.Owner);
 
         // Logic to determine the whether or not to repeat the healing action
-        args.Repeat = HasDamage(entity.Comp, healing) && !dontRepeat || IsPartDamaged(args.User, entity); // Shitmed Change
+        args.Repeat = bloodOnly
+            ? !dontRepeat && NeedsBloodTreatment(entity, healing)
+            : HasDamage(entity.Comp, healing) && !dontRepeat || IsPartDamaged(args.User, entity); // Shitmed Change
         if (!args.Repeat && !dontRepeat)
             _popupSystem.PopupEntity(Loc.GetString("medical-item-finished-using", ("item", args.Used)), entity.Owner, args.User);
         args.Handled = true;
@@ -150,6 +163,29 @@ public sealed partial class HealingSystem : EntitySystem
                 entity.Owner,
                 MathF.Abs(total.Float())));
         }
+    }
+
+    private bool CanUseTreatment(Entity<DamageableComponent> target, HealingComponent healing, out bool bloodOnly)
+    {
+        bloodOnly = false;
+        if (healing.DamageContainers is not { } containers ||
+            target.Comp.DamageContainerID is not { } container || containers.Contains(container))
+            return true;
+
+        bloodOnly = HasComp<Wh40kCyberneticChassisDamageComponent>(target) &&
+                    containers.Contains(BiologicalDamage) && (healing.BloodlossModifier < 0 || healing.ModifyBloodLevel > 0);
+        return bloodOnly;
+    }
+
+    private bool NeedsBloodTreatment(Entity<DamageableComponent> target, HealingComponent healing)
+    {
+        if (!TryComp<BloodstreamComponent>(target, out var bloodstream))
+            return false;
+
+        return healing.BloodlossModifier < 0 && bloodstream.BleedAmount > 0 ||
+               healing.ModifyBloodLevel > 0 && _bloodstreamSystem.GetBloodLevelPercentage(target, bloodstream) < 1f ||
+               healing.Damage.DamageDict.GetValueOrDefault(BloodlossDamage) < 0 &&
+               target.Comp.Damage.DamageDict.GetValueOrDefault(BloodlossDamage) > 0;
     }
 
     private bool HasDamage(DamageableComponent component, HealingComponent healing)
@@ -207,12 +243,8 @@ public sealed partial class HealingSystem : EntitySystem
         if (!TryComp<DamageableComponent>(target, out var targetDamage))
             return false;
 
-        if (component.DamageContainers is not null &&
-            targetDamage.DamageContainerID is { } containerId &&
-            !component.DamageContainers.Contains(containerId))
-        {
+        if (!CanUseTreatment((target, targetDamage), component, out var bloodOnly))
             return false;
-        }
 
         if (user != target && !_interactionSystem.InRangeUnobstructed(user, target, popup: true))
             return false;
@@ -220,7 +252,7 @@ public sealed partial class HealingSystem : EntitySystem
         if (TryComp<StackComponent>(uid, out var stack) && stack.Count < 1)
             return false;
 
-        var anythingToDo =
+        var anythingToDo = bloodOnly ? NeedsBloodTreatment((target, targetDamage), component) :
             HasDamage(targetDamage, component) ||
             IsPartDamaged(user, target) || // Shitmed Change
             component.ModifyBloodLevel > 0 // Special case if healing item can restore lost blood...

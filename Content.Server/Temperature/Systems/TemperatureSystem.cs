@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Server.Administration.Logs;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Temperature.Components;
+using Content.Shared._WH40K.Synthetics;
 using Content.Shared.Alert;
 using Content.Shared.Atmos;
 using Content.Shared.Damage;
@@ -185,7 +186,11 @@ public sealed partial class TemperatureSystem : EntitySystem
 
     private void OnRejuvenate(EntityUid uid, TemperatureComponent comp, RejuvenateEvent args)
     {
-        ForceChangeTemperature(uid, GetThermalRange(uid, comp).Normal, comp);
+        var normal = GetThermalRange(uid, comp).Normal;
+        if (HasComp<Wh40kChassisComponent>(uid) && TryComp<InternalTemperatureComponent>(uid, out var core))
+            core.Temperature = normal;
+
+        ForceChangeTemperature(uid, normal, comp);
     }
 
     private void ServerAlert(EntityUid uid, AlertsComponent status, OnTemperatureChangeEvent args)
@@ -258,7 +263,7 @@ public sealed partial class TemperatureSystem : EntitySystem
         var heatDamageThreshold = temperature.ParentHeatDamageThreshold ?? temperature.HeatDamageThreshold;
         var coldDamageThreshold = temperature.ParentColdDamageThreshold ?? temperature.ColdDamageThreshold;
 
-        if (temperature.CurrentTemperature >= heatDamageThreshold)
+        if (temperature.CurrentTemperature >= heatDamageThreshold && !HasComp<Wh40kCyberneticChassisDamageComponent>(uid))
         {
             if (!temperature.TakingDamage)
             {

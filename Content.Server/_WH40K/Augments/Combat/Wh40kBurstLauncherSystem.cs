@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Server.Administration.Logs;
 using Content.Shared._WH40K.Augments.Combat;
+using Content.Shared._WH40K.Synthetics;
 using Content.Shared.Actions;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
@@ -8,6 +9,7 @@ using Content.Shared.Database;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Popups;
+using Content.Shared.Rejuvenate;
 using Content.Shared.Throwing;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
@@ -56,6 +58,19 @@ public sealed partial class Wh40kBurstLauncherSystem : EntitySystem
             comp.ActionEntity = null;
         });
         SubscribeLocalEvent<T, Wh40kFireBurstLauncherEvent>((uid, comp, args) => OnFire((uid, comp), args));
+        SubscribeLocalEvent<T, RejuvenateEvent>(OnRejuvenate<T>);
+    }
+
+    private void OnRejuvenate<T>(Entity<T> ent, ref RejuvenateEvent args) where T : Wh40kBurstLauncherComponent
+    {
+        if (!HasComp<Wh40kChassisComponent>(ent) ||
+            !_actions.TryGetActionData(ent.Comp.ActionEntity, out var action, logError: false) ||
+            action.MaxCharges is not { } max)
+            return;
+
+        ent.Comp.NextCharge = null;
+        _actions.SetCharges(ent.Comp.ActionEntity, max);
+        _actions.SetEnabled(ent.Comp.ActionEntity, true);
     }
 
     private void OnFire(Entity<Wh40kBurstLauncherComponent> ent, Wh40kFireBurstLauncherEvent args)

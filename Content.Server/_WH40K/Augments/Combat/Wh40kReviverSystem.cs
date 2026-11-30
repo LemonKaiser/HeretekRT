@@ -5,6 +5,7 @@ using Content.Server.EUI;
 using Content.Server.Ghost;
 using Content.Server.Particles;
 using Content.Shared._WH40K.Augments.Combat;
+using Content.Shared._WH40K.Synthetics;
 using Content.Shared.Damage;
 using Content.Shared.Emp;
 using Content.Shared.FixedPoint;
@@ -15,6 +16,7 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Particles;
 using Content.Shared.Popups;
+using Content.Shared.Rejuvenate;
 using Content.Shared.Traits.Assorted;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Player;
@@ -45,6 +47,18 @@ public sealed partial class Wh40kReviverSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<Wh40kReviverComponent, EmpPulseEvent>(OnEmp);
+        SubscribeLocalEvent<Wh40kReviverComponent, RejuvenateEvent>(OnRejuvenate);
+    }
+
+    private void OnRejuvenate(Entity<Wh40kReviverComponent> ent, ref RejuvenateEvent args)
+    {
+        if (!HasComp<Wh40kChassisComponent>(ent))
+            return;
+
+        ent.Comp.NextShock = null;
+        ent.Comp.ShocksGiven = 0;
+        ent.Comp.Infused = 0f;
+        ent.Comp.ReadyAt = TimeSpan.Zero;
     }
 
     private void OnEmp(Entity<Wh40kReviverComponent> ent, ref EmpPulseEvent args)

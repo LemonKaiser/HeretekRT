@@ -27,6 +27,9 @@ namespace Content.Shared.Damage
         [DataField("damageContainer")]
         public ProtoId<DamageContainerPrototype>? DamageContainerID;
 
+        [DataField]
+        public List<ProtoId<DamageTypePrototype>> AdditionalDamageTypes = new();
+
         /// <summary>
         ///     This <see cref="DamageModifierSetPrototype"/> will be applied to any damage that is dealt to this container,
         ///     unless the damage explicitly ignores resistances.

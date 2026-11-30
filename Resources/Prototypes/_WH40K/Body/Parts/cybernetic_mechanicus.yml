@@ -3,6 +3,7 @@
   id: HeadWh40kCybernetic
   name: cybernetic human head
   components:
+  - type: Wh40kCyberneticChassisHead
   - type: Sprite
     sprite: Mobs/Species/Human/parts.rsi
     state: "head_m"
@@ -12,11 +13,14 @@
   - type: Damageable
     damageContainer: Silicon
   - type: BodyPart
+    vital: false
     organs:
       brain:
         id: "brain"
       eyes:
         id: "eyes"
+  - type: Destructible
+    thresholds: []
 
 - type: entity
   parent: [ BasePartInorganic, BaseTorsoInorganic ]
@@ -42,16 +46,4 @@
       lungs:
         id: "lungs"
   - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTypeTrigger
-        damageType: Blunt
-        damage: 400
-      behaviors:
-      - !type:GibPartBehavior { }
-    - trigger:
-        !type:DamageTypeTrigger
-        damageType: Slash
-        damage: 400
-      behaviors:
-      - !type:GibPartBehavior { }
+    thresholds: []
