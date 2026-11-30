@@ -30,6 +30,7 @@ public sealed partial class Wh40kShipAlarmPanel : BoxContainer
     private Button? _codeProbe;
 
     private EntityUid? _grid;
+    private EntityUid? _controlGrid;
     private bool _generalQuarters;
     private bool _distress;
     private float _pollAccumulator;
@@ -51,7 +52,7 @@ public sealed partial class Wh40kShipAlarmPanel : BoxContainer
         DistressButton.OnPressed += _ => DistressRequested?.Invoke(!_distress);
         AnnounceButton.OnPressed += _ => Announce();
         AnnounceEdit.OnTextEntered += _ => Announce();
-        AnnounceEdit.OnTextChanged += args => AnnounceButton.Disabled = string.IsNullOrWhiteSpace(args.Text);
+        AnnounceEdit.OnTextChanged += args => AnnounceButton.Disabled = !AnnounceEdit.Editable || string.IsNullOrWhiteSpace(args.Text);
         AnnounceButton.Disabled = true;
 
         VolumeSlider.OnValueChanged += _ => UpdateVolumeLabel();
@@ -63,6 +64,12 @@ public sealed partial class Wh40kShipAlarmPanel : BoxContainer
     public void SetGrid(EntityUid? grid)
     {
         _grid = grid;
+        Poll();
+    }
+
+    public void SetControlGrid(EntityUid? grid)
+    {
+        _controlGrid = grid;
         Poll();
     }
 
@@ -129,6 +136,11 @@ public sealed partial class Wh40kShipAlarmPanel : BoxContainer
     private void Refresh(Wh40kShipAlertComponent? alert)
     {
         var code = alert?.Code;
+        var canControl = alert != null && _grid != null && _grid == _controlGrid;
+        AccessHint.Visible = _grid != null && !canControl;
+        GeneralQuartersButton.Disabled = DistressButton.Disabled = VolumeSlider.Disabled = !canControl;
+        AnnounceEdit.Editable = canControl;
+        AnnounceButton.Disabled = !canControl || string.IsNullOrWhiteSpace(AnnounceEdit.Text);
 
         if (code != null && _protoManager.TryIndex(code.Value, out var proto))
         {
@@ -142,7 +154,7 @@ public sealed partial class Wh40kShipAlarmPanel : BoxContainer
         }
 
         foreach (var (id, button) in _codeButtons)
-            button.Disabled = code != null && code.Value.Id == id;
+            button.Disabled = !canControl || code != null && code.Value.Id == id;
 
         ApplyCodeColours();
 
@@ -160,7 +172,6 @@ public sealed partial class Wh40kShipAlarmPanel : BoxContainer
 
         if (!VolumeSlider.Grabbed)
             VolumeSlider.SetValueWithoutEvent(MathF.Round((alert?.Volume ?? 1f) * 100f));
-        VolumeSlider.Disabled = alert == null;
         UpdateVolumeLabel();
 
         SpeakersCaption.Text = Loc.GetString(alert is { SpeakersFallback: true }
@@ -196,7 +207,7 @@ public sealed partial class Wh40kShipAlarmPanel : BoxContainer
     private void Announce()
     {
         var text = AnnounceEdit.Text.Trim();
-        if (string.IsNullOrEmpty(text))
+        if (!AnnounceEdit.Editable || string.IsNullOrEmpty(text))
             return;
 
         AnnounceRequested?.Invoke(text);

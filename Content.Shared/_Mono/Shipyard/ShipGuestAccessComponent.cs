@@ -23,4 +23,8 @@ public sealed partial class ShipGuestAccessComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public HashSet<EntityUid> GuestCyborgs = new();
+
+    /// <summary>Guest credentials approved by the owner through the ship access panel.</summary>
+    [DataField]
+    public HashSet<EntityUid> OwnerGrantedGuests = new();
 }

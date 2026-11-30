@@ -255,12 +255,6 @@ public sealed partial class KoronusPlanetSurfacePrototype : IPrototype
     [DataField]
     public ProtoId<KoronusSafetyProfilePrototype>? SafetyProfile;
 
-    /// <summary>
-    /// Keep hostile surface spawns for hunting while retaining the other safety rules.
-    /// </summary>
-    [DataField]
-    public bool PreserveHostileNpcs;
-
     [DataField]
     public float OrbitalLaunchDistance = 500f;
 

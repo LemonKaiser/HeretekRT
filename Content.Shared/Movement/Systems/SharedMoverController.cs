@@ -47,6 +47,7 @@ public abstract partial class SharedMoverController : VirtualController
     [Dependency] private   SharedAudioSystem _audio = default!;
     [Dependency] private   SharedContainerSystem _container = default!;
     [Dependency] private   SharedMapSystem _mapSystem = default!;
+    [Dependency] private   MovementSpeedModifierSystem _movementSpeed = default!;
     [Dependency] private   SharedGravitySystem _gravity = default!;
     [Dependency] private   SharedTransformSystem _transform = default!;
     [Dependency] private   TagSystem _tags = default!;
@@ -247,8 +248,7 @@ public abstract partial class SharedMoverController : VirtualController
         if (weightless || inAirHelpless)
         {
             // Find the speed we should be moving at and make sure we're not trying to move faster than that
-            var walkSpeed = moveSpeedComponent?.WeightlessWalkSpeed ?? MovementSpeedModifierComponent.DefaultBaseWalkSpeed;
-            var sprintSpeed = moveSpeedComponent?.WeightlessSprintSpeed ?? MovementSpeedModifierComponent.DefaultBaseSprintSpeed;
+            var (walkSpeed, sprintSpeed) = _movementSpeed.GetMovementSpeeds(moveSpeedComponent, weightless: true);
 
             wishDir = AssertValidWish(mover, walkSpeed, sprintSpeed);
 
@@ -285,8 +285,7 @@ public abstract partial class SharedMoverController : VirtualController
                 && physicsComponent.BodyStatus == BodyStatus.OnGround)
                 tileDef = (ContentTileDefinition)_tileDefinitionManager[tile.Tile.TypeId];
 
-            var walkSpeed = moveSpeedComponent?.CurrentWalkSpeed ?? MovementSpeedModifierComponent.DefaultBaseWalkSpeed;
-            var sprintSpeed = moveSpeedComponent?.CurrentSprintSpeed ?? MovementSpeedModifierComponent.DefaultBaseSprintSpeed;
+            var (walkSpeed, sprintSpeed) = _movementSpeed.GetMovementSpeeds(moveSpeedComponent, weightless: false);
 
             wishDir = AssertValidWish(mover, walkSpeed, sprintSpeed);
 

@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Text.Json.Serialization.Metadata;
 using Content.Shared.CCVar;
 using Content.Shared.Damage.Components;
@@ -5,6 +6,7 @@ using Content.Shared.Inventory;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Events;
 using Robust.Shared.Configuration;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Timing;
 
 namespace Content.Shared.Movement.Systems
@@ -12,11 +14,17 @@ namespace Content.Shared.Movement.Systems
     public sealed partial class MovementSpeedModifierSystem : EntitySystem
     {
         [Dependency] private IGameTiming _timing = default!;
+        [Dependency] private SharedPhysicsSystem _physics = default!;
         [Dependency] private   IConfigurationManager _configManager = default!;
+
+        private static readonly TimeSpan SpeedTransitionDuration = TimeSpan.FromMilliseconds(180);
+        private static readonly TimeSpan MaxSpeedTransitionLead = TimeSpan.FromMilliseconds(67);
 
         private float _frictionModifier;
         private float _airDamping;
         private float _offGridDamping;
+
+        private TimeSpan SimulationTime => _physics.EffectiveCurTime ?? _timing.CurTime;
 
         public override void Initialize()
         {
@@ -71,6 +79,9 @@ namespace Content.Shared.Movement.Systems
                 return;
             }
 
+            if (!MathHelper.CloseTo(ev.WeightlessModifier, move.WeightlessModifier))
+                StartSpeedTransition(uid, move, weightless: true);
+
             move.WeightlessAcceleration = ev.WeightlessAcceleration * ev.WeightlessAccelerationMod;
             move.WeightlessModifier = ev.WeightlessModifier;
             move.WeightlessFriction = _airDamping * ev.WeightlessFriction * ev.WeightlessFrictionMod;
@@ -105,6 +116,7 @@ namespace Content.Shared.Movement.Systems
                 MathHelper.CloseTo(ev.SprintSpeedModifier, move.SprintSpeedModifier))
                 return;
 
+            StartSpeedTransition(uid, move, weightless: false);
             move.WalkSpeedModifier = ev.WalkSpeedModifier;
             move.SprintSpeedModifier = ev.SprintSpeedModifier;
             Dirty(uid, move);
@@ -115,10 +127,68 @@ namespace Content.Shared.Movement.Systems
             if (!Resolve(uid, ref move, false))
                 return;
 
+            if (!MathHelper.CloseTo(move.BaseWalkSpeed, baseWalkSpeed) ||
+                !MathHelper.CloseTo(move.BaseSprintSpeed, baseSprintSpeed))
+            {
+                StartSpeedTransition(uid, move, weightless: false);
+                StartSpeedTransition(uid, move, weightless: true);
+            }
+
             move.BaseWalkSpeed = baseWalkSpeed;
             move.BaseSprintSpeed = baseSprintSpeed;
             move.Acceleration = acceleration;
             Dirty(uid, move);
+        }
+
+        /// <summary>
+        /// Gets the speeds used for movement at the current physics step.
+        /// </summary>
+        public (float Walk, float Sprint) GetMovementSpeeds(MovementSpeedModifierComponent? move, bool weightless)
+        {
+            if (move == null)
+                return (MovementSpeedModifierComponent.DefaultBaseWalkSpeed, MovementSpeedModifierComponent.DefaultBaseSprintSpeed);
+
+            var speeds = GetMovementSpeeds(move, weightless, SimulationTime);
+            return (speeds.X, speeds.Y);
+        }
+
+        private static Vector2 GetMovementSpeeds(MovementSpeedModifierComponent move, bool weightless, TimeSpan now)
+        {
+            var target = weightless
+                ? new Vector2(move.WeightlessWalkSpeed, move.WeightlessSprintSpeed)
+                : new Vector2(move.CurrentWalkSpeed, move.CurrentSprintSpeed);
+            var start = weightless ? move.WeightlessTransitionStart : move.GroundTransitionStart;
+            if (start == null || now - start.Value >= SpeedTransitionDuration)
+                return target;
+
+            var progress = Math.Clamp((float) ((now - start.Value) / SpeedTransitionDuration), 0f, 1f);
+            var from = weightless ? move.WeightlessTransitionFrom : move.GroundTransitionFrom;
+            return Vector2.Lerp(from, target, progress * progress * (3f - 2f * progress));
+        }
+
+        private void StartSpeedTransition(EntityUid uid, MovementSpeedModifierComponent move, bool weightless)
+        {
+            if (_timing.ApplyingState || !Initialized(uid))
+                return;
+
+            var now = SimulationTime;
+            var from = GetMovementSpeeds(move, weightless, now);
+            var previousStart = weightless ? move.WeightlessTransitionStart : move.GroundTransitionStart;
+            // Publish a new transition before it affects physics so prediction can replay it from the beginning.
+            var start = now + TimeSpan.FromTicks(Math.Min(2 * _timing.TickPeriod.Ticks, MaxSpeedTransitionLead.Ticks));
+            if (previousStart is { } previous && now - previous < SpeedTransitionDuration)
+                start = previous > now ? previous : now;
+
+            if (weightless)
+            {
+                move.WeightlessTransitionFrom = from;
+                move.WeightlessTransitionStart = start;
+            }
+            else
+            {
+                move.GroundTransitionFrom = from;
+                move.GroundTransitionStart = start;
+            }
         }
 
         public void RefreshFrictionModifiers(EntityUid uid, MovementSpeedModifierComponent? move = null)

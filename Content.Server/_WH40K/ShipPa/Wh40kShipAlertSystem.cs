@@ -1,7 +1,7 @@
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.Shuttles.Components;
-using Content.Server.Shuttles.Events;
+using Content.Server.Shuttles.Systems;
 using Content.Shared._WH40K.ShipPa;
 using Content.Shared.Chat;
 using Content.Shared.Database;
@@ -27,6 +27,7 @@ public sealed partial class Wh40kShipAlertSystem : EntitySystem
     [Dependency] private IAdminLogManager _adminLogger = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private Wh40kShipPaSystem _pa = default!;
+    [Dependency] private ShuttleConsoleLockSystem _shipAccess = default!;
 
     public const string GeneralQuartersAlarm = "general-quarters";
 
@@ -53,7 +54,7 @@ public sealed partial class Wh40kShipAlertSystem : EntitySystem
 
     private void OnConsoleBeforeOpen(Entity<ShuttleConsoleComponent> ent, ref BeforeActivatableUIOpenEvent args)
     {
-        if (GetConsoleGrid(ent) is not { } grid)
+        if (_shipAccess.GetVoxGrid(ent) is not { } grid)
             return;
 
         EnsureComp<Wh40kShipAlertComponent>(grid);
@@ -62,7 +63,7 @@ public sealed partial class Wh40kShipAlertSystem : EntitySystem
 
     private void OnVolumeRequest(Entity<ShuttleConsoleComponent> ent, ref Wh40kShipPaVolumeRequestMessage args)
     {
-        if (GetConsoleGrid(ent) is not { } grid || !float.IsFinite(args.Volume))
+        if (!float.IsFinite(args.Volume) || GetControlGrid(ent, args.Actor) is not { } grid)
             return;
 
         var alert = EnsureComp<Wh40kShipAlertComponent>(grid);
@@ -78,7 +79,7 @@ public sealed partial class Wh40kShipAlertSystem : EntitySystem
 
     private void OnCodeRequest(Entity<ShuttleConsoleComponent> ent, ref Wh40kShipAlertCodeRequestMessage args)
     {
-        if (GetConsoleGrid(ent) is not { } grid)
+        if (GetControlGrid(ent, args.Actor) is not { } grid)
             return;
 
         if (!_proto.TryIndex<Wh40kShipAlertCodePrototype>(args.Code, out var proto) || !proto.Selectable)
@@ -90,7 +91,7 @@ public sealed partial class Wh40kShipAlertSystem : EntitySystem
 
     private void OnGeneralQuartersRequest(Entity<ShuttleConsoleComponent> ent, ref Wh40kShipGeneralQuartersRequestMessage args)
     {
-        if (GetConsoleGrid(ent) is not { } grid)
+        if (GetControlGrid(ent, args.Actor) is not { } grid)
             return;
 
         SetGeneralQuarters(grid, args.Active, args.Actor);
@@ -99,7 +100,7 @@ public sealed partial class Wh40kShipAlertSystem : EntitySystem
 
     private void OnAnnounceRequest(Entity<ShuttleConsoleComponent> ent, ref Wh40kShipPaAnnounceRequestMessage args)
     {
-        if (GetConsoleGrid(ent) is not { } grid)
+        if (GetControlGrid(ent, args.Actor) is not { } grid)
             return;
 
         var alert = EnsureComp<Wh40kShipAlertComponent>(grid);
@@ -188,15 +189,13 @@ public sealed partial class Wh40kShipAlertSystem : EntitySystem
             $"{(user is { } actor ? ToPrettyString(actor).ToString() : "Server")} {(active ? "sounded" : "secured from")} general quarters on {ToPrettyString(grid)}");
     }
 
-    private EntityUid? GetConsoleGrid(EntityUid console)
+    private EntityUid? GetControlGrid(EntityUid console, EntityUid actor)
     {
-        var ev = new ConsoleShuttleEvent { Console = console };
-        RaiseLocalEvent(console, ref ev);
+        var grid = _shipAccess.GetVoxControlGrid(console, actor);
+        if (grid == null)
+            _popup.PopupEntity(Loc.GetString("wh40k-ship-pa-access-denied"), console, actor);
 
-        if (ev.Console is not { } target || !TryComp(target, out TransformComponent? xform))
-            return null;
-
-        return xform.GridUid;
+        return grid;
     }
 
     private void WarnIfUnheard(EntityUid console, EntityUid grid, EntityUid actor)

@@ -151,6 +151,20 @@
   - type: Clothing
     sprite: _WH40K/Clothing/OuterClothing/Armor/vraks_renegade_light_armor.rsi
 
+- type: entity
+  parent: ClothingOuterArmorChaosVest
+  id: ClothingOuterArmorChaosFlak
+  name: corrupted flak armor
+  description: Imperial Guard flak armor defaced with the marks of Chaos.
+  components:
+  - type: Sprite
+    sprite: _WH40K/Clothing/OuterClothing/Armor/flak_armour.rsi
+    state: icon
+  - type: Clothing
+    sprite: _WH40K/Clothing/OuterClothing/Armor/flak_armour.rsi
+  - type: Item
+    sprite: _WH40K/Clothing/OuterClothing/Armor/flak_armour.rsi
+
 # панцирная броня
 - type: entity
   parent: ClothingOuterArmorBasic

@@ -2,6 +2,7 @@
 // will delete or refactor as time goes on.
 using Content.Shared._Shitmed.Body.Organ;
 using Content.Shared.Body.Organ;
+using Content.Shared.Body.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.Manager;
 using Robust.Shared.Timing;
@@ -12,7 +13,7 @@ using Robust.Shared.Network;
 namespace Content.Shared._Shitmed.BodyEffects;
 public sealed partial class OrganEffectSystem : EntitySystem
 {
-    [Dependency] private IComponentFactory _compFactory = default!;
+    [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private ISerializationManager _serManager = default!;
     [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] private INetManager _net = default!;
@@ -23,8 +24,6 @@ public sealed partial class OrganEffectSystem : EntitySystem
         SubscribeLocalEvent<OrganComponent, OrganComponentsModifyEvent>(OnOrganComponentsModify);
     }
 
-    // While I would love to kill this function, problem is that if we happen to have two parts that add the same
-    // effect, removing one will remove both of them, since we cant tell what the source of a Component is.
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -79,7 +78,12 @@ public sealed partial class OrganEffectSystem : EntitySystem
         {
             var compType = comp.Component.GetType();
             if (HasComp(body, compType))
+            {
+                // Share effects granted by another organ without claiming an innate component.
+                if (!effectComp.Active.ContainsKey(key) && HasOtherSource(body, part, key))
+                    effectComp.Active[key] = comp;
                 continue;
+            }
 
             var newComp = (Component) _serManager.CreateCopy(comp.Component, notNullableOverride: true);
             AddComp(body, newComp, true);
@@ -102,8 +106,14 @@ public sealed partial class OrganEffectSystem : EntitySystem
 
         foreach (var (key, comp) in reg)
         {
-            RemComp(body, comp.Component.GetType());
-            effectComp.Active.Remove(key);
+            if (effectComp.Active.Remove(key) && !HasOtherSource(body, part, key))
+                RemComp(body, comp.Component.GetType());
         }
+    }
+
+    private bool HasOtherSource(EntityUid body, EntityUid part, string key)
+    {
+        return _body.GetBodyOrgans(body).Any(organ => organ.Id != part && organ.Component.Body == body &&
+            TryComp<OrganEffectComponent>(organ.Id, out var other) && other.Active.ContainsKey(key));
     }
 }

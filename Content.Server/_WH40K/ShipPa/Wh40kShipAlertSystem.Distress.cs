@@ -17,7 +17,7 @@ public sealed partial class Wh40kShipAlertSystem
 
     private void OnDistressRequest(Entity<ShuttleConsoleComponent> ent, ref Wh40kShipDistressRequestMessage args)
     {
-        if (GetConsoleGrid(ent) is not { } grid)
+        if (GetControlGrid(ent, args.Actor) is not { } grid)
             return;
 
         var alert = EnsureComp<Wh40kShipAlertComponent>(grid);

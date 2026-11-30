@@ -234,6 +234,7 @@ wh40k-ship-pa-general-quarters-secure = Secure from general quarters. All hands 
 
 wh40k-ship-pa-sender = { $ship } Vox-PA
 wh40k-ship-pa-unknown-ship = Unknown vessel
+wh40k-ship-pa-access-denied = Only the owner and approved guests can use the ship Vox-PA.
 wh40k-ship-pa-announce-cooldown = The Vox-PA network is still cycling. Wait a moment before broadcasting again.
 wh40k-ship-pa-announce-no-speakers = No functioning Vox-PA speakers aboard to carry that.
 wh40k-ship-pa-subtitle-title = { $ship } · VOX-PA

@@ -71,6 +71,7 @@ public sealed partial class Wh40kVoxAccessPanel : BoxContainer
 
     public void UpdateAccess(Wh40kShipAccessSnapshot snapshot)
     {
+        VoxPanel.SetControlGrid(_entities.GetEntity(snapshot.VoxControlGrid));
         var previous = _snapshot;
         _snapshot = snapshot;
         var sameShip = previous != null && previous.Grid == snapshot.Grid;

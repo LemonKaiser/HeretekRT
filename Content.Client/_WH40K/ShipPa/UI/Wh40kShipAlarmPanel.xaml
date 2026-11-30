@@ -19,6 +19,7 @@
                     <Label Name="SpeakersLabel" Text="—" Align="Right" FontColorOverride="#E9E1D0"/>
                 </BoxContainer>
             </BoxContainer>
+            <Label Name="AccessHint" Text="{Loc 'wh40k-ship-pa-access-denied'}" FontColorOverride="#BEB19A" Visible="False"/>
             <GridContainer Name="CodeContainer" Columns="2" HSeparationOverride="5" VSeparationOverride="5"/>
             <BoxContainer Orientation="Vertical" SeparationOverride="5">
                 <Button Name="GeneralQuartersButton" Text="{Loc 'wh40k-shuttle-console-ship-general-quarters-sound'}"

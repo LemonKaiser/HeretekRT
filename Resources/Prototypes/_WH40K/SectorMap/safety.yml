@@ -85,7 +85,6 @@
 - type: koronusSafetyProfile
   id: KoronusPlanetProtection
   area:
-    autoCleanupHostileNpcs: true
     blockShipWeapons: true
     blockPlayerDamage: true
     blockPlayerStaminaDamage: true
@@ -105,7 +104,6 @@
   station:
     protectStation: true
     protectNonHostileMobs: true
-    autoCleanupHostileNpcs: true
     autoCleanPuddles: true
     blockMaintenancePanelScrewdriving: true
     blockAnchoring: true
@@ -130,7 +128,6 @@
 - type: koronusSafetyProfile
   id: KoronusPlanetCombat
   area:
-    autoCleanupHostileNpcs: true
     protectPlayerShipWires: true
     protectPlayerShipDeconstruction: true
     protectNonHostileMobs: true

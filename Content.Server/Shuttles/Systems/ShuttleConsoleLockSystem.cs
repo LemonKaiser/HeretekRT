@@ -583,16 +583,16 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
     /// Checks deed or explicitly granted guest access for an arbitrary interaction with a player-owned grid.
     /// This is deliberately independent of a particular shuttle console so other security systems can reuse it.
     /// </summary>
-    public bool HasShipAccess(EntityUid gridUid, EntityUid user, bool includeGuestAccess = true)
+    public bool HasShipAccess(EntityUid gridUid, EntityUid user, bool includeGuestAccess = true, bool requireOwnerGrant = false)
     {
         if (HasStoredShuttleOwnerAccess(gridUid, user))
             return true;
         if (!TryComp<ShuttleDeedComponent>(gridUid, out var shipDeed))
             return false;
 
-        if (includeGuestAccess && TryComp<BorgChassisComponent>(user, out _) &&
-            TryComp<ShipGuestAccessComponent>(gridUid, out var cyborgGuests) &&
-            cyborgGuests.GuestCyborgs.Contains(user))
+        var guests = includeGuestAccess ? CompOrNull<ShipGuestAccessComponent>(gridUid) : null;
+        if (guests != null && HasComp<BorgChassisComponent>(user) && guests.GuestCyborgs.Contains(user) &&
+            (!requireOwnerGrant || guests.OwnerGrantedGuests.Contains(user)))
         {
             return true;
         }
@@ -606,8 +606,8 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
                 return true;
             }
 
-            if (includeGuestAccess && TryComp<ShipGuestAccessComponent>(gridUid, out var guests) &&
-                guests.GuestIdCards.Contains(cardUid))
+            if (guests != null && guests.GuestIdCards.Contains(cardUid) &&
+                (!requireOwnerGrant || guests.OwnerGrantedGuests.Contains(cardUid)))
             {
                 return true;
             }
@@ -1002,6 +1002,7 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
         // Reset guest access
         guestAccess.GuestIdCards.Clear();
         guestAccess.GuestCyborgs.Clear();
+        guestAccess.OwnerGrantedGuests.Clear();
         Dirty(gridUid, guestAccess);
 
         // Play sound and show popup

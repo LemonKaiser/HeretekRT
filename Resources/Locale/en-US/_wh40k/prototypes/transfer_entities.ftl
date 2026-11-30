@@ -838,6 +838,8 @@ ent-ClothingOuterArmorCatachanMedium = catachan armor
 ent-ClothingOuterArmorCatachanVest = catachan web vest
     .desc = A practical combat vest covered in pouches for long patrols.
 
+ent-ClothingOuterArmorChaosFlak = corrupted flak armor
+    .desc = Imperial Guard flak armor defaced with the marks of Chaos.
 ent-ClothingOuterArmorChaosVest = Vraksian renegade light armor
     .desc = A rough set of looted plates and depot gear like that worn by the Traitor Militia of Vraks during the Siege of Vraks. Ugly, heavy and dependable in trench warfare.
 

@@ -41,14 +41,7 @@ public partial class SharedBodySystem
         RaiseLocalEvent(organEnt, ref addedEv);
 
         if (organEnt.Comp.Body is not null)
-        {
-        // Shitmed Change Start
-            var addedInBodyEv = new OrganAddedToBodyEvent(bodyUid, parentPartUid);
-            RaiseLocalEvent(organEnt, ref addedInBodyEv);
-            var organEnabledEv = new OrganEnableChangedEvent(true);
-            RaiseLocalEvent(organEnt, ref organEnabledEv);
-        }
-        // Shitmed Change End
+            NotifyOrganAddedToBody(organEnt, bodyUid, parentPartUid);
 
         Dirty(organEnt, organEnt.Comp);
     }
@@ -60,13 +53,8 @@ public partial class SharedBodySystem
 
         if (organEnt.Comp.Body is { Valid: true } bodyUid)
         {
-            // Shitmed Change Start
             organEnt.Comp.OriginalBody = organEnt.Comp.Body;
-            var organDisabledEv = new OrganEnableChangedEvent(false);
-            RaiseLocalEvent(organEnt, ref organDisabledEv);
-            // Shitmed Change End
-            var removedInBodyEv = new OrganRemovedFromBodyEvent(bodyUid, parentPartUid);
-            RaiseLocalEvent(organEnt, ref removedInBodyEv);
+            NotifyOrganRemovedFromBody(organEnt, bodyUid, parentPartUid);
         }
 
         if (parentPartUid is { Valid: true }
@@ -76,6 +64,22 @@ public partial class SharedBodySystem
 
         organEnt.Comp.Body = null;
         Dirty(organEnt, organEnt.Comp);
+    }
+
+    private void NotifyOrganAddedToBody(EntityUid organ, EntityUid body, EntityUid part)
+    {
+        var added = new OrganAddedToBodyEvent(body, part);
+        RaiseLocalEvent(organ, ref added);
+        var enabled = new OrganEnableChangedEvent(true);
+        RaiseLocalEvent(organ, ref enabled);
+    }
+
+    private void NotifyOrganRemovedFromBody(EntityUid organ, EntityUid body, EntityUid part)
+    {
+        var disabled = new OrganEnableChangedEvent(false);
+        RaiseLocalEvent(organ, ref disabled);
+        var removed = new OrganRemovedFromBodyEvent(body, part);
+        RaiseLocalEvent(organ, ref removed);
     }
 
     /// <summary>
@@ -115,13 +119,10 @@ public partial class SharedBodySystem
         Containers.EnsureContainer<ContainerSlot>(parent.Value, GetOrganContainerId(slotId));
         slot = new OrganSlot(slotId);
 
-        // Shitmed Change Start
-        if (!part.Organs.ContainsKey(slotId)
-            && !part.Organs.TryAdd(slotId, slot.Value))
-            return false;
+        if (part.Organs.TryAdd(slotId, slot.Value))
+            Dirty(parent.Value, part);
 
         return true;
-        // Shitmed Change End
     }
 
     /// <summary>

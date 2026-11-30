@@ -35,6 +35,7 @@ public readonly record struct Wh40kShipAccessGuest(NetEntity Id, string Name);
 [Serializable, NetSerializable]
 public sealed class Wh40kShipAccessSnapshot(
     NetEntity? grid,
+    NetEntity? voxControlGrid,
     string? registeredTo,
     bool canManage,
     bool ownerGrantsOnly,
@@ -45,6 +46,7 @@ public sealed class Wh40kShipAccessSnapshot(
     Wh40kShipAccessGuest[] nearby) : BoundUserInterfaceMessage
 {
     public readonly NetEntity? Grid = grid;
+    public readonly NetEntity? VoxControlGrid = voxControlGrid;
     public readonly string? RegisteredTo = registeredTo;
     public readonly bool CanManage = canManage;
     public readonly bool OwnerGrantsOnly = ownerGrantsOnly;

@@ -1,3 +1,4 @@
+using System.Numerics;
 using Content.Shared.Movement.Systems;
 using Robust.Shared.GameStates;
 
@@ -7,7 +8,7 @@ namespace Content.Shared.Movement.Components
     /// Applies basic movement speed and movement modifiers for an entity.
     /// If this is not present on the entity then they will use defaults for movement.
     /// </summary>
-    [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+    [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
     [Access(typeof(MovementSpeedModifierSystem))]
     public sealed partial class MovementSpeedModifierComponent : Component
     {
@@ -89,6 +90,19 @@ namespace Content.Shared.Movement.Components
         public float CurrentWalkSpeed => WalkSpeedModifier * BaseWalkSpeed;
         [ViewVariables]
         public float CurrentSprintSpeed => SprintSpeedModifier * BaseSprintSpeed;
+
+        // X is walk speed and Y is sprint speed. These anchors are transient but are needed for replay.
+        [AutoNetworkedField]
+        public Vector2 GroundTransitionFrom;
+
+        [AutoNetworkedField, AutoPausedField]
+        public TimeSpan? GroundTransitionStart;
+
+        [AutoNetworkedField]
+        public Vector2 WeightlessTransitionFrom;
+
+        [AutoNetworkedField, AutoPausedField]
+        public TimeSpan? WeightlessTransitionStart;
 
         /// <summary>
         /// The acceleration applied to mobs when moving. If this is ever less than Friction the mob will be slower.

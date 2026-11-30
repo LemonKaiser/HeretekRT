@@ -231,6 +231,7 @@ wh40k-ship-pa-general-quarters-secure = Отбой боевой тревоги. 
 
 wh40k-ship-pa-sender = Вокс-сеть «{ $ship }»
 wh40k-ship-pa-unknown-ship = Неизвестное судно
+wh40k-ship-pa-access-denied = Воксом могут управлять владелец и допущенные им гости.
 wh40k-ship-pa-announce-cooldown = Вокс-сеть ещё перезагружается. Подождите немного перед следующим объявлением.
 wh40k-ship-pa-announce-no-speakers = На борту нет исправных динамиков вокс-сети для передачи.
 wh40k-ship-pa-subtitle-title = { $ship } · ВОКС-СЕТЬ

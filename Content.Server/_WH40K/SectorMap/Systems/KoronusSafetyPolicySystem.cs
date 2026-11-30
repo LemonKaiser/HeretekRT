@@ -185,8 +185,6 @@ public sealed partial class KoronusSafetyPolicySystem : EntitySystem
             surface.SafetyProfile is { } surfaceProfile)
         {
             rules |= _prototypes.Index(surfaceProfile).Area.Rules;
-            if (surface.PreserveHostileNpcs)
-                rules &= ~KoronusSafetyRule.HostileNpcAutoCleanup;
         }
         else if (_sector.TryGetSystemId(mapId, out var systemId) &&
                  _sector.TryGetSystemPrototype(systemId, out var system))

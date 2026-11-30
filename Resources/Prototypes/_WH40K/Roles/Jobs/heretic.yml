@@ -32,8 +32,9 @@
     back: ClothingBackpackCULT1
     shoes: ClothingShoesChaosBoots1
     belt: chaosbelt2
+    gloves: ClothingHandsGlovesCombatcult
     head: ClothingHeadHelmetFlakCHAOS
-    outerClothing: ClothingOuterArmorChaosVest
+    outerClothing: ClothingOuterArmorChaosFlak
     ears: ClothingHeadsetWanderer
     id: WH40KChaosPDA
   storage:

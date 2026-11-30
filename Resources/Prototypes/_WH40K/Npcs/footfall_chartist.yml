@@ -215,6 +215,22 @@
       price: 550
       minStock: 2
       maxStock: 4
+    - product: ArmorPlateBlunt_Slash
+      price: 250
+      minStock: 2
+      maxStock: 4
+    - product: ArmorPlatePierce
+      price: 300
+      minStock: 2
+      maxStock: 4
+    - product: ArmorPlateHeat
+      price: 300
+      minStock: 2
+      maxStock: 4
+    - product: ArmorPlateSpeed
+      price: 400
+      minStock: 2
+      maxStock: 4
     - product: ClothingHeadHelmetMoebian6
       price: 400
       minStock: 1

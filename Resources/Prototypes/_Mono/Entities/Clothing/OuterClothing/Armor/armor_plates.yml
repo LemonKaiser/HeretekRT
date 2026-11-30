@@ -20,10 +20,10 @@
   description: A replaceable wear buffer for compatible armor. Takes blunt and slash wear instead of the armor, without adding damage resistance.
   components:
   - type: Sprite
-    sprite: _Mono/Clothing/ArmorPlate/armor_plates.rsi
-    state: blunt_slash
+    sprite: _WH40K/Objects/ArmorPlates/melee.rsi
+    state: icon
   - type: Item
-    sprite: _Mono/Clothing/ArmorPlate/armor_plates.rsi
+    sprite: _WH40K/Objects/ArmorPlates/melee.rsi
     size: Normal
   - type: ArmorPlateItem
     maxDurability: 150
@@ -58,10 +58,10 @@
   description: A replaceable wear buffer for compatible armor. Takes piercing wear instead of the armor, without adding damage resistance.
   components:
   - type: Sprite
-    sprite: _Mono/Clothing/ArmorPlate/armor_plates.rsi
-    state: pierce
+    sprite: _WH40K/Objects/ArmorPlates/bullet.rsi
+    state: icon
   - type: Item
-    sprite: _Mono/Clothing/ArmorPlate/armor_plates.rsi
+    sprite: _WH40K/Objects/ArmorPlates/bullet.rsi
     size: Normal
   - type: ArmorPlateItem
     maxDurability: 150
@@ -92,10 +92,10 @@
   description: A replaceable wear buffer for compatible armor. Takes thermal wear and part of radiation and electrical wear, without adding damage resistance.
   components:
   - type: Sprite
-    sprite: _Mono/Clothing/ArmorPlate/armor_plates.rsi
-    state: heat
+    sprite: _WH40K/Objects/ArmorPlates/laser.rsi
+    state: icon
   - type: Item
-    sprite: _Mono/Clothing/ArmorPlate/armor_plates.rsi
+    sprite: _WH40K/Objects/ArmorPlates/laser.rsi
     size: Normal
   - type: ArmorPlateItem
     maxDurability: 150

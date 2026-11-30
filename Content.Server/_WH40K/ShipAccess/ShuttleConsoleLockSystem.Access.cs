@@ -114,12 +114,25 @@ public sealed partial class ShuttleConsoleLockSystem
             Transform(console).GridUid is { } grid && HasStoredShuttleOwnerAccess(grid, actor));
     }
 
+    internal EntityUid? GetVoxGrid(EntityUid console)
+    {
+        return _consoleSystem.GetDroneConsole(console) is { } helm && TryComp<TransformComponent>(helm, out var transform)
+            ? transform.GridUid
+            : null;
+    }
+
+    internal EntityUid? GetVoxControlGrid(EntityUid console, EntityUid actor)
+    {
+        return GetVoxGrid(console) is { } grid && HasShipAccess(grid, actor, requireOwnerGrant: true) ? grid : null;
+    }
+
     private void SendShipAccessSnapshot(EntityUid console, EntityUid actor)
     {
+        var voxControlGrid = GetNetEntity(GetVoxControlGrid(console, actor));
         if (!TryGetAccessShip(console, out var grid, out var deed, out var lockComponent))
         {
             _shipAccessUi.ServerSendUiMessage(console, ShuttleConsoleUiKey.Key,
-                new Wh40kShipAccessSnapshot(null, null, false, false, 0, 0, [], [], []), actor);
+                new Wh40kShipAccessSnapshot(null, voxControlGrid, null, false, false, 0, 0, [], [], []), actor);
             return;
         }
 
@@ -164,7 +177,7 @@ public sealed partial class ShuttleConsoleLockSystem
             }
         }
 
-        var snapshot = new Wh40kShipAccessSnapshot(GetNetEntity(grid), deed.ShuttleOwner, canManage, GuestSelfGrantRestricted(grid),
+        var snapshot = new Wh40kShipAccessSnapshot(GetNetEntity(grid), voxControlGrid, deed.ShuttleOwner, canManage, GuestSelfGrantRestricted(grid),
             protectedReaders, totalReaders,
             doors.OrderBy(door => door.Name, StringComparer.Ordinal).ThenBy(door => door.Position.Y).ThenBy(door => door.Position.X).ToArray(),
             guests.OrderBy(guest => guest.Name, StringComparer.Ordinal).ThenBy(guest => guest.Id).ToArray(),
@@ -183,7 +196,7 @@ public sealed partial class ShuttleConsoleLockSystem
     {
         if (HasComp<BorgChassisComponent>(candidate))
         {
-            if (guests?.GuestCyborgs.Contains(candidate) != true)
+            if (guests?.OwnerGrantedGuests.Contains(candidate) != true)
                 yield return candidate;
             yield break;
         }
@@ -194,7 +207,7 @@ public sealed partial class ShuttleConsoleLockSystem
 
         foreach (var card in cards)
         {
-            if (HasComp<IdCardComponent>(card) && guests?.GuestIdCards.Contains(card) != true)
+            if (HasComp<IdCardComponent>(card) && guests?.OwnerGrantedGuests.Contains(card) != true)
                 yield return card;
         }
     }
@@ -220,8 +233,8 @@ public sealed partial class ShuttleConsoleLockSystem
 
             guestAccess ??= EnsureComp<ShipGuestAccessComponent>(grid);
             var credentials = credential == candidate ? guestAccess.GuestCyborgs : guestAccess.GuestIdCards;
-            if (!credentials.Add(credential.Value))
-                return false;
+            credentials.Add(credential.Value);
+            guestAccess.OwnerGrantedGuests.Add(credential.Value);
 
             Dirty(grid, guestAccess);
             Popup.PopupEntity(Loc.GetString("shuttle-console-guest-access-granted"), console, candidate);
@@ -239,6 +252,7 @@ public sealed partial class ShuttleConsoleLockSystem
         if (!(guestAccess.GuestIdCards.Remove(credential.Value) | guestAccess.GuestCyborgs.Remove(credential.Value)))
             return false;
 
+        guestAccess.OwnerGrantedGuests.Remove(credential.Value);
         Dirty(grid, guestAccess);
         return true;
     }

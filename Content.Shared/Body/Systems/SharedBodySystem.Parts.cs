@@ -297,17 +297,11 @@ public partial class SharedBodySystem
                 Dirty(organ, organComp);
 
                 if (organComp.Body is { Valid: true } oldBodyUid)
-                {
-                    var removedEv = new OrganRemovedFromBodyEvent(oldBodyUid, ent);
-                    RaiseLocalEvent(organ, ref removedEv);
-                }
+                    NotifyOrganRemovedFromBody(organ, oldBodyUid, ent);
 
                 organComp.Body = bodyUid;
-                if (bodyUid is not null)
-                {
-                    var addedEv = new OrganAddedToBodyEvent(bodyUid.Value, ent);
-                    RaiseLocalEvent(organ, ref addedEv);
-                }
+                if (bodyUid is { } newBodyUid)
+                    NotifyOrganAddedToBody(organ, newBodyUid, ent);
             }
         }
 

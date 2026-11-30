@@ -1,4 +1,6 @@
 using Content.Server.Stunnable.Components;
+using Content.Shared._WH40K.Combat;
+using Content.Shared.Projectiles;
 using Content.Shared.Standing;
 using Content.Shared.StatusEffect;
 using JetBrains.Annotations;
@@ -12,6 +14,7 @@ namespace Content.Server.Stunnable
     internal sealed partial class StunOnCollideSystem : EntitySystem
     {
         [Dependency] private StunSystem _stunSystem = default!;
+        [Dependency] private Wh40kProjectileSlowdownSystem _projectileSlowdown = default!;
 
         public override void Initialize()
         {
@@ -30,8 +33,17 @@ namespace Content.Server.Stunnable
                 _stunSystem.TryKnockdown(target, TimeSpan.FromSeconds(component.KnockdownAmount), true,
                     status);
 
-                _stunSystem.TrySlowdown(target, TimeSpan.FromSeconds(component.SlowdownAmount), true,
-                    component.WalkSpeedMultiplier, component.RunSpeedMultiplier, status);
+                var slowdownDuration = TimeSpan.FromSeconds(component.SlowdownAmount);
+                if (HasComp<ProjectileComponent>(uid))
+                {
+                    _projectileSlowdown.Apply(target, slowdownDuration,
+                        component.WalkSpeedMultiplier, component.RunSpeedMultiplier, status);
+                }
+                else
+                {
+                    _stunSystem.TrySlowdown(target, slowdownDuration, true,
+                        component.WalkSpeedMultiplier, component.RunSpeedMultiplier, status);
+                }
             }
         }
         private void HandleCollide(EntityUid uid, StunOnCollideComponent component, ref StartCollideEvent args)
