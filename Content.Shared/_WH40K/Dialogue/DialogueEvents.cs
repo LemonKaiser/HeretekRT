@@ -1,4 +1,3 @@
-using Content.Shared._WH40K.Quests;
 using Robust.Shared.Localization;
 using Robust.Shared.Audio;
 using Robust.Shared.Serialization;
@@ -398,14 +397,4 @@ public sealed class DialogueCloseEvent : EntityEventArgs
     {
         SessionId = sessionId;
     }
-}
-
-[Serializable, NetSerializable]
-public sealed class DialogueOperationEvent : EntityEventArgs
-{
-    public int SessionId;
-    public bool Pending;
-    public Wh40kQuestOperationResult Result;
-    public DialogueOperationEvent(int sessionId, bool pending, Wh40kQuestOperationResult result)
-    { SessionId = sessionId; Pending = pending; Result = result; }
 }

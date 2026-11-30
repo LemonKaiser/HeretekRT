@@ -17,6 +17,7 @@ public sealed partial class MerchantItemTokenComponent : Component
 {
     [ViewVariables] public Guid Token;
     [ViewVariables] public bool Verified = true;
+    [ViewVariables] public Guid SaleOperation;
 }
 
 [RegisterComponent]

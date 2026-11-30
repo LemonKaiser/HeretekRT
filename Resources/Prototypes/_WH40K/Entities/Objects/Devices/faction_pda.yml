@@ -6,12 +6,6 @@
   suffix: WH40K, Kasballica
   categories: [ HideSpawnMenu ]
   components:
-  - type: Wh40kQuestUi
-  - type: UserInterface
-    interfaces:
-      enum.Wh40kQuestUiKey.Key:
-        type: Wh40kQuestBoundUserInterface
-        interactionRange: 3
   - type: Pda
     id: WH40KFootfallKasballicaIDCard
   - type: Appearance
@@ -32,12 +26,6 @@
   suffix: WH40K, Fleet
   categories: [ HideSpawnMenu ]
   components:
-  - type: Wh40kQuestUi
-  - type: UserInterface
-    interfaces:
-      enum.Wh40kQuestUiKey.Key:
-        type: Wh40kQuestBoundUserInterface
-        interactionRange: 3
   - type: Pda
     id: WH40KFootfallChartistIDCard
   - type: Appearance

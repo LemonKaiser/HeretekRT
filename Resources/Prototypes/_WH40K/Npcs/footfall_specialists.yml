@@ -18,8 +18,6 @@
     interactionRange: 3
     maxDialogueRange: 3
     requireLineOfSight: true
-  - type: Wh40kQuestUi
-    pool: WH40KFootfallLucanRhoPool
 
 - type: entity
   id: MarkerWH40KFootfallLucanRho

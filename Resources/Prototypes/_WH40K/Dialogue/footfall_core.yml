@@ -13,48 +13,6 @@
     speaker: npc
     text: wh40k-footfall-dialogue-marisveyra-service
     choices:
-    - text: wh40k-footfall-dialogue-work
-      actions:
-      - type: OfferQuest
-        questPool: WH40KFootfallMarisVeyraPool
-      - type: OpenQuestLog
-      failureResponseSteps:
-      - speaker: npc
-        text: wh40k-footfall-dialogue-marisveyra-pressure
-        nextStep: service
-    - text: wh40k-footfall-dialogue-accept
-      conditions:
-      - type: QuestAvailable
-        quest: WH40KFootfallContacts
-      - type: QuestActive
-        quest: WH40KFootfallContacts
-        value: false
-      actions:
-      - type: AcceptQuest
-        quest: WH40KFootfallContacts
-      responseSteps:
-      - speaker: npc
-        text: wh40k-footfall-dialogue-marisveyra-accepted
-        nextStep: service
-      failureResponseSteps:
-      - speaker: npc
-        text: wh40k-footfall-dialogue-marisveyra-pressure
-        nextStep: service
-    - text: wh40k-footfall-dialogue-turn-in
-      conditions:
-      - type: QuestReadyToTurnIn
-        quest: WH40KFootfallContacts
-      actions:
-      - type: TurnInQuest
-        quest: WH40KFootfallContacts
-      responseSteps:
-      - speaker: npc
-        text: wh40k-footfall-dialogue-marisveyra-payoff
-        nextStep: service
-      failureResponseSteps:
-      - speaker: npc
-        text: wh40k-footfall-dialogue-marisveyra-pressure
-        nextStep: service
     - text: wh40k-footfall-administration-maris-guide-choice
       nextStep: maris-guide
     - text: wh40k-footfall-dialogue-tell
@@ -99,11 +57,6 @@
       - speaker: npc
         text: wh40k-footfall-administration-maris-guide-law-reply
         nextStep: maris-guide
-    - text: wh40k-footfall-administration-maris-guide-work-choice
-      responseSteps:
-      - speaker: npc
-        text: wh40k-footfall-administration-maris-guide-work-reply
-        nextStep: maris-guide
     - text: wh40k-footfall-administration-maris-guide-back
       nextStep: service
   - id: end
@@ -128,48 +81,6 @@
     - text: wh40k-service-open-shop
       actions:
       - type: OpenMerchant
-    - text: wh40k-footfall-dialogue-work
-      actions:
-      - type: OfferQuest
-        questPool: WH40KFootfallHestVarnPool
-      - type: OpenQuestLog
-      failureResponseSteps:
-      - speaker: npc
-        text: wh40k-footfall-dialogue-hestvarn-pressure
-        nextStep: service
-    - text: wh40k-footfall-dialogue-accept
-      conditions:
-      - type: QuestAvailable
-        quest: WH40KFootfallCargo
-      - type: QuestActive
-        quest: WH40KFootfallCargo
-        value: false
-      actions:
-      - type: AcceptQuest
-        quest: WH40KFootfallCargo
-      responseSteps:
-      - speaker: npc
-        text: wh40k-footfall-dialogue-hestvarn-accepted
-        nextStep: service
-      failureResponseSteps:
-      - speaker: npc
-        text: wh40k-footfall-dialogue-hestvarn-pressure
-        nextStep: service
-    - text: wh40k-footfall-dialogue-turn-in
-      conditions:
-      - type: QuestReadyToTurnIn
-        quest: WH40KFootfallCargo
-      actions:
-      - type: TurnInQuest
-        quest: WH40KFootfallCargo
-      responseSteps:
-      - speaker: npc
-        text: wh40k-footfall-dialogue-hestvarn-payoff
-        nextStep: service
-      failureResponseSteps:
-      - speaker: npc
-        text: wh40k-footfall-dialogue-hestvarn-pressure
-        nextStep: service
     - text: wh40k-footfall-dialogue-tell
       responseSteps:
       - speaker: npc
@@ -216,48 +127,6 @@
     speaker: npc
     text: wh40k-footfall-dialogue-avelinequill-service
     choices:
-    - text: wh40k-footfall-dialogue-work
-      actions:
-      - type: OfferQuest
-        questPool: WH40KFootfallAvelineQuillPool
-      - type: OpenQuestLog
-      failureResponseSteps:
-      - speaker: npc
-        text: wh40k-footfall-dialogue-avelinequill-pressure
-        nextStep: service
-    - text: wh40k-footfall-dialogue-accept
-      conditions:
-      - type: QuestAvailable
-        quest: WH40KFootfallGrid
-      - type: QuestActive
-        quest: WH40KFootfallGrid
-        value: false
-      actions:
-      - type: AcceptQuest
-        quest: WH40KFootfallGrid
-      responseSteps:
-      - speaker: npc
-        text: wh40k-footfall-dialogue-avelinequill-accepted
-        nextStep: service
-      failureResponseSteps:
-      - speaker: npc
-        text: wh40k-footfall-dialogue-avelinequill-pressure
-        nextStep: service
-    - text: wh40k-footfall-dialogue-turn-in
-      conditions:
-      - type: QuestReadyToTurnIn
-        quest: WH40KFootfallGrid
-      actions:
-      - type: TurnInQuest
-        quest: WH40KFootfallGrid
-      responseSteps:
-      - speaker: npc
-        text: wh40k-footfall-dialogue-avelinequill-payoff
-        nextStep: service
-      failureResponseSteps:
-      - speaker: npc
-        text: wh40k-footfall-dialogue-avelinequill-pressure
-        nextStep: service
     - text: wh40k-footfall-administration-aveline-guide-choice
       nextStep: aveline-guide
     - text: wh40k-footfall-dialogue-tell
@@ -356,48 +225,6 @@
     speaker: npc
     text: wh40k-footfall-dialogue-omicronkhepra-service
     choices:
-    - text: wh40k-footfall-dialogue-work
-      actions:
-      - type: OfferQuest
-        questPool: WH40KFootfallOmicronKhepraPool
-      - type: OpenQuestLog
-      failureResponseSteps:
-      - speaker: npc
-        text: wh40k-footfall-dialogue-omicronkhepra-pressure
-        nextStep: service
-    - text: wh40k-footfall-dialogue-accept
-      conditions:
-      - type: QuestAvailable
-        quest: WH40KFootfallDiagnostics
-      - type: QuestActive
-        quest: WH40KFootfallDiagnostics
-        value: false
-      actions:
-      - type: AcceptQuest
-        quest: WH40KFootfallDiagnostics
-      responseSteps:
-      - speaker: npc
-        text: wh40k-footfall-dialogue-omicronkhepra-accepted
-        nextStep: service
-      failureResponseSteps:
-      - speaker: npc
-        text: wh40k-footfall-dialogue-omicronkhepra-pressure
-        nextStep: service
-    - text: wh40k-footfall-dialogue-turn-in
-      conditions:
-      - type: QuestReadyToTurnIn
-        quest: WH40KFootfallDiagnostics
-      actions:
-      - type: TurnInQuest
-        quest: WH40KFootfallDiagnostics
-      responseSteps:
-      - speaker: npc
-        text: wh40k-footfall-dialogue-omicronkhepra-payoff
-        nextStep: service
-      failureResponseSteps:
-      - speaker: npc
-        text: wh40k-footfall-dialogue-omicronkhepra-pressure
-        nextStep: service
     - text: wh40k-footfall-dialogue-tell
       responseSteps:
       - speaker: npc
@@ -434,48 +261,6 @@
     speaker: npc
     text: wh40k-footfall-dialogue-seraholt-service
     choices:
-    - text: wh40k-footfall-dialogue-work
-      actions:
-      - type: OfferQuest
-        questPool: WH40KFootfallSeraHoltPool
-      - type: OpenQuestLog
-      failureResponseSteps:
-      - speaker: npc
-        text: wh40k-footfall-dialogue-seraholt-pressure
-        nextStep: service
-    - text: wh40k-footfall-dialogue-accept
-      conditions:
-      - type: QuestAvailable
-        quest: WH40KFootfallNutrition
-      - type: QuestActive
-        quest: WH40KFootfallNutrition
-        value: false
-      actions:
-      - type: AcceptQuest
-        quest: WH40KFootfallNutrition
-      responseSteps:
-      - speaker: npc
-        text: wh40k-footfall-dialogue-seraholt-accepted
-        nextStep: service
-      failureResponseSteps:
-      - speaker: npc
-        text: wh40k-footfall-dialogue-seraholt-pressure
-        nextStep: service
-    - text: wh40k-footfall-dialogue-turn-in
-      conditions:
-      - type: QuestReadyToTurnIn
-        quest: WH40KFootfallNutrition
-      actions:
-      - type: TurnInQuest
-        quest: WH40KFootfallNutrition
-      responseSteps:
-      - speaker: npc
-        text: wh40k-footfall-dialogue-seraholt-payoff
-        nextStep: service
-      failureResponseSteps:
-      - speaker: npc
-        text: wh40k-footfall-dialogue-seraholt-pressure
-        nextStep: service
     - text: wh40k-footfall-dialogue-tell
       responseSteps:
       - speaker: npc

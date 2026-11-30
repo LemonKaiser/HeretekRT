@@ -2,7 +2,6 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server._WH40K.Progression;
-using Content.Shared._WH40K.Quests;
 using Microsoft.EntityFrameworkCore;
 using Robust.Shared.Network;
 
@@ -22,7 +21,7 @@ public abstract partial class ServerDbBase
             sale.State != 0 || sale.Merchant.Length is < 1 or > 128 || sale.Product.Length is < 1 or > 128 ||
             sale.PayloadJson.Length is < 1 or > 131072 || sale.CreatedAt.Kind != DateTimeKind.Utc)
             throw new ArgumentException("Invalid merchant sale.");
-        return QuestWriteAsync(new(Wh40kQuestOwnerScope.Account, sale.UserId), async db =>
+        return WriteWh40kTransactionAsync(async db =>
         {
             var prior = await db.Wh40kMerchantSales.FindAsync([sale.Token], cancel);
             if (prior != null && prior.State != 2)
@@ -36,7 +35,7 @@ public abstract partial class ServerDbBase
     }
 
     public Task<bool> FinishWh40kMerchantSaleAsync(Guid user, Guid token, Guid operation, bool pay, CancellationToken cancel = default)
-        => QuestWriteAsync(new(Wh40kQuestOwnerScope.Account, user), async db =>
+        => WriteWh40kTransactionAsync(async db =>
         {
             var row = await db.Wh40kMerchantSales.FindAsync([token], cancel);
             if (row == null || row.UserId != user || row.Operation != operation) return false;
@@ -44,7 +43,7 @@ public abstract partial class ServerDbBase
             row.State = pay ? 1 : 2;
             if (pay)
             {
-                // Commercial payout uses the established fenced material outbox, never a quest reward intent/XP ledger.
+                // Commit the sale together with its payout in the material outbox.
                 AddWh40kRewardDeliveries(db, new NetUserId(user), [new Wh40kRewardDeliveryDraft(
                     "merchant:" + operation.ToString("N"), "payment", "currency", null, row.Price, null)], DateTime.UtcNow);
             }

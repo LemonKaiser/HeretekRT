@@ -75,15 +75,15 @@ public sealed partial class PersistentInventoryShutdownSystem : EntitySystem
         bool markEpochClean,
         CancellationToken cancel)
     {
-        // Quest mutations have their own durable boundary and must drain even when inventory saving is disabled.
-        var quests = EntityManager.System<Content.Server._WH40K.Quests.Wh40kQuestSessionSystem>();
-        try { await quests.DrainAsync(false); }
+        // Merchant and storage operations must drain even when inventory saving is disabled.
+        var operations = EntityManager.System<Wh40kPersistentOperationSystem>();
+        try { await operations.DrainAsync(); }
         catch (Exception error)
         {
             if (source != PersistentInventorySaveSource.RoundRestart)
                 throw;
 
-            await quests.ResumeAfterAbortedDrainAsync();
+            await operations.ResumeAfterAbortedDrainAsync();
             Log.Warning($"Round restart retained the world because pending operations could not drain: {error}");
             return new PersistentInventoryShutdownResult(0, 0, 1, error is TimeoutException, 0, false);
         }
@@ -228,7 +228,7 @@ public sealed partial class PersistentInventoryShutdownSystem : EntitySystem
             $"saved {result.Saved}, failed {result.Failed}, timedOut {result.TimedOut}, " +
             $"remainingBound {result.RemainingBound}, epochClean {result.EpochMarkedClean}, reason {reason}.");
         if (source == PersistentInventorySaveSource.RoundRestart && !result.SafeToContinue)
-            await quests.ResumeAfterAbortedDrainAsync();
+            await operations.ResumeAfterAbortedDrainAsync();
         return result;
     }
 

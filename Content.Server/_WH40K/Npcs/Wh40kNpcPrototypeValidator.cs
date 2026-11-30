@@ -1,17 +1,20 @@
 using System.Linq;
-using Content.Server._WH40K.Quests;
 using Content.Shared._WH40K.Dialogue;
 using Content.Shared._WH40K.Merchant;
 using Content.Shared._WH40K.Npcs;
 using Content.Shared.Dataset;
 using Content.Shared.Roles;
 using Robust.Shared.Prototypes;
-using static Content.Server._WH40K.Quests.Wh40kQuestPrototypeValidator;
 
 namespace Content.Server._WH40K.Npcs;
 
+public sealed record Wh40kContentDiagnostic(string Code, string Path, string Message);
+
 public static class Wh40kNpcPrototypeValidator
 {
+    private static readonly string[] UnsafeComponents =
+        ["Map", "MapGrid", "BecomesStation", "GhostRole", "GhostTakeoverAvailable", "Wh40kNpcIdentity"];
+
     public static List<Wh40kContentDiagnostic> ValidateAnchor(Wh40kNpcAnchorPrototype anchor,
         IReadOnlyCollection<Wh40kNpcAnchorPrototype> anchors, IPrototypeManager prototypes)
     {
@@ -29,12 +32,11 @@ public static class Wh40kNpcPrototypeValidator
         if (string.IsNullOrWhiteSpace(profile.Role) || string.IsNullOrWhiteSpace(profile.Department))
             errors.Add(new("missing-npc-role", "role/department", "NPC role and department are required."));
         if (!Enum.IsDefined(profile.Kind) || !Enum.IsDefined(profile.Exclusivity) ||
-            profile.Services.Any(service => !Enum.IsDefined(service)) ||
-            profile.AllowedObjectives.Any(kind => !Enum.IsDefined(kind)))
+            profile.Services.Any(service => !Enum.IsDefined(service)))
             errors.Add(new("invalid-npc-kind", "kind/services", "Unknown NPC identity or service kind."));
         if (profile.Kind != Wh40kNpcKind.Special &&
             (profile.Exclusivity != Wh40kNpcExclusivity.NonExclusive ||
-             profile.Services.Any(service => service != Wh40kNpcService.Social) || profile.AllowedObjectives.Count > 0))
+             profile.Services.Any(service => service != Wh40kNpcService.Social)))
             errors.Add(new("ambient-authority", "services", "Workers/residents cannot own quests, trading or unique authority."));
         var protection = profile.Protection;
         if (!protection.Godmode || !protection.PreventCarry || !protection.LockEquipment || !protection.ReturnAcrossMaps ||
@@ -91,7 +93,7 @@ public static class Wh40kNpcPrototypeValidator
         {
             Entity(offer.Product, "offers.product", prototypes, errors);
             if (prototypes.TryIndex(offer.Product, out var product) && (!product.Components.ContainsKey("Item") ||
-                product.Components.ContainsKey("Wh40kNpcProtection") || product.Components.ContainsKey("Wh40kQuestItem")))
+                product.Components.ContainsKey("Wh40kNpcProtection")))
                 errors.Add(new("invalid-stock-product", "offers.product", "Only ordinary customer items may be sold."));
             if (!products.Add(offer.Product) || offer.Price is <= 0 or > 1000000 || offer.Weight is <= 0 or > 10000 ||
                 offer.MinStock <= 0 || offer.MaxStock < offer.MinStock || offer.MaxStock > 100)
@@ -114,5 +116,31 @@ public static class Wh40kNpcPrototypeValidator
             }
         }
         return errors;
+    }
+
+    public static void Localization(LocId id, string path, Func<string, bool> hasString, List<Wh40kContentDiagnostic> errors)
+    {
+        if (string.IsNullOrWhiteSpace(id.Id) || !hasString(id.Id))
+            errors.Add(new("missing-localization", path, $"Missing localization '{id}'."));
+    }
+
+    private static void Reference<T>(ProtoId<T> id, string path, IPrototypeManager prototypes,
+        List<Wh40kContentDiagnostic> errors) where T : class, IPrototype
+    {
+        if (string.IsNullOrWhiteSpace(id.Id) || !prototypes.HasIndex(id))
+            errors.Add(new("missing-prototype", path, $"Unknown {typeof(T).Name} '{id}'."));
+    }
+
+    private static void Entity(EntProtoId id, string path, IPrototypeManager prototypes,
+        List<Wh40kContentDiagnostic> errors)
+    {
+        if (string.IsNullOrWhiteSpace(id.Id) || !prototypes.TryIndex(id, out var entity))
+        {
+            errors.Add(new("missing-prototype", path, $"Unknown entity '{id}'."));
+            return;
+        }
+
+        if (entity.Abstract || UnsafeComponents.Any(entity.Components.ContainsKey))
+            errors.Add(new("unsafe-npc-item", path, $"Entity '{id}' cannot be used as NPC equipment or merchandise."));
     }
 }

@@ -2,7 +2,6 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Shared._WH40K.CharacterCreation;
-using Content.Shared._WH40K.Quests;
 using Content.Shared.Preferences;
 using Microsoft.EntityFrameworkCore;
 using Robust.Shared.Network;
@@ -19,8 +18,7 @@ public abstract partial class ServerDbBase
         if (temporaryProfile.BankBalance != 0 || temporaryProfile.Wh40kBuild.IsCompleteFoundation)
             throw new ArgumentException("A player reset requires an unbuilt temporary profile with no money.");
 
-        var owner = Wh40kQuestOwnerKey.Account(userId);
-        return QuestWriteAsync(owner, async db =>
+        return WriteWh40kTransactionAsync(async db =>
         {
             if (!await db.Player.AnyAsync(player => player.UserId == userId.UserId, cancel))
                 throw new InvalidOperationException("The player does not exist.");
@@ -31,23 +29,11 @@ public abstract partial class ServerDbBase
                      inventory.State == (int) PersistentInventorySnapshotState.Staging), cancel))
                 throw new InvalidOperationException("The player's persistent inventory is still busy.");
 
-            var key = QuestOwnerKey(owner);
             if (await db.Wh40kShuttleSlots.AnyAsync(slot => slot.Owner == userId.UserId &&
                     (slot.State == Wh40kShuttleState.Storing || slot.State == Wh40kShuttleState.Loading ||
                      slot.State == Wh40kShuttleState.RecoveryRequired), cancel))
                 throw new InvalidOperationException("Resolve the player's pending shuttle transfer before reset.");
             await db.Wh40kShuttleSlots.Where(slot => slot.Owner == userId.UserId).ExecuteDeleteAsync(cancel);
-            var quests = db.Wh40kQuestInstances.Where(quest => quest.OwnerKey == key).Select(quest => quest.Id);
-            await db.Wh40kQuestInboxes.Where(row => quests.Contains(row.QuestId)).ExecuteDeleteAsync(cancel);
-            await db.Wh40kQuestReceipts.Where(row => quests.Contains(row.QuestId)).ExecuteDeleteAsync(cancel);
-            await db.Wh40kQuestSubmissions.Where(row => quests.Contains(row.QuestId)).ExecuteDeleteAsync(cancel);
-            await db.Wh40kQuestRewardIntents.Where(row => quests.Contains(row.QuestId) || row.Recipient == userId.UserId)
-                .ExecuteDeleteAsync(cancel);
-            await db.Wh40kQuestObjectives.Where(row => quests.Contains(row.QuestId)).ExecuteDeleteAsync(cancel);
-            await db.Wh40kQuestInstances.Where(row => row.OwnerKey == key).ExecuteDeleteAsync(cancel);
-            await db.Wh40kQuestOffers.Where(row => row.OwnerKey == key).ExecuteDeleteAsync(cancel);
-            await db.Wh40kQuestOperations.Where(row => row.OwnerKey == key).ExecuteDeleteAsync(cancel);
-            await db.Wh40kQuestAccountStates.Where(row => row.UserId == userId.UserId).ExecuteDeleteAsync(cancel);
 
             // Paid merchant titles remain as anti-duplication tombstones, without restorable item payloads.
             await db.Wh40kMerchantSales.Where(row => row.UserId == userId.UserId && row.State == 0)
@@ -87,11 +73,10 @@ public abstract partial class ServerDbBase
                 CreatedAt = now,
                 UpdatedAt = now,
             });
-            db.Wh40kQuestAudits.Add(new Wh40kQuestAudit
+            db.Wh40kPlayerResetAudits.Add(new Wh40kPlayerResetAudit
             {
-                OwnerKey = key,
+                UserId = userId.UserId,
                 Actor = actor,
-                Action = "PlayerReset",
                 Reason = reason,
                 At = now,
             });

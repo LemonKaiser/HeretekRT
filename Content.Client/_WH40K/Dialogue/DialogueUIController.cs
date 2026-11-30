@@ -79,7 +79,6 @@ public sealed partial class DialogueUIController : UIController,
         SubscribeNetworkEvent<DialogueOpenEvent>(OnDialogueOpened);
         SubscribeNetworkEvent<DialogueLineUpdateEvent>(OnDialogueUpdated);
         SubscribeNetworkEvent<DialogueCloseEvent>(OnDialogueClosed);
-        SubscribeNetworkEvent<DialogueOperationEvent>(OnOperation);
     }
 
     public void OnSystemUnloaded(DialogueInputLockSystem system)
@@ -87,7 +86,6 @@ public sealed partial class DialogueUIController : UIController,
         UnSubscribeNetworkEvent<DialogueOpenEvent>();
         UnSubscribeNetworkEvent<DialogueLineUpdateEvent>();
         UnSubscribeNetworkEvent<DialogueCloseEvent>();
-        UnSubscribeNetworkEvent<DialogueOperationEvent>();
         ResetDialogueState(immediateMusicStop: true);
     }
 
@@ -280,7 +278,6 @@ public sealed partial class DialogueUIController : UIController,
     private void ApplyLine(DialogueLineData line, bool playActorEntrance = false)
     {
         _lineRevision = line.Revision;
-        _overlay?.SetOperationStatus(string.Empty);
         if (_overlay == null)
             return;
 
@@ -321,13 +318,6 @@ public sealed partial class DialogueUIController : UIController,
         }
 
         _overlay.SetBodyText(string.Empty, _currentText);
-    }
-
-    private void OnOperation(DialogueOperationEvent ev, EntitySessionEventArgs args)
-    {
-        if (_sessionId != ev.SessionId || _overlay == null) return;
-        _overlay.SetChoicesDisabled(ev.Pending);
-        _overlay.SetOperationStatus(Loc.GetString("wh40k-quest-result-" + ev.Result.ToString().ToLowerInvariant()));
     }
 
     private void OnAdvancePressed()

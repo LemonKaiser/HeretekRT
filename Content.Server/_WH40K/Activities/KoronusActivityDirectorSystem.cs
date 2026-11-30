@@ -974,8 +974,6 @@ public sealed partial class KoronusActivityDirectorSystem : GameRuleSystem<Koron
         instance.State = KoronusActivityState.Archived;
         MapCoordinates? salvageOrigin = instance.Objective is { } root && Exists(root)
             ? _transform.ToMapCoordinates(Transform(root).Coordinates) : null;
-        RaiseLocalEvent(new Content.Server._WH40K.Quests.Wh40kQuestActivityOutcomeEvent(instance.Id, instance.TemplateId,
-            instance.SystemId, reason, instance.CompletingActor, preservedObjective));
         CleanupOwnedEntities(instance, preservedObjective);
         component.Instances.Remove(instance);
         var family = KoronusActivityFamily.State;

@@ -85,7 +85,6 @@ namespace Content.Server.Database
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             ModelWH40KMute.Configure(modelBuilder);
-            ConfigureWh40kQuests(modelBuilder);
 
             modelBuilder.Entity<Preference>()
                 .HasIndex(p => p.UserId)

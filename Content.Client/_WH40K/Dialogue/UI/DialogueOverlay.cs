@@ -113,8 +113,6 @@ public sealed class DialogueOverlay : LayoutContainer
     private readonly Control _headerSpacer;
     private readonly PanelContainer _speakerPlate;
     private readonly Label _speakerLabel;
-    private readonly Label _operationLabel = new() { Visible = false, ClipText = true };
-    public void SetOperationStatus(string text) { _operationLabel.Text = text; _operationLabel.Visible = text.Length > 0; }
     private readonly DialogueTypewriterLabel _bodyLabel;
     private readonly ScrollContainer _bodyScroll;
     private readonly ScrollContainer _choiceArea;
@@ -389,7 +387,6 @@ public sealed class DialogueOverlay : LayoutContainer
         SetGrowVertical(_bodyScroll, GrowDirection.Constrain);
         SetGrowHorizontal(_choicePanel, GrowDirection.Constrain);
         SetGrowVertical(_choicePanel, GrowDirection.Constrain);
-        _dialogueContent.AddChild(_operationLabel);
 
         _footer = new BoxContainer
         {

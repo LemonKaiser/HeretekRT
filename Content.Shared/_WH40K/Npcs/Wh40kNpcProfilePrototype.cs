@@ -1,5 +1,4 @@
 using Content.Shared._WH40K.Dialogue;
-using Content.Shared._WH40K.Quests;
 using Content.Shared.Dataset;
 using Content.Shared.Roles;
 using Robust.Shared.Prototypes;
@@ -8,7 +7,7 @@ namespace Content.Shared._WH40K.Npcs;
 
 public enum Wh40kNpcKind : byte { Special, Worker, Resident }
 public enum Wh40kNpcExclusivity : byte { Exclusive, DepartmentUnique, VenueUnique, NonExclusive, LimitedSet }
-public enum Wh40kNpcService : byte { Quests, Trade, MedicalIntake, Technical, Investigation, Navigation, Archive, Faction, Social, Transit }
+public enum Wh40kNpcService : byte { Trade, MedicalIntake, Technical, Investigation, Navigation, Archive, Faction, Social, Transit }
 
 /// <summary>Narrative affiliation, not an SS14 combat faction or reputation record.</summary>
 [Prototype]
@@ -30,7 +29,6 @@ public sealed partial class Wh40kNpcProfilePrototype : IPrototype
     [DataField] public Wh40kNpcExclusivity Exclusivity;
     [DataField] public ProtoId<Wh40kNpcFactionPrototype>? Faction;
     [DataField] public HashSet<Wh40kNpcService> Services = [];
-    [DataField] public HashSet<Wh40kQuestObjectiveKind> AllowedObjectives = [];
     [DataField] public ProtoId<StartingGearPrototype>? Gear;
     [DataField] public ProtoId<DialoguePrototype>? Dialogue;
     [DataField] public ProtoId<LocalizedDatasetPrototype>? Chatter;

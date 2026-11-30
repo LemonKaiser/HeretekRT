@@ -11,12 +11,6 @@ public sealed partial class Wh40kMedicalProviderComponent : Component
     [DataField] public int CooldownSeconds = 600;
 }
 
-public static class Wh40kMedicalTreatment
-{
-    // One existing account-state row; UTC seconds survive bodies, rounds and server restarts.
-    public const string CooldownKey = "medical:treatment-cooldown";
-}
-
 [Serializable, NetSerializable]
 public enum Wh40kMedicalUiKey : byte { Key }
 

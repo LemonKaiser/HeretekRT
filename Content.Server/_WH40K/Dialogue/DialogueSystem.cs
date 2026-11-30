@@ -141,7 +141,7 @@ public sealed partial class DialogueSystem : EntitySystem
 
         foreach (var dialogue in _sessions.Values.ToArray())
         {
-            if (!CanContinueDialogue(dialogue) || dialogue.QuestPending && _timing.CurTime - dialogue.QuestPendingSince > TimeSpan.FromSeconds(30))
+            if (!CanContinueDialogue(dialogue))
             {
                 CloseSession(dialogue, sendCloseEvent: true);
                 continue;
@@ -693,7 +693,7 @@ public sealed partial class DialogueSystem : EntitySystem
         if (!CanProcessDialogueRequest(session))
             return;
 
-        if (!ValidQuestRevision(session, ev.Revision))
+        if (ev.Revision != -1 && ev.Revision != session.LineRevision)
         {
             SendDialogueOpen(session);
             return;
@@ -748,7 +748,7 @@ public sealed partial class DialogueSystem : EntitySystem
         if (!CanProcessDialogueRequest(session))
             return;
 
-        if (!ValidQuestRevision(session, ev.Revision))
+        if (ev.Revision != -1 && ev.Revision != session.LineRevision)
         {
             SendDialogueOpen(session);
             return;
@@ -772,16 +772,6 @@ public sealed partial class DialogueSystem : EntitySystem
             || !_requirements.AreRequirementsMet(session.Initiator, choice.Actions))
         {
             PlayChoiceFailure(session, choice);
-            return;
-        }
-
-        if (step.Actions.Concat(choice.Actions).Any(IsQuestAction))
-        {
-            BeginQuestActions(session, step.Actions.Concat(choice.Actions).ToArray(), success =>
-            {
-                if (!success) PlayChoiceFailure(session, choice);
-                else FinishChoice(session, choice);
-            });
             return;
         }
 
@@ -844,7 +834,6 @@ public sealed partial class DialogueSystem : EntitySystem
 
     private bool CanProcessDialogueRequest(ActiveDialogueSession dialogue)
     {
-        if (dialogue.QuestPending) return false;
         if (CanContinueDialogue(dialogue))
             return true;
 
@@ -863,8 +852,6 @@ public sealed partial class DialogueSystem : EntitySystem
 
         dialogue.LastSyncSentAt = _timing.CurTime;
         SendDialogueOpen(dialogue);
-        if (dialogue.QuestPending)
-            RaiseNetworkEvent(new DialogueOperationEvent(dialogue.SessionId, true, Content.Shared._WH40K.Quests.Wh40kQuestOperationResult.Pending), dialogue.Session);
     }
 
     private void OnCancelRequest(DialogueCancelRequestEvent ev, EntitySessionEventArgs args)
@@ -1915,8 +1902,6 @@ public sealed partial class DialogueSystem : EntitySystem
         NetUserId userId,
         DialogueConditionPrototype condition)
     {
-        if (condition.Type >= DialogueConditionType.QuestAvailable)
-            return EntityManager.System<Content.Server._WH40K.Quests.Wh40kQuestInteractionSystem>().Evaluate(userId, target, condition);
         TryGetDialogueMemory(target, userId, out var memory);
 
         switch (condition.Type)
@@ -1981,7 +1966,6 @@ public sealed partial class DialogueSystem : EntitySystem
     {
         try
         {
-            if (actions.Any(IsQuestAction)) return false;
             var previousActionSucceeded = true;
 
             for (var i = 0; i < actions.Count; i++)
@@ -2014,7 +1998,6 @@ public sealed partial class DialogueSystem : EntitySystem
         EntityUid target,
         IReadOnlyList<DialogueActionPrototype> actions)
     {
-        if (actions.Any(IsQuestAction)) return false;
         var previousActionSucceeded = true;
 
         for (var i = 0; i < actions.Count; i++)
@@ -2434,11 +2417,6 @@ public sealed partial class DialogueSystem : EntitySystem
 
     private void SuspendSession(ActiveDialogueSession dialogue)
     {
-        if (dialogue.QuestPending)
-        {
-            CloseSession(dialogue, sendCloseEvent: true);
-            return;
-        }
         if (!RemoveActiveSession(dialogue))
             return;
 
@@ -2930,8 +2908,6 @@ public sealed partial class DialogueSystem : EntitySystem
         public bool AbortRequested { get; set; }
         public bool Completing { get; set; }
         public int LineRevision { get; set; } = 1;
-        public bool QuestPending { get; set; }
-        public TimeSpan QuestPendingSince { get; set; }
         public ActiveDialogueSession(
             ICommonSession session,
             int sessionId,

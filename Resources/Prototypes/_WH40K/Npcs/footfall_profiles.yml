@@ -73,8 +73,7 @@
   exclusivity: Exclusive
   faction: FootfallRogueTraderAdministration
   gear: WH40KFootfallAdministrationGear
-  services: [Quests, Social]
-  allowedObjectives: [KillEntity, CollectItem, DeliverItem, ReachLocation, TalkToNpc, InteractWithEntity, CompleteActivity, RecoverActivityObjective, EscortEntity, SurviveDuration, DiscoverLocation, ProtectTarget]
+  services: [Social]
 
 - type: wh40kNpcAnchor
   id: FootfallMarisVeyra
@@ -91,8 +90,7 @@
   exclusivity: DepartmentUnique
   faction: FootfallRogueTraderTrade
   gear: WH40KFootfallCargoGear
-  services: [Quests, Trade]
-  allowedObjectives: [CollectItem, DeliverItem, DeliverEntity, CompleteActivity, ExtractResource]
+  services: [Trade]
 
 - type: wh40kNpcAnchor
   id: FootfallHestVarn
@@ -109,8 +107,7 @@
   exclusivity: Exclusive
   faction: FootfallNavigatorHouse
   gear: WH40KFootfallNavigationGear
-  services: [Quests, Navigation]
-  allowedObjectives: [ReachLocation, DiscoverLocation, DecodeSignal, CompleteActivity, InvestigateLocation]
+  services: [Navigation]
 
 - type: wh40kNpcAnchor
   id: FootfallAvelineQuill
@@ -127,8 +124,7 @@
   exclusivity: Exclusive
   faction: FootfallMechanicus
   gear: WH40KFootfallMechanicusGear
-  services: [Quests, Technical]
-  allowedObjectives: [RepairEntity, InstallComponent, ScanOrAnalyze, CollectItem, DeliverItem, InteractWithEntity, CompleteActivity]
+  services: [Technical]
 
 - type: wh40kNpcAnchor
   id: FootfallOmicronKhepra
@@ -145,8 +141,7 @@
   exclusivity: DepartmentUnique
   faction: FootfallMedicae
   gear: WH40KFootfallMedicaeChiefGear
-  services: [Quests, MedicalIntake]
-  allowedObjectives: [RescueAndDeliver, StabilizeTarget, EscortEntity, CollectItem, DeliverItem, ProtectTarget]
+  services: [MedicalIntake]
 
 - type: wh40kNpcAnchor
   id: FootfallSeraHolt
@@ -163,8 +158,7 @@
   faction: FootfallArbites
   gear: WH40KFootfallArbitesChiefGear
   dialogue: WH40KFootfallLucanRho
-  services: [Quests, Investigation]
-  allowedObjectives: [KillEntity, CollectEvidence, InvestigateLocation, CaptureAlive, DeliverEntity, TalkToNpc]
+  services: [Investigation]
 
 - type: wh40kNpcAnchor
   id: FootfallLucanRho

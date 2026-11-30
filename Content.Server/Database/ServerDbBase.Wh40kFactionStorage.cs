@@ -53,7 +53,7 @@ public abstract partial class ServerDbBase
                 await db.SaveChangesAsync();
                 return true;
             }
-            catch (Exception error) when (attempt < 3 && QuestRetryable(error))
+            catch (Exception error) when (attempt < 3 && IsRetryableWh40kWrite(error))
             {
                 await Task.Delay(10 * (attempt + 1));
             }

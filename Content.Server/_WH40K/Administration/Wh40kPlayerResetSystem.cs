@@ -8,9 +8,9 @@ using Content.Server._WH40K.CharacterCreation;
 using Content.Server._WH40K.ClassProgression;
 using Content.Server._WH40K.DeathTransition;
 using Content.Server._WH40K.Dialogue;
+using Content.Server._WH40K.Merchant;
 using Content.Server._WH40K.PersistentInventory;
 using Content.Server._WH40K.Progression;
-using Content.Server._WH40K.Quests;
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.Database;
@@ -111,8 +111,8 @@ public sealed partial class Wh40kPlayerResetSystem : EntitySystem
             return false;
         if (await _authorization.TryDenyTargetAsync(admin, userId, AdminOperation.Wh40kPlayerReset, username))
             return false;
-        var quests = EntityManager.System<Wh40kQuestSessionSystem>();
-        if (_busy || quests.IsStopping)
+        var operations = EntityManager.System<Wh40kPersistentOperationSystem>();
+        if (_busy || operations.IsStopping)
             return false;
         if (_players.TryGetSessionById(userId, out var session) && !session.Channel.AuthType.HasStaticUserId())
             return false;
@@ -133,7 +133,7 @@ public sealed partial class Wh40kPlayerResetSystem : EntitySystem
             session?.Channel.Disconnect(Loc.GetString("wh40k-player-reset-disconnect"));
             try { await load.WaitAsync(timeout.Token); }
             catch (OperationCanceledException) when (!timeout.IsCancellationRequested) { }
-            await quests.DrainAsync(false);
+            await operations.DrainAsync();
             await EntityManager.System<DialogueSystem>().PreparePlayerResetAsync(userId).WaitAsync(timeout.Token);
             await WaitForOperationsAsync(userId).WaitAsync(timeout.Token);
 
@@ -175,6 +175,7 @@ public sealed partial class Wh40kPlayerResetSystem : EntitySystem
             _inventory.Remove(userId);
             _coins.InvalidateCachedBalance(userId);
             EntityManager.System<GhostPermissionSystem>().ForgetPlayer(userId);
+            EntityManager.System<Wh40kMedicalTreatmentSystem>().ClearCooldown(userId);
             _parties.InvalidatePlayer(userId);
             if (party != null)
                 foreach (var member in party.Members.Where(member => member.UserId != userId))
@@ -200,14 +201,7 @@ public sealed partial class Wh40kPlayerResetSystem : EntitySystem
             barrier.TrySetResult();
             _resetting.TryRemove(userId, out _);
             _busy = false;
-            await quests.ResumeAfterAbortedDrainAsync();
-            if (party != null)
-                foreach (var member in party.Members.Where(member => member.UserId != userId &&
-                             _players.TryGetSessionById(member.UserId, out var current) && current.Status == SessionStatus.InGame))
-                {
-                    try { await quests.LoadAccountAsync(member.UserId); }
-                    catch (Exception error) { Log.Error($"Failed to refresh party quests after player reset: {error}"); }
-                }
+            await operations.ResumeAfterAbortedDrainAsync();
         }
     }
 

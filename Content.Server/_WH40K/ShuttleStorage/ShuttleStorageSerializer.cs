@@ -5,7 +5,6 @@ using System.Security.Cryptography;
 using System.Text;
 using Content.Server._WH40K.Shipyard;
 using Content.Server.Atmos.EntitySystems;
-using Content.Shared._WH40K.Quests;
 using Content.Shared._WH40K.SectorMap;
 using Content.Shared._WH40K.ShuttleStorage;
 using Content.Shared._NF.Shipyard.Components;
@@ -88,13 +87,13 @@ public sealed partial class ShuttleStorageSerializer : EntitySystem
                 result = ShuttleStorageResult.Passengers;
             TryComp(next.Uid, out GasTankComponent? tank);
             if (MetaData(next.Uid).EntityPrototype?.MapSavable == false || _property.IsProperty(next.Uid) ||
-                HasComp<Wh40kQuestItemComponent>(next.Uid) || HasComp<ProjectileComponent>(next.Uid) ||
+                HasComp<ProjectileComponent>(next.Uid) ||
                 tank != null && tank.Integrity != 3 ||
                 next.Uid != grid && HasComp<MapGridComponent>(next.Uid))
                 if (result != ShuttleStorageResult.Passengers)
                 {
                     LastInspectionFailure = $"{ToPrettyString(next.Uid)}: savable={MetaData(next.Uid).EntityPrototype?.MapSavable}, " +
-                        $"property={_property.IsProperty(next.Uid)}, quest={HasComp<Wh40kQuestItemComponent>(next.Uid)}, " +
+                        $"property={_property.IsProperty(next.Uid)}, " +
                         $"projectile={HasComp<ProjectileComponent>(next.Uid)}, tankIntegrity={tank?.Integrity}, nestedGrid={next.Uid != grid && HasComp<MapGridComponent>(next.Uid)}";
                     result = ShuttleStorageResult.Unsupported;
                 }

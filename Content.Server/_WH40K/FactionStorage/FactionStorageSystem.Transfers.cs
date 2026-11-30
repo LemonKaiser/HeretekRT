@@ -34,7 +34,7 @@ public sealed partial class FactionStorageSystem
             transfer.Depot.Status = FactionDepotStatus.Ready;
             throw;
         }
-        _sessions.TrackWork(RunTransferAsync(transfer));
+        _operations.TrackWork(RunTransferAsync(transfer));
     }
 
     private void SetLock(Transfer transfer, bool locked)
@@ -67,7 +67,7 @@ public sealed partial class FactionStorageSystem
             try
             {
                 await EntityManager.System<Content.Server._WH40K.Merchant.MerchantSystem>().ReconcileSalesAsync(transfer.Account);
-                await _sessions.OnSimulationThread(() =>
+                await _operations.OnSimulationThread(() =>
                 {
                     SetLock(transfer, false);
                     try
@@ -188,7 +188,7 @@ public sealed partial class FactionStorageSystem
         {
             try
             {
-                await _sessions.OnSimulationThread(action);
+                await _operations.OnSimulationThread(action);
                 return;
             }
             catch (Exception error)

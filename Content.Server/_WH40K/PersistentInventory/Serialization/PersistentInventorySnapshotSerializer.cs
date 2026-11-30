@@ -188,8 +188,6 @@ public sealed partial class PersistentInventorySnapshotSerializer : EntitySystem
 
         _adapters.Add(new StackItemStateAdapter(EntityManager, _stacks));
         _adapters.Add(new RewardDeliveryClaimItemStateAdapter(EntityManager));
-        _adapters.Add(new Content.Server._WH40K.Quests.Wh40kQuestItemStateAdapter(EntityManager));
-        _adapters.Add(new Content.Server._WH40K.Quests.Wh40kQuestReservationStateAdapter(EntityManager));
         _adapters.Add(new Content.Server._WH40K.Merchant.MerchantItemStateAdapter(EntityManager));
         _adapters.Add(new LimitedChargesItemStateAdapter(EntityManager, _charges));
         _adapters.Add(new IdCardItemStateAdapter(EntityManager, _prototypes, _idCards));

@@ -4,7 +4,6 @@ using Content.Server._Mono.Company;
 using Content.Server._WH40K.Localizations;
 using Content.Server._WH40K.PersistentInventory;
 using Content.Server._WH40K.PersistentInventory.Serialization;
-using Content.Server._WH40K.Quests;
 using Content.Server.Database;
 using Content.Shared._Mono.Company;
 using Content.Shared._WH40K.Factions;
@@ -29,7 +28,7 @@ public sealed partial class FactionStorageSystem : EntitySystem
     [Dependency] private IServerDbManager _db = default!;
     [Dependency] private CompanyManager _factions = default!;
     [Dependency] private PersistentInventorySnapshotSerializer _serializer = default!;
-    [Dependency] private Wh40kQuestSessionSystem _sessions = default!;
+    [Dependency] private Wh40kPersistentOperationSystem _operations = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private ActionBlockerSystem _blocker = default!;
@@ -78,7 +77,7 @@ public sealed partial class FactionStorageSystem : EntitySystem
     public bool IsBusy(NetUserId user) => _busyUsers.Contains(user);
 
     private bool CanAccess(EntityUid terminal, FactionStorageComponent storage, EntityUid user)
-        => !TerminatingOrDeleted(terminal) && !TerminatingOrDeleted(user) && !_sessions.IsStopping &&
+        => !TerminatingOrDeleted(terminal) && !TerminatingOrDeleted(user) && !_operations.IsStopping &&
            TryComp(user, out CompanyComponent? company) && company.CompanyName == storage.Faction &&
            TryComp(user, out ActorComponent? actor) && actor.PlayerSession.AttachedEntity == user &&
            FactionPermissions.CanAccessStorage(_factions.GetRole(actor.PlayerSession.UserId, storage.Faction)) &&
@@ -90,8 +89,6 @@ public sealed partial class FactionStorageSystem : EntitySystem
             return false;
         var account = Comp<ActorComponent>(user).PlayerSession.UserId;
         return (completing || !IsBusy(account)) &&
-               !EntityManager.System<Wh40kQuestInteractionSystem>().IsBusy(account) &&
-               !EntityManager.System<Wh40kQuestSubmissionSystem>().IsBusy(account) &&
                !EntityManager.System<Content.Server._WH40K.Merchant.MerchantSystem>().IsSelling(account);
     }
 
@@ -220,13 +217,13 @@ public sealed partial class FactionStorageSystem : EntitySystem
     private void Refresh(string faction)
     {
         var depot = GetDepot(faction);
-        if (_sessions.IsStopping || depot.Status is FactionDepotStatus.Loading or FactionDepotStatus.Busy ||
+        if (_operations.IsStopping || depot.Status is FactionDepotStatus.Loading or FactionDepotStatus.Busy ||
             depot.RefreshAt > _timing.CurTime)
             return;
         depot.Status = FactionDepotStatus.Loading;
         depot.RefreshAt = _timing.CurTime + TimeSpan.FromSeconds(1);
         Broadcast(faction);
-        _sessions.TrackWork(LoadAsync(faction, depot));
+        _operations.TrackWork(LoadAsync(faction, depot));
     }
 
     private async Task LoadAsync(string faction, Depot depot)
@@ -234,7 +231,7 @@ public sealed partial class FactionStorageSystem : EntitySystem
         List<Wh40kFactionStorageSlot>? rows = null;
         try { rows = await _db.GetWh40kFactionStorageAsync(faction); }
         catch (Exception error) { Log.Error($"Faction depot {faction} could not be loaded: {error}"); }
-        await _sessions.OnSimulationThread(() =>
+        await _operations.OnSimulationThread(() =>
         {
             Array.Clear(depot.Slots);
             if (rows != null)

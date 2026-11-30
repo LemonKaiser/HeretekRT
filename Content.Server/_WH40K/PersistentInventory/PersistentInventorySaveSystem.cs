@@ -595,7 +595,6 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
 
         if (HasComp<PersistentInventoryOperationComponent>(request.Body) ||
             EntityManager.System<Content.Server._WH40K.FactionStorage.FactionStorageSystem>().IsBusy(request.UserId) ||
-            EntityManager.System<Content.Server._WH40K.Quests.Wh40kQuestSubmissionSystem>().IsBusy(request.UserId) ||
             EntityManager.System<Content.Server._WH40K.Merchant.MerchantSystem>().IsSelling(request.UserId))
         {
             return SavePreparation.Fail(

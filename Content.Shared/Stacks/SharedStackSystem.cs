@@ -120,7 +120,7 @@ namespace Content.Shared.Stacks
             StackComponent? recipientStack = null)
         {
             transferred = 0;
-            if (!CanTransferQuestUnits(donor, recipient)) return false;
+            if (!CanTransferUnits(donor, recipient)) return false;
             if (IsPartiallyConsumedFuel(donor) || IsPartiallyConsumedFuel(recipient))
                 return false;
             if (donor == recipient)
@@ -147,18 +147,12 @@ namespace Content.Shared.Stacks
                    fuel.RemainingMaterial is { } remaining && remaining != fuel.BaseMaterialComposition;
         }
 
-        private bool CanTransferQuestUnits(EntityUid donor, EntityUid recipient)
+        private bool CanTransferUnits(EntityUid donor, EntityUid recipient)
         {
             if (!CanChangeStack(donor) || !CanChangeStack(recipient)) return false;
             if (_stationProperty.IsProperty(donor) || _stationProperty.IsProperty(recipient)) return false;
-            if (HasComp<Content.Shared._WH40K.Npcs.Wh40kNpcGearComponent>(donor) ||
-                HasComp<Content.Shared._WH40K.Npcs.Wh40kNpcGearComponent>(recipient) ||
-                HasComp<Content.Shared._WH40K.Quests.Wh40kQuestReservationComponent>(donor) ||
-                HasComp<Content.Shared._WH40K.Quests.Wh40kQuestReservationComponent>(recipient)) return false;
-            var donorMarked = TryComp<Content.Shared._WH40K.Quests.Wh40kQuestItemComponent>(donor, out var donorQuest);
-            var recipientMarked = TryComp<Content.Shared._WH40K.Quests.Wh40kQuestItemComponent>(recipient, out var recipientQuest);
-            return donorMarked == recipientMarked && (!donorMarked ||
-                donorQuest!.QuestId == recipientQuest!.QuestId && donorQuest.ObjectiveId == recipientQuest.ObjectiveId);
+            return !HasComp<Content.Shared._WH40K.Npcs.Wh40kNpcGearComponent>(donor) &&
+                   !HasComp<Content.Shared._WH40K.Npcs.Wh40kNpcGearComponent>(recipient);
         }
 
         /// <summary>
@@ -285,8 +279,7 @@ namespace Content.Shared.Stacks
             if (!CanChangeStack(uid)) return false;
             if (TryComp<Content.Shared._WH40K.SectorMap.Components.KoronusStationPropertyComponent>(uid, out var property) &&
                 !_stationProperty.CanUse(uid, property)) return false;
-            if (HasComp<Content.Shared._WH40K.Npcs.Wh40kNpcGearComponent>(uid) ||
-                HasComp<Content.Shared._WH40K.Quests.Wh40kQuestReservationComponent>(uid)) return false;
+            if (HasComp<Content.Shared._WH40K.Npcs.Wh40kNpcGearComponent>(uid)) return false;
             if (!Resolve(uid, ref stack))
                 return false;
 
@@ -441,7 +434,7 @@ namespace Content.Shared.Stacks
         /// </summary>
         public bool TryAdd(EntityUid insertEnt, EntityUid targetEnt, int count, StackComponent? insertStack = null, StackComponent? targetStack = null)
         {
-            if (!CanTransferQuestUnits(insertEnt, targetEnt)) return false;
+            if (!CanTransferUnits(insertEnt, targetEnt)) return false;
             if (IsPartiallyConsumedFuel(insertEnt) || IsPartiallyConsumedFuel(targetEnt))
                 return false;
             if (!Resolve(insertEnt, ref insertStack) || !Resolve(targetEnt, ref targetStack))

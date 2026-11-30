@@ -229,3 +229,9 @@ ent-MobWH40KFootfallArbitesGuardThree = { wh40k-footfall-arbites-guardthree-name
     .desc = { wh40k-footfall-arbites-guardthree-desc }
 ent-MarkerWH40KFootfallArbitesGuardThree = { wh40k-footfall-arbites-guardthree-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+
+wh40k-footfall-dialogue-lucanrho-intro = Murochka Hawkins, department chief. Take a seat if you have a case. If you have an excuse, we shall first decide which case to file it under.
+wh40k-footfall-dialogue-lucanrho-service = The Arbites or how to make a report? One at a time. Even the law only has one desk here.
+wh40k-footfall-dialogue-lucanrho-tell = We serve the Lex Imperialis. This department keeps order on Footfall and handles cases easily lost between docks, merchants and competing interests. Our badge does not turn guesses into evidence. We need investigators, records and living witnesses; the last are sometimes even more useful than the first two.
+wh40k-footfall-dialogue-lucanrho-farewell = Take care out there. I would rather see you again than read a report about you.
+wh40k-footfall-marker-lucanrho-name = Arbites chief spawn: Murochka Hawkins

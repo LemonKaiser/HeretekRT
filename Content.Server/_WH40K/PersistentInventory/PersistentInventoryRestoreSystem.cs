@@ -316,9 +316,9 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
             }
 
             PersistentInventoryMetrics.ObserveMigrationActions(isolated.MigrationActions);
+            var merchant = EntityManager.System<Content.Server._WH40K.Merchant.MerchantSystem>();
             string? placementError = null;
-            if (!EntityManager.System<Content.Server._WH40K.Quests.Wh40kQuestSubmissionSystem>()
-                    .WithReservationPlacement(isolated.Entities.Values, () => TryPlaceExact(body, isolated, out placementError)))
+            if (!merchant.WithTitlePlacement(isolated.Entities.Values, () => TryPlaceExact(body, isolated, out placementError)))
             {
                 _serializer.DeleteIsolated(isolated);
                 isolated = null;
@@ -423,11 +423,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
             RemoveOperationLocks(body, isolated, reservation);
             locksApplied = false;
             _manager.CompleteRestore(reservation, boundHeader);
-            var quests = EntityManager.System<Content.Server._WH40K.Quests.Wh40kQuestSessionSystem>();
-            _ = quests.TrackWork(EntityManager.System<Content.Server._WH40K.Quests.Wh40kQuestSubmissionSystem>()
-                .ReconcileAsync(reservation.UserId));
-            _ = quests.TrackWork(EntityManager.System<Content.Server._WH40K.Merchant.MerchantSystem>()
-                .ReconcileSalesAsync(reservation.UserId));
+            EntityManager.System<Wh40kPersistentOperationSystem>().TrackWork(merchant.ReconcileSalesAsync(reservation.UserId));
             _adminLog.Add(
                 LogType.Mind,
                 LogImpact.High,

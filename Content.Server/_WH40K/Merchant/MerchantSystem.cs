@@ -18,7 +18,6 @@ using System.Numerics;
 using System.Linq;
 using Content.Shared.Access.Systems;
 using Content.Shared._WH40K.Npcs;
-using Content.Server._WH40K.Quests;
 using Content.Server._WH40K.Dialogue;
 using Content.Server._WH40K.Dialogue.Components;
 using Content.Server._WH40K.PersistentInventory;
@@ -41,9 +40,7 @@ public sealed partial class MerchantSystem : EntitySystem
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private AccessReaderSystem _access = default!;
-    [Dependency] private Wh40kQuestInteractionSystem _quests = default!;
-    [Dependency] private Wh40kQuestSubmissionSystem _submission = default!;
-    [Dependency] private Wh40kQuestSessionSystem _sessions = default!;
+    [Dependency] private Wh40kPersistentOperationSystem _operations = default!;
     [Dependency] private DialogueSystem _dialogue = default!;
     [Dependency] private Content.Server._WH40K.Npcs.Wh40kNpcAnchorSystem _anchors = default!;
     [Dependency] private Content.Server._WH40K.Npcs.Wh40kNpcFacingSystem _facing = default!;
@@ -232,10 +229,10 @@ public sealed partial class MerchantSystem : EntitySystem
     public bool CanTrade(EntityUid buyer)
     {
         if (TerminatingOrDeleted(buyer) || !TryComp(buyer, out ActorComponent? actor) ||
-            actor.PlayerSession.AttachedEntity != buyer || _sessions.IsStopping ||
+            actor.PlayerSession.AttachedEntity != buyer || _operations.IsStopping ||
             HasComp<PersistentInventoryOperationComponent>(buyer)) return false;
         var user = actor.PlayerSession.UserId;
-        return !_quests.IsBusy(user) && !_submission.IsBusy(user) && !IsSelling(user) && !_dialogue.IsInDialogue(actor.PlayerSession);
+        return !IsSelling(user) && !_dialogue.IsInDialogue(actor.PlayerSession);
     }
 
     private bool ValidViewer(EntityUid uid, MerchantComponent component, EntityUid buyer) =>
@@ -334,7 +331,7 @@ public sealed partial class MerchantSystem : EntitySystem
                            && offer.MaxStock <= 100
                            && _prototypes.TryIndex<EntityPrototype>(offer.Product, out var product)
                            && !product.Abstract && product.Components.ContainsKey("Item") &&
-                           !product.Components.ContainsKey("Wh40kNpcProtection") && !product.Components.ContainsKey("Wh40kQuestItem"))
+                           !product.Components.ContainsKey("Wh40kNpcProtection"))
             .DistinctBy(offer => offer.Product)
             .ToList();
 

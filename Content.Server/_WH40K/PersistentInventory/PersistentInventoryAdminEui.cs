@@ -3,7 +3,6 @@ using System.Threading.Tasks;
 using Content.Server._WH40K.Administration;
 using Content.Server._WH40K.FactionStorage;
 using Content.Server._WH40K.PersistentInventory.Serialization;
-using Content.Server._WH40K.Quests;
 using Content.Server.Administration;
 using Content.Server.Administration.Logs;
 using Content.Server._WH40K.Localizations;
@@ -169,9 +168,8 @@ public sealed partial class PersistentInventoryAdminEui : BaseEui
     private bool TargetBusy(NetUserId user)
     {
         return _entities.System<Wh40kPlayerResetSystem>().IsResetting(user) ||
-               _entities.System<Wh40kQuestSessionSystem>().IsStopping ||
+               _entities.System<Wh40kPersistentOperationSystem>().IsStopping ||
                _entities.System<FactionStorageSystem>().IsBusy(user) ||
-               _entities.System<Wh40kQuestSubmissionSystem>().IsBusy(user) ||
                _entities.System<Content.Server._WH40K.Merchant.MerchantSystem>().IsSelling(user) ||
                _inventory.IsLifeLossPending(user) ||
                _players.TryGetSessionById(user, out var session) && session.AttachedEntity is { } body &&

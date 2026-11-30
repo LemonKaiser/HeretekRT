@@ -15,7 +15,7 @@ wh40k-footfall-lore-avelinequill-2-reply = Charts record experience; the warp ne
 
 wh40k-footfall-lore-omicronkhepra-1-choice = Why is repair sacred service to the Mechanicus?
 wh40k-footfall-lore-omicronkhepra-1-reply = The Machine God is honoured through knowledge and the proper work of mechanisms. Ritual preserves the procedure; records preserve its continuity. Pray but skip checking the contacts, and you have shortened more than the rite: you have shortened the relay's life.
-wh40k-footfall-lore-omicronkhepra-2-choice = What do you do here besides issue assignments?
+wh40k-footfall-lore-omicronkhepra-2-choice = What do you maintain here?
 wh40k-footfall-lore-omicronkhepra-2-reply = The shield core, energy storage, atmosphere and data networks need coordinated maintenance. Failure often begins at a small node everyone considers someone else's responsibility. My duty is to keep that node from becoming the station's last functioning device.
 
 wh40k-footfall-lore-seraholt-1-choice = What are chartered medicae?

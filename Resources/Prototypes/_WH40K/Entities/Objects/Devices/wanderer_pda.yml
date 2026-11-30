@@ -5,12 +5,6 @@
   description: A battered personal data assistant that has seen more roads than its owner remembers.
   suffix: WH40K
   components:
-  - type: Wh40kQuestUi
-  - type: UserInterface
-    interfaces:
-      enum.Wh40kQuestUiKey.Key:
-        type: Wh40kQuestBoundUserInterface
-        interactionRange: 3
   - type: Pda
     id: WandererIDCard
   - type: Appearance

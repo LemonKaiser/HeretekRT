@@ -11,11 +11,6 @@
   - type: HTN
     rootTask:
       task: WH40KMerchantIdleCompound
-  - type: UserInterface
-    interfaces:
-      enum.Wh40kQuestUiKey.Key:
-        type: Wh40kQuestBoundUserInterface
-        interactionRange: 3
 
 - type: entity
   id: MobWH40KFootfallMarisVeyra
@@ -37,8 +32,6 @@
     interactionRange: 3
     maxDialogueRange: 3
     requireLineOfSight: true
-  - type: Wh40kQuestUi
-    pool: WH40KFootfallMarisVeyraPool
 
 - type: entity
   id: MarkerWH40KFootfallMarisVeyra
@@ -71,15 +64,10 @@
     interactionRange: 3
     maxDialogueRange: 3
     requireLineOfSight: true
-  - type: Wh40kQuestUi
-    pool: WH40KFootfallHestVarnPool
   - type: UserInterface
     interfaces:
       enum.MerchantUiKey.Key:
         type: MerchantBoundUserInterface
-        interactionRange: 3
-      enum.Wh40kQuestUiKey.Key:
-        type: Wh40kQuestBoundUserInterface
         interactionRange: 3
   - type: Merchant
     title: wh40k-service-hestvarn-title
@@ -174,9 +162,6 @@
       enum.Wh40kTransitUiKey.Key:
         type: Wh40kTransitBoundUserInterface
         interactionRange: 3
-      enum.Wh40kQuestUiKey.Key:
-        type: Wh40kQuestBoundUserInterface
-        interactionRange: 3
   - type: Loadout
     prototypes: [WH40KFootfallNavigationGear]
   - type: DialogueInteractable
@@ -184,8 +169,6 @@
     interactionRange: 3
     maxDialogueRange: 3
     requireLineOfSight: true
-  - type: Wh40kQuestUi
-    pool: WH40KFootfallAvelineQuillPool
 
 - type: entity
   id: MarkerWH40KFootfallAvelineQuill
@@ -216,8 +199,6 @@
     interactionRange: 3
     maxDialogueRange: 3
     requireLineOfSight: true
-  - type: Wh40kQuestUi
-    pool: WH40KFootfallOmicronKhepraPool
 
 - type: entity
   id: MarkerWH40KFootfallOmicronKhepra
@@ -248,8 +229,6 @@
     interactionRange: 3
     maxDialogueRange: 3
     requireLineOfSight: true
-  - type: Wh40kQuestUi
-    pool: WH40KFootfallSeraHoltPool
 
 - type: entity
   id: MarkerWH40KFootfallSeraHolt
@@ -261,39 +240,3 @@
     anchor: FootfallSeraHolt
   - type: Wh40kNpcSpawn
     prototype: MobWH40KFootfallSeraHolt
-
-- type: entity
-  id: WH40KFootfallQuestBoard
-  parent: ComputerFrame
-  name: wh40k-footfall-quest-board-name
-  description: wh40k-footfall-quest-board-desc
-  suffix: WH40K, Footfall
-  components:
-  - type: Wh40kQuestUi
-    pool: WH40KFootfallMarisVeyraPool
-  - type: UserInterface
-    interfaces:
-      enum.Wh40kQuestUiKey.Key:
-        type: Wh40kQuestBoundUserInterface
-        interactionRange: 3
-  - type: ActivatableUI
-    key: enum.Wh40kQuestUiKey.Key
-
-- type: entity
-  id: WH40KFootfallDiagnosticConsole
-  parent: ComputerFrame
-  name: wh40k-footfall-diagnostic-console-name
-  description: wh40k-footfall-diagnostic-console-desc
-  suffix: WH40K, Footfall
-  components:
-  - type: Wh40kQuestInteractionTarget
-
-- type: entity
-  id: MarkerWH40KFootfallDockGrid
-  parent: MarkerBase
-  name: wh40k-footfall-dock-grid-name
-  suffix: WH40K, Footfall, Mapping
-  components:
-  - type: Wh40kQuestLocation
-    key: footfall-dock-grid
-    kind: Grid

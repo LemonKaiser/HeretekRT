@@ -8,7 +8,6 @@ using Content.Server.Storage.Components;
 using Content.Shared._WH40K.FactionStorage;
 using Content.Shared._WH40K.Merchant;
 using Content.Shared._WH40K.Npcs;
-using Content.Shared._WH40K.Quests;
 using Content.Shared.Explosion.Components;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Inventory;
@@ -31,7 +30,6 @@ public sealed partial class FactionStorageSystem
                 HasComp<StorageComponent>(item) || HasComp<EntityStorageComponent>(item) ||
                 HasComp<InventoryComponent>(item) || HasComp<UnremoveableComponent>(item) ||
                 HasComp<ActiveTimerTriggerComponent>(item) || HasComp<PersistentInventoryOperationComponent>(item) ||
-                HasComp<Wh40kQuestReservationComponent>(item) || HasComp<Wh40kQuestItemComponent>(item) ||
                 HasComp<Wh40kRewardDeliveryClaimComponent>(item) || HasComp<Wh40kNpcGearComponent>(item) ||
                 !restoring && TryComp(item, out MerchantItemTokenComponent? title) && !title.Verified)
                 return false;

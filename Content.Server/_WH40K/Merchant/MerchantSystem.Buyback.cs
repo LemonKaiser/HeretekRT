@@ -6,10 +6,8 @@ using Content.Server._WH40K.Economy;
 using Content.Server._WH40K.PersistentInventory.Serialization;
 using Content.Server._WH40K.Progression;
 using Content.Server._WH40K.PersistentInventory;
-using Content.Server._WH40K.Quests;
 using Content.Shared._WH40K.Merchant;
 using Content.Shared._WH40K.Npcs;
-using Content.Shared._WH40K.Quests;
 using Content.Shared.Hands;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
@@ -19,6 +17,7 @@ using Content.Shared.Item;
 using Content.Shared.Stacks;
 using Content.Shared.Throwing;
 using Robust.Shared.Containers;
+using Robust.Shared.Enums;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -35,6 +34,7 @@ public sealed partial class MerchantSystem
     [Dependency] private Wh40kRewardDeliverySystem _delivery = default!;
     private readonly HashSet<NetUserId> _selling = new();
     private readonly HashSet<EntityUid> _checking = new();
+    private readonly HashSet<EntityUid> _placingTitles = new();
     private readonly Dictionary<NetUserId, Quote> _quotes = new();
     private sealed record Quote(Guid Id, EntityUid Merchant, EntityUid Body, EntityUid Item, Guid Token,
         string Product, int Price, TimeSpan Expires, MaterialMarketQuote? Market = null);
@@ -47,7 +47,11 @@ public sealed partial class MerchantSystem
         SubscribeLocalEvent<MerchantComponent, MerchantAppraiseMessage>(OnAppraise);
         SubscribeLocalEvent<MerchantComponent, MerchantSellMessage>(OnSell);
         SubscribeLocalEvent<ItemComponent, MapInitEvent>(AssignTitle);
+        SubscribeLocalEvent<MerchantItemTokenComponent, PickupAttemptEvent>(GuardTitle);
         SubscribeLocalEvent<MerchantItemTokenComponent, GettingPickedUpAttemptEvent>(GuardTitle);
+        SubscribeLocalEvent<MerchantItemTokenComponent, UseAttemptEvent>(GuardTitle);
+        SubscribeLocalEvent<MerchantItemTokenComponent, BeingUnequippedAttemptEvent>(GuardTitle);
+        SubscribeLocalEvent<MerchantItemTokenComponent, InteractionAttemptEvent>(GuardInteraction);
         SubscribeLocalEvent<MerchantItemTokenComponent, DropAttemptEvent>(GuardTitle);
         SubscribeLocalEvent<MerchantItemTokenComponent, ThrowAttemptEvent>(GuardTitle);
         SubscribeLocalEvent<MerchantItemTokenComponent, GettingUsedAttemptEvent>(GuardTitle);
@@ -58,7 +62,7 @@ public sealed partial class MerchantSystem
         SubscribeLocalEvent<MerchantItemTokenComponent, ContainerGettingRemovedAttemptEvent>(GuardTitle);
         SubscribeLocalEvent<MerchantItemTokenComponent, ThrowItemAttemptEvent>(GuardThrow);
         SubscribeLocalEvent<ActorComponent, AttackAttemptEvent>(GuardWeapon);
-        SubscribeLocalEvent<PlayerAttachedEvent>(ev => _sessions.TrackWork(ReconcileSalesAsync(ev.Player.UserId)));
+        SubscribeLocalEvent<PlayerAttachedEvent>(ev => _operations.TrackWork(ReconcileSalesAsync(ev.Player.UserId)));
     }
 
     private void AssignTitle(EntityUid uid, ItemComponent comp, MapInitEvent ev)
@@ -76,16 +80,39 @@ public sealed partial class MerchantSystem
         var title = EnsureComp<MerchantItemTokenComponent>(uid);
         title.Token = new Guid(bytes.AsSpan(0, 16)); title.Verified = false;
     }
+    internal T WithTitlePlacement<T>(IEnumerable<EntityUid> items, Func<T> action)
+    {
+        var added = items.Where(item => TryComp(item, out MerchantItemTokenComponent? title) &&
+                                      !title.Verified && _placingTitles.Add(item)).ToArray();
+        try
+        {
+            return action();
+        }
+        finally
+        {
+            foreach (var item in added)
+                _placingTitles.Remove(item);
+        }
+    }
+
     private void GuardTitle(EntityUid uid, MerchantItemTokenComponent comp, CancellableEntityEventArgs ev)
-    { if (!comp.Verified && !_submission.IsReservationPlacement(uid)) ev.Cancel(); }
+    {
+        if (!comp.Verified && !_placingTitles.Contains(uid))
+            ev.Cancel();
+    }
+
+    private void GuardInteraction(EntityUid uid, MerchantItemTokenComponent comp, InteractionAttemptEvent ev)
+    {
+        if (!comp.Verified && !_placingTitles.Contains(uid))
+            ev.Cancelled = true;
+    }
     private void GuardThrow(Entity<MerchantItemTokenComponent> ent, ref ThrowItemAttemptEvent ev)
     { if (!ent.Comp.Verified) ev.Cancelled = true; }
     private void GuardTitleInteraction(Entity<MerchantItemTokenComponent> ent, ref GettingInteractedWithAttemptEvent ev)
     { if (!ent.Comp.Verified) ev.Cancelled = true; }
     private void GuardWeapon(EntityUid uid, ActorComponent comp, AttackAttemptEvent ev)
     {
-        if (ev.Weapon is {} weapon && (HasComp<Wh40kQuestReservationComponent>(weapon.Owner) ||
-            HasComp<PersistentInventoryOperationComponent>(weapon.Owner) ||
+        if (ev.Weapon is {} weapon && (HasComp<PersistentInventoryOperationComponent>(weapon.Owner) ||
             TryComp(weapon.Owner, out MerchantItemTokenComponent? title) && !title.Verified)) ev.Cancel();
     }
 
@@ -94,21 +121,14 @@ public sealed partial class MerchantSystem
         if (TerminatingOrDeleted(item) || !_hands.IsHolding(body, item, out var hand) ||
             HasComp<Content.Server._WH40K.SectorMap.Components.KoronusStationPropertyOriginComponent>(item) ||
             !_hands.CanDropHeld(body, hand, checkActionBlocker: false) || !TryComp(item, out MerchantItemTokenComponent? title) ||
-            !title.Verified || title.Token == Guid.Empty || HasComp<Wh40kQuestReservationComponent>(item) ||
-            HasComp<Wh40kQuestItemComponent>(item) || HasComp<Wh40kNpcGearComponent>(item) || HasComp<UnremoveableComponent>(item) ||
+            !title.Verified || title.Token == Guid.Empty ||
+            HasComp<Wh40kNpcGearComponent>(item) || HasComp<UnremoveableComponent>(item) ||
             HasComp<Wh40kRewardDeliveryClaimComponent>(item) || HasComp<PersistentInventoryOperationComponent>(item) ||
             HasComp<StackComponent>(item)) return false;
         // Only leaf items: never buy a bag, loaded gun or outfit containing someone else's goods.
         if (TryComp(item, out ContainerManagerComponent? containers) && containers.Containers.Values.Any(c => c.ContainedEntities.Count != 0)) return false;
-        if (!TryComp(body, out ActorComponent? actor) || !_sessions.IsReady(actor.PlayerSession.UserId)) return false;
-        if (_sessions.TryGetStatus(actor.PlayerSession.UserId, out var states))
-        {
-            var progress = EntityManager.System<Wh40kQuestProgressSystem>();
-            if (states.Any(state => state.Snapshot != null && state.Contract.State is 0 or 1 &&
-                state.Snapshot.Objectives.Any(objective => (objective.Kind.IsSubmission() || objective.Kind == Wh40kQuestObjectiveKind.CollectItem) &&
-                    progress.Matches(item, objective.Target.SubmissionTarget(), state.Contract.Id, objective.Id)))) return false;
-        }
-        return true;
+        return TryComp(body, out ActorComponent? actor) && actor.PlayerSession.Status == SessionStatus.InGame &&
+               actor.PlayerSession.Channel.AuthType.HasStaticUserId();
     }
 
     private void OnAppraise(EntityUid uid, MerchantComponent comp, MerchantAppraiseMessage ev)
@@ -165,9 +185,10 @@ public sealed partial class MerchantSystem
         }
         _quotes[user] = quote;
         _ui.ServerSendUiMessage(uid, MerchantUiKey.Key, new MerchantAppraisalState(quote.Id, quote.Product, quote.Price), ev.Actor);
-        var marker = EnsureComp<Wh40kQuestReservationComponent>(quote.Item);
-        marker.Submission = ev.Operation; marker.UserId = user.UserId; marker.Units = marker.OriginalCount = 1; marker.Merchant = true;
-        _sessions.TrackWork(SellAsync(user, quote, ev.Operation));
+        var title = Comp<MerchantItemTokenComponent>(quote.Item);
+        title.Verified = false;
+        title.SaleOperation = ev.Operation;
+        _operations.TrackWork(SellAsync(user, quote, ev.Operation));
     }
 
     private bool TryRefreshBuybackQuote(Quote previous, MerchantComponent merchant, out Quote current)
@@ -188,13 +209,13 @@ public sealed partial class MerchantSystem
 
     private async Task SellAsync(NetUserId user, Quote quote, Guid operation)
     {
-        var generation = _sessions.Generation;
+        var generation = _operations.Generation;
         var paid = false;
         var durable = false;
         try
         {
             Wh40kMerchantSale? sale = null;
-            await _sessions.OnSimulationThread(() =>
+            await _operations.OnSimulationThread(() =>
             {
                 SalePhaseChanged?.Invoke(MerchantSalePhase.Locked);
                 var capture = _serializer.CaptureRoots([new PersistentInventorySnapshotSerializer.CaptureRoot(
@@ -207,16 +228,15 @@ public sealed partial class MerchantSystem
             durable = await _db.ReserveWh40kMerchantSaleAsync(sale);
             if (!durable) return;
             var valid = false;
-            await _sessions.OnSimulationThread(() =>
+            await _operations.OnSimulationThread(() =>
             {
                 SalePhaseChanged?.Invoke(MerchantSalePhase.Reserved);
-                valid = generation == _sessions.Generation && !_sessions.IsStopping && Exists(quote.Item) &&
+                valid = generation == _operations.Generation && !_operations.IsStopping && Exists(quote.Item) &&
                     Exists(quote.Merchant) && TryComp(quote.Merchant, out MerchantComponent? merchant) &&
                     ValidViewer(quote.Merchant, merchant, quote.Body) && _hands.IsHolding(quote.Body, quote.Item) &&
-                    !_quests.IsBusy(user) && !_submission.IsBusy(user) &&
                     !HasComp<PersistentInventoryOperationComponent>(quote.Body) &&
                     !_dialogue.IsInDialogue(Comp<ActorComponent>(quote.Body).PlayerSession) &&
-                    Comp<Wh40kQuestReservationComponent>(quote.Item).Submission == operation;
+                    TryComp(quote.Item, out MerchantItemTokenComponent? title) && title.SaleOperation == operation;
             });
             if (valid) paid = await _db.FinishWh40kMerchantSaleAsync(user.UserId, quote.Token, operation, true);
         }
@@ -234,21 +254,25 @@ public sealed partial class MerchantSystem
                 else confirmed = !durable || stored is { State: 1 or 2 };
             }
             catch (Exception error) { Log.Error($"Merchant item remains fenced: {error}"); }
-            await _sessions.OnSimulationThread(() =>
+            await _operations.OnSimulationThread(() =>
             {
                 if (quote.Market != null)
                     _materialMarket.FinishReservation(operation, confirmed ? paid : null);
-                if (confirmed && Exists(quote.Item))
+                if (TryComp(quote.Item, out MerchantItemTokenComponent? title) && title.SaleOperation == operation)
                 {
-                    if (paid)
+                    title.SaleOperation = Guid.Empty;
+                    if (confirmed && paid)
                     {
                         SalePhaseChanged?.Invoke(MerchantSalePhase.Paid);
                         if (quote.Market != null)
                             _materialMarket.PreserveUnsoldChildren(quote.Market);
                         QueueDel(quote.Item);
                     }
-                    else RemComp<Wh40kQuestReservationComponent>(quote.Item);
-                    SalePhaseChanged?.Invoke(MerchantSalePhase.Released);
+                    else if (confirmed)
+                        title.Verified = true;
+
+                    if (confirmed)
+                        SalePhaseChanged?.Invoke(MerchantSalePhase.Released);
                 }
                 _selling.Remove(user); _quotes.Remove(user);
                 Result(quote.Merchant, quote.Body, operation, confirmed ? paid ? "wh40k-service-sold" : "wh40k-service-failed" : "wh40k-service-pending");
@@ -260,7 +284,7 @@ public sealed partial class MerchantSystem
     private void UpdateSaleRecovery(float frameTime)
     {
         _saleRecoveryTimer += frameTime;
-        if (_saleRecoveryTimer < 1 || _sessions.IsStopping) return;
+        if (_saleRecoveryTimer < 1 || _operations.IsStopping) return;
         _saleRecoveryTimer = 0;
         foreach (var (user, quote) in _quotes.ToArray())
         {
@@ -282,10 +306,9 @@ public sealed partial class MerchantSystem
         var count = 0;
         while (query.MoveNext(out var uid, out var token))
         {
-            if (token.Verified && (!TryComp(uid, out Wh40kQuestReservationComponent? marker) || !marker.Merchant)) continue;
-            if (TryComp(uid, out Wh40kQuestReservationComponent? reservation) && _selling.Contains(new NetUserId(reservation.UserId))) continue;
+            if (token.Verified || token.SaleOperation != Guid.Empty) continue;
             if (!_checking.Add(uid)) continue;
-            _sessions.TrackWork(CheckTitleAsync(uid, token.Token));
+            _operations.TrackWork(CheckTitleAsync(uid, token.Token));
             if (++count == 32) break;
         }
     }
@@ -296,30 +319,25 @@ public sealed partial class MerchantSystem
         {
             var sale = await _db.GetWh40kMerchantSaleAsync(token);
             if (sale is { State: 0 } && !await _db.FinishWh40kMerchantSaleAsync(sale.UserId, sale.Token, sale.Operation, false)) return;
-            await _sessions.OnSimulationThread(() =>
+            await _operations.OnSimulationThread(() =>
             {
                 if (!TryComp(uid, out MerchantItemTokenComponent? marker) || marker.Token != token) return;
                 if (sale is { State: 1 }) QueueDel(uid);
-                else
-                {
-                    marker.Verified = true;
-                    if (TryComp(uid, out Wh40kQuestReservationComponent? reservation) && reservation.Merchant)
-                        RemComp<Wh40kQuestReservationComponent>(uid);
-                }
+                else marker.Verified = true;
             });
         }
         catch (Exception error) { Log.Error($"Merchant title recovery retained {token}: {error.GetType().Name}"); }
-        finally { await _sessions.OnSimulationThread(() => _checking.Remove(uid)); }
+        finally { await _operations.OnSimulationThread(() => _checking.Remove(uid)); }
     }
 
     public async Task ReconcileSalesAsync(NetUserId user)
     {
         var titles = new List<(EntityUid Item, Guid Token)>();
-        await _sessions.OnSimulationThread(() =>
+        await _operations.OnSimulationThread(() =>
         {
             var query = EntityQueryEnumerator<MerchantItemTokenComponent>();
             while (query.MoveNext(out var uid, out var token))
-                if ((!token.Verified || TryComp(uid, out Wh40kQuestReservationComponent? marker) && marker.Merchant && marker.UserId == user.UserId) &&
+                if (!token.Verified && token.SaleOperation == Guid.Empty &&
                     !_selling.Contains(user) && _checking.Add(uid)) titles.Add((uid, token.Token));
         });
         foreach (var (item, token) in titles) await CheckTitleAsync(item, token);

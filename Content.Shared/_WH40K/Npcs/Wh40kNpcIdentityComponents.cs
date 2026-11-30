@@ -9,7 +9,7 @@ public sealed partial class Wh40kNpcAnchorComponent : Component
     [DataField(required: true)] public ProtoId<Wh40kNpcAnchorPrototype> Anchor;
 }
 
-/// <summary>Replaceable runtime body. Never persist this entity uid as quest/NPC identity.</summary>
+/// <summary>Replaceable runtime body. Never persist this entity uid as NPC identity.</summary>
 [RegisterComponent]
 public sealed partial class Wh40kNpcIdentityComponent : Component
 {

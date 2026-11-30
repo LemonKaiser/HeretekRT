@@ -1,8 +1,5 @@
 using System.Linq;
-using Content.Server._WH40K.Quests;
-using Content.Server._WH40K.Dialogue.Components;
 using Content.Shared._WH40K.Npcs;
-using Content.Shared.Interaction;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._WH40K.Npcs;
@@ -11,8 +8,7 @@ namespace Content.Server._WH40K.Npcs;
 public sealed partial class Wh40kNpcAnchorSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _prototypes = default!;
-    [Dependency] private Wh40kQuestContentSystem _content = default!;
-    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private Wh40kNpcContentSystem _content = default!;
     private readonly Dictionary<ProtoId<Wh40kNpcAnchorPrototype>, HashSet<EntityUid>> _anchors = new();
     private readonly Dictionary<ProtoId<Wh40kNpcAnchorPrototype>, HashSet<EntityUid>> _bodies = new();
 
@@ -51,30 +47,6 @@ public sealed partial class Wh40kNpcAnchorSystem : EntitySystem
 
     public bool HasRegisteredBody(ProtoId<Wh40kNpcAnchorPrototype> key)
         => _bodies.TryGetValue(key, out var bodies) && bodies.Count > 0;
-
-    public bool IsInRange(EntityUid actor, EntityUid npc)
-        => !TerminatingOrDeleted(npc) && (TryComp(npc, out DialogueInteractableComponent? dialogue)
-            ? _interaction.InRangeUnobstructed(actor, npc, dialogue.InteractionRange)
-            : _interaction.InRangeUnobstructed(actor, npc));
-
-    public bool TryGetNpc(ProtoId<Wh40kNpcAnchorPrototype> key, out EntityUid uid)
-    {
-        uid = default;
-        if (!TryGetAnchor(key, out _) || !_bodies.TryGetValue(key, out var bodies) || bodies.Count != 1)
-            return false;
-        uid = bodies.Single();
-        return !TerminatingOrDeleted(uid);
-    }
-
-    public bool TryGetIdentity(EntityUid uid, out ProtoId<Wh40kNpcAnchorPrototype> key)
-    {
-        key = default;
-        if (!TryComp<Wh40kNpcIdentityComponent>(uid, out var identity) ||
-            !TryGetNpc(identity.Anchor, out var resolved) || resolved != uid)
-            return false;
-        key = identity.Anchor;
-        return true;
-    }
 
     private void OnAnchorStartup(EntityUid uid, Wh40kNpcAnchorComponent component, ComponentStartup args)
         => Register(_anchors, component.Anchor, uid);

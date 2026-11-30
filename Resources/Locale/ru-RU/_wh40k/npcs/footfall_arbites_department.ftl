@@ -229,3 +229,9 @@ ent-MobWH40KFootfallArbitesGuardThree = { wh40k-footfall-arbites-guardthree-name
     .desc = { wh40k-footfall-arbites-guardthree-desc }
 ent-MarkerWH40KFootfallArbitesGuardThree = { wh40k-footfall-arbites-guardthree-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+
+wh40k-footfall-dialogue-lucanrho-intro = Мурочка Хоккинс, глава отдела. Присаживайтесь, если пришли с делом. Если с оправданием — сначала решим, к какому делу его подшить.
+wh40k-footfall-dialogue-lucanrho-service = Вопрос об Арбитрес или хотите подать заявление? По одному. Даже у закона здесь один стол.
+wh40k-footfall-dialogue-lucanrho-tell = Мы служим Lex Imperialis. Этот отдел держит порядок на Футфоле и ведёт дела, которые легко потерять между доками, торговцами и чужими интересами. Наш знак не делает любую догадку доказательством. Потому и нужны следователи, записи и живые свидетели — последние иногда даже полезнее первых двух.
+wh40k-footfall-dialogue-lucanrho-farewell = Берегите себя. Лучше увидеть вас снова, чем прочесть о вас донесение.
+wh40k-footfall-marker-lucanrho-name = Точка главы Арбитров: Мурочка Хоккинс
