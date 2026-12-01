@@ -17,5 +17,5 @@ jobs:
       - uses: actions/checkout@v7
       - name: Check approved engine revision
         env:
-          APPROVED_ENGINE_REVISION: d56b0d0bcf94c76bef7fc18625bf226607dca092 # v295.0.3
+          APPROVED_ENGINE_REVISION: f6d1b0c014b4fa823d531cef7aa25ccb0b0948a5 # v295.0.4
         run: test "$(git rev-parse HEAD:RobustToolbox)" = "$APPROVED_ENGINE_REVISION"
