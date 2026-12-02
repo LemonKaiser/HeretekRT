@@ -165,7 +165,7 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
         SubscribeLocalEvent<PersistentInventoryOperationComponent, StorageInteractAttemptEvent>(CancelStorage);
         SubscribeLocalEvent<PersistentInventoryOperationComponent, StorageInteractUsingAttemptEvent>(CancelStorageUsing);
         SubscribeLocalEvent<PersistentInventoryOperationComponent, ComponentStartup>(OnOperationLockStartup);
-        SubscribeLocalEvent<PersistentInventoryOperationComponent, ComponentShutdown>(UpdateCanMove);
+        SubscribeLocalEvent<PersistentInventoryOperationComponent, ComponentShutdown>(OnOperationLockShutdown);
         SubscribeLocalEvent<PersistentInventoryOperationComponent, UpdateCanMoveEvent>(CancelMovement);
         SubscribeLocalEvent<GhostAttemptHandleEvent>(OnGhostAttempt);
     }
@@ -1307,7 +1307,7 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
         if (TryComp<PullableComponent>(uid, out var pullable))
             _pulling.TryStopPull(uid, pullable);
 
-        UpdateCanMove(uid, component, args);
+        _actionBlocker.UpdateCanMove(uid);
     }
 
     private void CancelMovement(
@@ -1319,12 +1319,9 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
             args.Cancel();
     }
 
-    private void UpdateCanMove(
-        EntityUid uid,
-        PersistentInventoryOperationComponent component,
-        EntityEventArgs args)
+    private void OnOperationLockShutdown(Entity<PersistentInventoryOperationComponent> entity, ref ComponentShutdown args)
     {
-        _actionBlocker.UpdateCanMove(uid);
+        _actionBlocker.UpdateCanMove(entity.Owner);
     }
 
     private void OnGhostAttempt(GhostAttemptHandleEvent args)
