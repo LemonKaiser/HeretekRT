@@ -37,7 +37,7 @@ public abstract partial class SharedAct1PrologueControlLockSystem : EntitySystem
         SubscribeLocalEvent<Act1PrologueControlLockComponent, IsEquippingAttemptEvent>(OnAttempt);
         SubscribeLocalEvent<Act1PrologueControlLockComponent, IsUnequippingAttemptEvent>(OnAttempt);
         SubscribeLocalEvent<Act1PrologueControlLockComponent, ComponentStartup>(OnStartup);
-        SubscribeLocalEvent<Act1PrologueControlLockComponent, ComponentShutdown>(OnShutdown);
+        SubscribeLocalEvent<Act1PrologueControlLockComponent, ComponentShutdown>(UpdateCanMove);
         SubscribeLocalEvent<Act1PrologueControlLockComponent, UpdateCanMoveEvent>(OnUpdateCanMove);
     }
 
@@ -82,7 +82,7 @@ public abstract partial class SharedAct1PrologueControlLockSystem : EntitySystem
         if (TryComp<PullableComponent>(uid, out var pullable))
             _pulling.TryStopPull(uid, pullable);
 
-        _actionBlocker.UpdateCanMove(uid);
+        UpdateCanMove(uid, component, args);
     }
 
     private static void OnUpdateCanMove(
@@ -94,8 +94,11 @@ public abstract partial class SharedAct1PrologueControlLockSystem : EntitySystem
             args.Cancel();
     }
 
-    private void OnShutdown(Entity<Act1PrologueControlLockComponent> entity, ref ComponentShutdown args)
+    private void UpdateCanMove(
+        EntityUid uid,
+        Act1PrologueControlLockComponent component,
+        EntityEventArgs args)
     {
-        _actionBlocker.UpdateCanMove(entity.Owner);
+        _actionBlocker.UpdateCanMove(uid);
     }
 }

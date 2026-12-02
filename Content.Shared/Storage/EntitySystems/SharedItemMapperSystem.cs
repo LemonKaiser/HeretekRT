@@ -90,13 +90,7 @@ public abstract partial class SharedItemMapperSystem : EntitySystem
     /// <returns>false if <c>msg.Container.Owner</c> is not a storage, true otherwise.</returns>
     private bool TryGetLayers(EntityUid uid, ItemMapperComponent itemMapper, out List<string> showLayers)
     {
-        if (!TryComp<ContainerManagerComponent>(uid, out var containers))
-        {
-            showLayers = new List<string>();
-            return false;
-        }
-
-        var containedLayers = _container.GetAllContainers(uid, containers)
+        var containedLayers = _container.GetAllContainers(uid)
             .Where(c => itemMapper.ContainerWhitelist?.Contains(c.ID) ?? true)
             .SelectMany(cont => cont.ContainedEntities)
             .ToArray();

@@ -32,7 +32,7 @@ public abstract partial class SharedDialogueInputLockSystem : EntitySystem
         SubscribeLocalEvent<DialogueInputLockComponent, SpeakAttemptEvent>(OnSpeakAttempt);
         SubscribeLocalEvent<DialogueInputLockComponent, EmoteAttemptEvent>(OnEmoteAttempt);
         SubscribeLocalEvent<DialogueInputLockComponent, ComponentStartup>(OnStartup);
-        SubscribeLocalEvent<DialogueInputLockComponent, ComponentShutdown>(OnShutdown);
+        SubscribeLocalEvent<DialogueInputLockComponent, ComponentShutdown>(UpdateCanMove);
         SubscribeLocalEvent<DialogueInputLockComponent, UpdateCanMoveEvent>(OnUpdateCanMove);
     }
 
@@ -66,7 +66,7 @@ public abstract partial class SharedDialogueInputLockSystem : EntitySystem
         if (TryComp<PullableComponent>(uid, out var pullable))
             _pulling.TryStopPull(uid, pullable);
 
-        _actionBlocker.UpdateCanMove(uid);
+        UpdateCanMove(uid, component, args);
     }
 
     private void OnUpdateCanMove(EntityUid uid, DialogueInputLockComponent component, UpdateCanMoveEvent args)
@@ -77,8 +77,8 @@ public abstract partial class SharedDialogueInputLockSystem : EntitySystem
         args.Cancel();
     }
 
-    private void OnShutdown(Entity<DialogueInputLockComponent> entity, ref ComponentShutdown args)
+    private void UpdateCanMove(EntityUid uid, DialogueInputLockComponent component, EntityEventArgs args)
     {
-        _actionBlocker.UpdateCanMove(entity.Owner);
+        _actionBlocker.UpdateCanMove(uid);
     }
 }

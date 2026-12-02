@@ -100,7 +100,7 @@ public sealed partial class Wh40kNpcSceneSystem : EntitySystem
             var worldFacing = comp.Home is { } homeCoords && homeCoords.IsValid(EntityManager)
                 ? _transform.GetWorldRotation(homeCoords.EntityId) + comp.Facing
                 : _transform.GetWorldRotation(uid);
-            var lieAngle = worldFacing - MathF.PI;
+            var lieAngle = worldFacing - MathHelper.Pi;
             _rotationVisuals.SetHorizontalAngle(uid, lieAngle);
             if (!_standing.IsDown(uid))
                 _standing.Down(uid, playSound: false, dropHeldItems: false);
