@@ -116,7 +116,7 @@ public abstract partial class SharedEmpSystem : EntitySystem
 
         var ev = new EmpPulseEvent(energyConsumption, false, false, duration, user);
         RaiseLocalEvent(uid, ref ev);
-
+        
         // TODO: replace with PredictedSpawn once it works with animated sprites
         if (ev.Affected && _net.IsServer)
             SpawnAttachedTo(EmpDisabledEffectPrototype, Transform(uid).Coordinates);

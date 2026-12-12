@@ -17,7 +17,7 @@ public sealed class FillLevelSpriteTest
     [Test]
     public async Task FillLevelSpritesExist()
     {
-        await using var pair = await PoolManager.GetServerClient();
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { PreloadClientResources = true });
         var client = pair.Client;
         var protoMan = client.ResolveDependency<IPrototypeManager>();
         var componentFactory = client.ResolveDependency<IComponentFactory>();
@@ -34,9 +34,12 @@ public sealed class FillLevelSpriteTest
             foreach (var proto in protos)
             {
                 Assert.That(proto.TryComp<SolutionContainerVisualsComponent>(out var visuals, componentFactory));
-                Assert.That(proto.TryComp<SpriteComponent>(out var sprite, componentFactory));
+                Assert.That(proto.TryComp<SpriteComponent>(out var sprite, componentFactory), Is.True, proto.ID);
+                if (string.IsNullOrEmpty(visuals.FillBaseName) && string.IsNullOrEmpty(visuals.InHandsFillBaseName))
+                    continue;
 
                 var rsi = sprite.BaseRSI;
+                Assert.That(rsi, Is.Not.Null, $"{proto.ID} has fill states but no base RSI.");
 
                 // Test base sprite fills
                 if (!string.IsNullOrEmpty(visuals.FillBaseName))

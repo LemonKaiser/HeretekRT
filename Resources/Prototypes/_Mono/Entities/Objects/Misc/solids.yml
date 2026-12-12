@@ -61,4 +61,4 @@
     maxPerSale: 100
     channels:
     - Command
-    - Security
+    - Service

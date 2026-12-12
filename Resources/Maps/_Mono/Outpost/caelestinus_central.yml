@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/29/2026 10:45:35
-  entityCount: 10165
+  entityCount: 10170
 maps:
 - 1
 grids:
@@ -56916,6 +56916,33 @@ entities:
     - type: Transform
       parent: 2
       pos: 14.5,11.5
+- proto: SpawnPointCaelestinusSteward
+  entities:
+  - uid: 10168
+    components:
+    - type: Transform
+      pos: 14.5,5.5
+      parent: 2
+  - uid: 10169
+    components:
+    - type: Transform
+      pos: 17.5,5.5
+      parent: 2
+  - uid: 10170
+    components:
+    - type: Transform
+      pos: 17.5,11.5
+      parent: 2
+  - uid: 10171
+    components:
+    - type: Transform
+      pos: 14.5,11.5
+      parent: 2
+  - uid: 10172
+    components:
+    - type: Transform
+      pos: 11.5,11.5
+      parent: 2
 - proto: SpawnPointContractor
   entities:
   - uid: 7943
@@ -70189,7 +70216,7 @@ entities:
       pos: -16.5,31.5
 - proto: SpawnPointWanderer
   entities:
-  - uid: 10168
+  - uid: 10173
     components:
     - type: Transform
       parent: 2

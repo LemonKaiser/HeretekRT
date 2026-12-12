@@ -29,7 +29,6 @@
   - Pirate
   - GrandVizier
   - PDVCommand
-  - Mercenary
   - PDV
   accessGroups:
   - GeneralAccess
@@ -62,7 +61,6 @@
 - type: startingGear
   id: PirateCaptainNFGear
   equipment:
-    ears: ClothingHeadsetAltVanguardCommand
     #belt: ClothingBeltUtility # mono
     pocket1: BasePirateUplinkRadioPirateCaptain
     pocket2: EnergySword
@@ -74,3 +72,6 @@
     - PhoneInstrumentHigh
     - WarDeclaratorPdv
     - ClothingBeltSheathVizierFilled
+    - EncryptionKeyFreelance
+    - EncryptionKeyVanguardCommand
+    - ContractorIDCard

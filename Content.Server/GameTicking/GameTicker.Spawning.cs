@@ -27,6 +27,7 @@ using Robust.Shared.Random;
 using Robust.Shared.Utility;
 using Content.Server._Corvax.Respawn; // Frontier
 using Content.Server._WH40K.PersistentInventory;
+using Content.Shared._Mono.CCVar;
 
 namespace Content.Server.GameTicking
 {
@@ -561,7 +562,7 @@ namespace Content.Server.GameTicking
             if (jobId != null)
             {
                 var factionTracking = EntityManager.System<FactionTrackingSystem>();
-                if (CurrentPreset != null && CurrentPreset.AutobalancerEnabled && _jobs.TryGetDepartment(jobId, out var dept))
+                if (CurrentPreset is { AutobalancerEnabled: true } && _cfg.GetCVar(MonoCVars.AutobalanceEnabled) && _jobs.TryGetDepartment(jobId, out var dept))
                 {
                     string? faction = null;
                     if (FactionTrackingSystem.BluforDepartments.Contains(dept.ID))

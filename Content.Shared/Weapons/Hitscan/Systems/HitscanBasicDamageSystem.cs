@@ -3,6 +3,7 @@ using Content.Shared.Damage;
 using Content.Shared._WH40K.ItemRarity.Components;
 using Content.Shared.Weapons.Hitscan.Components;
 using Content.Shared.Weapons.Hitscan.Events;
+using Content.Shared._Crescent.ShipShields;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 
@@ -47,6 +48,13 @@ public sealed partial class HitscanBasicDamageSystem : EntitySystem
             var modify = new HitscanDamageModifyEvent(hitEntity, new DamageSpecifier(dmg),
                 ItemRarityStatMath.CombineArmorPenetration(ent.Comp.ArmorPenetration, weaponArmorPenetration));
             RaiseLocalEvent(ent, ref modify);
+
+            if (TryComp<ShipShieldComponent>(hitEntity, out var shield) && shield.Source is { } source)
+            {
+                var shieldHit = new ShieldDeflectedHitscanEvent(modify.Damage);
+                RaiseLocalEvent(source, ref shieldHit);
+                continue;
+            }
 
             var damageDealt = _damage.TryChangeDamage(hitEntity,
                 modify.Damage,

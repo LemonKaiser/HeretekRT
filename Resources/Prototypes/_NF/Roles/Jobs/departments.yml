@@ -25,6 +25,7 @@
   - SecurityGuard
   - DirectorOfCare
   - MdMedic
+  - CaelestinusSteward # Mono
   editorHidden: true
 
 - type: department
