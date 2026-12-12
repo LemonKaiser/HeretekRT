@@ -25,14 +25,12 @@ public sealed class Wh40kCinemaUiState(
     string? videoId,
     bool paused,
     string[] queue,
-    uint revision,
-    Wh40kCinemaPlaybackError? lastError) : BoundUserInterfaceState
+    uint revision) : BoundUserInterfaceState
 {
     public string? VideoId { get; } = videoId;
     public bool Paused { get; } = paused;
     public string[] Queue { get; } = queue;
     public uint Revision { get; } = revision;
-    public Wh40kCinemaPlaybackError? LastError { get; } = lastError;
 }
 
 [Serializable, NetSerializable]

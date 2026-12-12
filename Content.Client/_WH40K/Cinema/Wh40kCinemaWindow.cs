@@ -204,7 +204,7 @@ public sealed class Wh40kCinemaWindow : DefaultWindow
         if (_transport.Columns != columns)
             _transport.Columns = columns;
 
-        var status = _state?.LastError?.GetLocKey() ?? "wh40k-cinema-idle";
+        var status = "wh40k-cinema-idle";
         Texture? texture = null;
         if (_state?.VideoId != null)
         {

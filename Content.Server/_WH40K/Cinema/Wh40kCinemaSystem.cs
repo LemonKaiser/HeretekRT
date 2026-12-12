@@ -26,7 +26,6 @@ public sealed partial class Wh40kCinemaSystem : EntitySystem
         public readonly List<string> Queue = new();
         public uint Revision;
         public TimeSpan NextRequest;
-        public Wh40kCinemaPlaybackError? LastError;
     }
 
     public override void Initialize()
@@ -96,14 +95,14 @@ public sealed partial class Wh40kCinemaSystem : EntitySystem
                 Dirty(screen, screen.Comp);
                 break;
             case Wh40kCinemaAction.Restart when screen.Comp.VideoId != null:
-                SetVideo(screen, screening, screen.Comp.VideoId);
+                SetVideo(screen, screen.Comp.VideoId);
                 break;
             case Wh40kCinemaAction.Skip when screen.Comp.VideoId != null || screening.Queue.Count > 0:
                 PlayNext(screen, screening);
                 break;
             case Wh40kCinemaAction.Stop:
                 screening.Queue.Clear();
-                SetVideo(screen, screening, null);
+                SetVideo(screen, null);
                 break;
             case Wh40kCinemaAction.Remove when request.QueueIndex >= 0 && request.QueueIndex < screening.Queue.Count:
                 screening.Queue.RemoveAt(request.QueueIndex);
@@ -127,27 +126,26 @@ public sealed partial class Wh40kCinemaSystem : EntitySystem
             return;
 
         var screen = new Entity<Wh40kCinemaComponent>(uid.Value, component);
-        var screening = GetScreening(screen);
-        if (request.Result > 0)
+        if (request.Result <= 0)
         {
-            if (component.PausedAt != null ||
-                TimeSpan.FromSeconds(request.Result) > _timing.RealTime - component.StartedAt + TimeSpan.FromSeconds(1) ||
-                !_transform.GetMapCoordinates(user).InRange(_transform.GetMapCoordinates(uid.Value), Wh40kCinemaComponent.AudienceRange + 1))
-                return;
-
-            PlayNext(screen, screening);
-        }
-        else
-        {
+            // A browser error describes this viewer's player. The shared screening can still be playing.
             var error = (Wh40kCinemaPlaybackError) request.Result;
-            if (!Enum.IsDefined(error) || !CanInteractWithScreen(user, screen))
-                return;
-
-            SetVideo(screen, screening, null);
-            screening.LastError = error;
-            screening.NextRequest = TimeSpan.Zero;
+            if (Enum.IsDefined(error) && CanInteractWithScreen(user, screen))
+            {
+                var elapsed = ((component.PausedAt ?? _timing.RealTime) - component.StartedAt).TotalSeconds;
+                Log.Info($"Cinema viewer error: screen={uid.Value}, playback={request.PlaybackId}, elapsed={elapsed:F1}s, error={error}");
+            }
+            return;
         }
 
+        if (component.PausedAt != null ||
+            TimeSpan.FromSeconds(request.Result) > _timing.RealTime - component.StartedAt + TimeSpan.FromSeconds(1) ||
+            !_transform.GetMapCoordinates(user).InRange(_transform.GetMapCoordinates(uid.Value), Wh40kCinemaComponent.AudienceRange + 1))
+            return;
+
+        Log.Info($"Cinema playback ended: screen={uid.Value}, playback={request.PlaybackId}, duration={request.Result}s");
+        var screening = GetScreening(screen);
+        PlayNext(screen, screening);
         PublishChange(screen, screening);
     }
 
@@ -158,7 +156,7 @@ public sealed partial class Wh40kCinemaSystem : EntitySystem
 
         if (playNow || screen.Comp.VideoId == null)
         {
-            SetVideo(screen, screening, videoId);
+            SetVideo(screen, videoId);
         }
         else
         {
@@ -184,18 +182,17 @@ public sealed partial class Wh40kCinemaSystem : EntitySystem
     {
         if (screening.Queue.Count == 0)
         {
-            SetVideo(screen, screening, null);
+            SetVideo(screen, null);
             return;
         }
 
         var next = screening.Queue[0];
         screening.Queue.RemoveAt(0);
-        SetVideo(screen, screening, next);
+        SetVideo(screen, next);
     }
 
-    private void SetVideo(Entity<Wh40kCinemaComponent> screen, Screening screening, string? videoId)
+    private void SetVideo(Entity<Wh40kCinemaComponent> screen, string? videoId)
     {
-        screening.LastError = null;
         screen.Comp.VideoId = videoId;
         // The client's ServerTime is synchronized to the server's RealTime.
         screen.Comp.StartedAt = _timing.RealTime;
@@ -215,7 +212,7 @@ public sealed partial class Wh40kCinemaSystem : EntitySystem
         if (_ui.HasUi(screen.Owner, Wh40kCinemaUiKey.Key))
             _ui.SetUiState(screen.Owner, Wh40kCinemaUiKey.Key,
                 new Wh40kCinemaUiState(
-                    screen.Comp.VideoId, screen.Comp.PausedAt != null, screening.Queue.ToArray(), screening.Revision, screening.LastError));
+                    screen.Comp.VideoId, screen.Comp.PausedAt != null, screening.Queue.ToArray(), screening.Revision));
     }
 
     private static bool TryGetVideoId(string? url, out string videoId)

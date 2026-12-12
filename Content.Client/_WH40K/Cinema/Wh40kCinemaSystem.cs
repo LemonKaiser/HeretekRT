@@ -40,6 +40,7 @@ public sealed partial class Wh40kCinemaSystem : EntitySystem
     private const string PlayerUrl = "https://cinema.heretek.invalid/";
     private const string ReportUrl = PlayerUrl + "report/";
     private const int RequestAudioActivation = -5;
+    private const int PlayerApiRecovered = -6;
     private static readonly Keyboard.Key[] ActivationKeys = [Keyboard.Key.F15, Keyboard.Key.F14, Keyboard.Key.F13];
     private static readonly Vector2i PlayerSize = new(480, 270);
     private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
@@ -251,6 +252,13 @@ public sealed partial class Wh40kCinemaSystem : EntitySystem
         if (value == RequestAudioActivation)
         {
             _activationRequested = true;
+            return;
+        }
+
+        if (value == PlayerApiRecovered)
+        {
+            if (_playbackError == Wh40kCinemaPlaybackError.ApiUnavailable.GetLocKey())
+                _playbackError = null;
             return;
         }
 
