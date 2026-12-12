@@ -165,7 +165,8 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
         SubscribeLocalEvent<PersistentInventoryOperationComponent, StorageInteractAttemptEvent>(CancelStorage);
         SubscribeLocalEvent<PersistentInventoryOperationComponent, StorageInteractUsingAttemptEvent>(CancelStorageUsing);
         SubscribeLocalEvent<PersistentInventoryOperationComponent, ComponentStartup>(OnOperationLockStartup);
-        SubscribeLocalEvent<PersistentInventoryOperationComponent, ComponentShutdown>(UpdateCanMove);
+        SubscribeLocalEvent<PersistentInventoryOperationComponent, ComponentShutdown>(
+            (Entity<PersistentInventoryOperationComponent> entity, ref ComponentShutdown _) => _actionBlocker.UpdateCanMove(entity.Owner));
         SubscribeLocalEvent<PersistentInventoryOperationComponent, UpdateCanMoveEvent>(CancelMovement);
         SubscribeLocalEvent<GhostAttemptHandleEvent>(OnGhostAttempt);
     }

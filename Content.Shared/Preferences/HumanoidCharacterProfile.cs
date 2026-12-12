@@ -829,13 +829,11 @@ namespace Content.Shared.Preferences
             {
                 name = GetName(Species, gender);
             }
-            else if (Name.Length > MaxNameLength)
-            {
-                name = Name[..MaxNameLength];
-            }
             else
             {
-                name = Name;
+                name = NamingSystem.RestoreStoredName(Name);
+                if (name.Length > MaxNameLength)
+                    name = name[..MaxNameLength];
             }
 
             name = name.Trim();

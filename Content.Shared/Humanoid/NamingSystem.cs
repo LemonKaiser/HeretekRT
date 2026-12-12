@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Dataset;
 using Robust.Shared.Random;
@@ -12,6 +13,10 @@ namespace Content.Shared.Humanoid
     public sealed partial class NamingSystem : EntitySystem
     {
         private static readonly ProtoId<SpeciesPrototype> HumanId = "Human";
+        private const string GeneratedNameKey = @"names-[a-z][a-z-]+-dataset-[0-9]+";
+        private static readonly Regex StoredNameKeys = new(
+            $@"\A(?<first>{GeneratedNameKey})(?:(?<separator>[ -])(?<second>{GeneratedNameKey}))?\z",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         [Dependency] private IRobustRandom _random = default!;
         [Dependency] private IPrototypeManager _prototypeManager = default!;
@@ -74,6 +79,24 @@ namespace Content.Shared.Humanoid
         public string GetLastName(SpeciesPrototype speciesProto)
         {
             return PickLocalizedDatasetValue(speciesProto.LastNames);
+        }
+
+        public static string RestoreStoredName(string name)
+        {
+            if (!name.StartsWith("names-", StringComparison.OrdinalIgnoreCase))
+                return name;
+
+            var matches = StoredNameKeys.Match(name);
+            if (!matches.Success || !Robust.Shared.Localization.Loc.TryGetString(matches.Groups["first"].Value.ToLowerInvariant(), out var first))
+                return name;
+
+            var secondKey = matches.Groups["second"];
+            if (!secondKey.Success)
+                return first;
+
+            return Robust.Shared.Localization.Loc.TryGetString(secondKey.Value.ToLowerInvariant(), out var second)
+                ? first + matches.Groups["separator"].Value + second
+                : name;
         }
 
         private string PickLocalizedDatasetValue(string datasetId)

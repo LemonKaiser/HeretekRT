@@ -37,7 +37,8 @@ public abstract partial class SharedAct1PrologueControlLockSystem : EntitySystem
         SubscribeLocalEvent<Act1PrologueControlLockComponent, IsEquippingAttemptEvent>(OnAttempt);
         SubscribeLocalEvent<Act1PrologueControlLockComponent, IsUnequippingAttemptEvent>(OnAttempt);
         SubscribeLocalEvent<Act1PrologueControlLockComponent, ComponentStartup>(OnStartup);
-        SubscribeLocalEvent<Act1PrologueControlLockComponent, ComponentShutdown>(UpdateCanMove);
+        SubscribeLocalEvent<Act1PrologueControlLockComponent, ComponentShutdown>(
+            (Entity<Act1PrologueControlLockComponent> entity, ref ComponentShutdown _) => _actionBlocker.UpdateCanMove(entity.Owner));
         SubscribeLocalEvent<Act1PrologueControlLockComponent, UpdateCanMoveEvent>(OnUpdateCanMove);
     }
 

@@ -46,6 +46,8 @@
         - MachineMask
   - type: InteractionOutline
   - type: Artifact
+  - type: StaticPrice
+    price: 650
   - type: RandomArtifactSprite
     maxSprite: 36
   - type: RandomSprite

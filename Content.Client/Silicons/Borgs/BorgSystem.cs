@@ -50,7 +50,7 @@ public sealed partial class BorgSystem : SharedBorgSystem
         AppearanceComponent? appearance = null,
         SpriteComponent? sprite = null)
     {
-        if (!Resolve(uid, ref component, ref appearance, ref sprite))
+        if (TerminatingOrDeleted(uid) || !Resolve(uid, ref component, ref appearance, ref sprite))
             return;
 
         if (_appearance.TryGetData<MobState>(uid, MobStateVisuals.State, out var state, appearance))
@@ -65,7 +65,7 @@ public sealed partial class BorgSystem : SharedBorgSystem
         if (!_appearance.TryGetData<bool>(uid, BorgVisuals.HasPlayer, out var hasPlayer, appearance))
             hasPlayer = false;
 
-        _sprite.LayerSetVisible((uid, sprite), BorgVisualLayers.Light, component.BrainEntity != null || hasPlayer);
+        _sprite.LayerSetVisible((uid, sprite), BorgVisualLayers.Light, component.BrainContainer?.ContainedEntity != null || hasPlayer);
         _sprite.LayerSetRsiState((uid, sprite), BorgVisualLayers.Light, hasPlayer ? component.HasMindState : component.NoMindState);
     }
 

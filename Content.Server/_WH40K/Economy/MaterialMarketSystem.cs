@@ -289,8 +289,10 @@ public sealed class MaterialMarketQuote
     public Guid Cycle;
     public TimeSpan CreatedAt;
     public bool Saturation;
+    public EntityUid? CargoGrid;
     public double Coefficient;
     public double FixedAmount;
+    public double StaticGoodsAmount;
     public double BeforeCoefficient;
     public double OrdinaryAmount;
     public int CashAmount;

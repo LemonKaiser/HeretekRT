@@ -84,6 +84,11 @@ public sealed partial class MaterialMarketPanel : BoxContainer
             : Loc.GetString("wh40k-market-sell-empty");
         SpecialLabel.Visible = state.MarketSpecial > 0;
         SpecialLabel.Text = Loc.GetString("wh40k-market-special", ("amount", Money(state.MarketSpecial)));
+        StaticPriceLabel.Visible = state.MarketStaticPrice > 0;
+        StaticPriceLabel.Text = Loc.GetString("wh40k-market-static-price", ("amount", Money(state.MarketStaticPrice)));
+        UnpricedLabel.Visible = state.MarketUnpriced > 0;
+        UnpricedLabel.Text = Loc.GetString("wh40k-market-unpriced", ("count", state.MarketUnpriced));
+        UnpricedLabel.ToolTip = Loc.GetString("wh40k-market-unpriced-explanation");
 
         if (_rows.Count != state.MarketEntries.Count)
         {

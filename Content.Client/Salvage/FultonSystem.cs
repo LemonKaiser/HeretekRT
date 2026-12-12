@@ -6,6 +6,7 @@ using Robust.Client.Animations;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Shared.Animations;
+using Robust.Shared.Map;
 using Robust.Shared.Serialization.Manager;
 using Robust.Shared.Utility;
 using TimedDespawnComponent = Robust.Shared.Spawners.TimedDespawnComponent;
@@ -65,16 +66,18 @@ public sealed partial class FultonSystem : SharedFultonSystem
 
     private void OnFultonMessage(FultonAnimationMessage ev)
     {
-        var entity = GetEntity(ev.Entity);
-        var coordinates = GetCoordinates(ev.Coordinates);
+        if (!TryGetEntity(ev.Entity, out var entity) || !TryComp<SpriteComponent>(entity, out var entSprite) ||
+            !TryGetEntity(ev.Coordinates.NetEntity, out var origin) || TerminatingOrDeleted(origin))
+            return;
 
-        if (Deleted(entity) || !TryComp<SpriteComponent>(entity, out var entSprite))
+        var coordinates = new EntityCoordinates(origin.Value, ev.Coordinates.Position);
+        if (coordinates.GetMapId(EntityManager) == MapId.Nullspace)
             return;
 
         var animationEnt = SpawnAttachedTo(null, coordinates);
         // TODO: Spawn fulton layer
         var sprite = AddComp<SpriteComponent>(animationEnt);
-        _serManager.CopyTo(entSprite, ref sprite, notNullableOverride: true);
+        _sprite.CopySprite((entity.Value, entSprite), (animationEnt, sprite));
 
         if (TryComp<AppearanceComponent>(entity, out var entAppearance))
         {

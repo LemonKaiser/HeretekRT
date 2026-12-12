@@ -1,5 +1,5 @@
-using System.Numerics;
 using Content.Shared.Salvage.Fulton;
+using Content.Shared.Popups;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Random;
@@ -12,6 +12,7 @@ namespace Content.Server.Salvage;
 public sealed partial class FultonSystem : SharedFultonSystem
 {
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
 
     public override void Initialize()
     {
@@ -53,29 +54,33 @@ public sealed partial class FultonSystem : SharedFultonSystem
 
     private void Fulton(EntityUid uid, FultonedComponent component)
     {
-        if (!Deleted(component.Beacon) &&
+        if (!TerminatingOrDeleted(component.Beacon) &&
             TryComp(component.Beacon, out TransformComponent? beaconXform) &&
+            beaconXform.MapID != MapId.Nullspace && !TerminatingOrDeleted(beaconXform.ParentUid) &&
             !Container.IsEntityOrParentInContainer(component.Beacon.Value, xform: beaconXform) &&
             CanFulton(uid))
         {
             var xform = Transform(uid);
             var metadata = MetaData(uid);
             var oldCoords = xform.Coordinates;
-            var offset = _random.NextVector2(1.5f);
-            var localPos = Vector2.Transform(
-                    TransformSystem.GetWorldPosition(beaconXform),
-                    TransformSystem.GetInvWorldMatrix(beaconXform.ParentUid)) + offset;
+            var sourceMap = xform.MapID;
+            var localPos = beaconXform.LocalPosition + _random.NextVector2(1.5f);
 
             TransformSystem.SetCoordinates(uid, new EntityCoordinates(beaconXform.ParentUid, localPos));
+            Log.Debug($"Fulton transfer from map {sourceMap} to map {xform.MapID}, grid {xform.GridUid}.");
 
             RaiseNetworkEvent(new FultonAnimationMessage()
             {
                 Entity = GetNetEntity(uid, metadata),
                 Coordinates = GetNetCoordinates(oldCoords),
             });
+            Audio.PlayPvs(component.Sound, uid);
+        }
+        else if (!TerminatingOrDeleted(uid))
+        {
+            _popup.PopupEntity(Loc.GetString("fulton-extraction-cancelled"), uid, uid);
         }
 
-        Audio.PlayPvs(component.Sound, uid);
         RemCompDeferred<FultonedComponent>(uid);
     }
 }

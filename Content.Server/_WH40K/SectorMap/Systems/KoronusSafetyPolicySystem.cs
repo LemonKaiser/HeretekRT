@@ -10,6 +10,7 @@ using Content.Server._WH40K.SectorMap.Components;
 using Content.Server.Atmos.Components;
 using Content.Server.Fluids.Components;
 using Content.Server.IgnitionSource;
+using Content.Server.Kitchen.Components;
 using Content.Server._Mono.SpaceArtillery.Components;
 using Content.Server._Mono.FireControl;
 using Content.Server.Shuttles.Systems;
@@ -39,6 +40,7 @@ using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Flash;
 using Content.Shared.Ghost;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mining.Components;
 using Content.Shared.Mobs.Components;
@@ -105,6 +107,7 @@ public sealed partial class KoronusSafetyPolicySystem : EntitySystem
     [Dependency] private DockingSystem _docking = default!;
     [Dependency] private OperationalDomainSystem _domains = default!;
     [Dependency] private PullingSystem _pulling = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
 
     private EntityQuery<TransformComponent> _transformQuery;
     private TimeSpan _nextEnvironmentalSafetySweep;
@@ -392,9 +395,14 @@ public sealed partial class KoronusSafetyPolicySystem : EntitySystem
         if (source is not { Valid: true } current)
             return false;
 
-        var visited = new HashSet<EntityUid>();
-        for (var depth = 0; depth < 8 && visited.Add(current); depth++)
+        // Attribution follows at most eight redirects and is evaluated on incoming damage.
+        Span<EntityUid> visited = stackalloc EntityUid[8];
+        for (var depth = 0; depth < visited.Length; depth++)
         {
+            if (visited[..depth].Contains(current))
+                break;
+
+            visited[depth] = current;
             if (IsPlayerCharacter(current))
             {
                 player = current;
@@ -676,11 +684,25 @@ public sealed partial class KoronusSafetyPolicySystem : EntitySystem
 
         if (ShouldBlockPlayerAgainstPlayer(args.Origin, uid, KoronusSafetyRule.PlayerDamage) ||
             ShouldBlockNpcAgainstPlayer(args.Origin, uid) ||
-            ShouldBlockPlayerAgainstMob(args.Origin, uid) ||
-            ShouldBlockPlayerShipDamage(args.Origin, uid))
+            (ShouldBlockPlayerAgainstMob(args.Origin, uid) || ShouldBlockPlayerShipDamage(args.Origin, uid)) &&
+            !IsJanusGatheringHit(uid, in args))
         {
             args.Cancelled = true;
         }
+    }
+
+    private bool IsJanusGatheringHit(EntityUid target, in BeforeDamageChangedEvent args)
+    {
+        if (MetaData(target).EntityPrototype?.ID is not ("MobGrox" or "Kudzu" or "WeakKudzu") ||
+            IsPlayerCharacter(target) || HasComp<KoronusStationPropertyOriginComponent>(target) ||
+            args.Origin is not { } user || args.Tool is not { } tool || args.OriginFlag != null ||
+            !args.Damage.DamageDict.TryGetValue("Slash", out var slash) || slash <= 0 ||
+            !IsPlayerCharacter(user) || !HasComp<SharpComponent>(tool) ||
+            !_hands.TryGetActiveItem(user, out var held) || held != tool)
+            return false;
+
+        var map = Transform(target).MapID;
+        return Transform(user).MapID == map && _sector.TryGetSurfaceId(map, out var surface) && surface == "JanusSurface";
     }
 
     private void OnBeforeStaminaDamage(EntityUid uid, StaminaComponent component, ref BeforeStaminaDamageEvent args)

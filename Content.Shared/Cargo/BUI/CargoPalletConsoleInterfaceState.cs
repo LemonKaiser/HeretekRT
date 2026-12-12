@@ -38,6 +38,8 @@ public sealed class CargoPalletConsoleInterfaceState : BoundUserInterfaceState
     public int MarketBeforeCoefficient;
     public int MarketBaseline;
     public int MarketSpecial;
+    public int MarketStaticPrice;
+    public int MarketUnpriced;
     public int MarketCycleSeconds;
     public bool MarketDemandCycles;
     public List<MaterialMarketEntry> MarketEntries = new();

@@ -14,21 +14,22 @@ public sealed partial class ItemMapperSystem : SharedItemMapperSystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<ItemMapperComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<ItemMapperComponent, AppearanceChangeEvent>(OnAppearance);
     }
 
-    private void OnStartup(EntityUid uid, ItemMapperComponent component, ComponentStartup args)
+    protected override void OnStartup(EntityUid uid, ItemMapperComponent component, ComponentStartup args)
     {
         if (TryComp<SpriteComponent>(uid, out var sprite))
         {
-            component.RSIPath ??= sprite.BaseRSI!.Path;
+            component.RSIPath ??= sprite.BaseRSI?.Path;
         }
+
+        base.OnStartup(uid, component, args);
     }
 
     private void OnAppearance(EntityUid uid, ItemMapperComponent component, ref AppearanceChangeEvent args)
     {
-        if (TryComp<SpriteComponent>(uid, out var spriteComponent))
+        if (component.RSIPath != null && TryComp<SpriteComponent>(uid, out var spriteComponent))
         {
             if (component.SpriteLayers.Count == 0)
             {

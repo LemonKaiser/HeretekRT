@@ -32,7 +32,7 @@ public partial class ArtifactSystem
 
     private void OnRemove(EntityUid uid, ArtifactComponent component, ComponentRemove args)
     {
-        _actions.RemoveAction(uid, component.ActivateActionEntity);
+        _actions.RemoveAction(component.ActivateActionEntity);
     }
 
     private void OnSelfActivate(EntityUid uid, ArtifactComponent component, ArtifactSelfActivateEvent args)

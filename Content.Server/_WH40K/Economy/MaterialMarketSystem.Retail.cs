@@ -1,7 +1,9 @@
 using System.Linq;
 using Content.Server.Construction.Components;
 using Content.Server.Storage.Components;
+using Content.Server.Xenoarchaeology.XenoArtifacts;
 using Content.Shared._NF.Trade;
+using Content.Shared.Cargo.Components;
 using Content.Shared.Construction.Components;
 using Content.Shared.Construction.Prototypes;
 using Content.Shared.Containers;
@@ -49,7 +51,8 @@ public sealed partial class MaterialMarketSystem
         if (!path.Add(key))
             return RetailValue.Unbounded;
         var count = prototype.TryComp<StackComponent>(out var stack, _factory) ? Math.Max(0, stack.Count) : 1;
-        var materialValue = TryGetPrototypeMaterials(prototype, new HashSet<string>(), out var materials) ? BaseValue(materials) : 0;
+        var saleMaterialValue = TryGetPrototypeMaterials(prototype, new HashSet<string>(), out var materials) ? BaseValue(materials) : 0;
+        var materialValue = saleMaterialValue;
         // Buying an inexpensive crafted item and recycling its physical composition must not bypass retail.
         if (prototype.TryComp<PhysicalCompositionComponent>(out var physical, _factory))
             materialValue = Math.Max(materialValue, physical.MaterialComposition.Sum(pair => pair.Value * _prices.GetValueOrDefault(pair.Key)));
@@ -62,6 +65,13 @@ public sealed partial class MaterialMarketSystem
         else if (_specialGoods.TryGetValue(prototype.ID, out var catalogPrice) && !_latheRecipes.ContainsKey(prototype.ID) &&
                  !prototype.TryComp<ConstructionComponent>(out _, _factory))
             fixedValue = Math.Max(catalogPrice, _legacyPricing.GetEstimatedPrice(prototype));
+        else if (saleMaterialValue <= 0 && !prototype.TryComp<MaterialStorageComponent>(out _, _factory) &&
+                 prototype.TryComp<StaticPriceComponent>(out var price, _factory) && double.IsFinite(price.Price) && price.Price > 0 &&
+                 CanUseStaticCargoPrice(prototype.ID, prototype.TryComp<StackComponent>(out _, _factory),
+                     prototype.TryComp<ConstructionComponent>(out _, _factory) && !prototype.TryComp<ArtifactComponent>(out _, _factory)))
+        {
+            fixedValue = price.Price;
+        }
         var value = new RetailValue(materialValue, fixedValue);
 
         // Include contents without spawning random entities during appraisal or opening a shop.

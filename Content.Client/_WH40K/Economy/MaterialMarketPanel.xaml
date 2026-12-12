@@ -15,6 +15,7 @@
                         <Label Text="{Loc 'wh40k-market-cargo-title'}" StyleClasses="LabelSubText" HorizontalExpand="True" />
                         <Label Name="GoodsLabel" />
                     </BoxContainer>
+                    <Label Name="UnpricedLabel" Visible="False" StyleClasses="LabelSubText" />
                     <BoxContainer Orientation="Horizontal">
                         <Label Text="{Loc 'wh40k-market-terminal-title'}" StyleClasses="LabelSubText" HorizontalExpand="True" />
                         <Label Name="TerminalLabel" />
@@ -36,6 +37,7 @@
                                     <Label Name="FeesLabel" />
                                 </BoxContainer>
                                 <RichTextLabel Name="SpecialLabel" Visible="False" StyleClasses="LabelSubText" />
+                                <RichTextLabel Name="StaticPriceLabel" Visible="False" StyleClasses="LabelSubText" />
                             </BoxContainer>
                         </CollapsibleBody>
                     </Collapsible>

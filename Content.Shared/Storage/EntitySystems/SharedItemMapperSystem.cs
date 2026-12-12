@@ -23,6 +23,7 @@ public abstract partial class SharedItemMapperSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<ItemMapperComponent, ComponentInit>(InitLayers);
+        SubscribeLocalEvent<ItemMapperComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<ItemMapperComponent, EntInsertedIntoContainerMessage>(MapperEntityInserted);
         SubscribeLocalEvent<ItemMapperComponent, EntRemovedFromContainerMessage>(MapperEntityRemoved);
     }
@@ -39,8 +40,10 @@ public abstract partial class SharedItemMapperSystem : EntitySystem
             var list = new List<string>(component.MapLayers.Keys);
             _appearance.SetData(uid, StorageMapVisuals.InitLayers, new ShowLayerData(list), appearanceComponent);
         }
+    }
 
-        // Ensure appearance is correct with current contained entities.
+    protected virtual void OnStartup(EntityUid uid, ItemMapperComponent component, ComponentStartup args)
+    {
         UpdateAppearance(uid, component);
     }
 
@@ -64,7 +67,7 @@ public abstract partial class SharedItemMapperSystem : EntitySystem
 
     private void UpdateAppearance(EntityUid uid, ItemMapperComponent? itemMapper = null)
     {
-        if (!Resolve(uid, ref itemMapper))
+        if (TerminatingOrDeleted(uid) || !Resolve(uid, ref itemMapper))
             return;
 
         if (TryComp(uid, out AppearanceComponent? appearanceComponent)
@@ -90,7 +93,13 @@ public abstract partial class SharedItemMapperSystem : EntitySystem
     /// <returns>false if <c>msg.Container.Owner</c> is not a storage, true otherwise.</returns>
     private bool TryGetLayers(EntityUid uid, ItemMapperComponent itemMapper, out List<string> showLayers)
     {
-        var containedLayers = _container.GetAllContainers(uid)
+        if (!TryComp<ContainerManagerComponent>(uid, out var containers))
+        {
+            showLayers = [];
+            return false;
+        }
+
+        var containedLayers = _container.GetAllContainers(uid, containers)
             .Where(c => itemMapper.ContainerWhitelist?.Contains(c.ID) ?? true)
             .SelectMany(cont => cont.ContainedEntities)
             .ToArray();

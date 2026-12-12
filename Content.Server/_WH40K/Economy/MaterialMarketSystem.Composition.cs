@@ -1,8 +1,10 @@
 using System.Linq;
+using Content.Server.Xenoarchaeology.XenoArtifacts;
 using Content.Server.Construction.Components;
 using Content.Server.Cargo.Systems;
 using Content.Shared._NF.Trade;
 using Content.Shared._WH40K.Merchant;
+using Content.Shared.Cargo.Components;
 using Content.Shared.Construction.Prototypes;
 using Content.Shared.Construction.Steps;
 using Content.Shared.Materials;
@@ -179,6 +181,24 @@ public sealed partial class MaterialMarketSystem
     private double BaseValue(Dictionary<string, double> materials) =>
         materials.Sum(pair => pair.Value * _prices.GetValueOrDefault(pair.Key));
 
+    private bool CanUseStaticCargoPrice(string? id, bool isStack, bool isConstructable) =>
+        !isStack && !isConstructable && (id == null || !_latheRecipes.ContainsKey(id));
+
+    private double GetStaticCargoPrice(EntityUid entity, EntityPrototype? prototype, EntityUid grid)
+    {
+        if (!TryComp<StaticPriceComponent>(entity, out var price) || !double.IsFinite(price.Price) || price.Price <= 0 ||
+            !CanUseStaticCargoPrice(prototype?.ID, HasComp<StackComponent>(entity),
+                HasComp<ConstructionComponent>(entity) && !HasComp<ArtifactComponent>(entity)))
+            return 0;
+
+        // A filled container that could normally be sold for materials must keep its contents.
+        if (HasComp<MaterialStorageComponent>(entity) ||
+            prototype != null && TryGetPrototypeMaterials(prototype, new HashSet<string>(), out var materials) && BaseValue(materials) > 0)
+            return 0;
+
+        return _legacyPricing.GetStaticPriceWithVendingDiscount(entity, grid);
+    }
+
     public static void Add(Dictionary<string, double> target, IReadOnlyDictionary<string, double> source, double factor = 1)
     {
         foreach (var (id, amount) in source)
@@ -193,7 +213,8 @@ public sealed partial class MaterialMarketSystem
 
     public MaterialMarketQuote Quote(IEnumerable<EntityUid> roots, double coefficient = 1,
         IReadOnlyDictionary<EntityUid, double>? specialPrices = null,
-        IReadOnlyDictionary<EntityUid, double>? fractions = null)
+        IReadOnlyDictionary<EntityUid, double>? fractions = null,
+        EntityUid? cargoGrid = null)
     {
         EnsureTables();
         EnsureDemandCycle();
@@ -203,6 +224,7 @@ public sealed partial class MaterialMarketSystem
             Cycle = DemandCycleId,
             CreatedAt = _timing.CurTime,
             Saturation = SaturationEnabled,
+            CargoGrid = cargoGrid,
             Coefficient = double.IsFinite(coefficient) ? Math.Clamp(coefficient, 0, Profile.MaximumCoefficient) : 0,
         };
         if (specialPrices != null)
@@ -230,7 +252,8 @@ public sealed partial class MaterialMarketSystem
             if (!Exists(entity) || !quote.Seen.Add(entity))
                 return;
             var fraction = fractions == null ? 1 : Math.Clamp(fractions.GetValueOrDefault(entity), 0, 1);
-            var id = MetaData(entity).EntityPrototype?.ID;
+            var prototype = MetaData(entity).EntityPrototype;
+            var id = prototype?.ID;
             if (fraction > 0 && quote.Coefficient > 0 && HasComp<TradeCrateComponent>(entity))
             {
                 var price = specialPrices?.GetValueOrDefault(entity) ?? _legacyPricing.GetPrice(entity, includeContents: false);
@@ -249,10 +272,17 @@ public sealed partial class MaterialMarketSystem
                 Add(own, materials, fraction);
                 quote.OwnMaterials[entity] = own;
             }
-            else if (fraction > 0 && quote.Coefficient > 0 && id != null && (_specialGoods.ContainsKey(id) && !_latheRecipes.ContainsKey(id) &&
-                         !HasComp<ConstructionComponent>(entity) || HasComp<TradeCrateComponent>(entity)))
+            else if (fraction > 0 && quote.Coefficient > 0)
             {
-                var price = specialPrices?.GetValueOrDefault(entity) ?? _legacyPricing.GetPrice(entity, includeContents: false);
+                var price = cargoGrid is { } grid ? GetStaticCargoPrice(entity, prototype, grid) : 0;
+                if (price > 0)
+                    quote.StaticGoodsAmount += price * fraction;
+
+                if (price <= 0 && id != null && _specialGoods.ContainsKey(id) && !_latheRecipes.ContainsKey(id) &&
+                    !HasComp<ConstructionComponent>(entity))
+                {
+                    price = specialPrices?.GetValueOrDefault(entity) ?? _legacyPricing.GetPrice(entity, includeContents: false);
+                }
                 if (double.IsFinite(price) && price > 0)
                 {
                     quote.FixedAmount += price * fraction;
@@ -271,7 +301,7 @@ public sealed partial class MaterialMarketSystem
 
     public bool MatchesInventory(MaterialMarketQuote quote)
     {
-        var current = Quote(quote.Roots, quote.Coefficient, quote.SpecialPrices);
+        var current = Quote(quote.Roots, quote.Coefficient, quote.SpecialPrices, cargoGrid: quote.CargoGrid);
         return current.FixedAmount == quote.FixedAmount && current.Coefficient == quote.Coefficient &&
                current.Seen.SetEquals(quote.Seen) && current.Sold.SetEquals(quote.Sold) &&
                current.Materials.Count == quote.Materials.Count && current.Materials.All(pair =>

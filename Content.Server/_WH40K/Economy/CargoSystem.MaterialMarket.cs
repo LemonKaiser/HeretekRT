@@ -1,4 +1,5 @@
 using System.Linq;
+using Prometheus;
 using Content.Server._WH40K.Economy;
 using Content.Server.Cargo.Components;
 using Content.Shared._NF.Bank.Components;
@@ -19,6 +20,10 @@ namespace Content.Server.Cargo.Systems;
 public sealed partial class CargoSystem
 {
     [Dependency] private MaterialMarketSystem _materialMarket = default!;
+    private static readonly Counter PalletPayout = Metrics.CreateCounter(
+        "wh40k_market_pallet_payout_total", "Currency paid out by Koronus cargo pallets after fees.");
+    private static readonly Counter PalletStaticValue = Metrics.CreateCounter(
+        "wh40k_market_pallet_static_value_total", "Value of sold static-price cargo after the terminal coefficient and before fees.");
     private readonly Dictionary<EntityUid, CargoPalletConsoleInterfaceState> _palletMarketStates = new();
     private readonly Queue<EntityUid> _marketRefreshQueue = new();
     private float _marketRefresh;
@@ -66,7 +71,7 @@ public sealed partial class CargoSystem
         foreach (var root in roots)
             if (HasComp<TradeCrateComponent>(root))
                 specialPrices[root] = _pricing.GetPrice(root, includeContents: false) * tradeFactor;
-        var quote = _materialMarket.Quote(roots, coefficient, specialPrices);
+        var quote = _materialMarket.Quote(roots, coefficient, specialPrices, cargoGrid: grid);
         var accounting = GetMaterialSaleAccounting(quote);
         quote.CashAmount = accounting.Cash;
         quote.GrossAmount = accounting.Gross;
@@ -87,7 +92,9 @@ public sealed partial class CargoSystem
                 MarketGross = quote.GrossAmount,
                 MarketBeforeCoefficient = MaterialMarketMath.ToCash(quote.BeforeCoefficient),
                 MarketBaseline = MaterialMarketMath.ToCash(quote.OrdinaryAmount),
-                MarketSpecial = MaterialMarketMath.ToCash(quote.FixedAmount * coefficient),
+                MarketSpecial = MaterialMarketMath.ToCash((quote.FixedAmount - quote.StaticGoodsAmount) * coefficient),
+                MarketStaticPrice = MaterialMarketMath.ToCash(quote.StaticGoodsAmount * coefficient),
+                MarketUnpriced = quote.Seen.Count - quote.Sold.Count,
                 MarketCycleSeconds = _materialMarket.DemandSecondsRemaining,
                 MarketDemandCycles = _materialMarket.DemandEnabled,
                 MarketEntries = GetMaterialMarketEntries(quote),
@@ -103,6 +110,7 @@ public sealed partial class CargoSystem
         if (first.Appraisal != second.Appraisal || first.Count != second.Count || first.MarketCycle != second.MarketCycle ||
             first.OtherMultiplier != second.OtherMultiplier || first.MarketTax != second.MarketTax ||
             first.MarketGross != second.MarketGross || first.MarketSpecial != second.MarketSpecial ||
+            first.MarketStaticPrice != second.MarketStaticPrice || first.MarketUnpriced != second.MarketUnpriced ||
             first.MarketBeforeCoefficient != second.MarketBeforeCoefficient ||
             Math.Round(first.MarketFactor * 100) != Math.Round(second.MarketFactor * 100) ||
             first.MarketEntries.Count != second.MarketEntries.Count)
@@ -193,6 +201,8 @@ public sealed partial class CargoSystem
             foreach (var entity in quote.Sold)
                 if (Exists(entity))
                     Del(entity);
+            PalletPayout.Inc(accounting.Cash);
+            PalletStaticValue.Inc(quote.StaticGoodsAmount * quote.Coefficient);
             _audio.PlayPvs(ApproveSound, console);
             SendMaterialSaleResult(console, actor, new(true, quote.Sold.Count, accounting.Cash, accounting.Gross - accounting.Cash));
             UpdateMaterialPalletInterface(console, grid);

@@ -34,24 +34,17 @@ public sealed partial class ExaminableDamageSystem : EntitySystem
             return;
 
         var messages = component.MessagesProto.Messages;
-        if (messages.Length == 0)
+        if (messages.Length == 0 || !TryComp<DamageableComponent>(uid, out var damageable) ||
+            !TryComp<DestructibleComponent>(uid, out var destructible))
             return;
 
-        var level = GetDamageLevel(uid, component);
+        var level = GetDamageLevel(damageable, destructible, messages.Length - 1);
         var msg = Loc.GetString(messages[level]);
-        args.PushMarkup(msg,-99);
+        args.PushMarkup(msg, -99);
     }
 
-    private int GetDamageLevel(EntityUid uid, ExaminableDamageComponent? component = null,
-        DamageableComponent? damageable = null, DestructibleComponent? destructible = null)
+    private static int GetDamageLevel(DamageableComponent damageable, DestructibleComponent destructible, int maxLevels)
     {
-        if (!Resolve(uid, ref component, ref damageable, ref destructible))
-            return 0;
-
-        if (component.MessagesProto == null)
-            return 0;
-
-        var maxLevels = component.MessagesProto.Messages.Length - 1;
         if (maxLevels <= 0)
             return 0;
 

@@ -1,5 +1,6 @@
 using Content.Shared.Administration.Logs;
 using Content.Shared.Chemistry.Components;
+using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Database;
 using Content.Shared.EntityEffects;
@@ -220,6 +221,8 @@ namespace Content.Shared.Chemistry.Reaction
                 }
 
                 effect.Effect(args);
+                if (!IsSolutionActive(soln))
+                    return;
             }
 
             _audio.PlayPvs(reaction.Sound, soln);
@@ -232,17 +235,17 @@ namespace Content.Shared.Chemistry.Reaction
         /// </summary>
         private bool ProcessReactions(Entity<SolutionComponent> soln, SortedSet<ReactionPrototype> reactions, ReactionMixerComponent? mixerComponent)
         {
-            HashSet<ReactionPrototype> toRemove = new();
             List<string>? products = null;
 
             // attempt to perform any applicable reaction
             foreach (var reaction in reactions)
             {
-                if (!CanReact(soln, reaction, mixerComponent, out var unitReactions))
-                {
-                    toRemove.Add(reaction);
+                var canReact = CanReact(soln, reaction, mixerComponent, out var unitReactions);
+                if (!IsSolutionActive(soln))
+                    return false;
+
+                if (!canReact)
                     continue;
-                }
 
                 products = PerformReaction(soln, reaction, unitReactions);
                 break;
@@ -283,11 +286,22 @@ namespace Content.Shared.Chemistry.Reaction
             // exceed the iteration limit.
             for (var i = 0; i < MaxReactionIterations; i++)
             {
-                if (!ProcessReactions(soln, reactions, mixerComponent))
+                if (!IsSolutionActive(soln) || !ProcessReactions(soln, reactions, mixerComponent))
                     return;
             }
 
-            Log.Error($"{nameof(Solution)} {soln.Owner} could not finish reacting in under {MaxReactionIterations} loops.");
+            if (IsSolutionActive(soln))
+                Log.Error($"{nameof(Solution)} {soln.Owner} could not finish reacting in under {MaxReactionIterations} loops.");
+        }
+
+        internal bool IsSolutionActive(Entity<SolutionComponent> soln)
+        {
+            if (soln.Comp.Deleted || TerminatingOrDeleted(soln) || EntityManager.IsQueuedForDeletion(soln))
+                return false;
+
+            return !TryComp<ContainedSolutionComponent>(soln, out var contained) ||
+                   !contained.Container.Valid ||
+                   !TerminatingOrDeleted(contained.Container) && !EntityManager.IsQueuedForDeletion(contained.Container);
         }
     }
 

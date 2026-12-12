@@ -10,7 +10,6 @@ public sealed class AmbientSoundTreeSystem : ComponentTreeSystem<AmbientSoundTre
     #region Component Tree Overrides
     protected override bool DoFrameUpdate => false;
     protected override bool DoTickUpdate => true;
-    protected override int InitialCapacity => 256;
     protected override bool Recursive => true;
 
     protected override Box2 ExtractAabb(in ComponentTreeEntry<AmbientSoundComponent> entry, Vector2 pos, Angle rot)
@@ -23,7 +22,8 @@ public sealed class AmbientSoundTreeSystem : ComponentTreeSystem<AmbientSoundTre
 
         var pos = XformSystem.GetRelativePosition(
             entry.Transform,
-            entry.Component.TreeUid.Value);
+            entry.Component.TreeUid.Value,
+            GetEntityQuery<TransformComponent>());
 
         return ExtractAabb(in entry, pos, default);
     }

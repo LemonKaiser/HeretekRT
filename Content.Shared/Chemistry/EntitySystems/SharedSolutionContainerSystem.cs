@@ -302,6 +302,9 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
     /// <param name="mixerComponent"></param>
     public void UpdateChemicals(Entity<SolutionComponent> soln, bool needsReactionsProcessing = true, ReactionMixerComponent? mixerComponent = null)
     {
+        if (!ChemicalReactionSystem.IsSolutionActive(soln))
+            return;
+
         Dirty(soln);
 
         var (uid, comp) = soln;
@@ -309,13 +312,19 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
 
         // Process reactions
         if (needsReactionsProcessing && solution.CanReact)
+        {
             ChemicalReactionSystem.FullyReactSolution(soln, mixerComponent);
+            if (!ChemicalReactionSystem.IsSolutionActive(soln))
+                return;
+        }
 
         var overflow = solution.Volume - solution.MaxVolume;
         if (overflow > FixedPoint2.Zero)
         {
             var overflowEv = new SolutionOverflowEvent(soln, overflow);
             RaiseLocalEvent(uid, ref overflowEv);
+            if (!ChemicalReactionSystem.IsSolutionActive(soln))
+                return;
         }
 
         UpdateAppearance((uid, comp, null));

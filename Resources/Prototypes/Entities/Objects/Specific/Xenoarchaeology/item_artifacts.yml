@@ -36,6 +36,8 @@
         restitution: 0.3  # fite me
         friction: 0.2
   - type: Artifact
+  - type: StaticPrice
+    price: 400
   - type: RandomArtifactSprite
     maxSprite: 11
     activationTime: 2.4
@@ -99,6 +101,8 @@
   id: VariedXenoArtifactItem
   suffix: Varied
   components:
+  - type: StaticPrice
+    price: 200
   - type: Artifact
     nodesMin: 2
     nodesMax: 13

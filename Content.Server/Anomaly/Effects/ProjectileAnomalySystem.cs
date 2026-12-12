@@ -42,12 +42,18 @@ public sealed partial class ProjectileAnomalySystem : EntitySystem
     private void ShootProjectilesAtEntities(EntityUid uid, ProjectileAnomalyComponent component, float severity)
     {
         var projectileCount = (int) MathF.Round(MathHelper.Lerp(component.MinProjectiles, component.MaxProjectiles, severity));
+        if (projectileCount <= 0)
+            return;
+
         var xformQuery = GetEntityQuery<TransformComponent>();
         var mobQuery = GetEntityQuery<MobStateComponent>();
         var xform = xformQuery.GetComponent(uid);
 
         var inRange = _lookup.GetEntitiesInRange(uid, component.ProjectileRange * severity, LookupFlags.Dynamic).ToList();
-        _random.Shuffle(inRange);
+        inRange.RemoveAll(target => target == uid || TerminatingOrDeleted(target));
+        if (inRange.Count == 0)
+            return;
+
         var priority = new List<EntityUid>();
         foreach (var entity in inRange)
         {
@@ -55,22 +61,22 @@ public sealed partial class ProjectileAnomalySystem : EntitySystem
                 priority.Add(entity);
         }
 
-        Log.Debug($"shots: {projectileCount}");
-        while (projectileCount > 0)
+        for (var i = 0; i < projectileCount && !TerminatingOrDeleted(uid); i++)
         {
-            Log.Debug($"{projectileCount}");
-            var target = priority.Any()
+            var target = priority.Count > 0
                 ? _random.PickAndTake(priority)
                 : _random.Pick(inRange);
 
-            var targetCoords = xformQuery.GetComponent(target).Coordinates.Offset(_random.NextVector2(0.5f));
+            if (TerminatingOrDeleted(target) || !xformQuery.TryGetComponent(target, out var targetTransform))
+                continue;
+
+            var targetCoords = targetTransform.Coordinates.Offset(_random.NextVector2(0.5f));
 
             ShootProjectile(
                 uid, component,
                 xform.Coordinates,
                 targetCoords,
                 severity);
-            projectileCount--;
         }
     }
 

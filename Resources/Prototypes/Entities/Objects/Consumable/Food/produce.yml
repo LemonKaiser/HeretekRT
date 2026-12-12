@@ -1064,6 +1064,8 @@
   id: FoodCocoaPod
   description: You can never have too much chocolate!
   components:
+  - type: StaticPrice
+    price: 30
   - type: FlavorProfile
     flavors:
       - chocolate

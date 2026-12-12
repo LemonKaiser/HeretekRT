@@ -32,7 +32,8 @@ public abstract partial class SharedDialogueInputLockSystem : EntitySystem
         SubscribeLocalEvent<DialogueInputLockComponent, SpeakAttemptEvent>(OnSpeakAttempt);
         SubscribeLocalEvent<DialogueInputLockComponent, EmoteAttemptEvent>(OnEmoteAttempt);
         SubscribeLocalEvent<DialogueInputLockComponent, ComponentStartup>(OnStartup);
-        SubscribeLocalEvent<DialogueInputLockComponent, ComponentShutdown>(UpdateCanMove);
+        SubscribeLocalEvent<DialogueInputLockComponent, ComponentShutdown>(
+            (Entity<DialogueInputLockComponent> entity, ref ComponentShutdown _) => _actionBlocker.UpdateCanMove(entity.Owner));
         SubscribeLocalEvent<DialogueInputLockComponent, UpdateCanMoveEvent>(OnUpdateCanMove);
     }
 

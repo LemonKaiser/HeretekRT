@@ -41,8 +41,7 @@ public sealed partial class DurabilityRepairStationSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<DurabilityRepairStationComponent, ComponentInit>(OnComponentInit,
-            after: new[] { typeof(ItemSlotsSystem) });
+        SubscribeLocalEvent<DurabilityRepairStationComponent, ComponentInit>(OnComponentInit);
         SubscribeLocalEvent<DurabilityRepairStationComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<DurabilityRepairStationComponent, ComponentShutdown>(OnComponentShutdown);
         SubscribeLocalEvent<DurabilityRepairStationComponent, InteractUsingEvent>(OnInteractUsing);
@@ -56,7 +55,6 @@ public sealed partial class DurabilityRepairStationSystem : EntitySystem
     private void OnComponentInit(Entity<DurabilityRepairStationComponent> ent, ref ComponentInit args)
     {
         ent.Comp.MaxRepairSlots = 1;
-        ConfigureRepairSlot(ent);
     }
 
     private void OnMapInit(Entity<DurabilityRepairStationComponent> ent, ref MapInitEvent args)

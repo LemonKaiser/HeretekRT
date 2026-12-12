@@ -5,7 +5,7 @@
   components:
   - type: BluespaceErrorRule
     groups:
-      grid: !type:GridSpawnGroup
+      grid: !type:BluespaceGridSpawnGroup
         nameLoc: []
         nameGrid: false
         minimumDistance: 1500
@@ -28,7 +28,7 @@
   components:
   - type: BluespaceErrorRule
     groups:
-      grid: !type:GridSpawnGroup
+      grid: !type:BluespaceGridSpawnGroup
         nameLoc: []
         nameGrid: false
         minimumDistance: 2500
