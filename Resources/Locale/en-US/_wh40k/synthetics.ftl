@@ -285,6 +285,7 @@ wh40k-hud-advice-unpowered = RECHARGE BATTERY
 wh40k-hud-fault-offline = ACTUATOR OFFLINE
 wh40k-hud-advice-offline = WELD OR REPLACE
 wh40k-hud-fault-low-power = CELL DEPLETED
+wh40k-hud-fault-power-shutdown = DEATH IN { $time }
 wh40k-hud-advice-low-power = DRINK APC / SWAP CELL
 wh40k-hud-fault-low-charge = LOW BATTERY
 wh40k-hud-advice-low-charge = RECHARGE AT APC

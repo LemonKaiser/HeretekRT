@@ -285,6 +285,7 @@ wh40k-hud-advice-unpowered = ЗАРЯДИТЕ БАТАРЕЮ
 wh40k-hud-fault-offline = ПРИВОД ОТКАЗАЛ
 wh40k-hud-advice-offline = ЗАВАРИТЕ ИЛИ ЗАМЕНИТЕ
 wh40k-hud-fault-low-power = БАТАРЕЯ РАЗРЯЖЕНА
+wh40k-hud-fault-power-shutdown = СМЕРТЬ ЧЕРЕЗ { $time }
 wh40k-hud-advice-low-power = ЗАРЯДИТЕСЬ ОТ ЛКП / ЗАМЕНА
 wh40k-hud-fault-low-charge = МАЛЫЙ ЗАРЯД
 wh40k-hud-advice-low-charge = ПОДЗАРЯДИТЕСЬ ОТ ЛКП

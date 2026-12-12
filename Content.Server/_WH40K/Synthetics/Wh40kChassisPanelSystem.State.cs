@@ -157,12 +157,13 @@ public sealed partial class Wh40kChassisPanelSystem
             ? Math.Clamp(found.Comp.Charge / found.Comp.Capacity, 0f, 1f)
             : -1f;
         var exposure = _radCollector.GetExposure(body);
-        var lowPower = HasComp<Wh40kLowPowerComponent>(body);
+        var lowPower = TryComp<Wh40kLowPowerComponent>(body, out var lowPowerState);
         var rebooting = HasComp<Wh40kChassisRebootComponent>(body);
         var overclocked = chassis?.Overclocked ?? false;
         var bayOpen = chassis?.BayOpen ?? false;
         var critical = _mobState.IsCritical(body);
         var dead = _mobState.IsDead(body);
+        var shutdownPending = !dead && lowPowerState?.PowerShutdownAt != null;
 
         var attached = new Dictionary<TargetBodyPart, Entity<BodyPartComponent>>();
         foreach (var (part, bodyPart) in _body.GetBodyChildren(body))
@@ -214,9 +215,11 @@ public sealed partial class Wh40kChassisPanelSystem
 
         var servos = expectedLimbs > 0 ? Math.Clamp((float) workingLimbs / expectedLimbs, 0f, 1f) : 1f;
 
-        if (lowPower)
-            faults.Add(new Wh40kCyberneticFault(TargetBodyPart.Torso, "wh40k-hud-fault-low-power", Wh40kCyberneticSeverity.Crit, "wh40k-hud-advice-low-power"));
-        else if (power >= 0f && power < 0.20f)
+        var lowPowerFault = new Wh40kCyberneticFault(TargetBodyPart.Torso, Wh40kCyberneticHudComponent.LowPowerFault,
+            Wh40kCyberneticSeverity.Crit, "wh40k-hud-advice-low-power");
+        if (lowPower && !shutdownPending)
+            faults.Add(lowPowerFault);
+        else if (!lowPower && power >= 0f && power < 0.20f)
             faults.Add(new Wh40kCyberneticFault(TargetBodyPart.Torso, "wh40k-hud-fault-low-charge", Wh40kCyberneticSeverity.Warn, "wh40k-hud-advice-low-charge"));
 
         if (heat >= 0.55f)
@@ -268,6 +271,9 @@ public sealed partial class Wh40kChassisPanelSystem
         RaiseLocalEvent(body, ref collectEv);
 
         faults.Sort((a, b) => b.Severity.CompareTo(a.Severity));
+        if (shutdownPending)
+            faults.Insert(0, lowPowerFault);
+
         if (faults.Count > Wh40kCyberneticHudComponent.MaxFaults)
             faults.RemoveRange(Wh40kCyberneticHudComponent.MaxFaults, faults.Count - Wh40kCyberneticHudComponent.MaxFaults);
 

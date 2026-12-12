@@ -38,6 +38,7 @@ public sealed partial class Wh40kCyberneticChassisDamageSystem : EntitySystem
     private const float CoreMeltingTemperature = 400f;
     private const int BrokenLimbsForCoreMelting = 4;
     private static readonly TimeSpan OverheatDamageInterval = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan PowerShutdownDelay = TimeSpan.FromMinutes(5);
     private static readonly ProtoId<DamageTypePrototype> HeatDamage = "Heat";
 
     [Dependency] private BodySystem _body = default!;
@@ -50,6 +51,7 @@ public sealed partial class Wh40kCyberneticChassisDamageSystem : EntitySystem
     [Dependency] private BlindableSystem _vision = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private MetaDataSystem _metadata = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
 
@@ -206,6 +208,14 @@ public sealed partial class Wh40kCyberneticChassisDamageSystem : EntitySystem
         if (args.NewMobState is MobState.Critical or MobState.Dead)
             _panel.SetOverclock(ent, false, ent, quiet: true);
 
+        if (args.NewMobState == MobState.Dead &&
+            TryComp<Wh40kLowPowerComponent>(ent, out var lowPower) &&
+            lowPower.PowerShutdownAt.HasValue)
+        {
+            lowPower.PowerShutdownAt = null;
+            Dirty(ent, lowPower);
+        }
+
         _speed.RefreshMovementSpeedModifiers(ent);
     }
 
@@ -312,12 +322,22 @@ public sealed partial class Wh40kCyberneticChassisDamageSystem : EntitySystem
     {
         if (!hasCharge)
         {
-            if (!_mob.IsDead(ent))
+            if (_mob.IsDead(ent) || !TryComp<Wh40kLowPowerComponent>(ent, out var lowPower))
+                return;
+
+            var now = _timing.CurTime - _metadata.GetPauseTime(ent);
+            if (lowPower.PowerShutdownAt is not { } shutdownAt)
             {
-                ent.Comp.PowerShutdown = true;
-                _mob.ChangeMobState(ent, MobState.Dead);
+                lowPower.PowerShutdownAt = now + PowerShutdownDelay;
+                Dirty(ent, lowPower);
+                return;
             }
 
+            if (now < shutdownAt)
+                return;
+
+            ent.Comp.PowerShutdown = true;
+            _mob.ChangeMobState(ent, MobState.Dead);
             return;
         }
 

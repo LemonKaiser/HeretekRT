@@ -13,6 +13,7 @@ namespace Content.Shared._WH40K.Synthetics;
 public sealed partial class Wh40kCyberneticHudComponent : Component
 {
     public const int MaxFaults = 12;
+    public const string LowPowerFault = "wh40k-hud-fault-low-power";
 
     [AutoNetworkedField]
     public List<Wh40kCyberneticFault> Faults = new();

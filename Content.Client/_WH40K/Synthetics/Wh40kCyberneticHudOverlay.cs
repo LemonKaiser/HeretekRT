@@ -39,6 +39,7 @@ public sealed class Wh40kCyberneticHudOverlay : Overlay
     public int FaultCount;
     public string Status = string.Empty;
     public int StatusPrefix;
+    public string? PowerShutdownCountdown;
 
     public string Banner = string.Empty;
     public Wh40kCyberneticSeverity BannerSeverity = Wh40kCyberneticSeverity.Crit;
@@ -76,9 +77,9 @@ public sealed class Wh40kCyberneticHudOverlay : Overlay
                 screen.Top + screen.Height * 0.25f + 32f);
             var text = DeathAlpha > 0.004f ? DeathTitle
                 : PanicAlpha > 0.004f ? PanicTitle
-                : StandbyAlpha > 0.004f ? StandbyTitle
-                : BannerAlpha > 0.004f ? Banner
-                : Status;
+                : PowerShutdownCountdown ?? (StandbyAlpha > 0.004f ? StandbyTitle
+                    : BannerAlpha > 0.004f ? Banner
+                    : Status);
             var alpha = MathF.Max(
                 MathF.Max(DeathAlpha, PanicAlpha),
                 MathF.Max(StandbyAlpha, MathF.Max(BannerAlpha, SystemAlpha)));
@@ -203,6 +204,17 @@ public sealed class Wh40kCyberneticHudOverlay : Overlay
             Phosphor.WithAlpha(StandbyAlpha * 0.9f),
             centred: true,
             maxScale: 2.6f);
+
+        if (PowerShutdownCountdown is { } countdown)
+        {
+            Text(
+                handle,
+                font,
+                new UIBox2(screen.Left + 16f, centre.Y, screen.Right - 16f, centre.Y + line),
+                countdown,
+                Warn.WithAlpha(StandbyAlpha),
+                centred: true);
+        }
 
         if (!RebootVisible)
             return;

@@ -10,6 +10,7 @@ using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
 using Robust.Shared.Player;
 using Robust.Shared.Random;
+using Robust.Shared.Timing;
 
 namespace Content.Client._WH40K.Synthetics;
 
@@ -34,6 +35,8 @@ public sealed partial class Wh40kCyberneticHudOverlaySystem : EntitySystem
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private MetaDataSystem _metadata = default!;
 
     private Wh40kCyberneticHudOverlay _hud = default!;
     private Wh40kCyberneticScreenOverlay _screen = default!;
@@ -78,6 +81,7 @@ public sealed partial class Wh40kCyberneticHudOverlaySystem : EntitySystem
         if (_player.LocalEntity is not { } local || !_enabled ||
             !TryComp<Wh40kCyberneticHudComponent>(local, out var hud))
         {
+            _hud.PowerShutdownCountdown = null;
             Fade(frameTime, out var idle);
             if (idle)
             {
@@ -105,6 +109,7 @@ public sealed partial class Wh40kCyberneticHudOverlaySystem : EntitySystem
         }
 
         _hud.Scale = _scale;
+        _hud.PowerShutdownCountdown = dead ? null : GetPowerShutdownCountdown(local);
         BuildRows(hud, frameTime);
         BuildSystem(hud, tier);
         UpdateBanner(hud, tier, dead, standby);
@@ -136,6 +141,17 @@ public sealed partial class Wh40kCyberneticHudOverlaySystem : EntitySystem
         SetOverlays(true);
     }
 
+    private string? GetPowerShutdownCountdown(EntityUid uid)
+    {
+        if (CompOrNull<Wh40kLowPowerComponent>(uid)?.PowerShutdownAt is not { } shutdownAt)
+            return null;
+
+        var now = _timing.CurTime - _metadata.GetPauseTime(uid);
+        var seconds = (int) Math.Ceiling(Math.Max(0, (shutdownAt - now).TotalSeconds));
+        var time = $"{seconds / 60:00}:{seconds % 60:00}";
+        return Loc.GetString("wh40k-hud-fault-power-shutdown", ("time", time));
+    }
+
     private void BuildRows(Wh40kCyberneticHudComponent hud, float frameTime)
     {
         _hud.Rows.Clear();
@@ -155,10 +171,11 @@ public sealed partial class Wh40kCyberneticHudOverlaySystem : EntitySystem
             slide = Math.Min(1f, slide + frameTime / SlideSeconds);
             _slides[key] = slide;
 
+            var text = fault.Line == Wh40kCyberneticHudComponent.LowPowerFault ? _hud.PowerShutdownCountdown : null;
             _hud.Rows.Add(new Wh40kCyberneticHudOverlay.Row(
                 Loc.GetString(TagKey(fault.Severity)),
                 Loc.GetString(Wh40kCyberneticHudHelper.PartLocKey(fault.Part)),
-                Loc.GetString(fault.Line),
+                text ?? Loc.GetString(fault.Line),
                 fault.Severity,
                 slide));
         }
