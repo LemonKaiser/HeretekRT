@@ -14,14 +14,23 @@ using Content.Shared.Damage.Systems;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
+using Content.Shared.Maps;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Physics;
 using Content.Shared.Rejuvenate;
 using Robust.Shared.Containers;
+using Robust.Shared.Map;
 
 namespace Content.Server._WH40K.Npcs;
 
 /// <summary>Reuse Godmode and Unremoveable for authored NPCs and their private equipment.</summary>
 public sealed partial class Wh40kNpcProtectionSystem : EntitySystem
 {
+    private const double ProtectionInterval = 1;
+    private const double CoarseHomeInterval = 5;
+    private const double PreciseHomeInterval = 600;
+    private const float PreciseHomeRadius = 1f;
+
     [Dependency] private SharedGodmodeSystem _godmode = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private SharedBodySystem _bodySystem = default!;
@@ -30,7 +39,12 @@ public sealed partial class Wh40kNpcProtectionSystem : EntitySystem
     [Dependency] private SharedBuckleSystem _buckle = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private IdCardSystem _idCards = default!;
-    private float _timer;
+    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+
+    private double _timer;
+    private double _coarseHomeElapsed;
+    private double _preciseHomeElapsed;
 
     public override void Initialize()
     {
@@ -133,8 +147,19 @@ public sealed partial class Wh40kNpcProtectionSystem : EntitySystem
     {
         base.Update(frameTime);
         _timer += frameTime;
-        if (_timer < 1f) return;
-        _timer = 0;
+        _coarseHomeElapsed += frameTime;
+        _preciseHomeElapsed += frameTime;
+        if (_timer < ProtectionInterval) return;
+        _timer %= ProtectionInterval;
+
+        var checkCoarseHome = _coarseHomeElapsed >= CoarseHomeInterval;
+        if (checkCoarseHome)
+            _coarseHomeElapsed %= CoarseHomeInterval;
+
+        var checkPreciseHome = _preciseHomeElapsed >= PreciseHomeInterval;
+        if (checkPreciseHome)
+            _preciseHomeElapsed %= PreciseHomeInterval;
+
         var query = EntityQueryEnumerator<Wh40kNpcProtectionComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var comp, out var xform))
         {
@@ -147,6 +172,9 @@ public sealed partial class Wh40kNpcProtectionSystem : EntitySystem
 
             RemCompDeferred<CarriableComponent>(uid);
             LockContents(uid);
+            if (!checkCoarseHome && !checkPreciseHome)
+                continue;
+
             var home = comp.Home;
             if (TryComp(uid, out Wh40kNpcIdentityComponent? identity))
             {
@@ -155,13 +183,33 @@ public sealed partial class Wh40kNpcProtectionSystem : EntitySystem
             if (home is not {} point || !point.IsValid(EntityManager)) continue;
             var destination = _transform.ToMapCoordinates(point);
             var current = _transform.GetMapCoordinates(uid, xform);
-            if (current.MapId != destination.MapId || (current.Position - destination.Position).LengthSquared() > comp.HomeRadius * comp.HomeRadius)
-            {
-                // Detach native seat/relay state before home recovery; moving a chair must not move the NPC indefinitely.
-                if (TryComp<BuckleComponent>(uid, out var buckle) && buckle.Buckled)
-                    _buckle.Unbuckle((uid, buckle), null);
-                _transform.SetCoordinates(uid, point);
-            }
+            var sameMap = current.MapId == destination.MapId;
+            var distanceSquared = (current.Position - destination.Position).LengthSquared();
+            var coarseReturn = checkCoarseHome && (!sameMap || distanceSquared > comp.HomeRadius * comp.HomeRadius);
+            if (!coarseReturn && (!checkPreciseHome || !sameMap ||
+                                  distanceSquared <= PreciseHomeRadius * PreciseHomeRadius || !IsHomeTileClear(uid, point)))
+                continue;
+
+            // Detach native seat/relay state before home recovery.
+            if (TryComp<BuckleComponent>(uid, out var buckle) && buckle.Buckled)
+                _buckle.Unbuckle((uid, buckle), null);
+            _transform.SetCoordinates(uid, point);
         }
+    }
+
+    private bool IsHomeTileClear(EntityUid uid, EntityCoordinates point)
+    {
+        if (!_turf.TryGetTileRef(point, out var tile) || tile.Value.Tile.IsEmpty ||
+            _turf.IsTileBlocked(tile.Value, CollisionGroup.MobMask))
+            return false;
+
+        foreach (var other in _lookup.GetEntitiesInTile(tile.Value, LookupFlags.Static | LookupFlags.Dynamic | LookupFlags.Sundries))
+        {
+            if (other != uid && (HasComp<MobStateComponent>(other) ||
+                                 TryComp<StrapComponent>(other, out var strap) && strap.BuckledEntities.Count > 0))
+                return false;
+        }
+
+        return true;
     }
 }
