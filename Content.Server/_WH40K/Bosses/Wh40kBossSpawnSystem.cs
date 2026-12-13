@@ -19,7 +19,7 @@ public sealed partial class Wh40kBossSpawnSystem : EntitySystem
             TryComp<Wh40kBossSpawnedComponent>(map, out var spawned) && spawned.Spawned)
             return false;
 
-        var query = EntityQueryEnumerator<Wh40kBossComponent, TransformComponent>();
+        var query = AllEntityQuery<Wh40kBossComponent, TransformComponent>();
         while (query.MoveNext(out _, out _, out var xform))
         {
             if (xform.MapUid == map)

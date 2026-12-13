@@ -18,6 +18,20 @@ namespace Content.Server._WH40K.SectorMap.Systems;
 public sealed partial class KoronusPlanetarySystem
 {
     private static readonly ProtoId<KoronusPlanetSurfacePrototype> AivoriusBurningSurfaceId = "AivoriusBurningSurface";
+
+    public bool TryGetChaosDungeonPadCoordinates(out MapCoordinates coordinates)
+    {
+        coordinates = default;
+        if (!TryGetSurfaceMap(AivoriusBurningSurfaceId.Id, out var mapId) ||
+            !TryGetSurfaceRuntime(mapId, out _, out var runtime) ||
+            !_prototypes.TryIndex<KoronusCelestialBodyPrototype>(ChaosDungeonSystem.BodyId, out var body) ||
+            !TryGetLandingSite(runtime, body, ChaosDungeonSystem.DungeonLandingSiteId, out var site, idIsReservationKey: false))
+            return false;
+
+        coordinates = new MapCoordinates(site.Position, mapId);
+        return true;
+    }
+
     private bool TryResolveDungeonLanding(
         EntityUid ship,
         ref LandingResolution landing,

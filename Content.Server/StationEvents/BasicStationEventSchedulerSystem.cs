@@ -70,6 +70,15 @@ namespace Content.Server.StationEvents
         {
             component.TimeUntilNextEvent = component.MinMaxEventTiming.Next(_random);
         }
+
+        public bool TryScheduleImmediateCheck(Entity<BasicStationEventSchedulerComponent> scheduler)
+        {
+            if (!_event.EventsEnabled || !GameTicker.IsGameRuleActive(scheduler))
+                return false;
+
+            scheduler.Comp.TimeUntilNextEvent = 0;
+            return true;
+        }
     }
 
     [ToolshedCommand, AdminCommand(AdminFlags.Debug)]

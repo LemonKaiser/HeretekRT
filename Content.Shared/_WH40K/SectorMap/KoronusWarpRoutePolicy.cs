@@ -22,6 +22,34 @@ public enum KoronusWarpIncident : byte
 
 public static class KoronusWarpRoutePolicy
 {
+    private static readonly (KoronusWarpIncident Incident, float UpperBound)[] StableIncidents =
+        [(KoronusWarpIncident.Turbulence, 0.5f), (KoronusWarpIncident.Vertigo, 1f)];
+
+    private static readonly (KoronusWarpIncident Incident, float UpperBound)[] DangerousIncidents =
+    [
+        (KoronusWarpIncident.Rift, 0.35f),
+        (KoronusWarpIncident.Blackout, 0.6f),
+        (KoronusWarpIncident.PsychicStorm, 0.8f),
+        (KoronusWarpIncident.Vertigo, 1f),
+    ];
+
+    private static readonly (KoronusWarpIncident Incident, float UpperBound)[] UnstableIncidents =
+    [
+        (KoronusWarpIncident.Boarders, 0.2f),
+        (KoronusWarpIncident.Hunt, 0.35f),
+        (KoronusWarpIncident.CorrosiveBreach, 0.5f),
+        (KoronusWarpIncident.Rift, 0.7f),
+        (KoronusWarpIncident.PsychicStorm, 0.85f),
+        (KoronusWarpIncident.Blackout, 1f),
+    ];
+
+    public static ReadOnlySpan<(KoronusWarpIncident Incident, float UpperBound)> GetIncidentDistribution(KoronusWarpRisk risk) => risk switch
+    {
+        KoronusWarpRisk.Dangerous => DangerousIncidents,
+        KoronusWarpRisk.Unstable => UnstableIncidents,
+        _ => StableIncidents,
+    };
+
     public static KoronusWarpRisk GetRisk(string routeClass, int modifier = 0)
     {
         var risk = routeClass switch
@@ -45,21 +73,14 @@ public static class KoronusWarpRoutePolicy
     {
         if (destination == "Footfall" || chanceRoll >= GetIncidentChance(risk))
             return KoronusWarpIncident.None;
-        return risk switch
+        var distribution = GetIncidentDistribution(risk);
+        foreach (var (incident, upperBound) in distribution)
         {
-            KoronusWarpRisk.Unstable when kindRoll < 0.2f => KoronusWarpIncident.Boarders,
-            KoronusWarpRisk.Unstable when kindRoll < 0.35f => KoronusWarpIncident.Hunt,
-            KoronusWarpRisk.Unstable when kindRoll < 0.5f => KoronusWarpIncident.CorrosiveBreach,
-            KoronusWarpRisk.Unstable when kindRoll < 0.7f => KoronusWarpIncident.Rift,
-            KoronusWarpRisk.Unstable when kindRoll < 0.85f => KoronusWarpIncident.PsychicStorm,
-            KoronusWarpRisk.Unstable => KoronusWarpIncident.Blackout,
-            KoronusWarpRisk.Dangerous when kindRoll < 0.35f => KoronusWarpIncident.Rift,
-            KoronusWarpRisk.Dangerous when kindRoll < 0.6f => KoronusWarpIncident.Blackout,
-            KoronusWarpRisk.Dangerous when kindRoll < 0.8f => KoronusWarpIncident.PsychicStorm,
-            KoronusWarpRisk.Dangerous => KoronusWarpIncident.Vertigo,
-            _ when kindRoll < 0.5f => KoronusWarpIncident.Turbulence,
-            _ => KoronusWarpIncident.Vertigo,
-        };
+            if (kindRoll < upperBound)
+                return incident;
+        }
+
+        return distribution[^1].Incident;
     }
 
     public static bool HasBreach(KoronusWarpIncident incident) => incident is

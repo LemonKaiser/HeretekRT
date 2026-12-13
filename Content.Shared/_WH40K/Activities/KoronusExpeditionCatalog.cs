@@ -32,6 +32,9 @@ public static class KoronusExpeditionCatalog
     }
 
     public static bool IsExpedition(KoronusActivityExecutionKind execution) => TryGet(execution, out _);
+
+    public static bool IsUnconfigured(KoronusActivityExecutionKind execution) =>
+        execution.ToString().StartsWith("Expedition", StringComparison.Ordinal) && !IsExpedition(execution);
 }
 
 public sealed record KoronusExpeditionProfile(

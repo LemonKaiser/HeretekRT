@@ -68,7 +68,7 @@ public sealed partial class KoronusActivitySetPieceExecutorSystem : EntitySystem
     [Dependency] private DungeonSystem _dungeons = default!;
 
     private TimeSpan _nextCheck;
-    private readonly Dictionary<long, PendingExpedition> _pendingExpeditions = new();
+    private readonly Dictionary<KoronusActivityRuntimeInstance, PendingExpedition> _pendingExpeditions = new();
 
     public override void Initialize()
     {
@@ -105,9 +105,7 @@ public sealed partial class KoronusActivitySetPieceExecutorSystem : EntitySystem
             {
                 if (KoronusExpeditionCatalog.IsExpedition(template.Execution))
                 {
-                    if (!_pendingExpeditions.ContainsKey(instance.Id))
-                        _pendingExpeditions.Add(instance.Id, new PendingExpedition(instance.TemplateId, instance.ContentSeed,
-                            LoadExpeditionLayout(template.Execution, instance.ContentSeed)));
+                    QueueExpedition(instance, template.Execution);
                 }
                 else
                     TryMaterialize(instance, template, profile, context);
@@ -115,6 +113,15 @@ public sealed partial class KoronusActivitySetPieceExecutorSystem : EntitySystem
         }
 
         FinishExpeditions();
+    }
+
+    private void QueueExpedition(
+        KoronusActivityRuntimeInstance instance,
+        KoronusActivityExecutionKind execution,
+        SetPieceSpawnContext? adminContext = null)
+    {
+        if (!_pendingExpeditions.ContainsKey(instance))
+            _pendingExpeditions.Add(instance, new PendingExpedition(LoadExpeditionLayout(execution, instance.ContentSeed), adminContext));
     }
 
     /// <summary>
@@ -182,51 +189,71 @@ public sealed partial class KoronusActivitySetPieceExecutorSystem : EntitySystem
 
     private void FinishExpeditions()
     {
-        foreach (var (instanceId, pending) in _pendingExpeditions.ToArray())
+        if (_pendingExpeditions.Count == 0)
+            return;
+
+        var active = _director.GetActiveInstances();
+        foreach (var (instance, pending) in _pendingExpeditions.ToArray())
         {
             var task = pending.Task;
             if (!task.IsCompleted)
                 continue;
 
-            _pendingExpeditions.Remove(instanceId);
-            var instance = _director.GetActiveInstances().FirstOrDefault(active => active.Id == instanceId &&
-                active.TemplateId == pending.TemplateId && active.ContentSeed == pending.Seed);
+            _pendingExpeditions.Remove(instance);
+            var isActive = active.Contains(instance);
+            var instanceId = instance.Id;
             if (!task.IsCompletedSuccessfully)
             {
                 Log.Error($"Expedition {instanceId} failed to generate: {task.Exception}");
-                if (instance != null)
+                if (isActive)
                     _director.TryTerminateObjective(instanceId, KoronusActivityTerminalReason.ContentAuditFailed);
                 continue;
             }
 
             if (task.GetAwaiter().GetResult() is not { } layout)
             {
-                if (instance != null)
+                if (isActive)
                     _director.TryTerminateObjective(instanceId, KoronusActivityTerminalReason.ContentAuditFailed);
                 continue;
             }
 
-            if (instance == null)
+            if (!isActive)
             {
                 QueueDel(layout.StagingMap);
                 continue;
             }
+            var context = pending.AdminContext.GetValueOrDefault();
             if (instance.State != KoronusActivityState.Available ||
                 !_prototypes.TryIndex<KoronusActivityTemplatePrototype>(instance.TemplateId, out var template) ||
                 !TryGetProfile(template, instance.ContentSeed, out var profile) ||
-                !TryGetReachedTarget(instance, template, profile, out var context))
+                (pending.AdminContext.HasValue
+                    ? !IsAdminExpeditionContextValid(instance, profile, context)
+                    : !TryGetReachedTarget(instance, template, profile, out context)))
             {
                 QueueDel(layout.StagingMap);
                 _director.TryTerminateObjective(instanceId, KoronusActivityTerminalReason.TargetUnreachable);
                 continue;
             }
 
-            _transform.SetMapCoordinates(layout.Grid, new MapCoordinates(context.Center, context.MapId));
-            if (TryPrepareSetPieceGrid(layout.Grid, layout.Grid.Comp, instanceId, profile, context))
-                TryCompleteMaterialization(instance, template, profile, context, layout.Grid);
-            else
+            try
+            {
+                _transform.SetMapCoordinates(layout.Grid, new MapCoordinates(context.Center, context.MapId));
+                if (TryPrepareSetPieceGrid(layout.Grid, layout.Grid.Comp, instanceId, profile, context))
+                    TryCompleteMaterialization(instance, template, profile, context, layout.Grid);
+
+                if (instance.State == KoronusActivityState.Available)
+                    _director.TryTerminateObjective(instanceId, KoronusActivityTerminalReason.ContentAuditFailed);
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Expedition {instanceId} failed to materialize: {ex}");
+                QueueDel(layout.Grid);
                 _director.TryTerminateObjective(instanceId, KoronusActivityTerminalReason.ContentAuditFailed);
-            QueueDel(layout.StagingMap);
+            }
+            finally
+            {
+                QueueDel(layout.StagingMap);
+            }
         }
     }
 
@@ -719,9 +746,7 @@ public sealed partial class KoronusActivitySetPieceExecutorSystem : EntitySystem
             var distance = profile.FirstSpawnDistance + profile.SpawnDistanceStep * attempt +
                            GetDeterministicUnit(instance.Id, attempt, 0x51CEu) * profile.SpawnDistanceStep;
             var candidate = playerPosition + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * distance;
-            if (!IsInsideBounds(candidate, profile.ClearanceSize, bounds) ||
-                HasForeignGrid(new MapCoordinates(candidate, mapId), profile.ClearanceRadius, allowedTerrainGrid) ||
-                !IsProtectedBandClear(instance.SystemId, mapId, candidate))
+            if (!IsSafeSpawn(instance.SystemId, profile, mapId, candidate, allowedTerrainGrid, bounds))
             {
                 continue;
             }
@@ -733,6 +758,17 @@ public sealed partial class KoronusActivitySetPieceExecutorSystem : EntitySystem
         center = default;
         return false;
     }
+
+    private bool IsSafeSpawn(
+        string systemId,
+        in SetPieceProfile profile,
+        MapId mapId,
+        Vector2 center,
+        EntityUid? terrainGrid,
+        Box2? bounds) =>
+        IsInsideBounds(center, profile.ClearanceSize, bounds) &&
+        !HasForeignGrid(new MapCoordinates(center, mapId), profile.ClearanceRadius, terrainGrid) &&
+        IsProtectedBandClear(systemId, mapId, center);
 
     private bool TryValidateSetPiece(
         EntityUid grid,
@@ -1056,7 +1092,7 @@ public sealed partial class KoronusActivitySetPieceExecutorSystem : EntitySystem
         EntityUid? SurfaceTerrainGrid,
         int Participants = 1);
 
-    private sealed record PendingExpedition(string TemplateId, uint Seed, Task<KoronusExpeditionLayout?> Task);
+    private sealed record PendingExpedition(Task<KoronusExpeditionLayout?> Task, SetPieceSpawnContext? AdminContext);
 
     private readonly record struct SetPieceProfile(
         ResPath MapPath,

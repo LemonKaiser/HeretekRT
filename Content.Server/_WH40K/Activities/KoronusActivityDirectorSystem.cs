@@ -274,6 +274,7 @@ public sealed partial class KoronusActivityDirectorSystem : GameRuleSystem<Koron
             return false;
 
         instance.State = KoronusActivityState.Engaged;
+        instance.AdminMaterializationPending = false;
         instance.Objective = objective;
         instance.HasSystemLease = requiresSystemLease;
         instance.LeaseStartedAt = requiresSystemLease ? _timing.CurTime : null;
@@ -373,6 +374,7 @@ public sealed partial class KoronusActivityDirectorSystem : GameRuleSystem<Koron
             return false;
 
         instance.State = KoronusActivityState.Engaged;
+        instance.AdminMaterializationPending = false;
         instance.Objective = anchor;
         instance.HasSystemLease = requiresSystemLease;
         instance.LeaseStartedAt = requiresSystemLease ? _timing.CurTime : null;
@@ -759,24 +761,38 @@ public sealed partial class KoronusActivityDirectorSystem : GameRuleSystem<Koron
             systemId = system.ID;
         }
 
+        instance = CreateInstance(component, selected, systemId, routeFrom, routeTo);
+        component.Instances.Add(instance);
+        return true;
+    }
+
+    private KoronusActivityRuntimeInstance CreateInstance(
+        KoronusActivityDirectorComponent component,
+        KoronusActivityTemplatePrototype template,
+        string systemId,
+        string? routeFrom,
+        string? routeTo,
+        int? lifetimeSeconds = null)
+    {
         var id = component.NextInstanceId++;
-        instance = new KoronusActivityRuntimeInstance
+        var duration = lifetimeSeconds is > 0
+            ? TimeSpan.FromSeconds(Math.Clamp(lifetimeSeconds.Value, 60, 86400))
+            : GetLifetime(component.RoundSeed, id, template);
+        return new KoronusActivityRuntimeInstance
         {
             Id = id,
             ContentSeed = GetDeterministicValue(component.RoundSeed, id, 0xE7EDu),
-            TemplateId = selected.ID,
+            TemplateId = template.ID,
             SystemId = systemId,
             RouteFromSystem = routeFrom,
             RouteToSystem = routeTo,
             State = KoronusActivityState.Available,
             CreatedAt = _timing.CurTime,
-            ExpiresAt = _timing.CurTime + GetLifetime(component.RoundSeed, id, selected),
-            ThreatState = selected.Family == KoronusActivityFamily.Threat
+            ExpiresAt = _timing.CurTime + duration,
+            ThreatState = template.Family == KoronusActivityFamily.Threat
                 ? KoronusActivityThreatState.Intel
                 : KoronusActivityThreatState.None,
         };
-        component.Instances.Add(instance);
-        return true;
     }
 
     private bool CanUseTemplate(
@@ -976,6 +992,9 @@ public sealed partial class KoronusActivityDirectorSystem : GameRuleSystem<Koron
             ? _transform.ToMapCoordinates(Transform(root).Coordinates) : null;
         CleanupOwnedEntities(instance, preservedObjective);
         component.Instances.Remove(instance);
+        if (instance.AdminMaterializationPending)
+            return true;
+
         var family = KoronusActivityFamily.State;
         var lane = KoronusActivityMarkerLane.Ambient;
         if (_prototypes.TryIndex<KoronusActivityTemplatePrototype>(instance.TemplateId, out var template))

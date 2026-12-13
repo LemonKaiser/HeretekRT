@@ -38,6 +38,8 @@ public sealed partial class ChaosDungeonSystem : EntitySystem
 {
     public const string BodyId = "AivoriusBurningWorld";
     public const string DungeonLandingSiteId = "ChaosDungeonPad";
+    public const int SlotsPerCycle = 3;
+    public const int ShipPriceLimit = 1_000_000;
     public static readonly TimeSpan InstanceDuration = TimeSpan.FromMinutes(40);
     public static readonly TimeSpan ExtractionDuration = TimeSpan.FromMinutes(5);
     public static readonly TimeSpan RefreshDuration = TimeSpan.FromHours(1);
@@ -71,7 +73,7 @@ public sealed partial class ChaosDungeonSystem : EntitySystem
     public int ActiveInstanceCount => _instances.Count;
     public TimeSpan? RefreshAt => _refreshAt;
     public bool HasFreeSlot => _started +
-        _instances.Values.Count(i => i.Comp.State == ChaosDungeonInstanceState.Arriving) < 3;
+        _instances.Values.Count(i => i.Comp.State == ChaosDungeonInstanceState.Arriving) < SlotsPerCycle;
 
     public bool CanStart(EntityUid ship) => HasFreeSlot && !_instances.ContainsKey(ship) &&
         (!TryComp<ChaosDungeonShipComponent>(ship, out var participant) || participant.UsedCycle != _cycle);
@@ -110,7 +112,7 @@ public sealed partial class ChaosDungeonSystem : EntitySystem
         // The pad supports medium/large expedition vessels, including Cobra and Perdition.
         // Capital hulls such as the compact Ark must not bypass that limit merely by fitting.
         if (TryComp<VesselComponent>(ship, out var vessel) &&
-            _prototypes.TryIndex(vessel.VesselId, out VesselPrototype? prototype) && prototype.Price >= 1000000)
+            _prototypes.TryIndex(vessel.VesselId, out VesselPrototype? prototype) && prototype.Price >= ShipPriceLimit)
         {
             failure = KoronusPlanetaryTransferFailure.ShuttleTooLarge;
             return false;
@@ -308,6 +310,11 @@ public sealed partial class ChaosDungeonSystem : EntitySystem
     {
         if (_refreshAt is not { } deadline || _timing.CurTime < deadline)
             return;
+        ResetAttemptQuota();
+    }
+
+    private void ResetAttemptQuota()
+    {
         _started = 0;
         _refreshAt = null;
         _cycle = Guid.NewGuid().ToString("N");

@@ -40,6 +40,10 @@ namespace Content.Server._WH40K.SectorMap.Systems;
 
 public sealed partial class KoronusWarpEncounterSystem : EntitySystem
 {
+    public const int BreachDelaySeconds = 12;
+    public const int RepairSeconds = 4;
+    public const int EncounterDurationSeconds = 120;
+
     [Dependency] private KoronusSectorRuleSystem _sector = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -75,12 +79,26 @@ public sealed partial class KoronusWarpEncounterSystem : EntitySystem
             !HasComp<FTLComponent>(shuttle))
             return;
         if (to == "Footfall")
+        {
             RemComp<KoronusWarpEncounterComponent>(shuttle);
-        else if (TryComp<KoronusWarpEncounterComponent>(shuttle, out var active))
+            return;
+        }
+
+        if (_adminQueuedNextJump.Remove(shuttle, out var queued))
+        {
+            RemComp<KoronusWarpEncounterComponent>(shuttle);
+            var forced = EnsureComp<KoronusWarpEncounterComponent>(shuttle);
+            forced.Risk = queued.Risk;
+            forced.PlannedIncident = queued.Incident;
+            return;
+        }
+
+        if (TryComp<KoronusWarpEncounterComponent>(shuttle, out var active))
         {
             active.Risk = _sector.GetWarpRisk(from, to);
             return;
         }
+
         var encounter = EnsureComp<KoronusWarpEncounterComponent>(shuttle);
         encounter.Risk = _sector.GetWarpRisk(from, to);
         encounter.PlannedIncident = KoronusWarpRoutePolicy.SelectIncident(encounter.Risk,
@@ -101,6 +119,11 @@ public sealed partial class KoronusWarpEncounterSystem : EntitySystem
         if (_timing.CurTime < _nextUpdate)
             return;
         _nextUpdate = _timing.CurTime + TimeSpan.FromSeconds(0.5);
+        foreach (var shuttle in _adminQueuedNextJump.Keys)
+        {
+            if (TerminatingOrDeleted(shuttle))
+                _adminQueuedNextJump.Remove(shuttle);
+        }
         var query = EntityQueryEnumerator<KoronusWarpEncounterComponent, MapGridComponent>();
         while (query.MoveNext(out var shuttle, out var encounter, out var grid))
         {
@@ -141,7 +164,7 @@ public sealed partial class KoronusWarpEncounterSystem : EntitySystem
                 ftl.StateTime.Start + (ftl.StateTime.End - ftl.StateTime.Start) / 4)
                 continue;
             encounter.Triggered = true;
-            encounter.ExpiresAt = _timing.CurTime + TimeSpan.FromMinutes(2);
+            encounter.ExpiresAt = _timing.CurTime + TimeSpan.FromSeconds(EncounterDurationSeconds);
             if (!LivingCrew(shuttle).Any())
                 continue;
             encounter.Incident = encounter.PlannedIncident;
@@ -164,20 +187,14 @@ public sealed partial class KoronusWarpEncounterSystem : EntitySystem
             EnsureComp<KoronusWarpRiftComponent>(rift).Shuttle = shuttle;
             encounter.Rift = rift;
             encounter.OwnedEntities.Add(rift);
-            encounter.BreachAt = _timing.CurTime + TimeSpan.FromSeconds(12);
+            encounter.BreachAt = _timing.CurTime + TimeSpan.FromSeconds(BreachDelaySeconds);
             RaiseLocalEvent(new KoronusActivityPresentationChangedEvent());
         }
     }
 
     private void ApplyDisturbance(EntityUid shuttle, KoronusWarpEncounterComponent encounter)
     {
-        var duration = encounter.Incident switch
-        {
-            KoronusWarpIncident.Turbulence => 6,
-            KoronusWarpIncident.Vertigo => 10,
-            KoronusWarpIncident.Blackout => 15,
-            _ => 18,
-        };
+        var duration = GetDisturbanceDurationSeconds(encounter.Incident);
         encounter.ExpiresAt = _timing.CurTime + TimeSpan.FromSeconds(duration);
         foreach (var player in LivingCrew(shuttle))
         {
@@ -219,6 +236,14 @@ public sealed partial class KoronusWarpEncounterSystem : EntitySystem
             encounter.OwnedEntities.Add(relay);
         }
     }
+
+    public static int GetDisturbanceDurationSeconds(KoronusWarpIncident incident) => incident switch
+    {
+        KoronusWarpIncident.Turbulence => 6,
+        KoronusWarpIncident.Vertigo => 10,
+        KoronusWarpIncident.Blackout => 15,
+        _ => 18,
+    };
 
     private void SpawnBoarders(EntityUid shuttle, MapGridComponent grid, KoronusWarpEncounterComponent encounter)
     {
@@ -299,7 +324,7 @@ public sealed partial class KoronusWarpEncounterSystem : EntitySystem
         if (args.Handled || !LivingCrew(rift.Shuttle).Contains(args.User))
             return;
         args.Handled = true;
-        _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, args.User, TimeSpan.FromSeconds(4),
+        _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, args.User, TimeSpan.FromSeconds(RepairSeconds),
             new KoronusWarpSealDoAfterEvent(), uid, target: uid)
         {
             BreakOnMove = true,
@@ -357,7 +382,8 @@ public sealed partial class KoronusWarpEncounterSystem : EntitySystem
 
     public void ClearEncounters()
     {
-        var query = EntityQueryEnumerator<KoronusWarpEncounterComponent>();
+        _adminQueuedNextJump.Clear();
+        var query = AllEntityQuery<KoronusWarpEncounterComponent>();
         while (query.MoveNext(out var uid, out _))
             RemCompDeferred<KoronusWarpEncounterComponent>(uid);
     }
