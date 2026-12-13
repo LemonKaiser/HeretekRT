@@ -138,8 +138,8 @@ public sealed partial class KoronusActivityDirectorSystem
             if (routeFrom != null || routeTo != null)
             {
                 chosenRoute = routes.FirstOrDefault(r =>
-                    (r.From.Id == routeFrom && r.To.Id == routeTo) ||
-                    (r.Bidirectional && r.From.Id == routeTo && r.To.Id == routeFrom));
+                    (routeFrom == null || r.From.Id == routeFrom) && (routeTo == null || r.To.Id == routeTo) ||
+                    r.Bidirectional && (routeFrom == null || r.To.Id == routeFrom) && (routeTo == null || r.From.Id == routeTo));
                 if (chosenRoute == null)
                 {
                     errorKey = "wh40k-world-events-err-route-ineligible";
@@ -149,8 +149,11 @@ public sealed partial class KoronusActivityDirectorSystem
             else
                 chosenRoute = PickRoute(component, routes);
 
-            resolvedFrom = routeFrom ?? chosenRoute.From.Id;
-            resolvedTo = routeTo ?? chosenRoute.To.Id;
+            var reversed = chosenRoute.Bidirectional &&
+                           (routeFrom != null && chosenRoute.To.Id == routeFrom ||
+                            routeTo != null && chosenRoute.From.Id == routeTo);
+            resolvedFrom = routeFrom ?? (reversed ? chosenRoute.To.Id : chosenRoute.From.Id);
+            resolvedTo = routeTo ?? (reversed ? chosenRoute.From.Id : chosenRoute.To.Id);
             resolvedSystem = systems.Any(s => s.ID == resolvedTo) ? resolvedTo : resolvedFrom;
         }
         else

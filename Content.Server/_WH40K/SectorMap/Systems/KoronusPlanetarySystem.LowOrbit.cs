@@ -195,7 +195,7 @@ public sealed partial class KoronusPlanetarySystem
             !_prototypes.TryIndex(surfaceId, out KoronusPlanetSurfacePrototype? surface) ||
             !_sector.TryGetSystemId(source, out var currentSystem) || currentSystem != body.System.Id ||
             !_sector.TryGetSystemPrototype(currentSystem, out var system) ||
-            !rule.Comp.SurfaceMaps.TryGetValue(surfaceId.Id, out var surfaceMap) ||
+            !EnsureSurfaceLoaded(rule, system, surface, out var surfaceMap) ||
             !TryGetSurfaceRuntime(surfaceMap, out _, out var runtime) ||
             runtime.LowOrbit is not { } orbit || !TryComp<MapComponent>(orbit, out var orbitMap))
         {

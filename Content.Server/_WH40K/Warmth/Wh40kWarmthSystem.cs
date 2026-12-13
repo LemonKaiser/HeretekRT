@@ -10,6 +10,7 @@ using Content.Shared._WH40K.SectorMap.Prototypes;
 using Content.Shared._WH40K.Synthetics;
 using Content.Shared._WH40K.Weather;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
 using Content.Shared.Examine;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Mobs.Components;
@@ -121,6 +122,13 @@ public sealed partial class Wh40kWarmthSystem : SharedWh40kWarmthSystem
         if (xform.MapUid == null)
             return;
 
+        var hasActor = HasComp<ActorComponent>(body);
+        if (!hasActor && !HasComp<Wh40kWarmthComponent>(body) &&
+            (_mobState.IsDead(body) || HasComp<GodmodeComponent>(body)))
+        {
+            return;
+        }
+
         var comp = EnsureComp<Wh40kWarmthComponent>(body);
         var dirty = !comp.HasReading;
         comp.HasReading = true;
@@ -147,11 +155,11 @@ public sealed partial class Wh40kWarmthSystem : SharedWh40kWarmthSystem
             ? MathF.Min(1f + wind * _windChillPerSpeed, MathF.Max(1f, _windChillMax))
             : 1f;
 
-        var nearFire = NearFire(xform);
+        var nearFire = hasActor && NearFire(xform);
         dirty |= UpdateFeel(body, comp, temperature);
         dirty |= UpdateGauge(body, comp, temperature.CurrentTemperature, nearFire, seconds);
 
-        if (dirty && HasComp<ActorComponent>(body))
+        if (dirty && hasActor)
             Dirty(body, comp);
 
         UpdateColdDamage(body, comp, temperature, seconds);
@@ -167,11 +175,13 @@ public sealed partial class Wh40kWarmthSystem : SharedWh40kWarmthSystem
 
     private void UpdateColdDamage(EntityUid body, Wh40kWarmthComponent comp, TemperatureComponent temperature, float seconds)
     {
-        var coldThreshold = temperature.ParentColdDamageThreshold ?? temperature.ColdDamageThreshold;
+        var (coldThreshold, _, _) = _temperature.GetThermalRange(body, temperature);
         if (comp.Feel is not (Wh40kBodyFeel.Cold or Wh40kBodyFeel.Freezing)
             || coldThreshold <= 0f
             || temperature.ColdDamage.DamageDict.GetValueOrDefault("Cold") <= 0
-            || _mobState.IsDead(body))
+            || _mobState.IsDead(body)
+            || HasComp<GodmodeComponent>(body)
+            || HasComp<Wh40kChassisComponent>(body) && temperature.CurrentTemperature > coldThreshold)
         {
             comp.ColdExposureSeconds = null;
             return;

@@ -1,5 +1,7 @@
+using Content.Server._WH40K.Synthetics;
 using Content.Server.Body.Components;
 using Content.Server.Temperature.Components;
+using Content.Shared._WH40K.Synthetics;
 using Content.Shared._WH40K.Warmth;
 using Content.Shared.Atmos;
 using Content.Shared.Examine;
@@ -19,6 +21,13 @@ public sealed partial class TemperatureSystem
     {
         var cold = temperature.ParentColdDamageThreshold ?? temperature.ColdDamageThreshold;
         var hot = temperature.ParentHeatDamageThreshold ?? temperature.HeatDamageThreshold;
+        if (HasComp<Wh40kChassisComponent>(uid))
+        {
+            cold = MathF.Min(cold, Wh40kChassisColdSystem.StiffTemperature);
+            if (HasComp<Wh40kCyberneticChassisDamageComponent>(uid))
+                hot = MathF.Max(hot, Wh40kCyberneticChassisDamageSystem.OverheatTemperature);
+        }
+
         var normal = TryComp<ThermalRegulatorComponent>(uid, out var regulator)
             ? regulator.NormalBodyTemperature
             : Atmospherics.T20C;
@@ -27,6 +36,25 @@ public sealed partial class TemperatureSystem
             normal = (cold + hot) / 2f;
 
         return (cold, normal, hot);
+    }
+
+    private float ComputeRecoveryDelta(EntityUid uid, TemperatureComponent temperature, float heatAmount,
+        float? ambientTemperature, float heatCapacity)
+    {
+        var normal = GetThermalRange(uid, temperature).Normal;
+        if (heatAmount > 0f && temperature.CurrentTemperature < normal)
+        {
+            var target = ambientTemperature is { } ambient ? MathF.Min(ambient, normal) : normal;
+            return MathF.Max(0f, (target - temperature.CurrentTemperature) * heatCapacity);
+        }
+
+        if (heatAmount < 0f && temperature.CurrentTemperature > normal)
+        {
+            var target = ambientTemperature is { } ambient ? MathF.Max(ambient, normal) : normal;
+            return -MathF.Max(0f, (temperature.CurrentTemperature - target) * heatCapacity);
+        }
+
+        return 0f;
     }
 
     public void ExchangeHeatWithEnvironment(EntityUid uid, TemperatureComponent temperature,

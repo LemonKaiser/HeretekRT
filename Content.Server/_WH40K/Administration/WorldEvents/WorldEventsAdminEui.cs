@@ -21,6 +21,7 @@ public sealed partial class WorldEventsAdminEui : BaseEui
 
     public override void Opened()
     {
+        System.RegisterEui(Player, this);
         System.Changed += OnChanged;
         StateDirty();
     }
@@ -29,6 +30,7 @@ public sealed partial class WorldEventsAdminEui : BaseEui
     {
         _closed = true;
         System.Changed -= OnChanged;
+        System.UnregisterEui(Player, this);
     }
 
     private void OnChanged()

@@ -180,6 +180,7 @@ public sealed partial class LongRunHealthSystem : EntitySystem
     private readonly LongRunTrendTracker _trends = new();
 
     private LongRunHealthSnapshot _snapshot = LongRunHealthSnapshot.Empty;
+    private TimeSpan _lastFrameRealTime;
     private TimeSpan _nextSnapshot;
     private TimeSpan _nextTrendSample;
     private TimeSpan _nextTrendWarningLog;
@@ -201,17 +202,24 @@ public sealed partial class LongRunHealthSystem : EntitySystem
     {
         base.Update(frameTime);
 
-        if (frameTime > 0f && !float.IsNaN(frameTime) && !float.IsInfinity(frameTime))
+        var now = _timing.RealTime;
+        if (_lastFrameRealTime > TimeSpan.Zero && now > _lastFrameRealTime)
         {
-            _frameSamples[_frameSampleIndex] = frameTime;
-            _frameSampleIndex = (_frameSampleIndex + 1) % FrameSampleCapacity;
-            _frameSampleCount = Math.Min(_frameSampleCount + 1, FrameSampleCapacity);
+            var realDelta = (float) (now - _lastFrameRealTime).TotalSeconds;
+            if (realDelta > 0f && !float.IsNaN(realDelta) && !float.IsInfinity(realDelta))
+            {
+                _frameSamples[_frameSampleIndex] = MathF.Min(realDelta, 30f);
+                _frameSampleIndex = (_frameSampleIndex + 1) % FrameSampleCapacity;
+                _frameSampleCount = Math.Min(_frameSampleCount + 1, FrameSampleCapacity);
+            }
         }
 
-        if (_timing.RealTime < _nextSnapshot)
+        _lastFrameRealTime = now;
+
+        if (now < _nextSnapshot)
             return;
 
-        _nextSnapshot = _timing.RealTime + SnapshotInterval;
+        _nextSnapshot = now + SnapshotInterval;
         CollectSnapshot();
     }
 
@@ -643,9 +651,10 @@ public sealed partial class LongRunHealthSystem : EntitySystem
     private void OnRoundStarted(RoundStartedEvent ev)
     {
         _roundId = ev.RoundId;
+        _lastFrameRealTime = _timing.RealTime;
         _frameSampleCount = 0;
         _frameSampleIndex = 0;
-        _nextSnapshot = TimeSpan.Zero;
+        _nextSnapshot = _timing.RealTime + TimeSpan.FromSeconds(5);
         _nextTrendSample = TimeSpan.Zero;
         _nextTrendWarningLog = TimeSpan.Zero;
         _trends.Clear();
@@ -658,6 +667,7 @@ public sealed partial class LongRunHealthSystem : EntitySystem
     {
         _roundId = 0;
         _runLevel = GameRunLevel.PreRoundLobby;
+        _lastFrameRealTime = TimeSpan.Zero;
         _frameSampleCount = 0;
         _frameSampleIndex = 0;
         _nextSnapshot = TimeSpan.Zero;

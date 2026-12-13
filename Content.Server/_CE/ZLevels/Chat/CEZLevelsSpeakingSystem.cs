@@ -13,6 +13,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Spawners;
 using Robust.Shared.Timing;
+using Robust.Shared.Utility;
 
 namespace Content.Server._CE.ZLevels.Chat;
 
@@ -47,7 +48,7 @@ public sealed partial class CEZLevelsSpeakingSystem : EntitySystem
             return;
 
         var globalPosition = _transform.GetWorldPosition(xform);
-        var message = args.Message;
+        var message = FormattedMessage.EscapeText(args.Message);
 
         //Try transmit message to 1 zlevel down
         if (_zLevel.TryMapDown(sourceMap.Value, out var belowMapUid) &&
@@ -83,6 +84,9 @@ public sealed partial class CEZLevelsSpeakingSystem : EntitySystem
         Timer.Spawn(MessageDelayMilliseconds,
             () =>
             {
+                if (TerminatingOrDeleted(transmit))
+                    return;
+
                 _chat.TrySendInGameICMessage(
                     transmit,
                     message,

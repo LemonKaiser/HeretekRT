@@ -1,5 +1,4 @@
 using Content.Server.Administration;
-using Content.Server.EUI;
 using Content.Shared.Administration;
 using Robust.Shared.Console;
 
@@ -8,7 +7,7 @@ namespace Content.Server._WH40K.Administration.WorldEvents;
 [AdminCommand(AdminFlags.Fun)]
 public sealed partial class WorldEventsPanelCommand : LocalizedCommands
 {
-    [Dependency] private EuiManager _euis = default!;
+    [Dependency] private IEntityManager _entities = default!;
 
     public override string Command => "world_events_panel";
 
@@ -26,6 +25,6 @@ public sealed partial class WorldEventsPanelCommand : LocalizedCommands
             return;
         }
 
-        _euis.OpenEui(new WorldEventsAdminEui(), player);
+        _entities.System<WorldEventsAdminSystem>().OpenPanel(player);
     }
 }

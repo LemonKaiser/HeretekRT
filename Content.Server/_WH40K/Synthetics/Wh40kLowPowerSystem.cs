@@ -6,7 +6,12 @@ using Content.Shared._EinsteinEngines.Silicon.Systems;
 using Content.Shared._WH40K.Synthetics;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
+using Content.Shared.Damage;
 using Content.Shared.Hands.Components;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Mobs.Events;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Verbs;
@@ -16,21 +21,24 @@ namespace Content.Server._WH40K.Synthetics;
 
 /// <summary>
 /// Handles empty/missing battery on Cybernetic (Mechanicus) and IPC chassis:
-/// keeps the player alive and conscious, slows movement to 25%, and powers only one arm
-/// (switchable via right-click verb with a 3-second cooldown).
+/// keeps the player alive and conscious on emergency power for 5 minutes (crawling at 25% speed
+/// with one switchable arm), then shuts down the chassis cleanly until power is restored.
 /// </summary>
 public sealed partial class Wh40kLowPowerSystem : SharedWh40kSyntheticsSystem
 {
     public static readonly TimeSpan SwitchCooldown = TimeSpan.FromSeconds(3);
+    public static readonly TimeSpan PowerShutdownDelay = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan SweepInterval = TimeSpan.FromSeconds(0.5);
 
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private MetaDataSystem _metadata = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private MobThresholdSystem _thresholds = default!;
     [Dependency] private MovementSpeedModifierSystem _speed = default!;
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SiliconChargeSystem _siliconCharge = default!;
     [Dependency] private Wh40kChassisIsolationSystem _isolation = default!;
-    [Dependency] private Wh40kCyberneticChassisDamageSystem _chassisDamage = default!;
 
     private TimeSpan _nextSweep;
 
@@ -39,12 +47,31 @@ public sealed partial class Wh40kLowPowerSystem : SharedWh40kSyntheticsSystem
         base.Initialize();
         SubscribeLocalEvent<Wh40kLowPowerComponent, GetVerbsEvent<Verb>>(OnGetVerbs);
         SubscribeLocalEvent<Wh40kChassisComponent, SiliconChargeStateUpdateEvent>(OnChargeStateUpdate);
+        SubscribeLocalEvent<Wh40kChassisComponent, MobStateChangedEvent>(OnMobStateChanged);
+        SubscribeLocalEvent<Wh40kChassisComponent, MobStateChangingEvent>(OnMobStateChanging);
         SubscribeLocalEvent<SiliconDownOnDeadComponent, SiliconChargeDyingEvent>(OnChargeDying);
     }
 
     private void OnChargeDying(EntityUid uid, SiliconDownOnDeadComponent comp, SiliconChargeDyingEvent args)
     {
         if (HasComp<Wh40kChassisComponent>(uid) || comp.Dead)
+            args.Cancel();
+    }
+
+    private void OnMobStateChanged(Entity<Wh40kChassisComponent> ent, ref MobStateChangedEvent args)
+    {
+        if (args.NewMobState == MobState.Dead &&
+            TryComp<Wh40kLowPowerComponent>(ent, out var lowPower) &&
+            lowPower.PowerShutdownAt.HasValue)
+        {
+            lowPower.PowerShutdownAt = null;
+            Dirty(ent, lowPower);
+        }
+    }
+
+    private void OnMobStateChanging(Entity<Wh40kChassisComponent> ent, ref MobStateChangingEvent args)
+    {
+        if (args.NewState != MobState.Dead && _mobState.IsDead(ent) && ent.Comp.PowerShutdown)
             args.Cancel();
     }
 
@@ -68,9 +95,61 @@ public sealed partial class Wh40kLowPowerSystem : SharedWh40kSyntheticsSystem
         }
 
         var hasCharge = _siliconCharge.TryGetSiliconBattery(body, out var battery) && battery.CurrentCharge > 0.01f;
+        if (!hasCharge && _mobState.IsDead(body))
+            return;
+
         SetLowPower(body, !hasCharge);
-        if (TryComp<Wh40kCyberneticChassisDamageComponent>(body, out var chassisDamage))
-            _chassisDamage.UpdatePower((body, chassisDamage), hasCharge);
+        if (TryComp<Wh40kChassisComponent>(body, out var chassis))
+            UpdatePowerShutdown((body, chassis), hasCharge);
+    }
+
+    private void UpdatePowerShutdown(Entity<Wh40kChassisComponent> ent, bool hasCharge)
+    {
+        TryComp<Wh40kCyberneticChassisDamageComponent>(ent, out var chassisDamage);
+
+        if (!hasCharge)
+        {
+            if (_mobState.IsDead(ent) || !TryComp<Wh40kLowPowerComponent>(ent, out var lowPower))
+                return;
+
+            var now = _timing.CurTime - _metadata.GetPauseTime(ent);
+            if (lowPower.PowerShutdownAt is not { } shutdownAt)
+            {
+                lowPower.PowerShutdownAt = now + PowerShutdownDelay;
+                Dirty(ent, lowPower);
+                return;
+            }
+
+            if (now < shutdownAt)
+                return;
+
+            ent.Comp.PowerShutdown = true;
+            if (chassisDamage != null)
+                chassisDamage.PowerShutdown = true;
+            _mobState.ChangeMobState(ent, MobState.Dead);
+            return;
+        }
+
+        var wasShutdown = ent.Comp.PowerShutdown || chassisDamage?.PowerShutdown == true;
+        if (!wasShutdown)
+            return;
+
+        ent.Comp.PowerShutdown = false;
+        if (chassisDamage != null)
+            chassisDamage.PowerShutdown = false;
+
+        if (_mobState.IsDead(ent) && TryComp<DamageableComponent>(ent, out var damageable))
+        {
+            var deadThreshold = _thresholds.TryGetDeadThreshold(ent, out var deadAt) ? deadAt : null;
+            if (deadThreshold != null && damageable.TotalDamage >= deadThreshold.Value)
+                return;
+
+            var state = _thresholds.TryGetThresholdForState(ent, MobState.Critical, out var critAt) &&
+                        damageable.TotalDamage >= critAt
+                ? MobState.Critical
+                : MobState.Alive;
+            _mobState.ChangeMobState(ent, state);
+        }
     }
 
     public bool SetLowPower(EntityUid body, bool low)

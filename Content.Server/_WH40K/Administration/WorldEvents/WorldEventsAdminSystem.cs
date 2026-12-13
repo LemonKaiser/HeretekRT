@@ -12,6 +12,7 @@ using Content.Server._WH40K.Weather;
 using Content.Server.Administration;
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
+using Content.Server.EUI;
 using Content.Server.GameTicking;
 using Content.Server.Shuttles.Components;
 using Content.Server.StationEvents;
@@ -57,6 +58,7 @@ public sealed partial class WorldEventsAdminSystem : EntitySystem
     [Dependency] private IAdminManager _admins = default!;
     [Dependency] private IAdminLogManager _logs = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private EuiManager _euis = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -156,13 +158,40 @@ public sealed partial class WorldEventsAdminSystem : EntitySystem
         }
     }
 
+    private readonly Dictionary<Robust.Shared.Network.NetUserId, WorldEventsAdminEui> _openEuis = new();
+    private static readonly TimeSpan AutoRefreshInterval = TimeSpan.FromSeconds(4);
+
+    public void OpenPanel(ICommonSession player)
+    {
+        if (_openEuis.TryGetValue(player.UserId, out var existing) && !existing.IsShutDown)
+        {
+            existing.StateDirty();
+            return;
+        }
+
+        var eui = new WorldEventsAdminEui();
+        _openEuis[player.UserId] = eui;
+        _euis.OpenEui(eui, player);
+    }
+
+    internal void RegisterEui(ICommonSession player, WorldEventsAdminEui eui)
+    {
+        _openEuis[player.UserId] = eui;
+    }
+
+    internal void UnregisterEui(ICommonSession player, WorldEventsAdminEui eui)
+    {
+        if (_openEuis.TryGetValue(player.UserId, out var current) && ReferenceEquals(current, eui))
+            _openEuis.Remove(player.UserId);
+    }
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
         if (Changed == null || _timing.CurTime < _nextRefresh)
             return;
 
-        _nextRefresh = _timing.CurTime + TimeSpan.FromSeconds(1);
+        _nextRefresh = _timing.CurTime + AutoRefreshInterval;
         NotifyChanged();
     }
 
@@ -506,7 +535,10 @@ public sealed partial class WorldEventsAdminSystem : EntitySystem
                     return Fail("wh40k-world-events-err-gamerule-blocked");
 
                 if (_ticker.RunLevel == GameRunLevel.InRound && !_ticker.StartGameRule(ent))
+                {
+                    Del(ent);
                     return Fail("wh40k-world-events-invalid");
+                }
 
                 return Ok(HasComp<ActiveGameRuleComponent>(ent)
                     ? "wh40k-world-events-msg-gamerule-started"
@@ -598,13 +630,19 @@ public sealed partial class WorldEventsAdminSystem : EntitySystem
                     return Fail("wh40k-world-events-err-no-admin-entity");
                 if (!_planetary.TryGetChaosDungeonPadCoordinates(out var destination))
                     return Fail("wh40k-world-events-err-bad-map");
-                _maps.SetPaused(destination.MapId, false);
+                UnpauseMapIfPhysical(admin, destination.MapId);
                 MoveAdminTo(admin, destination);
                 return Ok("wh40k-world-events-msg-teleported");
             }
             default:
                 return Fail("wh40k-world-events-invalid");
         }
+    }
+
+    private void UnpauseMapIfPhysical(EntityUid admin, MapId mapId)
+    {
+        if (!HasComp<GhostComponent>(admin))
+            _maps.SetPaused(mapId, false);
     }
 
     private WorldEventsAdminResult ExecuteTeleport(ICommonSession actor, WorldEventsAdminRequest req)
@@ -620,7 +658,7 @@ public sealed partial class WorldEventsAdminSystem : EntitySystem
             if (xform.MapID == MapId.Nullspace)
                 return Fail("wh40k-world-events-err-bad-map");
 
-            _maps.SetPaused(xform.MapID, false);
+            UnpauseMapIfPhysical(admin, xform.MapID);
             if (TryComp<KoronusPlanetSurfaceMapComponent>(target, out var surfMap))
             {
                 MoveAdminTo(admin, new MapCoordinates(surfMap.PlayableBounds.Center, xform.MapID));
@@ -647,7 +685,7 @@ public sealed partial class WorldEventsAdminSystem : EntitySystem
             {
                 if (surface.SurfaceId != req.SecondaryId)
                     continue;
-                _maps.SetPaused(mapComp.MapId, false);
+                UnpauseMapIfPhysical(admin, mapComp.MapId);
                 MoveAdminTo(admin, new MapCoordinates(surface.PlayableBounds.Center, mapComp.MapId));
                 return Ok("wh40k-world-events-msg-teleported");
             }
@@ -656,7 +694,7 @@ public sealed partial class WorldEventsAdminSystem : EntitySystem
         // 3. MapId target.
         if (req.TargetMapId != MapId.Nullspace && _maps.TryGetMap(req.TargetMapId, out var mapUid))
         {
-            _maps.SetPaused(req.TargetMapId, false);
+            UnpauseMapIfPhysical(admin, req.TargetMapId);
             if (TryComp<KoronusPlanetSurfaceMapComponent>(mapUid.Value, out var surface))
             {
                 MoveAdminTo(admin, new MapCoordinates(surface.PlayableBounds.Center, req.TargetMapId));
@@ -681,7 +719,7 @@ public sealed partial class WorldEventsAdminSystem : EntitySystem
             _sector.TryGetSystemMap(req.SystemId, out var sysMapId) &&
             _sector.TryGetSystemPrototype(req.SystemId, out var sysProto))
         {
-            _maps.SetPaused(sysMapId, false);
+            UnpauseMapIfPhysical(admin, sysMapId);
             var safeOrbit = sysProto.NavigationCenter + new Vector2(MathF.Max(1200f, sysProto.ArrivalDistance), 0f);
             MoveAdminTo(admin, new MapCoordinates(safeOrbit, sysMapId));
             return Ok("wh40k-world-events-msg-teleported");

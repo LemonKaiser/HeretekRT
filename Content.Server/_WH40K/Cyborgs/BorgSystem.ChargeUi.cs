@@ -19,7 +19,7 @@ public sealed partial class BorgSystem
         if (_powerCell.TryGetBatteryFromSlot(uid, out var battery))
         {
             hasBattery = true;
-            percent = Wh40kShownPercent(battery.CurrentCharge / battery.MaxCharge);
+            percent = battery.MaxCharge > 0f ? Wh40kShownPercent(battery.CurrentCharge / battery.MaxCharge) : 0;
         }
 
         if (_ui.TryGetUiState<BorgBuiState>(uid, BorgUiKey.Key, out var shown)

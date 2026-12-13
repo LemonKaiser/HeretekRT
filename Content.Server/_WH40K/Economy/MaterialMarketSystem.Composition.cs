@@ -79,7 +79,7 @@ public sealed partial class MaterialMarketSystem
     {
         foreach (var entity in quote.Seen)
         {
-            if (quote.Sold.Contains(entity) || !Exists(entity) ||
+            if (quote.Sold.Contains(entity) || !Exists(entity) || HasComp<ContainedSolutionComponent>(entity) ||
                 !_containers.TryGetContainingContainer((entity, null, null), out var container) ||
                 !quote.Sold.Contains(container.Owner))
                 continue;
@@ -249,7 +249,7 @@ public sealed partial class MaterialMarketSystem
 
         void Visit(EntityUid entity)
         {
-            if (!Exists(entity) || !quote.Seen.Add(entity))
+            if (!Exists(entity) || HasComp<ContainedSolutionComponent>(entity) || !quote.Seen.Add(entity))
                 return;
             var fraction = fractions == null ? 1 : Math.Clamp(fractions.GetValueOrDefault(entity), 0, 1);
             var prototype = MetaData(entity).EntityPrototype;
@@ -274,15 +274,20 @@ public sealed partial class MaterialMarketSystem
             }
             else if (fraction > 0 && quote.Coefficient > 0)
             {
-                var price = cargoGrid is { } grid ? GetStaticCargoPrice(entity, prototype, grid) : 0;
-                if (price > 0)
-                    quote.StaticGoodsAmount += price * fraction;
-
-                if (price <= 0 && id != null && _specialGoods.ContainsKey(id) && !_latheRecipes.ContainsKey(id) &&
+                var price = 0.0;
+                if (id != null && _specialGoods.ContainsKey(id) && !_latheRecipes.ContainsKey(id) &&
                     !HasComp<ConstructionComponent>(entity))
                 {
                     price = specialPrices?.GetValueOrDefault(entity) ?? _legacyPricing.GetPrice(entity, includeContents: false);
                 }
+
+                if (price <= 0 && cargoGrid is { } grid)
+                {
+                    price = GetStaticCargoPrice(entity, prototype, grid);
+                    if (price > 0)
+                        quote.StaticGoodsAmount += price * fraction;
+                }
+
                 if (double.IsFinite(price) && price > 0)
                 {
                     quote.FixedAmount += price * fraction;

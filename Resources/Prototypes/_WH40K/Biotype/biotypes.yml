@@ -28,6 +28,9 @@
   - TemperatureSpeed
   - Destructible
   - KillOnOverheat
+  - Lock
+  - BatterySlotRequiresLock
+  - EncryptionHolderRequiresLock
   ensureComponents:
   - type: ItemSlots
     slots:
@@ -100,15 +103,6 @@
   - type: ActiveRadio
   - type: IntrinsicRadioReceiver
   - type: IntrinsicRadioTransmitter
-  - type: Lock
-    locked: true
-    lockOnClick: false
-    unlockOnClick: false
-    lockTime: 5
-    unlockTime: 5
-  - type: BatterySlotRequiresLock
-    itemSlot: cell_slot
-  - type: EncryptionHolderRequiresLock
   - type: RangedDamageSound
     soundGroups:
       Brute:

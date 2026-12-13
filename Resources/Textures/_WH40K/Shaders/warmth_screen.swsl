@@ -44,18 +44,18 @@ void fragment() {
     if (frost > 0.001) {
         highp vec2 p = vec2(uv.x * aspect, uv.y) * 7.0;
         highp float crystal = 1.0 - abs(warmthNoise(p * 3.1)) * 1.6;
-        highp float front = warmthNoise(p * 0.6) * 0.35;
-        highp float reach = 1.25 - 0.6 * frost;
-        highp float mask = smoothstep(reach, reach + 0.35, edge + front + crystal * 0.12);
+        highp float front = warmthNoise(p * 0.7) * 0.14;
+        highp float reach = 1.28 - 0.30 * frost;
+        highp float mask = smoothstep(reach, reach + 0.30, edge + front + crystal * 0.06);
         highp vec3 ice = mix(vec3(0.72, 0.86, 0.98), vec3(0.93, 0.97, 1.0), clamp(crystal, 0.0, 1.0));
-        color.rgb = mix(color.rgb, ice, mask * (0.55 + 0.3 * frost));
-        color.rgb = mix(color.rgb, color.rgb * vec3(0.86, 0.94, 1.08), 0.35 * frost);
+        color.rgb = mix(color.rgb, ice, mask * (0.42 + 0.28 * frost));
+        color.rgb = mix(color.rgb, color.rgb * vec3(0.90, 0.96, 1.05), 0.18 * frost);
     }
 
     if (heat > 0.001) {
-        highp float mask = smoothstep(1.25 - 0.45 * heat, 1.6, edge);
-        color.rgb = mix(color.rgb, vec3(1.0, 0.55, 0.22), mask * 0.4 * heat);
-        color.rgb = mix(color.rgb, color.rgb * vec3(1.08, 0.97, 0.88), 0.3 * heat);
+        highp float mask = smoothstep(1.30 - 0.30 * heat, 1.55, edge);
+        color.rgb = mix(color.rgb, vec3(1.0, 0.55, 0.22), mask * 0.35 * heat);
+        color.rgb = mix(color.rgb, color.rgb * vec3(1.06, 0.97, 0.90), 0.18 * heat);
     }
 
     COLOR = color;

@@ -799,15 +799,20 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             }
         }
 
+        entities.RemoveAll(e => TerminatingOrDeleted(e));
+        targets.RemoveAll(e => TerminatingOrDeleted(e));
+
         if (entities.Count != 0)
         {
-            var target = entities.First();
+            var target = entities[0];
             _meleeSound.PlayHitSound(target, playerUid, GetHighestDamageSound(appliedDamage, _protoManager), hitEvent.HitSoundOverride, component);
         }
 
-        if (appliedDamage.GetTotal() > FixedPoint2.Zero)
+        if (appliedDamage.GetTotal() > FixedPoint2.Zero &&
+            targets.Count != 0 &&
+            TryComp(targets[0], out TransformComponent? targetXform))
         {
-            DoDamageEffect(targets, playerUid, Transform(targets[0]));
+            DoDamageEffect(targets, playerUid, targetXform);
         }
 
         // goob edit - stunmeta

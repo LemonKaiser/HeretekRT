@@ -144,14 +144,17 @@ public sealed partial class TemperatureSystem : EntitySystem
         if (heatAmount == 0)
             return;
 
+        var heatCapacity = GetHeatCapacity(uid, temperature);
+
         if (!ignoreHeatResistance)
         {
-            var ev = new ModifyChangedTemperatureEvent(heatAmount, ambientTemperature);
+            var recoveryDelta = ComputeRecoveryDelta(uid, temperature, heatAmount, ambientTemperature, heatCapacity);
+            var ev = new ModifyChangedTemperatureEvent(heatAmount, ambientTemperature, recoveryDelta);
             RaiseLocalEvent(uid, ev);
             heatAmount = MathF.Min(ev.TemperatureDelta, ev.MaximumHeating);
         }
 
-        ForceChangeTemperature(uid, temperature.CurrentTemperature + heatAmount / GetHeatCapacity(uid, temperature), temperature);
+        ForceChangeTemperature(uid, temperature.CurrentTemperature + heatAmount / heatCapacity, temperature);
     }
 
     private void OnAtmosExposedUpdate(EntityUid uid, TemperatureComponent temperature,
@@ -299,14 +302,35 @@ public sealed partial class TemperatureSystem : EntitySystem
     private void OnTemperatureChangeAttempt(EntityUid uid, TemperatureProtectionComponent component,
         InventoryRelayedEvent<ModifyChangedTemperatureEvent> args)
     {
-        var coefficient = args.Args.TemperatureDelta < 0
+        var delta = args.Args.TemperatureDelta;
+        var coefficient = delta < 0
             ? component.CoolingCoefficient
             : component.HeatingCoefficient;
 
         var ev = new GetTemperatureProtectionEvent(coefficient);
         RaiseLocalEvent(uid, ref ev);
 
-        args.Args.TemperatureDelta *= ev.Coefficient;
+        // Insulation (coefficient < 1) shields against moving away from normal body temperature,
+        // but must not trap a freezing body from warming back up to normal or an overheated body from cooling down.
+        var recovery = args.Args.RecoveryDelta;
+        if (ev.Coefficient < 1f && recovery != 0f)
+        {
+            if (delta > 0f && recovery > 0f)
+            {
+                var unblocked = MathF.Min(delta, recovery);
+                args.Args.TemperatureDelta = unblocked + (delta - unblocked) * ev.Coefficient;
+                return;
+            }
+
+            if (delta < 0f && recovery < 0f)
+            {
+                var unblocked = MathF.Max(delta, recovery);
+                args.Args.TemperatureDelta = unblocked + (delta - unblocked) * ev.Coefficient;
+                return;
+            }
+        }
+
+        args.Args.TemperatureDelta = delta * ev.Coefficient;
     }
 
     private void ChangeTemperatureOnCollide(Entity<ChangeTemperatureOnCollideComponent> ent, ref ProjectileHitEvent args)

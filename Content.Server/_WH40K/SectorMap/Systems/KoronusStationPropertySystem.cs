@@ -73,6 +73,7 @@ public sealed partial class KoronusStationPropertySystem : EntitySystem
         Comparer<(TimeSpan At, long Sequence, EntityUid Uid)>.Create(static (a, b) =>
             a.At != b.At ? a.At.CompareTo(b.At) : a.Sequence.CompareTo(b.Sequence)));
     private long _returnSequence;
+    private bool _returning;
 
     public override void Initialize()
     {
@@ -236,6 +237,9 @@ public sealed partial class KoronusStationPropertySystem : EntitySystem
 
     private void OnMove(EntityUid uid, KoronusStationPropertyOriginComponent origin, ref MoveEvent args)
     {
+        if (_returning)
+            return;
+
         // Walking with a tool does not move its local transform. Only the item itself needs this
         // listener, for displacement/throwing. Once scheduled, motion cannot extend the deadline.
         if (origin.ReturnAt == null && !IsAtHome(uid, origin))
@@ -243,13 +247,28 @@ public sealed partial class KoronusStationPropertySystem : EntitySystem
     }
 
     private void OnParentChanged(EntityUid uid, KoronusStationPropertyTrackingComponent tracking, ref EntParentChangedMessage args)
-        => _pending.UnionWith(tracking.Items);
+    {
+        if (_returning)
+            return;
+
+        _pending.UnionWith(tracking.Items);
+    }
 
     private void OnPullChanged(EntityUid uid, KoronusStationPropertyTrackingComponent tracking, PullMessage args)
-        => _pending.UnionWith(tracking.Items);
+    {
+        if (_returning)
+            return;
+
+        _pending.UnionWith(tracking.Items);
+    }
 
     private void OnContainerChanged(EntityUid uid, KoronusStationPropertyOriginComponent origin, ContainerModifiedMessage args)
-        => _pending.Add(uid);
+    {
+        if (_returning)
+            return;
+
+        _pending.Add(uid);
+    }
 
     private void OnInsertContents(EntityUid uid, KoronusStationPropertyTrackingComponent tracking, ContainerGettingInsertedAttemptEvent args)
     {
@@ -342,7 +361,8 @@ public sealed partial class KoronusStationPropertySystem : EntitySystem
         if (TryGetOpenHomeStorage(origin, out var position))
             return !_containers.IsEntityInContainer(uid) && _transform.InRange(Transform(uid).Coordinates, position, 0.01f);
 
-        return Transform(uid).Coordinates == origin.OriginalPosition &&
+        return origin.OriginalPosition.IsValid(EntityManager) &&
+               _transform.InRange(Transform(uid).Coordinates, origin.OriginalPosition, 0.02f) &&
                (origin.OriginalContainer == null || origin.OriginalContainer.Contains(uid));
     }
 
@@ -442,39 +462,47 @@ public sealed partial class KoronusStationPropertySystem : EntitySystem
     {
         CancelReturn(uid, origin);
         EntityUid? carrier = null;
-        if (_containers.TryGetContainingContainer((uid, null, null), out var container))
+        _returning = true;
+        try
         {
-            carrier = container.Owner;
-            _containers.Remove(uid, container, force: true);
+            if (_containers.TryGetContainingContainer((uid, null, null), out var container))
+            {
+                carrier = container.Owner;
+                _containers.Remove(uid, container, force: true);
+            }
+            if (TryComp<PullableComponent>(uid, out var pullable))
+                _pulling.TryStopPull(uid, pullable);
+
+            var openStorage = TryGetOpenHomeStorage(origin, out var releasePosition);
+            var destination = openStorage ? releasePosition : origin.HomePosition;
+            if (!openStorage && origin.OriginalContainer == null &&
+                !TerminatingOrDeleted(origin.OriginalPosition.EntityId) &&
+                (origin.OriginalPosition.EntityId == property.HomeGrid ||
+                 Transform(origin.OriginalPosition.EntityId).GridUid == property.HomeGrid))
+                destination = origin.OriginalPosition;
+            _transform.SetCoordinates(uid, destination);
+            if (!openStorage && origin.OriginalContainer is { } original && !TerminatingOrDeleted(original.Owner) &&
+                Transform(original.Owner).GridUid == property.HomeGrid &&
+                _containers.TryGetContainer(original.Owner, original.ID, out var existing) && existing == original &&
+                (original is not ContainerSlot slot || slot.ContainedEntity == null))
+                _containers.Insert(uid, original, force: property.Policy == KoronusStationPropertyPolicy.Display);
+
+            // A deleted/full/exported original container cannot be the destination of repeated returns.
+            if (!openStorage)
+            {
+                origin.OriginalPosition = Transform(uid).Coordinates;
+                _containers.TryGetContainingContainer((uid, null, null), out origin.OriginalContainer);
+            }
+
+            if (TryComp<PhysicsComponent>(uid, out var body))
+            {
+                _physics.SetLinearVelocity(uid, Vector2.Zero, body: body);
+                _physics.SetAngularVelocity(uid, 0f, body: body);
+            }
         }
-        if (TryComp<PullableComponent>(uid, out var pullable))
-            _pulling.TryStopPull(uid, pullable);
-
-        var openStorage = TryGetOpenHomeStorage(origin, out var releasePosition);
-        var destination = openStorage ? releasePosition : origin.HomePosition;
-        if (!openStorage && origin.OriginalContainer == null &&
-            !TerminatingOrDeleted(origin.OriginalPosition.EntityId) &&
-            (origin.OriginalPosition.EntityId == property.HomeGrid ||
-             Transform(origin.OriginalPosition.EntityId).GridUid == property.HomeGrid))
-            destination = origin.OriginalPosition;
-        _transform.SetCoordinates(uid, destination);
-        if (!openStorage && origin.OriginalContainer is { } original && !TerminatingOrDeleted(original.Owner) &&
-            Transform(original.Owner).GridUid == property.HomeGrid &&
-            _containers.TryGetContainer(original.Owner, original.ID, out var existing) && existing == original &&
-            (original is not ContainerSlot slot || slot.ContainedEntity == null))
-            _containers.Insert(uid, original, force: property.Policy == KoronusStationPropertyPolicy.Display);
-
-        // A deleted/full/exported original container cannot be the destination of repeated returns.
-        if (!openStorage)
+        finally
         {
-            origin.OriginalPosition = Transform(uid).Coordinates;
-            _containers.TryGetContainingContainer((uid, null, null), out origin.OriginalContainer);
-        }
-
-        if (TryComp<PhysicsComponent>(uid, out var body))
-        {
-            _physics.SetLinearVelocity(uid, Vector2.Zero, body: body);
-            _physics.SetAngularVelocity(uid, 0f, body: body);
+            _returning = false;
         }
         if (carrier is { } user)
             _popup.PopupEntity(Loc.GetString("koronus-property-returned"), user, user);

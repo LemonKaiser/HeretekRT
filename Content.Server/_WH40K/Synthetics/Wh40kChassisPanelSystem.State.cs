@@ -127,7 +127,7 @@ public sealed partial class Wh40kChassisPanelSystem
         state.Radiation = _radCollector.GetExposure(body);
         var chassisDamage = CompOrNull<Wh40kCyberneticChassisDamageComponent>(body);
         state.Status = chassisDamage?.CoreMelted == true ? "wh40k-chassis-status-core-melted"
-            : dead && chassisDamage?.PowerShutdown == true ? "wh40k-chassis-status-no-power"
+            : dead && (chassis?.PowerShutdown == true || chassisDamage?.PowerShutdown == true) ? "wh40k-chassis-status-no-power"
             : dead && chassisDamage != null && state.Organs.All(organ => organ.Slot is not ("brain" or "posbrain") || organ.Organ == null)
                 ? "wh40k-chassis-status-no-core"
             : dead ? "wh40k-chassis-status-dead"

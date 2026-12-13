@@ -1,4 +1,4 @@
-const startupTimeoutMs = 10000;
+const startupTimeoutMs = 25000;
 
 let player;
 let latest;
@@ -66,6 +66,15 @@ function update() {
     retryAt = null;
     if (audioActivated) player.unMute();
     else player.mute();
+  }
+  if (paused) {
+    wasPaused = true;
+  } else if (wasPaused && playbackFailed) {
+    playbackFailed = false;
+    retried = false;
+    retryAt = performance.now();
+    reported = undefined;
+    wasPaused = false;
   }
   if (playbackFailed || (retryAt !== null && performance.now() < retryAt)) return;
   if (changed || retryAt !== null) {

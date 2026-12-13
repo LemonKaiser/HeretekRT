@@ -20,6 +20,8 @@ using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
 using Content.Shared.PowerCell;
 using Content.Shared.PowerCell.Components;
+using Content.Shared.Radio.Components;
+using Content.Shared.Radio.EntitySystems;
 using Content.Shared.Verbs;
 using Content.Shared.Whitelist;
 using Robust.Shared.Audio;
@@ -48,6 +50,7 @@ public sealed partial class Wh40kChassisBaySystem : SharedWh40kSyntheticsSystem
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private EncryptionKeySystem _encryptionKeys = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private ItemSlotsSystem _itemSlots = default!;
     [Dependency] private Wh40kSyntheticLimbSystem _limbs = default!;
@@ -67,6 +70,9 @@ public sealed partial class Wh40kChassisBaySystem : SharedWh40kSyntheticsSystem
         SubscribeLocalEvent<Wh40kChassisComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<Wh40kChassisComponent, InteractUsingEvent>(OnInteractUsing);
         SubscribeLocalEvent<Wh40kChassisComponent, DamageModifyEvent>(OnDamageModify);
+        SubscribeLocalEvent<Wh40kChassisComponent, PowerCellChangedEvent>(OnPowerCellChanged);
+        SubscribeLocalEvent<Wh40kChassisComponent, ItemSlotEjectAttemptEvent>(OnCellSlotEjectAttempt);
+        SubscribeLocalEvent<Wh40kChassisComponent, ItemSlotInsertAttemptEvent>(OnCellSlotInsertAttempt);
         SubscribeLocalEvent<Wh40kChassisComponent, Wh40kChassisBayDoAfterEvent>(OnBayDoAfter);
         SubscribeLocalEvent<Wh40kChassisComponent, Wh40kChassisPullOrganDoAfterEvent>(OnPullDoAfter);
         SubscribeLocalEvent<Wh40kChassisComponent, Wh40kChassisInstallOrganDoAfterEvent>(OnInstallDoAfter);
@@ -168,9 +174,41 @@ public sealed partial class Wh40kChassisBaySystem : SharedWh40kSyntheticsSystem
         ent.Comp.BayOpen = open;
         Dirty(ent);
 
+        if (TryComp<EncryptionKeyHolderComponent>(ent, out var keyHolder))
+        {
+            keyHolder.KeysUnlocked = open;
+            _encryptionKeys.UpdateChannels(ent, keyHolder);
+        }
+
         _movement.RefreshMovementSpeedModifiers(ent);
         _audio.PlayPvs(BaySound, ent);
         _popup.PopupEntity(Loc.GetString(open ? "wh40k-chassis-bay-opened" : "wh40k-chassis-bay-closed"), ent);
+    }
+
+    private void OnPowerCellChanged(Entity<Wh40kChassisComponent> ent, ref PowerCellChangedEvent args)
+    {
+        if (TerminatingOrDeleted(ent))
+            return;
+
+        RefreshPower(ent);
+    }
+
+    private void OnCellSlotEjectAttempt(Entity<Wh40kChassisComponent> ent, ref ItemSlotEjectAttemptEvent args)
+    {
+        if (args.Cancelled || ent.Comp.BayOpen || args.User == null)
+            return;
+
+        if (TryGetCellSlot(ent, out var cellSlot) && cellSlot == args.Slot)
+            args.Cancelled = true;
+    }
+
+    private void OnCellSlotInsertAttempt(Entity<Wh40kChassisComponent> ent, ref ItemSlotInsertAttemptEvent args)
+    {
+        if (args.Cancelled || ent.Comp.BayOpen || args.User == null)
+            return;
+
+        if (TryGetCellSlot(ent, out var cellSlot) && cellSlot == args.Slot)
+            args.Cancelled = true;
     }
 
     private void OnToggleBayMessage(Entity<Wh40kChassisComponent> ent, ref Wh40kChassisToggleBayMessage args)

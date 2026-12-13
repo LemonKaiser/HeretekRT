@@ -1,3 +1,4 @@
+using Content.Server._WH40K.Economy;
 using Content.Server.Popups;
 using Content.Shared.Cargo.Components;
 using Content.Shared.IdentityManagement;
@@ -11,6 +12,7 @@ public sealed partial class PriceGunSystem : SharedPriceGunSystem
 {
     [Dependency] private UseDelaySystem _useDelay = default!;
     [Dependency] private PricingSystem _pricingSystem = default!;
+    [Dependency] private MaterialMarketSystem _materialMarket = default!;
     [Dependency] private PopupSystem _popupSystem = default!;
     [Dependency] private CargoSystem _bountySystem = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
@@ -26,7 +28,9 @@ public sealed partial class PriceGunSystem : SharedPriceGunSystem
         }
         else // Otherwise appraise the price
         {
-            var price = _pricingSystem.GetPrice(target);
+            var price = _materialMarket.Enabled
+                ? _materialMarket.Quote([target], cargoGrid: Transform(target).GridUid).Amount
+                : _pricingSystem.GetPrice(target);
             _popupSystem.PopupEntity(Loc.GetString("price-gun-pricing-result",
                     ("object", Identity.Entity(target, EntityManager)),
                     ("price", $"{price:F2}")),

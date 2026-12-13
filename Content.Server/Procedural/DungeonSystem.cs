@@ -53,6 +53,7 @@ public sealed partial class DungeonSystem : SharedDungeonSystem
 
     private readonly JobQueue _dungeonJobQueue = new(DungeonJobTime);
     private readonly Dictionary<DungeonJob.DungeonJob, CancellationTokenSource> _dungeonJobs = new();
+    private readonly Queue<DungeonRoomPrototype> _preloadQueue = new();
 
     public static readonly ProtoId<ContentTileDefinition> FallbackTileId = "FloorSteel";
 
@@ -73,11 +74,17 @@ public sealed partial class DungeonSystem : SharedDungeonSystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        if (_preloadQueue.TryDequeue(out var room))
+        {
+            GetOrCreateTemplate(room);
+        }
+
         _dungeonJobQueue.Process();
     }
 
     private void OnRoundCleanup(RoundRestartCleanupEvent ev)
     {
+        _preloadQueue.Clear();
         foreach (var token in _dungeonJobs.Values)
         {
             token.Cancel();
@@ -88,6 +95,7 @@ public sealed partial class DungeonSystem : SharedDungeonSystem
 
     private void OnRoundStart(RoundStartingEvent ev)
     {
+        _preloadQueue.Clear();
         var query = AllEntityQuery<DungeonAtlasTemplateComponent>();
 
         while (query.MoveNext(out var uid, out _))
@@ -98,16 +106,19 @@ public sealed partial class DungeonSystem : SharedDungeonSystem
         if (!_configManager.GetCVar(CCVars.ProcgenPreload))
             return;
 
-        // Force all templates to be setup.
+        // Stagger unique dungeon atlas loads across ticks to avoid a multi-second round-start freeze.
+        var queuedPaths = new HashSet<ResPath>();
         foreach (var room in _prototype.EnumeratePrototypes<DungeonRoomPrototype>())
         {
-            GetOrCreateTemplate(room);
+            if (queuedPaths.Add(room.AtlasPath))
+                _preloadQueue.Enqueue(room);
         }
     }
 
     public override void Shutdown()
     {
         base.Shutdown();
+        _preloadQueue.Clear();
         foreach (var token in _dungeonJobs.Values)
         {
             token.Cancel();

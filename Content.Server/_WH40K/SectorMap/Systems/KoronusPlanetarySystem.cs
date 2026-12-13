@@ -121,6 +121,8 @@ public sealed partial class KoronusPlanetarySystem : EntitySystem
     private readonly List<string> _reservationRemovals = new();
     private readonly HashSet<EntityUid> _activeApproachShuttles = new();
     private readonly List<EntityUid> _landingApproachRemovals = new();
+    private readonly Queue<(EntityUid Rule, KoronusSystemPrototype System, KoronusPlanetSurfacePrototype Surface)> _surfacePreloadQueue = new();
+    private bool _pendingSurfaceCleanup;
 
     public override void Initialize()
     {
@@ -142,6 +144,7 @@ public sealed partial class KoronusPlanetarySystem : EntitySystem
     {
         base.Update(frameTime);
 
+        ProcessSurfacePreloadQueue();
         UpdatePlanetaryTransfers();
         UpdateOrbitDrops();
         UpdateLowOrbitTimeouts();
@@ -178,6 +181,13 @@ public sealed partial class KoronusPlanetarySystem : EntitySystem
     /// </summary>
     public void PreloadSurfaces(Entity<KoronusSectorRuleComponent> rule)
     {
+        _surfacePreloadQueue.Clear();
+        var startSystem = _prototypes.TryIndex(rule.Comp.Sector, out var sector)
+            ? sector.StartSystem.Id
+            : string.Empty;
+        var seen = new HashSet<string>();
+        var deferred = new List<(KoronusSystemPrototype System, KoronusPlanetSurfacePrototype Surface)>();
+
         foreach (var body in _prototypes.EnumeratePrototypes<KoronusCelestialBodyPrototype>())
         {
             if (body.Surface == null ||
@@ -188,11 +198,57 @@ public sealed partial class KoronusPlanetarySystem : EntitySystem
             }
 
             var surface = _prototypes.Index(body.Surface.Value);
-            if (!surface.PreloadOnRoundStart || rule.Comp.SurfaceMaps.ContainsKey(surface.ID))
+            if (!surface.PreloadOnRoundStart || rule.Comp.SurfaceMaps.ContainsKey(surface.ID) || !seen.Add(surface.ID))
                 continue;
 
-            LoadSurface(rule, system, surface);
+            if (system.ID == startSystem)
+                _surfacePreloadQueue.Enqueue((rule.Owner, system, surface));
+            else
+                deferred.Add((system, surface));
         }
+
+        foreach (var (system, surface) in deferred)
+            _surfacePreloadQueue.Enqueue((rule.Owner, system, surface));
+
+        _pendingSurfaceCleanup = _surfacePreloadQueue.Count > 0;
+    }
+
+    private void ProcessSurfacePreloadQueue()
+    {
+        while (_surfacePreloadQueue.TryDequeue(out var entry))
+        {
+            if (TerminatingOrDeleted(entry.Rule) ||
+                !TryComp<KoronusSectorRuleComponent>(entry.Rule, out var ruleComp))
+                continue;
+
+            if (ruleComp.SurfaceMaps.ContainsKey(entry.Surface.ID))
+                continue;
+
+            LoadSurface((entry.Rule, ruleComp), entry.System, entry.Surface);
+            return;
+        }
+
+        if (!_pendingSurfaceCleanup)
+            return;
+
+        _pendingSurfaceCleanup = false;
+        EntityManager.System<KoronusSafetyHazardCleanupSystem>().CleanupHostileNpcs();
+    }
+
+    private bool EnsureSurfaceLoaded(
+        Entity<KoronusSectorRuleComponent> rule,
+        KoronusSystemPrototype system,
+        KoronusPlanetSurfacePrototype surface,
+        out MapId surfaceMap)
+    {
+        if (rule.Comp.SurfaceMaps.TryGetValue(surface.ID, out surfaceMap))
+            return true;
+
+        if (!surface.PreloadOnRoundStart)
+            return false;
+
+        LoadSurface(rule, system, surface);
+        return rule.Comp.SurfaceMaps.TryGetValue(surface.ID, out surfaceMap);
     }
 
     /// <summary>
@@ -385,7 +441,22 @@ public sealed partial class KoronusPlanetarySystem : EntitySystem
     public bool TryGetSurfaceMap(string surfaceId, out MapId mapId)
     {
         mapId = MapId.Nullspace;
-        return TryGetSectorRule(out var rule) && rule.Comp.SurfaceMaps.TryGetValue(surfaceId, out mapId);
+        if (!TryGetSectorRule(out var rule))
+            return false;
+
+        if (rule.Comp.SurfaceMaps.TryGetValue(surfaceId, out mapId))
+            return true;
+
+        if (_surfacePreloadQueue.Count > 0 &&
+            _prototypes.TryIndex<KoronusPlanetSurfacePrototype>(surfaceId, out var surface) &&
+            TryResolveBodyForSurface(surfaceId, out var body) &&
+            _sector.TryGetSystemPrototype(body.System, out var system) &&
+            system.Sector == rule.Comp.Sector)
+        {
+            return EnsureSurfaceLoaded(rule, system, surface, out mapId);
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -565,7 +636,7 @@ public sealed partial class KoronusPlanetarySystem : EntitySystem
             body.Surface == null ||
             !_prototypes.TryIndex(body.Surface.Value, out KoronusPlanetSurfacePrototype? surface) ||
             !_sector.TryGetSystemPrototype(body.System, out var system) ||
-            !rule.Comp.SurfaceMaps.TryGetValue(surface.ID, out var surfaceMap) ||
+            !EnsureSurfaceLoaded(rule, system, surface, out var surfaceMap) ||
             !_maps.TryGetMap(surfaceMap, out var surfaceMapUid) ||
             !TryComp<KoronusPlanetSurfaceMapComponent>(surfaceMapUid.Value, out var surfaceRuntime))
         {
@@ -2268,6 +2339,8 @@ public sealed partial class KoronusPlanetarySystem : EntitySystem
         _reservationRemovals.Clear();
         _activeApproachShuttles.Clear();
         _landingApproachRemovals.Clear();
+        _surfacePreloadQueue.Clear();
+        _pendingSurfaceCleanup = false;
 
         if (!TryGetSectorRule(out var rule))
             return;

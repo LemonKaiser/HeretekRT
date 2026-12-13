@@ -24,16 +24,16 @@ internal static class GeminiLiveTranslator
         Keep slang, profanity, names, numbers and intent. If already in the target language, repeat it as written.
         """;
 
-    internal static async Task<(string? Text, bool Unavailable)> TranslateAsync(
+    internal static async Task<(string? Text, bool Unavailable, string? Reason)> TranslateAsync(
         string key, string text, string culture, CancellationToken stopping)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(stopping);
         timeout.CancelAfter(TimeSpan.FromSeconds(20));
         var ct = timeout.Token;
 
+        using var socket = new ClientWebSocket();
         try
         {
-            using var socket = new ClientWebSocket();
             socket.Options.SetRequestHeader("x-goog-api-key", key);
             await socket.ConnectAsync(Endpoint, ct).ConfigureAwait(false);
             await SendAsync(socket, new
@@ -52,7 +52,7 @@ internal static class GeminiLiveTranslator
             using (var acknowledgement = await ReceiveAsync(socket, buffer, frame, ct).ConfigureAwait(false))
             {
                 if (!acknowledgement.RootElement.TryGetProperty("setupComplete", out _))
-                    return (null, true);
+                    return (null, true, "setup_incomplete");
             }
 
             var request = JsonSerializer.Serialize(new
@@ -78,23 +78,41 @@ internal static class GeminiLiveTranslator
                     case GeminiLiveTranscript.Result.Complete:
                         var translation = response.GetTranslation(text, culture);
                         await CloseCompletedSession(socket, ct).ConfigureAwait(false);
-                        return (translation, false);
+                        return (translation, false, null);
                     case GeminiLiveTranscript.Result.Rejected:
-                        return (null, false);
+                        return (null, false, null);
                     case GeminiLiveTranscript.Result.ProviderError:
-                        return (null, true);
+                        return (null, true, "provider_error_frame");
                 }
             }
         }
         catch (OperationCanceledException)
         {
-            return (null, !stopping.IsCancellationRequested);
+            return (null, !stopping.IsCancellationRequested, stopping.IsCancellationRequested ? null : "timeout");
         }
-        catch (Exception error) when (error is WebSocketException or HttpRequestException or IOException
-                                     or JsonException or InvalidOperationException or ArgumentException)
+        catch (WebSocketException error)
         {
-            // Transport exceptions can contain request metadata. Only the outcome leaves this adapter.
-            return (null, true);
+            // Transport exceptions can contain request metadata. Only safe status codes leave this adapter.
+            var closeSuffix = socket.CloseStatus is { } status ? $":{status}" : string.Empty;
+            return (null, true, $"websocket:{error.WebSocketErrorCode}{closeSuffix}");
+        }
+        catch (HttpRequestException error)
+        {
+            var reason = error.StatusCode is { } code ? $"http:{(int) code}" : "http_error";
+            return (null, true, reason);
+        }
+        catch (IOException)
+        {
+            var reason = socket.CloseStatus is { } status ? $"ws_close:{status}" : "io_closed_or_limit";
+            return (null, true, reason);
+        }
+        catch (JsonException)
+        {
+            return (null, true, "invalid_json");
+        }
+        catch (Exception error) when (error is InvalidOperationException or ArgumentException)
+        {
+            return (null, true, error.GetType().Name);
         }
     }
 

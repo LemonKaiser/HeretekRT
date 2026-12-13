@@ -509,8 +509,10 @@ public sealed partial class WorldEventsAdminSystem
                 ("min", (int) bossComp.MinimumSpawnDistance), ("max", (int) bossComp.MaximumSpawnDistance))));
             var staticBosses = _prototypes.EnumeratePrototypes<KoronusSystemPrototype>()
                 .Where(system => system.BossPrototype == bossComp.BossPrototype)
-                .Select(system => $"{FormatSystemDisplay(system.ID)} ({system.BossPosition.X:0}, {system.BossPosition.Y:0})");
-            settings.Add(new(L("wh40k-world-events-param-static-boss"), string.Join(", ", staticBosses)));
+                .Select(system => $"{FormatSystemDisplay(system.ID)} ({system.BossPosition.X:0}, {system.BossPosition.Y:0})")
+                .ToArray();
+            if (staticBosses.Length > 0)
+                settings.Add(new(L("wh40k-world-events-param-static-boss"), string.Join(", ", staticBosses)));
         }
 
         if (stationEvent != null)

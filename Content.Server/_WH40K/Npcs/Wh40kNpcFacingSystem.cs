@@ -6,6 +6,7 @@ using Content.Shared.Standing;
 using Content.Shared._WH40K.Merchant;
 using Content.Shared._WH40K.Npcs;
 using Robust.Shared.Player;
+using Robust.Shared.Timing;
 
 namespace Content.Server._WH40K.Npcs;
 
@@ -18,8 +19,10 @@ public sealed partial class Wh40kNpcFacingSystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private StandingStateSystem _standing = default!;
     [Dependency] private RotateToFaceSystem _rotate = default!;
+    [Dependency] private IGameTiming _timing = default!;
     private const float MaximumRange = 1f;
-    private float _timer;
+    private const float UpdatePeriodSeconds = 0.4f;
+    private const double FacingEpsilonRadians = 0.02;
 
     public override void Initialize()
     {
@@ -57,13 +60,15 @@ public sealed partial class Wh40kNpcFacingSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
-        _timer += frameTime;
-        if (_timer < 0.2f) return;
-        _timer = 0;
+        var period = Math.Max(1, (int) MathF.Round(UpdatePeriodSeconds / MathF.Max(frameTime, 0.001f)));
+        var bucket = (int) (_timing.CurTick.Value % (uint) period);
 
         var query = EntityQueryEnumerator<Wh40kNpcFacingComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var comp, out var xform))
         {
+            if (uid.Id % period != bucket)
+                continue;
+
             if (Paused(uid) || HasComp<ActorComponent>(uid) || _standing.IsDown(uid) ||
                 !(HasComp<MerchantComponent>(uid) || HasComp<DialogueInteractableComponent>(uid)) ||
                 !comp.Home.IsValid(EntityManager))
@@ -93,7 +98,7 @@ public sealed partial class Wh40kNpcFacingSystem : EntitySystem
             }
 
             // Native facing turns swivel seats and refuses fixed chairs/benches.
-            if (_transform.GetWorldRotation(uid) != facing)
+            if (Math.Abs(Angle.ShortestDistance(_transform.GetWorldRotation(xform), facing).Theta) > FacingEpsilonRadians)
                 _rotate.TryFaceAngle(uid, facing, xform);
         }
     }

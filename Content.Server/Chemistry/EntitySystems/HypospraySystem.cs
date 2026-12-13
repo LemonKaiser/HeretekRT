@@ -131,7 +131,9 @@ public sealed partial class HypospraySystem : SharedHypospraySystem
 
         if (selfEvent.Cancelled)
         {
-            _popup.PopupEntity(Loc.GetString(selfEvent.InjectMessageOverride ?? "hypospray-cant-inject", ("owner", Identity.Entity(target, EntityManager))), target, user);
+            var targetIdentity = Identity.Entity(target, EntityManager);
+            _popup.PopupEntity(Loc.GetString(selfEvent.InjectMessageOverride ?? "hypospray-cant-inject",
+                ("owner", targetIdentity), ("target", targetIdentity)), target, user);
             return false;
         }
 
@@ -146,7 +148,9 @@ public sealed partial class HypospraySystem : SharedHypospraySystem
 
         if (targetEvent.Cancelled)
         {
-            _popup.PopupEntity(Loc.GetString(targetEvent.InjectMessageOverride ?? "hypospray-cant-inject", ("owner", Identity.Entity(target, EntityManager))), target, user);
+            var targetIdentity = Identity.Entity(target, EntityManager);
+            _popup.PopupEntity(Loc.GetString(targetEvent.InjectMessageOverride ?? "hypospray-cant-inject",
+                ("owner", targetIdentity), ("target", targetIdentity)), target, user);
             return false;
         }
 

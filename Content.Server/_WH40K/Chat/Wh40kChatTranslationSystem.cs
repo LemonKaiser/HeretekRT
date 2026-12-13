@@ -26,16 +26,23 @@ public sealed partial class Wh40kChatTranslationSystem : EntitySystem
     private const int MaxActive = 2;
     private const int MaxDeliveriesPerWork = 512;
     private static readonly TimeSpan MaxQueueAge = TimeSpan.FromSeconds(8);
-    private static readonly TimeSpan ProviderCooldown = TimeSpan.FromMinutes(1);
+    private static readonly TimeSpan[] ProviderCooldowns =
+    [
+        TimeSpan.FromMinutes(1),
+        TimeSpan.FromMinutes(5),
+        TimeSpan.FromMinutes(15),
+        TimeSpan.FromMinutes(60),
+    ];
 
     private readonly Dictionary<(string Text, string Culture), Work> _pending = new();
     private readonly Queue<Work> _queue = new();
     private readonly HashSet<Work> _active = new();
-    private readonly ConcurrentQueue<(Work Work, string? Text, bool Unavailable)> _completed = new();
+    private readonly ConcurrentQueue<(Work Work, string? Text, bool Unavailable, string? Reason)> _completed = new();
     private CancellationTokenSource _lifetime = new();
     private string? _key;
     private ulong _nextId;
     private TimeSpan _resumeAt;
+    private int _consecutiveFailures;
 
     public override void Initialize()
     {
@@ -160,7 +167,7 @@ public sealed partial class Wh40kChatTranslationSystem : EntitySystem
         var now = _timing.RealTime;
         while (_completed.TryDequeue(out var completed))
         {
-            var (work, text, unavailable) = completed;
+            var (work, text, unavailable, reason) = completed;
             if (!_active.Remove(work))
                 continue;
 
@@ -168,14 +175,20 @@ public sealed partial class Wh40kChatTranslationSystem : EntitySystem
             if (unavailable)
             {
                 if (now >= _resumeAt)
-                    Log.Warning("Gemini Live translation is unavailable. Chat originals continue during the retry delay.");
+                {
+                    var cooldown = ProviderCooldowns[Math.Min(_consecutiveFailures, ProviderCooldowns.Length - 1)];
+                    _consecutiveFailures = Math.Min(_consecutiveFailures + 1, ProviderCooldowns.Length);
+                    _resumeAt = now + cooldown;
+                    Log.Warning($"Gemini Live translation is unavailable (reason={reason ?? "unknown"}, retryIn={cooldown.TotalMinutes:F0}m). Chat originals continue during the retry delay.");
+                }
 
-                _resumeAt = now + ProviderCooldown;
                 foreach (var queued in _queue)
                     _pending.Remove(queued.Key);
                 _queue.Clear();
                 continue;
             }
+
+            _consecutiveFailures = 0;
 
             if (text == null)
                 continue;
@@ -205,10 +218,10 @@ public sealed partial class Wh40kChatTranslationSystem : EntitySystem
 
     private async Task RunWorkAsync(Work work, string key, CancellationToken cancellation)
     {
-        var (text, unavailable) = await GeminiLiveTranslator.TranslateAsync(key, work.Key.Text, work.Key.Culture, cancellation)
+        var (text, unavailable, reason) = await GeminiLiveTranslator.TranslateAsync(key, work.Key.Text, work.Key.Culture, cancellation)
             .ConfigureAwait(false);
         if (!cancellation.IsCancellationRequested)
-            _completed.Enqueue((work, text, unavailable));
+            _completed.Enqueue((work, text, unavailable, reason));
     }
 
     private void OnEnabledChanged(bool enabled)
@@ -225,6 +238,7 @@ public sealed partial class Wh40kChatTranslationSystem : EntitySystem
 
         _key = key;
         _resumeAt = TimeSpan.Zero;
+        _consecutiveFailures = 0;
         Reset();
     }
 
@@ -235,6 +249,7 @@ public sealed partial class Wh40kChatTranslationSystem : EntitySystem
         if (restart)
             _lifetime = new CancellationTokenSource();
 
+        _consecutiveFailures = 0;
         _pending.Clear();
         _queue.Clear();
         _active.Clear();

@@ -8,6 +8,9 @@ using Content.Shared.Clothing;
 using Content.Shared.Inventory;
 using Content.Shared.Body.Systems;
 using Content.Shared.Body.Components;
+using Content.Shared.Body.Organ;
+using Content.Shared.Body.Part;
+using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
@@ -26,7 +29,6 @@ namespace Content.Server._WH40K.Npcs;
 /// <summary>Reuse Godmode and Unremoveable for authored NPCs and their private equipment.</summary>
 public sealed partial class Wh40kNpcProtectionSystem : EntitySystem
 {
-    private const double ProtectionInterval = 1;
     private const double CoarseHomeInterval = 5;
     private const double PreciseHomeInterval = 600;
     private const float PreciseHomeRadius = 1f;
@@ -42,7 +44,6 @@ public sealed partial class Wh40kNpcProtectionSystem : EntitySystem
     [Dependency] private TurfSystem _turf = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
 
-    private double _timer;
     private double _coarseHomeElapsed;
     private double _preciseHomeElapsed;
 
@@ -124,12 +125,22 @@ public sealed partial class Wh40kNpcProtectionSystem : EntitySystem
     public void LockContents(EntityUid owner)
     {
         if (!TryComp(owner, out ContainerManagerComponent? manager)) return;
-        foreach (var container in manager.Containers.Values)
-        foreach (var item in container.ContainedEntities)
+        foreach (var (containerId, container) in manager.Containers)
         {
-            EnsureComp<Wh40kNpcGearComponent>(item);
-            EnsureComp<UnremoveableComponent>(item).DeleteOnDrop = false;
-            LockContents(item);
+            if (containerId.StartsWith("solution@", StringComparison.Ordinal))
+                continue;
+
+            foreach (var item in container.ContainedEntities)
+            {
+                if (HasComp<BodyPartComponent>(item) ||
+                    HasComp<OrganComponent>(item) ||
+                    HasComp<ContainedSolutionComponent>(item))
+                    continue;
+
+                EnsureComp<Wh40kNpcGearComponent>(item);
+                EnsureComp<UnremoveableComponent>(item).DeleteOnDrop = false;
+                LockContents(item);
+            }
         }
     }
 
@@ -146,15 +157,11 @@ public sealed partial class Wh40kNpcProtectionSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
-        _timer += frameTime;
         _coarseHomeElapsed += frameTime;
         _preciseHomeElapsed += frameTime;
-        if (_timer < ProtectionInterval) return;
-        _timer %= ProtectionInterval;
-
-        var checkCoarseHome = _coarseHomeElapsed >= CoarseHomeInterval;
-        if (checkCoarseHome)
-            _coarseHomeElapsed %= CoarseHomeInterval;
+        if (_coarseHomeElapsed < CoarseHomeInterval)
+            return;
+        _coarseHomeElapsed %= CoarseHomeInterval;
 
         var checkPreciseHome = _preciseHomeElapsed >= PreciseHomeInterval;
         if (checkPreciseHome)
@@ -163,17 +170,16 @@ public sealed partial class Wh40kNpcProtectionSystem : EntitySystem
         var query = EntityQueryEnumerator<Wh40kNpcProtectionComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var comp, out var xform))
         {
-            ApplyProtection(uid, comp);
+            // Startup, MapInit, and EntInsertedIntoContainer already apply protection and lock gear.
+            // Only restore protection here if something stripped GodmodeComponent externally.
+            if (!HasComp<GodmodeComponent>(uid))
+                ApplyProtection(uid, comp);
+
             if (comp.PreserveDamage && comp.PreservedDamage != null &&
                 TryComp<DamageableComponent>(uid, out var damageable) && damageable.Damage.Empty)
             {
                 _damageable.SetDamage(uid, damageable, comp.PreservedDamage);
             }
-
-            RemCompDeferred<CarriableComponent>(uid);
-            LockContents(uid);
-            if (!checkCoarseHome && !checkPreciseHome)
-                continue;
 
             var home = comp.Home;
             if (TryComp(uid, out Wh40kNpcIdentityComponent? identity))
@@ -185,7 +191,7 @@ public sealed partial class Wh40kNpcProtectionSystem : EntitySystem
             var current = _transform.GetMapCoordinates(uid, xform);
             var sameMap = current.MapId == destination.MapId;
             var distanceSquared = (current.Position - destination.Position).LengthSquared();
-            var coarseReturn = checkCoarseHome && (!sameMap || distanceSquared > comp.HomeRadius * comp.HomeRadius);
+            var coarseReturn = !sameMap || distanceSquared > comp.HomeRadius * comp.HomeRadius;
             if (!coarseReturn && (!checkPreciseHome || !sameMap ||
                                   distanceSquared <= PreciseHomeRadius * PreciseHomeRadius || !IsHomeTileClear(uid, point)))
                 continue;
@@ -199,8 +205,19 @@ public sealed partial class Wh40kNpcProtectionSystem : EntitySystem
 
     private bool IsHomeTileClear(EntityUid uid, EntityCoordinates point)
     {
-        if (!_turf.TryGetTileRef(point, out var tile) || tile.Value.Tile.IsEmpty ||
-            _turf.IsTileBlocked(tile.Value, CollisionGroup.MobMask))
+        if (!_turf.TryGetTileRef(point, out var tile) || tile.Value.Tile.IsEmpty)
+        {
+            var mapCoords = _transform.ToMapCoordinates(point);
+            foreach (var other in _lookup.GetEntitiesInRange<MobStateComponent>(mapCoords, 0.5f))
+            {
+                if (other.Owner != uid)
+                    return false;
+            }
+
+            return true;
+        }
+
+        if (_turf.IsTileBlocked(tile.Value, CollisionGroup.MobMask))
             return false;
 
         foreach (var other in _lookup.GetEntitiesInTile(tile.Value, LookupFlags.Static | LookupFlags.Dynamic | LookupFlags.Sundries))

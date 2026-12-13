@@ -37,11 +37,15 @@ public abstract partial class SharedInteractionSystem
             HasComp<GhostComponent>(performer) || HasComp<VirtualItemComponent>(targetUid))
             return;
 
-        if (!TryComp(performer, out MetaDataComponent? performerMeta) || performerMeta.EntityPaused ||
+        if (TerminatingOrDeleted(performer) || TerminatingOrDeleted(targetUid) ||
+            !TryComp(performer, out MetaDataComponent? performerMeta) || performerMeta.EntityPaused ||
             !TryComp(targetUid, out MetaDataComponent? targetMeta) || targetMeta.EntityPaused ||
             performerMeta.VisibilityMask != targetMeta.VisibilityMask ||
             performerMeta.CreationTick == _gameTiming.CurTick || targetMeta.CreationTick == _gameTiming.CurTick)
             return;
+
+        if (used is { } usedUid && (TerminatingOrDeleted(usedUid) || !HasComp<MetaDataComponent>(usedUid)))
+            used = null;
 
         if (_net.IsServer)
         {

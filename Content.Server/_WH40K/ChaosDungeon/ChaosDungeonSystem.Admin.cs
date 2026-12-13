@@ -29,8 +29,9 @@ public sealed partial class ChaosDungeonSystem
                 ? GetNetEntity(data.DungeonGrid)
                 : GetNetEntity(instance.Owner);
 
+            var shipNet = Exists(data.SourceShip) ? GetNetEntity(data.SourceShip) : NetEntity.Invalid;
             list.Add(new WorldChaosDungeonInstanceInfo(
-                GetNetEntity(data.SourceShip),
+                shipNet,
                 shipName,
                 data.State.ToString(),
                 data.MapId,

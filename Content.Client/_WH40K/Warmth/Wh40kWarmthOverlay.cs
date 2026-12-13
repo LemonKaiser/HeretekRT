@@ -21,7 +21,7 @@ public sealed partial class Wh40kWarmthOverlay : Overlay
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
     public override bool RequestScreenTexture => true;
 
-    private const float BaseStrength = 0.35f;
+    private const float BaseStrength = 0.20f;
     private const float FadeRate = 0.25f;
 
     private static readonly ProtoId<ShaderPrototype> WarmthShader = "Wh40kWarmthScreen";

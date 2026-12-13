@@ -62,6 +62,8 @@ public sealed partial class KoronusSectorRuleSystem : GameRuleSystem<KoronusSect
 
     private readonly Dictionary<string, HashSet<string>> _warpAdjacency = new();
     private readonly List<KoronusRoutePrototype> _sectorRoutes = new();
+    private readonly Queue<(EntityUid Rule, KoronusSystemPrototype System)> _systemPreloadQueue = new();
+    private EntityUid? _pendingPostPreloadRule;
 
     public override void Initialize()
     {
@@ -94,13 +96,34 @@ public sealed partial class KoronusSectorRuleSystem : GameRuleSystem<KoronusSect
         _warp.ClearEncounters();
     }
 
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+        ProcessSystemPreloadQueue();
+    }
+
     /// <summary>
     /// Retrieves a loaded system map for future FTL, boundary and residency systems.
     /// </summary>
     public bool TryGetSystemMap(string systemId, out MapId mapId)
     {
         mapId = MapId.Nullspace;
-        return TryGetSectorRule(out var rule) && rule.Comp.SystemMaps.TryGetValue(systemId, out mapId);
+        if (!TryGetSectorRule(out var rule))
+            return false;
+
+        if (rule.Comp.SystemMaps.TryGetValue(systemId, out mapId))
+            return true;
+
+        if (_systemPreloadQueue.Count > 0 &&
+            TryGetSystemPrototype(systemId, out var system) &&
+            system.Enabled &&
+            system.Sector == rule.Comp.Sector)
+        {
+            LoadSystem(rule, system);
+            return rule.Comp.SystemMaps.TryGetValue(systemId, out mapId);
+        }
+
+        return false;
     }
 
     public bool HasSector(string sectorId)
@@ -354,15 +377,53 @@ public sealed partial class KoronusSectorRuleSystem : GameRuleSystem<KoronusSect
 
         rule.Comp.WaitingForStartMap = false;
 
+        // Clean up the starting system immediately, then stagger remote system loading one per tick
+        // so round start does not stall the main thread for several seconds.
+        EntityManager.System<KoronusSafetyHazardCleanupSystem>().CleanupHostileNpcs();
+        _systemPreloadQueue.Clear();
         foreach (var system in _prototypes.EnumeratePrototypes<KoronusSystemPrototype>())
         {
             if (!system.Enabled || system.Sector != rule.Comp.Sector || system.ID == startSystem.ID)
                 continue;
 
-            LoadSystem(rule, system);
+            _systemPreloadQueue.Enqueue((rule.Owner, system));
         }
 
-        _planetary.PreloadSurfaces(rule);
+        if (_systemPreloadQueue.Count == 0)
+        {
+            _pendingPostPreloadRule = null;
+            _planetary.PreloadSurfaces(rule);
+        }
+        else
+        {
+            _pendingPostPreloadRule = rule.Owner;
+        }
+    }
+
+    private void ProcessSystemPreloadQueue()
+    {
+        while (_systemPreloadQueue.TryDequeue(out var entry))
+        {
+            if (TerminatingOrDeleted(entry.Rule) ||
+                !TryComp<KoronusSectorRuleComponent>(entry.Rule, out var ruleComp))
+                continue;
+
+            if (ruleComp.SystemMaps.ContainsKey(entry.System.ID))
+                continue;
+
+            LoadSystem((entry.Rule, ruleComp), entry.System);
+            return;
+        }
+
+        if (_pendingPostPreloadRule is not { } pendingRule)
+            return;
+
+        _pendingPostPreloadRule = null;
+        if (TerminatingOrDeleted(pendingRule) ||
+            !TryComp<KoronusSectorRuleComponent>(pendingRule, out var comp))
+            return;
+
+        _planetary.PreloadSurfaces((pendingRule, comp));
         EntityManager.System<KoronusSafetyHazardCleanupSystem>().CleanupHostileNpcs();
     }
 
@@ -828,6 +889,9 @@ public sealed partial class KoronusSectorRuleSystem : GameRuleSystem<KoronusSect
 
     private void OnRoundRestart(RoundRestartCleanupEvent ev)
     {
+        _systemPreloadQueue.Clear();
+        _pendingPostPreloadRule = null;
+
         if (!TryGetSectorRule(out var rule))
             return;
 

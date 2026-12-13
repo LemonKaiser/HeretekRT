@@ -97,7 +97,10 @@ public sealed partial class WorldEventsAdminWindow
                 break;
 
             case WorldEventControlKind.BossEncounter:
-                foreach (var b in _state.ActiveBosses)
+            {
+                var bossProto = item.Settings.Length > 0 ? item.Settings[0].Value : null;
+                foreach (var b in _state.ActiveBosses.Where(b =>
+                    string.IsNullOrEmpty(bossProto) || b.PrototypeId == bossProto || b.PrototypeId == item.PrototypeId))
                 {
                     var captured = b;
                     lines.Add((
@@ -107,6 +110,7 @@ public sealed partial class WorldEventsAdminWindow
                         () => Send(WorldEventsAdminAction.StopBoss, targetEntity: captured.Boss)));
                 }
                 break;
+            }
 
             case WorldEventControlKind.GameRule:
                 foreach (var r in _state.ActiveGameRules.Where(r => r.PrototypeId == item.PrototypeId))

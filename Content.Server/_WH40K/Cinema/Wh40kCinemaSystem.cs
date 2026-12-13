@@ -3,6 +3,7 @@ using Content.Shared._WH40K.Cinema;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Interaction;
 using Robust.Server.GameObjects;
+using Robust.Shared.Network;
 using Robust.Shared.Timing;
 
 namespace Content.Server._WH40K.Cinema;
@@ -18,12 +19,15 @@ public sealed partial class Wh40kCinemaSystem : EntitySystem
 
     private const int QueueLimit = 10;
     private const float InteractionRange = 3f;
+    private const int MinViewerAdvanceDuration = 5;
     private static readonly TimeSpan RequestInterval = TimeSpan.FromSeconds(0.5);
     private readonly Dictionary<EntityUid, Screening> _screenings = new();
 
     private sealed class Screening
     {
         public readonly List<string> Queue = new();
+        public readonly HashSet<NetUserId> EndReporters = new();
+        public uint EndReportPlaybackId;
         public uint Revision;
         public TimeSpan NextRequest;
     }
@@ -116,21 +120,25 @@ public sealed partial class Wh40kCinemaSystem : EntitySystem
         return null;
     }
 
+    private bool IsInAudienceRange(EntityUid user, EntityUid screen)
+        => _transform.GetMapCoordinates(user).InRange(_transform.GetMapCoordinates(screen), Wh40kCinemaComponent.AudienceRange + 1);
+
     private void OnPlaybackReport(Wh40kCinemaPlaybackReportEvent request, EntitySessionEventArgs args)
     {
-        if (!_admins.IsAdmin(args.SenderSession) ||
-            args.SenderSession.AttachedEntity is not { } user ||
+        if (args.SenderSession.AttachedEntity is not { } user ||
             !TryGetEntity(request.Screen, out var uid) ||
             !TryComp<Wh40kCinemaComponent>(uid, out var component) ||
-            component.VideoId == null || component.PlaybackId != request.PlaybackId)
+            component.VideoId == null || component.PlaybackId != request.PlaybackId ||
+            !IsInAudienceRange(user, uid.Value))
             return;
 
+        var isAdmin = _admins.IsAdmin(args.SenderSession);
         var screen = new Entity<Wh40kCinemaComponent>(uid.Value, component);
         if (request.Result <= 0)
         {
             // A browser error describes this viewer's player. The shared screening can still be playing.
             var error = (Wh40kCinemaPlaybackError) request.Result;
-            if (Enum.IsDefined(error) && CanInteractWithScreen(user, screen))
+            if (isAdmin && Enum.IsDefined(error))
             {
                 var elapsed = ((component.PausedAt ?? _timing.RealTime) - component.StartedAt).TotalSeconds;
                 Log.Info($"Cinema viewer error: screen={uid.Value}, playback={request.PlaybackId}, elapsed={elapsed:F1}s, error={error}");
@@ -139,14 +147,42 @@ public sealed partial class Wh40kCinemaSystem : EntitySystem
         }
 
         if (component.PausedAt != null ||
-            TimeSpan.FromSeconds(request.Result) > _timing.RealTime - component.StartedAt + TimeSpan.FromSeconds(1) ||
-            !_transform.GetMapCoordinates(user).InRange(_transform.GetMapCoordinates(uid.Value), Wh40kCinemaComponent.AudienceRange + 1))
+            TimeSpan.FromSeconds(request.Result) > _timing.RealTime - component.StartedAt + TimeSpan.FromSeconds(1))
             return;
 
-        Log.Info($"Cinema playback ended: screen={uid.Value}, playback={request.PlaybackId}, duration={request.Result}s");
         var screening = GetScreening(screen);
+        if (!isAdmin)
+        {
+            if (request.Result < MinViewerAdvanceDuration)
+                return;
+
+            if (screening.EndReportPlaybackId != request.PlaybackId)
+            {
+                screening.EndReportPlaybackId = request.PlaybackId;
+                screening.EndReporters.Clear();
+            }
+
+            screening.EndReporters.Add(args.SenderSession.UserId);
+            // Require either 2 agreeing viewers or a single viewer when no admin is present in the audience.
+            if (screening.EndReporters.Count < 2 && HasAdminInAudience(uid.Value))
+                return;
+        }
+
+        Log.Info($"Cinema playback ended: screen={uid.Value}, playback={request.PlaybackId}, duration={request.Result}s");
+        screening.EndReporters.Clear();
         PlayNext(screen, screening);
         PublishChange(screen, screening);
+    }
+
+    private bool HasAdminInAudience(EntityUid screen)
+    {
+        foreach (var admin in _admins.ActiveAdmins)
+        {
+            if (admin.AttachedEntity is { } entity && !TerminatingOrDeleted(entity) && IsInAudienceRange(entity, screen))
+                return true;
+        }
+
+        return false;
     }
 
     private string? AddVideo(Entity<Wh40kCinemaComponent> screen, Screening screening, string? url, bool playNow)

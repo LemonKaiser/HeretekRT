@@ -15,10 +15,18 @@ public sealed class ModifyChangedTemperatureEvent : EntityEventArgs, IInventoryR
     /// <summary>Maximum positive transfer in joules, applied after all modifiers.</summary>
     public float MaximumHeating = float.PositiveInfinity;
 
-    public ModifyChangedTemperatureEvent(float temperature, float? ambientTemperature = null)
+    /// <summary>
+    /// Signed heat transfer in joules moving the body back toward its normal comfortable temperature
+    /// (positive when warming a cold body, negative when cooling a hot body, zero otherwise).
+    /// Protective gear should not block recovery toward normal temperature.
+    /// </summary>
+    public readonly float RecoveryDelta;
+
+    public ModifyChangedTemperatureEvent(float temperature, float? ambientTemperature = null, float recoveryDelta = 0f)
     {
         TemperatureDelta = temperature;
         AmbientTemperature = ambientTemperature;
+        RecoveryDelta = recoveryDelta;
     }
 }
 

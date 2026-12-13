@@ -35,6 +35,10 @@ public sealed partial class Wh40kChassisComponent : Component
     [DataField]
     public TimeSpan NextReboot;
 
+    /// <summary>True when the chassis was shut down (Dead) specifically by battery exhaustion.</summary>
+    [DataField]
+    public bool PowerShutdown;
+
     /// <summary>Server-side sequence counter incremented when an augmentation operating table opens the chassis panel.</summary>
     [ViewVariables]
     public int AugmentFocusSeq;

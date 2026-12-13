@@ -822,15 +822,13 @@ public sealed partial class KoronusSafetyPolicySystem : EntitySystem
         if (args.TemperatureDelta <= 0f || !HasRule(entity.Owner, KoronusSafetyRule.FireAndHighTemperature))
             return;
 
-        // Let cold bodies equilibrate with room air without allowing heat above their normal range.
-        if (args.AmbientTemperature is not { } ambient)
-        {
-            args.MaximumHeating = 0f;
-            return;
-        }
-
+        // Let cold bodies warm back up to their normal temperature (from room air, heaters, or warm drinks)
+        // without ever allowing heat above normal on a protected station.
         var normal = _temperature.GetThermalRange(entity.Owner, entity.Comp).Normal;
-        var recoverable = MathF.Max(0f, MathF.Min(ambient, normal) - entity.Comp.CurrentTemperature);
+        var target = args.AmbientTemperature is { } ambient
+            ? MathF.Min(ambient, normal)
+            : normal;
+        var recoverable = MathF.Max(0f, target - entity.Comp.CurrentTemperature);
         args.MaximumHeating = MathF.Min(args.MaximumHeating, recoverable * _temperature.GetHeatCapacity(entity.Owner, entity.Comp));
     }
 

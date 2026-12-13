@@ -73,6 +73,7 @@ public sealed partial class Wh40kChassisPanelSystem
         {
             chassisDamage.ArmorDamage = FixedPoint2.Zero;
             chassisDamage.NextOverheatDamage = null;
+            chassisDamage.PowerShutdown = false;
             if (hasCore)
                 chassisDamage.CoreMelted = false;
         }
@@ -88,6 +89,7 @@ public sealed partial class Wh40kChassisPanelSystem
         _bay.SetBay(ent, false);
         SetOverclock(ent, false, ent, quiet: true);
         RemComp<Wh40kChassisRebootComponent>(ent);
+        ent.Comp.PowerShutdown = false;
         ent.Comp.ChassisHeat = 0f;
         ent.Comp.ColdSlowdown = 0f;
         ent.Comp.NextReboot = TimeSpan.Zero;
