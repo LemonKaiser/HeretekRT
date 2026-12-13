@@ -43,7 +43,7 @@ public static class KoronusWarpRoutePolicy
         (KoronusWarpIncident.Blackout, 1f),
     ];
 
-    public static ReadOnlySpan<(KoronusWarpIncident Incident, float UpperBound)> GetIncidentDistribution(KoronusWarpRisk risk) => risk switch
+    public static IReadOnlyList<(KoronusWarpIncident Incident, float UpperBound)> GetIncidentDistribution(KoronusWarpRisk risk) => risk switch
     {
         KoronusWarpRisk.Dangerous => DangerousIncidents,
         KoronusWarpRisk.Unstable => UnstableIncidents,

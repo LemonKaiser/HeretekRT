@@ -118,6 +118,9 @@ namespace Content.Server.Cloning
             if (args.Port == CloningConsoleComponent.PodPort)
                 component.CloningPod = null;
 
+            if (TerminatingOrDeleted(uid))
+                return;
+
             UpdateUserInterface(uid, component);
         }
 
@@ -138,6 +141,9 @@ namespace Content.Server.Cloning
 
         public void UpdateUserInterface(EntityUid consoleUid, CloningConsoleComponent consoleComponent)
         {
+            if (TerminatingOrDeleted(consoleUid))
+                return;
+
             _geneticConsole.UpdateUserInterface(consoleUid, consoleComponent); // Mono
             if (!_uiSystem.HasUi(consoleUid, CloningConsoleUiKey.Key))
                 return;
@@ -237,8 +243,10 @@ namespace Content.Server.Cloning
             bool clonerConnected = false;
             bool clonerMindPresent = false;
             bool clonerInRange = consoleComponent.CloningPodInRange;
-            if (consoleComponent.CloningPod != null && TryComp<CloningPodComponent>(consoleComponent.CloningPod, out var clonePod)
-            && Transform(consoleComponent.CloningPod.Value).Anchored)
+            if (consoleComponent.CloningPod != null &&
+                !TerminatingOrDeleted(consoleComponent.CloningPod.Value) &&
+                TryComp<CloningPodComponent>(consoleComponent.CloningPod, out var clonePod) &&
+                Transform(consoleComponent.CloningPod.Value).Anchored)
             {
                 clonerConnected = true;
                 EntityUid? cloneBody = clonePod.BodyContainer.ContainedEntity;

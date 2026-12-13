@@ -78,6 +78,9 @@ public sealed partial class BodyScannerConsoleSystem : EntitySystem
         if (args.Port == BodyScannerConsoleComponent.ScannerPort)
             component.Scanner = null;
 
+        if (TerminatingOrDeleted(uid))
+            return;
+
         UpdateUserInterface(uid, component);
     }
 
@@ -155,7 +158,7 @@ public sealed partial class BodyScannerConsoleSystem : EntitySystem
 
     public void UpdateUserInterface(EntityUid uid, BodyScannerConsoleComponent? component = null)
     {
-        if (!Resolve(uid, ref component))
+        if (TerminatingOrDeleted(uid) || !Resolve(uid, ref component))
             return;
 
         if (!_uiSystem.HasUi(uid, BodyScannerConsoleUiKey.Key))
@@ -180,7 +183,10 @@ public sealed partial class BodyScannerConsoleSystem : EntitySystem
             databaseName = _database.GetDisplayName(found.Value);
         }
 
-        if (component.Scanner == null || !HasComp<MedicalScannerComponent>(component.Scanner) || !Transform(component.Scanner.Value).Anchored)
+        if (component.Scanner == null ||
+            TerminatingOrDeleted(component.Scanner.Value) ||
+            !HasComp<MedicalScannerComponent>(component.Scanner) ||
+            !Transform(component.Scanner.Value).Anchored)
             return new BodyScannerConsoleBoundUserInterfaceState(null, BodyScanStatus.NoScanner, null, false, databaseName);
 
         if (!IsScannerInRange(uid, component.Scanner.Value, component))

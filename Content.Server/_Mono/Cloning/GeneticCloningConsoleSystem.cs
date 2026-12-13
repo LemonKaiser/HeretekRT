@@ -107,7 +107,7 @@ public sealed partial class GeneticCloningConsoleSystem : EntitySystem
 
     public void UpdateUserInterface(EntityUid uid, CloningConsoleComponent? consoleComponent = null)
     {
-        if (!Resolve(uid, ref consoleComponent, false))
+        if (TerminatingOrDeleted(uid) || !Resolve(uid, ref consoleComponent, false))
             return;
 
         if (!_uiSystem.HasUi(uid, GeneticCloningConsoleUiKey.Key))
@@ -139,8 +139,10 @@ public sealed partial class GeneticCloningConsoleSystem : EntitySystem
         var clonerConnected = false;
         var clonerMindPresent = false;
         var clonerInRange = consoleComponent.CloningPodInRange;
-        if (consoleComponent.CloningPod != null && TryComp<CloningPodComponent>(consoleComponent.CloningPod, out var clonePod)
-            && Transform(consoleComponent.CloningPod.Value).Anchored)
+        if (consoleComponent.CloningPod != null &&
+            !TerminatingOrDeleted(consoleComponent.CloningPod.Value) &&
+            TryComp<CloningPodComponent>(consoleComponent.CloningPod, out var clonePod) &&
+            Transform(consoleComponent.CloningPod.Value).Anchored)
         {
             clonerConnected = true;
             var cloneBody = clonePod.BodyContainer.ContainedEntity;

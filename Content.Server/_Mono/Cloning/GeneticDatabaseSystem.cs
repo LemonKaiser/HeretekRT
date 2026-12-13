@@ -35,6 +35,9 @@ public sealed partial class GeneticDatabaseSystem : EntitySystem
     public bool TryGetDatabase(EntityUid client, [NotNullWhen(true)] out Entity<GeneticDatabaseComponent>? db)
     {
         db = null;
+        if (TerminatingOrDeleted(client))
+            return false;
+
         var comp = EnsureComp<GeneticDatabaseClientComponent>(client);
         var grid = Transform(client).GridUid;
         if (grid == null)

@@ -84,7 +84,8 @@ public abstract partial class SharedDeviceLinkSystem : EntitySystem
     private void OnSourceRemoved(Entity<DeviceLinkSourceComponent> source, ref ComponentRemove args)
     {
         var query = GetEntityQuery<DeviceLinkSinkComponent>();
-        foreach (var sinkUid in source.Comp.LinkedPorts.Keys)
+        var sinks = new List<EntityUid>(source.Comp.LinkedPorts.Keys);
+        foreach (var sinkUid in sinks)
         {
             if (query.TryGetComponent(sinkUid, out var sink))
                 RemoveSinkFromSourceInternal(source, sinkUid, source, sink);
@@ -98,7 +99,8 @@ public abstract partial class SharedDeviceLinkSystem : EntitySystem
     /// </summary>
     private void OnSinkRemoved(Entity<DeviceLinkSinkComponent> sink, ref ComponentRemove args)
     {
-        foreach (var sourceUid in sink.Comp.LinkedSources)
+        var sources = new List<EntityUid>(sink.Comp.LinkedSources);
+        foreach (var sourceUid in sources)
         {
             if (TryComp(sourceUid, out DeviceLinkSourceComponent? source))
                 RemoveSinkFromSourceInternal(sourceUid, sink, source, sink);
@@ -393,21 +395,21 @@ public abstract partial class SharedDeviceLinkSystem : EntitySystem
         DeviceLinkSinkComponent sinkComponent)
     {
         // This function gets called on component removal. Beware that TryComp & Resolve may return false.
+        // Always unlink graph state before raising PortDisconnectedEvent so a listener cannot leave dangling links.
+        sourceComponent.LinkedPorts.Remove(sinkUid, out var ports);
+        sinkComponent.LinkedSources.Remove(sourceUid);
+        foreach (var outputList in sourceComponent.Outputs.Values)
+        {
+            outputList.Remove(sinkUid);
+        }
 
-        if (sourceComponent.LinkedPorts.TryGetValue(sinkUid, out var ports))
+        if (ports != null)
         {
             foreach (var (sourcePort, sinkPort) in ports)
             {
                 RaiseLocalEvent(sourceUid, new PortDisconnectedEvent(sourcePort));
                 RaiseLocalEvent(sinkUid, new PortDisconnectedEvent(sinkPort));
             }
-        }
-
-        sinkComponent.LinkedSources.Remove(sourceUid);
-        sourceComponent.LinkedPorts.Remove(sinkUid);
-        foreach (var outputList in sourceComponent.Outputs.Values)
-        {
-            outputList.Remove(sinkUid);
         }
     }
 
