@@ -19,6 +19,12 @@ public sealed partial class IdCardComponent : Component
     // FIXME Friends
     public string? FullName;
 
+    [DataField, AutoNetworkedField]
+    public LocId? OwnerNameKey;
+
+    [DataField, AutoNetworkedField]
+    public string? GeneratedEntityName;
+
     [DataField]
     [AutoNetworkedField]
     [Access(typeof(SharedIdCardSystem), typeof(SharedPdaSystem), typeof(SharedAgentIdCardSystem), Other = AccessPermissions.ReadWrite)]
@@ -27,6 +33,8 @@ public sealed partial class IdCardComponent : Component
     [DataField]
     [AutoNetworkedField]
     private string? _jobTitle;
+
+    public LocId? LocalizedJobTitleKey => _jobTitle == null ? JobTitle : null;
 
     [Access(typeof(SharedIdCardSystem), typeof(SharedPdaSystem), typeof(SharedAgentIdCardSystem), Other = AccessPermissions.ReadWriteExecute)]
     public string? LocalizedJobTitle

@@ -5,6 +5,7 @@ using System.Text;
 using Content.Shared.Eye.Blinding.Components;
 using Content.Shared.Ghost;
 using Content.Shared.Interaction;
+using Content.Shared.IdentityManagement;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using JetBrains.Annotations;
@@ -52,6 +53,9 @@ namespace Content.Shared.Examine
         ///     Creates a new examine tooltip with arbitrary info.
         /// </summary>
         public abstract void SendExamineTooltip(EntityUid player, EntityUid target, FormattedMessage message, bool getVerbs, bool centerAtCursor);
+
+        public virtual string GetDisplayName(EntityUid entity, EntityUid? examiner = null)
+            => Identity.Name(entity, EntityManager, examiner);
 
         public bool IsInDetailsRange(EntityUid examiner, EntityUid entity)
         {

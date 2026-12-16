@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Server._EinsteinEngines.Silicon.Charge;
 using Content.Server._WH40K.Augments;
+using Content.Server._WH40K.Localizations;
 using Content.Shared._EinsteinEngines.Silicon.Components;
 using Content.Shared._Shitmed.Targeting;
 using Content.Shared._WH40K.Augments;
@@ -54,6 +55,7 @@ public sealed partial class Wh40kChassisBaySystem : SharedWh40kSyntheticsSystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private ItemSlotsSystem _itemSlots = default!;
     [Dependency] private Wh40kSyntheticLimbSystem _limbs = default!;
+    [Dependency] private WH40KPlayerCultureManager _playerCulture = default!;
     [Dependency] private Wh40kLowPowerSystem _lowPower = default!;
     [Dependency] private Wh40kChassisPanelSystem _panel = default!;
     [Dependency] private Wh40kRadCollectorSystem _radCollector = default!;
@@ -276,12 +278,12 @@ public sealed partial class Wh40kChassisBaySystem : SharedWh40kSyntheticsSystem
         if (!started)
             return false;
 
-        _popup.PopupEntity(Loc.GetString("wh40k-chassis-bay-pulling", ("item", item)), body, user);
+        _popup.PopupEntity(_playerCulture.GetPlayerString(user, "wh40k-chassis-bay-pulling", ("item", item)), body, user);
         if (user != body)
         {
             _popup.PopupEntity(
-                Loc.GetString("wh40k-chassis-bay-pulling-other",
-                    ("user", Identity.Entity(user, EntityManager)),
+                _playerCulture.GetPlayerString(body, "wh40k-chassis-bay-pulling-other",
+                    ("user", user),
                     ("item", item)),
                 body,
                 body,
@@ -325,9 +327,10 @@ public sealed partial class Wh40kChassisBaySystem : SharedWh40kSyntheticsSystem
             _transform.DropNextTo(item, body.Owner);
 
         _audio.PlayPvs(ComponentSound, body);
-        _popup.PopupEntity(Loc.GetString("wh40k-chassis-bay-pulled", ("item", item)), body, user);
+        _popup.PopupEntity(_playerCulture.GetPlayerString(user, "wh40k-chassis-bay-pulled", ("item", item)), body, user);
         if (user != body.Owner)
-            _popup.PopupEntity(Loc.GetString("wh40k-chassis-bay-pulled-other", ("item", item)), body, body, PopupType.MediumCaution);
+            _popup.PopupEntity(_playerCulture.GetPlayerString(body, "wh40k-chassis-bay-pulled-other", ("item", item)),
+                body, body, PopupType.MediumCaution);
 
         return true;
     }
@@ -382,7 +385,7 @@ public sealed partial class Wh40kChassisBaySystem : SharedWh40kSyntheticsSystem
         });
 
         if (started)
-            _popup.PopupEntity(Loc.GetString("wh40k-chassis-bay-installing", ("item", item)), body, user);
+            _popup.PopupEntity(_playerCulture.GetPlayerString(user, "wh40k-chassis-bay-installing", ("item", item)), body, user);
 
         return started;
     }
@@ -421,9 +424,9 @@ public sealed partial class Wh40kChassisBaySystem : SharedWh40kSyntheticsSystem
         }
 
         _audio.PlayPvs(ComponentSound, body);
-        _popup.PopupEntity(Loc.GetString("wh40k-chassis-bay-installed", ("item", item)), body, user);
+        _popup.PopupEntity(_playerCulture.GetPlayerString(user, "wh40k-chassis-bay-installed", ("item", item)), body, user);
         if (user != body.Owner)
-            _popup.PopupEntity(Loc.GetString("wh40k-chassis-bay-installed-other", ("item", item)), body, body);
+            _popup.PopupEntity(_playerCulture.GetPlayerString(body, "wh40k-chassis-bay-installed-other", ("item", item)), body, body);
 
         return true;
     }
@@ -564,7 +567,8 @@ public sealed partial class Wh40kChassisBaySystem : SharedWh40kSyntheticsSystem
             var captured = item;
             args.Verbs.Add(new AlternativeVerb
             {
-                Text = Loc.GetString("wh40k-chassis-bay-verb-pull", ("item", captured)),
+                Text = Loc.GetString("wh40k-chassis-bay-verb-pull",
+                    ("item", _playerCulture.GetEntityName(captured, user))),
                 Act = () => TryStartPull(ent, captured, user),
                 Priority = -2,
             });

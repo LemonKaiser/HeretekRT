@@ -110,6 +110,9 @@ namespace Content.Server.Examine
             return message;
         }
 
+        public override string GetDisplayName(EntityUid entity, EntityUid? examiner = null)
+            => _playerCulture.GetEntityName(entity, examiner);
+
         protected override string GetEntityDescription(EntityUid entity, MetaDataComponent metadata)
         {
             var prototype = metadata.EntityPrototype;

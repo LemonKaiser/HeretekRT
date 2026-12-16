@@ -1,7 +1,6 @@
 using Content.Shared.ActionBlocker;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
-using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Content.Shared._WH40K.OfferItem;
@@ -68,10 +67,10 @@ public sealed partial class OfferItemSystem : EntitySystem
         Dirty(source, offer);
         Dirty(target, offered);
 
-        _popups.PopupEntity(_playerCulture.GetPlayerString(source, "offer-item-try-give", ("item", Identity.Entity(item, EntityManager)),
-            ("target", Identity.Entity(target, EntityManager))), source, source);
-        _popups.PopupEntity(_playerCulture.GetPlayerString(target, "offer-item-try-give-target", ("user", Identity.Entity(source, EntityManager)),
-            ("item", Identity.Entity(item, EntityManager))), source, target);
+        _popups.PopupEntity(_playerCulture.GetPlayerString(source, "offer-item-try-give",
+            ("item", item), ("target", target)), source, source);
+        _popups.PopupEntity(_playerCulture.GetPlayerString(target, "offer-item-try-give-target",
+            ("user", source), ("item", item)), source, target);
     }
 
     private void OnOfferAccepted(AcceptOfferedItemEvent ev, EntitySessionEventArgs args)
@@ -94,10 +93,10 @@ public sealed partial class OfferItemSystem : EntitySystem
             return;
         }
 
-        _popups.PopupEntity(_playerCulture.GetPlayerString(source, "offer-item-give", ("item", Identity.Entity(item, EntityManager)),
-            ("target", Identity.Entity(target, EntityManager))), source, source);
-        _popups.PopupEntity(_playerCulture.GetPlayerString(target, "offer-item-give-target", ("user", Identity.Entity(source, EntityManager)),
-            ("item", Identity.Entity(item, EntityManager))), source, target);
+        _popups.PopupEntity(_playerCulture.GetPlayerString(source, "offer-item-give",
+            ("item", item), ("target", target)), source, source);
+        _popups.PopupEntity(_playerCulture.GetPlayerString(target, "offer-item-give-target",
+            ("user", source), ("item", item)), source, target);
         ClearOffer(source, offer);
     }
 

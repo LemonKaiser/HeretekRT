@@ -43,6 +43,9 @@ namespace Content.Client.Examine
 
         public const string StyleClassEntityTooltip = "entity-tooltip";
 
+        public override string GetDisplayName(EntityUid entity, EntityUid? examiner = null)
+            => _entityNameLocalizer.GetName(entity, examiner);
+
         protected override string GetEntityDescription(EntityUid entity, MetaDataComponent metadata)
         {
             return _entityNameLocalizer.GetDescription(entity);
@@ -279,7 +282,7 @@ namespace Content.Client.Examine
 
             if (knowTarget)
             {
-                var itemName = FormattedMessage.EscapeText(_entityNameLocalizer.GetName(target, player));
+                var itemName = FormattedMessage.EscapeText(GetDisplayName(target, player));
                 var labelMessage = FormattedMessage.FromMarkupPermissive($"[bold]{itemName}[/bold]");
                 var label = new RichTextLabel();
                 label.SetMessage(labelMessage);

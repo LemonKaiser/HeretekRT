@@ -10,6 +10,7 @@ using Content.Shared.Chat; // Einstein Engines - Languages
 using Content.Shared.DeviceNetwork;
 using Content.Shared.DeviceNetwork.Components;
 using Content.Shared.GameTicking;
+using Content.Shared.Localizations;
 using Content.Shared._NF.CCVar;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Tiles;
@@ -36,7 +37,7 @@ public sealed partial class PublicTransitSystem : EntitySystem
     [Dependency] private MapLoaderSystem _loader = default!;
     [Dependency] private ShuttleSystem _shuttles = default!;
     [Dependency] private ChatSystem _chat = default!;
-    [Dependency] private MetaDataSystem _meta = default!;
+    [Dependency] private LocalizedEntityNameSystem _displayNames = default!;
     [Dependency] private StationRenameWarpsSystems _renameWarps = default!;
     [Dependency] private DockingSystem _dockSystem = default!;
     [Dependency] private DeviceNetworkSystem _deviceNetwork = default!;
@@ -147,10 +148,7 @@ public sealed partial class PublicTransitSystem : EntitySystem
         prot.PreventFloorRemoval = true;
         prot.PreventRCDUse = true;
 
-        var stationName = Loc.GetString(component.Name);
-
-        var meta = EnsureComp<MetaDataComponent>(uid);
-        _meta.SetEntityName(uid, stationName, meta);
+        _displayNames.SetName(uid, component.Name);
 
         _renameWarps.SyncWarpPointsToGrid(uid);
     }

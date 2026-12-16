@@ -23,12 +23,21 @@ public sealed class SuitSensorStatus
     public string Job;
     public string JobIcon;
     public List<string> JobDepartments;
+    public string? NameKey;
+    public string? JobKey;
+    public string? LocationKey;
+    public string DisplayName => Resolve(NameKey, Name);
+    public string DisplayJob => Resolve(JobKey, Job);
+    public string DisplayLocation => Resolve(LocationKey, LocationName);
     public bool IsAlive;
     public int? TotalDamage;
     public int? TotalDamageThreshold;
     public float? DamagePercentage => TotalDamageThreshold == null || TotalDamage == null ? null : TotalDamage / (float) TotalDamageThreshold;
     public NetCoordinates? Coordinates;
 	public string LocationName;
+
+    private static string Resolve(string? key, string fallback) =>
+        key != null && Loc.TryGetString(key, out var text) ? text : fallback;
 }
 
 [Serializable, NetSerializable]
@@ -61,6 +70,9 @@ public static class SuitSensorConstants
     public const string NET_JOB = "job";
     public const string NET_JOB_ICON = "jobIcon";
     public const string NET_JOB_DEPARTMENTS = "jobDepartments";
+    public const string NET_NAME_KEY = "nameKey";
+    public const string NET_JOB_KEY = "jobKey";
+    public const string NET_LOCATION_KEY = "locationKey";
     public const string NET_IS_ALIVE = "alive";
     public const string NET_TOTAL_DAMAGE = "vitals";
     public const string NET_TOTAL_DAMAGE_THRESHOLD = "vitalsThreshold";

@@ -242,10 +242,9 @@ public sealed partial class NavScreen : BoxContainer
         var mapId = shuttleXform.MapID;
         _bssObjectMap = mapId;
         var mapUid = _map.GetMapOrInvalid(mapId);
-        var mapName = _entManager.TryGetComponent(mapUid, out MetaDataComponent? metadata) &&
-                      !string.IsNullOrWhiteSpace(metadata.EntityName)
-            ? metadata.EntityName
-            : Loc.GetString("shuttle-console-unknown");
+        var mapName = _shuttles.GetNavigationName(mapUid);
+        if (string.IsNullOrWhiteSpace(mapName))
+            mapName = Loc.GetString("shuttle-console-unknown");
 
         var heading = new CollapsibleHeading(mapName)
         {
@@ -279,7 +278,7 @@ public sealed partial class NavScreen : BoxContainer
                 ? detection == DetectionLevel.PartialDetected
                     ? Loc.GetString("shuttle-console-signature-infrared")
                     : _detection.HandleUnknownMassLabel(grid.Owner)
-                : _entManager.GetComponent<MetaDataComponent>(grid.Owner).EntityName;
+                : _shuttles.GetNavigationName(grid.Owner);
             if (iff != null && (iff.Flags & IFFFlags.HideLabelAlways) != 0)
                 continue;
 

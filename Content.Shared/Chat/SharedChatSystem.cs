@@ -65,8 +65,15 @@ public abstract partial class SharedChatSystem : EntitySystem
 
     private void CacheRadios()
     {
-        _keyCodes = _prototypeManager.EnumeratePrototypes<RadioChannelPrototype>()
-            .ToFrozenDictionary(x => x.KeyCode);
+        var keyCodes = new Dictionary<char, RadioChannelPrototype>();
+        foreach (var channel in _prototypeManager.EnumeratePrototypes<RadioChannelPrototype>())
+        {
+            keyCodes.Add(char.ToLowerInvariant(channel.KeyCode), channel);
+            if (channel.EnglishKeyCode is { } alias)
+                keyCodes.Add(char.ToLowerInvariant(alias), channel);
+        }
+
+        _keyCodes = keyCodes.ToFrozenDictionary();
     }
 
     // Goobstation - Starlight collective mind port
@@ -129,7 +136,8 @@ public abstract partial class SharedChatSystem : EntitySystem
         if (input[0] == RadioChannelPrefix && ChatEmoji.TryReadAlias(input, 0, out _, out _))
             return;
 
-        if (!_keyCodes.TryGetValue(char.ToLower(input[1]), out _))
+        var key = char.ToLowerInvariant(input[1]);
+        if (key != DefaultChannelKey && !_keyCodes.ContainsKey(key))
             return;
 
         prefix = input[..2];
@@ -182,8 +190,7 @@ public abstract partial class SharedChatSystem : EntitySystem
             return true;
         }
 
-        var channelKey = input[1];
-        channelKey = char.ToLower(channelKey);
+        var channelKey = char.ToLowerInvariant(input[1]);
         output = SanitizeMessageCapital(input[2..].TrimStart());
 
         if (channelKey == DefaultChannelKey)

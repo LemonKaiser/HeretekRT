@@ -5,6 +5,7 @@ using Content.Shared.Access.Components;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Server.Shuttles.Components;
 using Content.Server.Hands.Systems;
+using Content.Server._WH40K.Localizations;
 using Robust.Shared.Audio.Systems;
 using Content.Shared.Verbs;
 using Robust.Shared.Utility;
@@ -18,6 +19,7 @@ using Content.Shared.Access.Systems;
 using Content.Shared.Inventory;
 using Robust.Shared.Audio;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Player;
 
 namespace Content.Server.Shuttles.Systems;
 
@@ -32,6 +34,13 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
     [Dependency] private ShuttleSystem _shuttleSystem = default!;
     [Dependency] private InventorySystem _inventorySystem = default!;
     [Dependency] private SharedIdCardSystem _idCardSystem = default!;
+    [Dependency] private WH40KPlayerCultureManager _playerCulture = default!;
+
+    private void PopupConsoleState(EntityUid console, string message)
+    {
+        foreach (var recipient in Filter.Pvs(console).Recipients)
+            Popup.PopupEntity(_playerCulture.GetPlayerString(recipient, message), console, recipient);
+    }
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -213,7 +222,7 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
         // Check if the PDA has an ID card
         if (component.ContainedId == null)
         {
-            Popup.PopupEntity(Loc.GetString("shuttle-console-no-id-card"), uid, args.User);
+            Popup.PopupEntity(_playerCulture.GetPlayerString(args.User, "shuttle-console-no-id-card"), uid, args.User);
             return;
         }
 
@@ -252,7 +261,8 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
         if (Transform(uid).GridUid is { } storedGrid && HasStoredShuttleOwnerAccess(storedGrid, user))
         {
             SetGridLockState(storedGrid, !effectiveLocked);
-            Popup.PopupEntity(Loc.GetString(effectiveLocked ? "shuttle-console-unlocked" : "shuttle-console-locked"), uid, user);
+            Popup.PopupEntity(_playerCulture.GetPlayerString(user,
+                effectiveLocked ? "shuttle-console-unlocked" : "shuttle-console-locked"), uid, user);
             return;
         }
 
@@ -271,7 +281,7 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
 
             // If we reach here and nothing worked, show error
             if (!unlocked)
-                Popup.PopupEntity(Loc.GetString("shuttle-console-wrong-deed"), uid, user);
+                Popup.PopupEntity(_playerCulture.GetPlayerString(user, "shuttle-console-wrong-deed"), uid, user);
         }
         // If unlocked, try to lock it again (only works if it's your ship) or grant guest access
         else
@@ -279,7 +289,7 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
             // Don't allow locking if there's no shuttle ID
             if (string.IsNullOrEmpty(component.ShuttleId))
             {
-                Popup.PopupEntity(Loc.GetString("shuttle-console-no-ship-id"), uid, user);
+                Popup.PopupEntity(_playerCulture.GetPlayerString(user, "shuttle-console-no-ship-id"), uid, user);
                 return;
             }
 
@@ -362,7 +372,7 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
         }
 
         _audio.PlayPvs(idComp.SwipeSound, console);
-        Popup.PopupEntity(Loc.GetString("shuttle-console-locked-success"), console);
+        PopupConsoleState(console, "shuttle-console-locked-success");
 
         // Remove any pilots
         if (!TryComp<ShuttleConsoleComponent>(console, out var shuttleComp))
@@ -458,7 +468,7 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
         }
 
         _audio.PlayPvs(new SoundPathSpecifier("/Audio/Machines/id_swipe.ogg"), console);
-        Popup.PopupEntity(Loc.GetString("shuttle-console-unlocked"), console);
+        PopupConsoleState(console, "shuttle-console-unlocked");
         return true;
     }
 
@@ -533,7 +543,7 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
         }
 
         _audio.PlayPvs(new SoundPathSpecifier("/Audio/Machines/id_swipe.ogg"), console);
-        Popup.PopupEntity(Loc.GetString("shuttle-console-locked-success"), console);
+        PopupConsoleState(console, "shuttle-console-locked-success");
 
         // Remove any pilots
         if (!TryComp<ShuttleConsoleComponent>(console, out var shuttleComp))
@@ -764,7 +774,7 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
         }
 
         _audio.PlayPvs(idComp.SwipeSound, console);
-        Popup.PopupEntity(Loc.GetString("shuttle-console-unlocked"), console);
+        PopupConsoleState(console, "shuttle-console-unlocked");
         return true;
     }
 

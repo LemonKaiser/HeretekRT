@@ -24,7 +24,8 @@
       stationProto: StandardFrontierVessel
       components:
       - type: StationNameSetup
-        mapNameTemplate: 'Eagle IMP{1}'
+        mapNameTemplate: 'IMP{1}'
+        nameKey: wh40k-registered-ship-eagle
         nameGenerator:
           !type:NanotrasenNameGenerator
           prefixCreator: '14'
@@ -58,7 +59,8 @@
       stationProto: StandardFrontierVessel
       components:
       - type: StationNameSetup
-        mapNameTemplate: 'Lightning IMP{1}'
+        mapNameTemplate: 'IMP{1}'
+        nameKey: wh40k-registered-ship-lightning
         nameGenerator:
           !type:NanotrasenNameGenerator
           prefixCreator: '14'
@@ -92,7 +94,8 @@
       stationProto: StandardFrontierVessel
       components:
       - type: StationNameSetup
-        mapNameTemplate: 'Shark IMP{1}'
+        mapNameTemplate: 'IMP{1}'
+        nameKey: wh40k-registered-ship-shark
         nameGenerator:
           !type:NanotrasenNameGenerator
           prefixCreator: '14'
@@ -126,7 +129,8 @@
       stationProto: StandardFrontierVessel
       components:
       - type: StationNameSetup
-        mapNameTemplate: 'Thunderbolt IMP{1}'
+        mapNameTemplate: 'IMP{1}'
+        nameKey: wh40k-registered-ship-thunderbolt
         nameGenerator:
           !type:NanotrasenNameGenerator
           prefixCreator: '14'

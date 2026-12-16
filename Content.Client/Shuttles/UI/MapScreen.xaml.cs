@@ -421,7 +421,7 @@ public sealed partial class MapScreen : BoxContainer
         if (_navigationSuppressed || _shuttleEntity == null)
             return;
 
-        var mapComps = _entManager.AllEntityQueryEnumerator<MapComponent, TransformComponent, MetaDataComponent>();
+        var mapComps = _entManager.AllEntityQueryEnumerator<MapComponent>();
         MapId ourMap = MapId.Nullspace;
 
         if (_entManager.TryGetComponent(_shuttleEntity, out TransformComponent? shuttleXform))
@@ -432,7 +432,7 @@ public sealed partial class MapScreen : BoxContainer
         if (ourMap == MapId.Nullspace)
             return;
 
-        while (mapComps.MoveNext(out var mapUid, out var mapComp, out var mapXform, out var mapMetadata))
+        while (mapComps.MoveNext(out var mapUid, out var mapComp))
         {
             // BSS is a local system scanner, not a directory of all preloaded Koronus maps.
             // One runtime map is one Koronus system, so this also prevents cross-system leakage.
@@ -440,7 +440,7 @@ public sealed partial class MapScreen : BoxContainer
             {
                 continue;
             }
-            var mapName = KoronusLocalization.GetString(mapMetadata.EntityName);
+            var mapName = _shuttles.GetNavigationName(mapUid);
 
             if (string.IsNullOrEmpty(mapName))
             {
@@ -498,7 +498,7 @@ public sealed partial class MapScreen : BoxContainer
                     detectionLevel == DetectionLevel.PartialDetected ?
                         Loc.GetString($"shuttle-console-signature-infrared")
                         : _detection.HandleUnknownMassLabel(grid.Owner)
-                    : _entManager.GetComponent<MetaDataComponent>(grid.Owner).EntityName;
+                    : _shuttles.GetNavigationName(grid.Owner);
 
                 var gridObj = new GridMapObject()
                 {

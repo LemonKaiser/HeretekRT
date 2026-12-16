@@ -7,6 +7,7 @@ using Content.Server.Shuttles.Components;
 using Content.Shared._WH40K.Activities;
 using Content.Shared._WH40K.Activities.Prototypes;
 using Content.Shared.Ghost;
+using Content.Shared.Localizations;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Robust.Server.GameObjects;
@@ -49,7 +50,7 @@ public sealed partial class KoronusActivityGridOpportunityExecutorSystem : Entit
     [Dependency] private ActivitySafetyGuard _safety = default!;
     [Dependency] private ActivityContentAudit _contentAudit = default!;
     [Dependency] private KoronusActivityDirectorSystem _director = default!;
-    [Dependency] private MetaDataSystem _metadata = default!;
+    [Dependency] private LocalizedEntityNameSystem _displayNames = default!;
 
     private TimeSpan _nextCheck;
 
@@ -109,7 +110,7 @@ public sealed partial class KoronusActivityGridOpportunityExecutorSystem : Entit
             grid,
             new Vector2(profile.Size.X / 2f + 0.5f, profile.Size.Y / 2f + 0.5f));
         var objective = SpawnAttachedTo(template.ObjectivePrototype!.Value, objectiveCoordinates);
-        _metadata.SetEntityName(grid, Loc.GetString(template.TitleLocId));
+        _displayNames.SetName(grid, template.TitleLocId);
         EnsureComp<FTLBeaconComponent>(grid);
         spawned.Add(objective);
         if (!_contentAudit.TryValidateEntity(objective, out _) ||

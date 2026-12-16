@@ -2,6 +2,7 @@ using Content.Server.Access.Systems;
 using Content.Server.Administration.Logs;
 using Content.Server.CriminalRecords.Systems;
 using Content.Server.Humanoid;
+using Content.Server._WH40K.Localizations;
 using Content.Shared.Clothing;
 using Content.Shared.Database;
 using Content.Shared.Hands;
@@ -28,6 +29,7 @@ public sealed partial class IdentitySystem : SharedIdentitySystem
     [Dependency] private HumanoidAppearanceSystem _humanoid = default!;
     [Dependency] private CriminalRecordsConsoleSystem _criminalRecordsConsole = default!;
     [Dependency] private GrammarSystem _grammarSystem = default!;
+    [Dependency] private WH40KPlayerCultureManager _playerCulture = default!;
     [Dependency] private InventorySystem _inventorySystem = default!; // Goobstation - Update component state on component toggle
 
     private HashSet<EntityUid> _queuedIdentityUpdates = new();
@@ -84,7 +86,7 @@ public sealed partial class IdentitySystem : SharedIdentitySystem
     // WWDP simple public API
     public string GetEntityIdentity(EntityUid uid)
     {
-        var representation = GetIdentityRepresentation(uid);
+        var representation = GetIdentityRepresentation(uid, localized: true);
         var name = GetIdentityName(uid, representation);
 
         return name;
@@ -157,7 +159,8 @@ public sealed partial class IdentitySystem : SharedIdentitySystem
     /// </summary>
     private IdentityRepresentation GetIdentityRepresentation(EntityUid target,
         InventoryComponent? inventory=null,
-        HumanoidAppearanceComponent? appearance=null)
+        HumanoidAppearanceComponent? appearance=null,
+        bool localized = false)
     {
         int age = 18;
         Gender gender = Gender.Epicene;
@@ -172,7 +175,7 @@ public sealed partial class IdentitySystem : SharedIdentitySystem
         }
 
         var ageString = _humanoid.GetAgeRepresentation(species, age);
-        var trueName = Name(target);
+        var trueName = localized ? _playerCulture.GetTrueEntityName(target) : Name(target);
         if (!Resolve(target, ref inventory, false))
             return new(trueName, gender, ageString, string.Empty);
 
@@ -182,7 +185,8 @@ public sealed partial class IdentitySystem : SharedIdentitySystem
         // Get their name and job from their ID for their presumed name.
         if (_idCard.TryFindIdCard(target, out var id))
         {
-            presumedName = string.IsNullOrWhiteSpace(id.Comp.FullName) ? null : id.Comp.FullName;
+            var name = localized ? _idCard.GetOwnerName(id.Comp) : id.Comp.FullName;
+            presumedName = string.IsNullOrWhiteSpace(name) ? null : name;
             presumedJob = id.Comp.LocalizedJobTitle?.ToLowerInvariant();
         }
 

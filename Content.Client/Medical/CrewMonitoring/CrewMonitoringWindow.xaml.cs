@@ -80,14 +80,16 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
         NoServerLabel.Visible = false;
 
         // Order sensor data
-        var orderedSensors = sensors.OrderBy(n => n.Name).OrderBy(j => j.Job);
+        var orderedSensors = sensors.OrderBy(j => j.DisplayJob).ThenBy(n => n.DisplayName);
         var assignedSensors = new HashSet<SuitSensorStatus>();
-        var departments = sensors.SelectMany(d => d.JobDepartments).Distinct().OrderBy(n => n);
+        var departments = sensors.SelectMany(d => d.JobDepartments).Distinct()
+            .Select(key => (Key: key, Name: Loc.TryGetString(key, out var label) ? label : key))
+            .OrderBy(department => department.Name);
 
         // Create department labels and populate lists
         foreach (var department in departments)
         {
-            var departmentSensors = orderedSensors.Where(d => d.JobDepartments.Contains(department));
+            var departmentSensors = orderedSensors.Where(d => d.JobDepartments.Contains(department.Key));
 
             if (departmentSensors == null || !departmentSensors.Any())
                 continue;
@@ -111,7 +113,7 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
                 HorizontalExpand = true,
             };
 
-            deparmentLabel.SetMessage(department);
+            deparmentLabel.SetMessage(department.Name);
             deparmentLabel.StyleClasses.Add(StyleNano.StyleClassTooltipActionDescription);
 
             SensorsTable.AddChild(deparmentLabel);
@@ -157,15 +159,17 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
         // Populate departments
         foreach (var sensor in departmentSensors)
         {
+            var name = sensor.DisplayName;
+            var job = sensor.DisplayJob;
             if (!string.IsNullOrEmpty(SearchLineEdit.Text)
-                && !sensor.Name.Contains(SearchLineEdit.Text, StringComparison.CurrentCultureIgnoreCase)
-                && !sensor.Job.Contains(SearchLineEdit.Text, StringComparison.CurrentCultureIgnoreCase))
+                && !name.Contains(SearchLineEdit.Text, StringComparison.CurrentCultureIgnoreCase)
+                && !job.Contains(SearchLineEdit.Text, StringComparison.CurrentCultureIgnoreCase))
                 continue;
 
             var coordinates = _entManager.GetCoordinates(sensor.Coordinates);
 
             // Add a button that will hold a username and other details
-            NavMap.LocalizedNames.TryAdd(sensor.SuitSensorUid, sensor.Name + ", " + sensor.Job);
+            NavMap.LocalizedNames[sensor.SuitSensorUid] = name + ", " + job;
 
             var sensorButton = new CrewMonitoringButton()
             {
@@ -246,7 +250,7 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
             // User name
             var nameLabel = new Label()
             {
-                Text = sensor.Name,
+                Text = name,
                 HorizontalExpand = true,
                 ClipText = true,
             };
@@ -279,7 +283,7 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
             // Frontier: show location instead of job label
             var jobLabel = new Label()
             {
-                Text = sensor.LocationName,
+                Text = sensor.DisplayLocation,
                 HorizontalExpand = true,
                 ClipText = true,
             };

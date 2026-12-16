@@ -146,10 +146,10 @@ public abstract partial class SharedIdCardSystem : EntitySystem
             jobTitle = null;
         }
 
-        if (id.LocalizedJobTitle == jobTitle)
+        if (id.LocalizedJobTitle == jobTitle && id.LocalizedJobTitleKey == null)
             return true;
+        id.JobTitle = null;
         id.LocalizedJobTitle = jobTitle;
-        Dirty(uid, id);
         UpdateEntityName(uid, id);
 
         if (player != null)
@@ -182,6 +182,13 @@ public abstract partial class SharedIdCardSystem : EntitySystem
         }
 
         return true;
+    }
+
+    public void SetJobTitleKey(Entity<IdCardComponent> card, LocId key)
+    {
+        card.Comp.LocalizedJobTitle = null;
+        card.Comp.JobTitle = key;
+        UpdateEntityName(card, card.Comp);
     }
 
     public bool TryChangeJobDepartment(EntityUid uid, JobPrototype job, IdCardComponent? id = null)
@@ -234,7 +241,8 @@ public abstract partial class SharedIdCardSystem : EntitySystem
     /// <remarks>
     /// If provided with a player's EntityUid to the player parameter, adds the change to the admin logs.
     /// </remarks>
-    public bool TryChangeFullName(EntityUid uid, string? fullName, IdCardComponent? id = null, EntityUid? player = null)
+    public bool TryChangeFullName(EntityUid uid, string? fullName, IdCardComponent? id = null,
+        EntityUid? player = null, LocId? ownerNameKey = null)
     {
         if (!Resolve(uid, ref id))
             return false;
@@ -250,10 +258,10 @@ public abstract partial class SharedIdCardSystem : EntitySystem
             fullName = null;
         }
 
-        if (id.FullName == fullName)
+        if (id.FullName == fullName && id.OwnerNameKey == ownerNameKey)
             return true;
         id.FullName = fullName;
-        Dirty(uid, id);
+        id.OwnerNameKey = ownerNameKey;
         UpdateEntityName(uid, id);
 
         if (player != null)
@@ -312,15 +320,33 @@ public abstract partial class SharedIdCardSystem : EntitySystem
         if (!Resolve(uid, ref id))
             return;
 
-        var jobSuffix = string.IsNullOrWhiteSpace(id.LocalizedJobTitle) ? string.Empty : $" ({id.LocalizedJobTitle})";
+        var value = FormatCardName(id);
+        id.GeneratedEntityName = value;
+        _metaSystem.SetEntityName(uid, value);
+        Dirty(uid, id);
+    }
 
-        var val = string.IsNullOrWhiteSpace(id.FullName)
+    public string? GetLocalizedEntityName(EntityUid entity, MetaDataComponent metadata) =>
+        TryComp<IdCardComponent>(entity, out var card) && card.GeneratedEntityName == metadata.EntityName
+            ? FormatCardName(card)
+            : null;
+
+    public string? GetOwnerName(IdCardComponent card) =>
+        card.OwnerNameKey is { } key && Loc.TryGetString(key, out var name) ? name : card.FullName;
+
+    public string FormatCardName(IdCardComponent id, string companySuffix = "")
+    {
+        var jobTitle = id.LocalizedJobTitle;
+        var jobSuffix = string.IsNullOrWhiteSpace(jobTitle) ? string.Empty : $" ({jobTitle})";
+        var ownerName = GetOwnerName(id);
+        return string.IsNullOrWhiteSpace(ownerName)
             ? Loc.GetString(id.NameLocId,
-                ("jobSuffix", jobSuffix))
+                ("jobSuffix", jobSuffix),
+                ("companySuffix", companySuffix))
             : Loc.GetString(id.FullNameLocId,
-                ("fullName", id.FullName),
-                ("jobSuffix", jobSuffix));
-        _metaSystem.SetEntityName(uid, val);
+                ("fullName", ownerName),
+                ("jobSuffix", jobSuffix),
+                ("companySuffix", companySuffix));
     }
 
     private static string ExtractFullTitle(IdCardComponent idCardComponent)

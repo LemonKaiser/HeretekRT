@@ -21,6 +21,15 @@ public sealed class DockingPortState
 
     // Frontier: label, colors, type, receive only
     public string? LabelName;
+
+    public string? GetLabelName()
+    {
+        if (LabelName == null)
+            return null;
+
+        return Loc.TryGetString(LabelName, out var localized) ? localized : LabelName;
+    }
+
     public Color RadarColor;
     public Color HighlightedRadarColor;
     public bool ReceiveOnly;

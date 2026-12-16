@@ -402,6 +402,9 @@ public sealed class IdCardItemStateAdapter : IItemStateAdapter
         for (var index = 0; index < departments.Length; index++)
             fields[$"department.{index}"] = departments[index];
 
+        if (card.LocalizedJobTitleKey is { } jobTitleKey)
+            fields["jobTitleKey"] = jobTitleKey.Id;
+
         state = new PersistentInventoryComponentState(ComponentId, fields);
         error = null;
         return true;
@@ -428,7 +431,7 @@ public sealed class IdCardItemStateAdapter : IItemStateAdapter
             !_prototypes.HasIndex<CompanyPrototype>(companyId) ||
             !state.Fields.TryGetValue("bypassLogging", out var bypassText) ||
             bypassText is not ("0" or "1") ||
-            state.Fields.Count != 6 + departmentCount)
+            state.Fields.Count != 6 + departmentCount + (state.Fields.ContainsKey("jobTitleKey") ? 1 : 0))
         {
             error = "ID card state is invalid for the restored prototype.";
             return false;
@@ -461,6 +464,10 @@ public sealed class IdCardItemStateAdapter : IItemStateAdapter
             error = "ID card metadata cannot be applied.";
             return false;
         }
+
+        if (state.Fields.TryGetValue("jobTitleKey", out var jobTitleKey) &&
+            Robust.Shared.Localization.Loc.TryGetString(jobTitleKey, out _))
+            _idCards.SetJobTitleKey((uid, card), jobTitleKey);
 
         error = null;
         return true;

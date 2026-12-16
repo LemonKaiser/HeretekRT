@@ -20,6 +20,12 @@ public sealed partial class RadioChannelPrototype : IPrototype
     [DataField("keycode")]
     public char KeyCode { get; private set; } = '\0';
 
+    /// <summary>
+    /// Optional Latin alias presented in the English UI. Both keys work in any UI culture.
+    /// </summary>
+    [DataField]
+    public char? EnglishKeyCode { get; private set; }
+
     [DataField("frequency")]
     public int Frequency { get; private set; } = 0;
 

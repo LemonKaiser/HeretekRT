@@ -21,7 +21,7 @@ public sealed partial class StationNameSystem : EntitySystem
         if (!HasComp<StationDataComponent>(uid))
             return;
 
-        _station.RenameStation(uid, GenerateStationName(component), false);
+        _station.RenameStation(uid, GenerateStationName(component), false, nameKey: component.NameKey);
     }
 
     /// <summary>

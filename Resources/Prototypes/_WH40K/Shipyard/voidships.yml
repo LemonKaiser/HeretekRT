@@ -26,7 +26,8 @@
       stationProto: StandardFrontierVessel
       components:
       - type: StationNameSetup
-        mapNameTemplate: 'Aquila IMP{1}'
+        mapNameTemplate: 'IMP{1}'
+        nameKey: wh40k-registered-ship-aquila
         nameGenerator:
           !type:NanotrasenNameGenerator
           prefixCreator: '14'
@@ -60,7 +61,8 @@
       stationProto: StandardFrontierVessel
       components:
       - type: StationNameSetup
-        mapNameTemplate: 'Arvus IMP{1}'
+        mapNameTemplate: 'IMP{1}'
+        nameKey: wh40k-registered-ship-arvus
         nameGenerator:
           !type:NanotrasenNameGenerator
           prefixCreator: '14'
@@ -94,7 +96,8 @@
       stationProto: StandardFrontierVessel
       components:
       - type: StationNameSetup
-        mapNameTemplate: 'Raven IMP{1}'
+        mapNameTemplate: 'IMP{1}'
+        nameKey: wh40k-registered-ship-raven
         nameGenerator:
           !type:NanotrasenNameGenerator
           prefixCreator: '14'
@@ -128,7 +131,8 @@
       stationProto: StandardFrontierVessel
       components:
       - type: StationNameSetup
-        mapNameTemplate: 'Intrepid IMP{1}'
+        mapNameTemplate: 'IMP{1}'
+        nameKey: wh40k-registered-ship-intrepid
         nameGenerator:
           !type:NanotrasenNameGenerator
           prefixCreator: '14'
@@ -162,7 +166,8 @@
       stationProto: StandardFrontierVessel
       components:
       - type: StationNameSetup
-        mapNameTemplate: 'Cobra IMP{1}'
+        mapNameTemplate: 'IMP{1}'
+        nameKey: wh40k-registered-ship-cobra
         nameGenerator:
           !type:NanotrasenNameGenerator
           prefixCreator: '14'
@@ -196,7 +201,8 @@
       stationProto: StandardFrontierVessel
       components:
       - type: StationNameSetup
-        mapNameTemplate: 'Perdition KAS{1}'
+        mapNameTemplate: 'KAS{1}'
+        nameKey: wh40k-registered-ship-perdition
         nameGenerator:
           !type:NanotrasenNameGenerator
           prefixCreator: '14'
@@ -230,7 +236,8 @@
       stationProto: StandardFrontierVessel
       components:
       - type: StationNameSetup
-        mapNameTemplate: 'Sword KAS{1}'
+        mapNameTemplate: 'KAS{1}'
+        nameKey: wh40k-registered-ship-sword
         nameGenerator:
           !type:NanotrasenNameGenerator
           prefixCreator: '14'
@@ -264,7 +271,8 @@
       stationProto: StandardFrontierVessel
       components:
       - type: StationNameSetup
-        mapNameTemplate: 'Claymore KAS{1}'
+        mapNameTemplate: 'KAS{1}'
+        nameKey: wh40k-registered-ship-claymore
         nameGenerator:
           !type:NanotrasenNameGenerator
           prefixCreator: '14'
@@ -298,7 +306,8 @@
       stationProto: StandardFrontierVessel
       components:
       - type: StationNameSetup
-        mapNameTemplate: 'Falchion KAS{1}'
+        mapNameTemplate: 'KAS{1}'
+        nameKey: wh40k-registered-ship-falchion
         nameGenerator:
           !type:NanotrasenNameGenerator
           prefixCreator: '14'
@@ -335,7 +344,8 @@
       stationProto: StandardFrontierVessel
       components:
       - type: StationNameSetup
-        mapNameTemplate: 'Desolator AST{1}'
+        mapNameTemplate: 'AST{1}'
+        nameKey: wh40k-registered-ship-desolator
         nameGenerator:
           !type:NanotrasenNameGenerator
           prefixCreator: '14'
@@ -375,7 +385,8 @@
       stationProto: StandardFrontierVessel
       components:
       - type: StationNameSetup
-        mapNameTemplate: 'Covenant MECH{1}'
+        mapNameTemplate: 'MECH{1}'
+        nameKey: wh40k-registered-ship-covenant
         nameGenerator:
           !type:NanotrasenNameGenerator
           prefixCreator: '14'
@@ -409,7 +420,8 @@
       stationProto: StandardFrontierVessel
       components:
       - type: StationNameSetup
-        mapNameTemplate: 'Arvus MIN{1}'
+        mapNameTemplate: 'MIN{1}'
+        nameKey: wh40k-registered-ship-mining-arvus
         nameGenerator:
           !type:NanotrasenNameGenerator
           prefixCreator: '14'
@@ -443,7 +455,8 @@
       stationProto: StandardFrontierVessel
       components:
       - type: StationNameSetup
-        mapNameTemplate: 'Prospector MIN{1}'
+        mapNameTemplate: 'MIN{1}'
+        nameKey: wh40k-registered-ship-prospector
         nameGenerator:
           !type:NanotrasenNameGenerator
           prefixCreator: '14'
@@ -477,7 +490,8 @@
       stationProto: StandardFrontierVessel
       components:
       - type: StationNameSetup
-        mapNameTemplate: 'Prospector MK3 MIN{1}'
+        mapNameTemplate: 'MIN{1}'
+        nameKey: wh40k-registered-ship-prospector-mk3
         nameGenerator:
           !type:NanotrasenNameGenerator
           prefixCreator: '14'

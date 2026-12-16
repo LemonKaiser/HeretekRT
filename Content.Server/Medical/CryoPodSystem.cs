@@ -28,6 +28,7 @@ using Content.Shared.MedicalScanner;
 using Content.Shared.Power;
 using Content.Shared.Particles;
 using Content.Shared.Verbs;
+using Robust.Shared.Utility;
 using Content.Server.Particles;
 using Robust.Server.GameObjects;
 using Robust.Shared.Containers;
@@ -53,6 +54,7 @@ public sealed partial class CryoPodSystem : SharedCryoPodSystem
     [Dependency] private IAdminLogManager _adminLogger = default!;
     [Dependency] private NodeContainerSystem _nodeContainer = default!;
     [Dependency] private ParticleSpawnSystem _particles = default!;
+    [Dependency] private ExamineSystemShared _examine = default!;
 
     // Frontier: keep a list of cryogenics reagents. The pod will only filter these out from the provided solution.
     private static readonly string[] CryogenicsReagents = ["Cryoxadone", "Aloxadone", "Doxarubixadone", "Opporozidone", "Necrosol", "Traumoxadone", "Stelloxadone"];
@@ -249,7 +251,8 @@ public sealed partial class CryoPodSystem : SharedCryoPodSystem
         {
             using (args.PushGroup(nameof(CryoPodComponent)))
             {
-                args.PushMarkup(Loc.GetString("cryo-pod-examine", ("beaker", Name(container.Value))));
+                args.PushMarkup(Loc.GetString("cryo-pod-examine",
+                    ("beaker", FormattedMessage.EscapeText(_examine.GetDisplayName(container.Value, args.Examiner)))));
                 if (containerSolution.Volume == 0)
                 {
                     args.PushMarkup(Loc.GetString("cryo-pod-empty-beaker"));

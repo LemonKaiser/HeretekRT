@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Server._EinsteinEngines.Silicon.Charge;
 using Content.Server._EinsteinEngines.Silicon.Death;
+using Content.Server._WH40K.Localizations;
 using Content.Shared._EinsteinEngines.Silicon.Components;
 using Content.Shared._EinsteinEngines.Silicon.Systems;
 using Content.Shared._WH40K.Synthetics;
@@ -37,6 +38,7 @@ public sealed partial class Wh40kLowPowerSystem : SharedWh40kSyntheticsSystem
     [Dependency] private MovementSpeedModifierSystem _speed = default!;
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private WH40KPlayerCultureManager _playerCulture = default!;
     [Dependency] private SiliconChargeSystem _siliconCharge = default!;
     [Dependency] private Wh40kChassisIsolationSystem _isolation = default!;
 
@@ -313,7 +315,8 @@ public sealed partial class Wh40kLowPowerSystem : SharedWh40kSyntheticsSystem
             var target = arm;
             args.Verbs.Add(new Verb
             {
-                Text = Loc.GetString("wh40k-low-power-verb-switch", ("part", target)),
+                Text = Loc.GetString("wh40k-low-power-verb-switch",
+                    ("part", _playerCulture.GetEntityName(target, ent.Owner))),
                 Act = () => TrySwitchArm(ent.Owner, target),
             });
         }

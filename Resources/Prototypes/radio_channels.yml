@@ -9,6 +9,7 @@
   id: CentCom
   name: chat-radio-centcom
   keycode: 'ц'
+  englishKeyCode: 'y'
   frequency: 1337
   color: "#2681a5"
   longRange: true
@@ -17,6 +18,7 @@
   id: Command
   name: chat-radio-command
   keycode: 'к'
+  englishKeyCode: 'c'
   frequency: 1353
   color: "#5569ff" # Mono
 
@@ -24,6 +26,7 @@
   id: Engineering
   name: chat-radio-engineering
   keycode: 'и'
+  englishKeyCode: 'e'
   frequency: 1357
   color: "#ff733c"
 
@@ -31,6 +34,7 @@
   id: Medical
   name: chat-radio-medical
   keycode: 'м'
+  englishKeyCode: 'r'
   frequency: 1355
   color: "#57b8f0"
 
@@ -38,6 +42,7 @@
   id: Science
   name: chat-radio-science
   keycode: 'н'
+  englishKeyCode: 'n'
   frequency: 1351
   color: "#cd7ccd"
 
@@ -45,6 +50,7 @@
   id: Security
   name: chat-radio-security
   keycode: 'о'
+  englishKeyCode: 'g'
   frequency: 1359
   color: "#44f19b" # Mono (CST Command)
 
@@ -52,6 +58,7 @@
   id: Service
   name: chat-radio-service
   keycode: 'с'
+  englishKeyCode: 'k'
   frequency: 1349
   color: "#334e6d"
 
@@ -59,6 +66,7 @@
   id: Supply
   name: chat-radio-supply
   keycode: 'г'
+  englishKeyCode: 'u'
   frequency: 1347
   color: "#b48b57"
 
@@ -66,6 +74,7 @@
   id: Syndicate
   name: chat-radio-syndicate
   keycode: 'т'
+  englishKeyCode: 't'
   frequency: 1213
   color: "#8f4a4b"
 #  longRange: true # Frontier - Move to Syndicate Base
@@ -74,6 +83,7 @@
   id: Handheld
   name: chat-radio-handheld
   keycode: 'д'
+  englishKeyCode: 'b'
   frequency: 1330
   color: "#967101"
   # long range since otherwise it'd defeat the point of a handheld radio independent of telecomms
@@ -96,6 +106,7 @@
   id: Freelance
   name: chat-radio-freelance
   keycode: 'ф'
+  englishKeyCode: 'f'
   frequency: 1984
   color: "#f6ce64"
   # long range since otherwise it'd defeat the point of a handheld radio independent of telecomms
@@ -105,6 +116,7 @@
   id: VanguardCommand
   name: chat-radio-vanguard-command
   keycode: 'я'
+  englishKeyCode: '3'
   frequency: 1985
   color: "#BF94E4"
   # long range since otherwise it'd defeat the point of a handheld radio independent of telecomms

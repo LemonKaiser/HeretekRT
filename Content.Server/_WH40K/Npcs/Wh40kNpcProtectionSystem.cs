@@ -23,6 +23,7 @@ using Content.Shared.Physics;
 using Content.Shared.Rejuvenate;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
+using Robust.Shared.Localization;
 
 namespace Content.Server._WH40K.Npcs;
 
@@ -117,9 +118,22 @@ public sealed partial class Wh40kNpcProtectionSystem : EntitySystem
     private void UpdateIdentity(EntityUid uid)
     {
         // Resolve the worn credential (including PDAs), never a card held for somebody else.
-        if (_inventory.TryGetSlotEntity(uid, "id", out var worn) &&
-            _idCards.TryGetIdCard(worn.Value, out var card))
-            _idCards.TryChangeFullName(card, Name(uid), card);
+        if (!_inventory.TryGetSlotEntity(uid, "id", out var worn) ||
+            !_idCards.TryGetIdCard(worn.Value, out var card))
+        {
+            return;
+        }
+
+        var name = Name(uid);
+        LocId? ownerNameKey = null;
+        if (MetaData(uid).EntityPrototype is { } prototype)
+        {
+            var key = prototype.CustomLocalizationID ?? $"ent-{prototype.ID}";
+            if (Loc.TryGetString(key, out var authoredName) && name == authoredName)
+                ownerNameKey = key;
+        }
+
+        _idCards.TryChangeFullName(card, name, card, ownerNameKey: ownerNameKey);
     }
 
     public void LockContents(EntityUid owner)

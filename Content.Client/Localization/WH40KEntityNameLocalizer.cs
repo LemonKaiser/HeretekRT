@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using Content.Shared.Access.Systems;
 using Content.Shared.IdentityManagement;
 using Content.Shared.IdentityManagement.Components;
 using Content.Shared.Localizations;
@@ -24,6 +25,8 @@ public sealed partial class WH40KEntityNameLocalizer : EntitySystem
     [Dependency] private MetaDataSystem _metadata = default!;
     [Dependency] private IClientGameStateManager _gameStateManager = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
+    [Dependency] private LocalizedEntityNameSystem _displayNames = default!;
+    [Dependency] private SharedIdCardSystem _cards = default!;
 
     private readonly object _sync = new();
     private Dictionary<(string Culture, string Prototype), EntityLocData> _cache = new();
@@ -54,6 +57,14 @@ public sealed partial class WH40KEntityNameLocalizer : EntitySystem
     /// names, renamed entities, station names, and similar values) are preserved.
     /// </summary>
     public string GetName(EntityUid entity, EntityUid? examiner = null)
+    {
+        var metadata = MetaData(entity);
+        return _displayNames.GetLocalizedName(entity, metadata) ??
+               _cards.GetLocalizedEntityName(entity, metadata) ??
+               GetPrototypeName(entity, examiner);
+    }
+
+    private string GetPrototypeName(EntityUid entity, EntityUid? examiner = null)
     {
         var metadata = MetaData(entity);
         var name = examiner is { } user
@@ -192,7 +203,7 @@ public sealed partial class WH40KEntityNameLocalizer : EntitySystem
 
     private void RefreshEntityMetadata(EntityUid entity, MetaDataComponent metadata)
     {
-        var name = GetName(entity);
+        var name = GetPrototypeName(entity);
         if (!string.Equals(name, metadata.EntityName, StringComparison.Ordinal))
             _metadata.SetEntityName(entity, name, metadata, raiseEvents: false);
 

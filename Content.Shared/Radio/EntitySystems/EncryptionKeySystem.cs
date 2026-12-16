@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Linq;
 using Content.Shared.Chat;
 using Content.Shared.DoAfter;
@@ -219,9 +220,12 @@ public sealed partial class EncryptionKeySystem : EntitySystem
         {
             proto = _protoManager.Index<RadioChannelPrototype>(id);
 
+            var channelKey = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en"
+                ? proto.EnglishKeyCode ?? proto.KeyCode
+                : proto.KeyCode;
             var key = id == SharedChatSystem.CommonChannel
                 ? SharedChatSystem.RadioCommonPrefix.ToString()
-                : $"{SharedChatSystem.RadioChannelPrefix}{proto.KeyCode}";
+                : $"{SharedChatSystem.RadioChannelPrefix}{channelKey}";
 
             examineEvent.PushMarkup(Loc.GetString(channelFTLPattern,
                 ("color", proto.Color),

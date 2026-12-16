@@ -7,6 +7,7 @@ using Robust.Shared.Configuration;
 using Robust.Shared.Player;
 using System.Globalization;
 using Content.Shared.CCVar;
+using Robust.Shared.Utility;
 
 namespace Content.Server._White.Examine
 {
@@ -14,7 +15,7 @@ namespace Content.Server._White.Examine
     {
         [Dependency] private InventorySystem _inventorySystem = default!;
         [Dependency] private IdentitySystem _identitySystem = default!;
-        [Dependency] private EntityManager _entityManager = default!;
+        [Dependency] private ExamineSystemShared _examineSystem = default!;
         [Dependency] private IChatManager _chatManager = default!;
         [Dependency] private INetConfigurationManager _netConfigManager = default!;
 
@@ -43,7 +44,7 @@ namespace Content.Server._White.Examine
                 nameloc += "-selfaware";
             }
 
-            var identity = _identitySystem.GetEntityIdentity(uid);
+            var identity = FormattedMessage.EscapeText(_identitySystem.GetEntityIdentity(uid));
             var name = Loc.GetString(nameloc, ("name", identity));
             logLines.Add($"[color=DarkGray][font size=10]{name}[/font][/color]");
             
@@ -88,14 +89,12 @@ namespace Content.Server._White.Examine
                 if (!_inventorySystem.TryGetSlotEntity(uid, slotName, out var slotEntity))
                     continue;
 
-                if (_entityManager.TryGetComponent<MetaDataComponent>(slotEntity, out var metaData))
-                {
-                    var item = Loc.GetString(slotLabel, ("item", metaData.EntityName), ("ent", uid));
-                    if (showExamine)
-                        args.PushMarkup($"[font size=10]{item}[/font]", priority);
-                    logLines.Add($"[color=DarkGray][font size=10]{item}[/font][/color]");
-                    priority--;
-                }
+                var itemName = FormattedMessage.EscapeText(_examineSystem.GetDisplayName(slotEntity.Value, args.Examiner));
+                var item = Loc.GetString(slotLabel, ("item", itemName), ("ent", uid));
+                if (showExamine)
+                    args.PushMarkup($"[font size=10]{item}[/font]", priority);
+                logLines.Add($"[color=DarkGray][font size=10]{item}[/font][/color]");
+                priority--;
             }
 
             if (priority < 13)

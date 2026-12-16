@@ -21,6 +21,7 @@ using Content.Shared._WH40K.SectorMap.Components;
 using Content.Shared._WH40K.SectorMap.Prototypes;
 using Content.Shared.GameTicking;
 using Content.Shared.GameTicking.Components;
+using Content.Shared.Localizations;
 using Content.Shared.Maps;
 using Content.Shared.Parallax;
 using Content.Shared.Tiles;
@@ -45,7 +46,7 @@ public sealed partial class KoronusSectorRuleSystem : GameRuleSystem<KoronusSect
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private MapSystem _maps = default!;
     [Dependency] private MapLoaderSystem _mapLoader = default!;
-    [Dependency] private MetaDataSystem _metaData = default!;
+    [Dependency] private LocalizedEntityNameSystem _displayNames = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private StationSystem _stations = default!;
     [Dependency] private KoronusPlanetarySystem _planetary = default!;
@@ -368,7 +369,7 @@ public sealed partial class KoronusSectorRuleSystem : GameRuleSystem<KoronusSect
         {
             ConfigureStartSystemGrids(startMap.Value, ev.Grids, startSystem);
             LoadStartSystemAdditionalGrids(ev.Map, startSystem);
-            _metaData.SetEntityName(startMap.Value, startSystem.DisplayName);
+            _displayNames.SetName(startMap.Value, startSystem.DisplayName);
             ConfigureSystemMap(startMap.Value, startSystem);
             _asteroidFields.EnsureField(startMap.Value, startSystem);
         }
@@ -444,7 +445,7 @@ public sealed partial class KoronusSectorRuleSystem : GameRuleSystem<KoronusSect
                 _transform.SetCoordinates(loadedGrid.Value.Owner, new EntityCoordinates(_maps.GetMap(mapId), position));
             }
 
-            _metaData.SetEntityName(loadedGrid.Value.Owner, GetGridDisplayName(system, additionalGrid.DisplayName));
+            _displayNames.SetName(loadedGrid.Value.Owner, GetGridNameKey(system, additionalGrid.DisplayName));
             ConfigureAdditionalGrid(loadedGrid.Value.Owner, additionalGrid);
         }
     }
@@ -479,14 +480,16 @@ public sealed partial class KoronusSectorRuleSystem : GameRuleSystem<KoronusSect
             ConfigureInitialGrid(grid.Value.Owner, system);
         }
 
-        _metaData.SetEntityName(mapUid, system.DisplayName);
+        _displayNames.SetName(mapUid, system.DisplayName);
         if (grid is { } initialGrid)
         {
-            var name = GetInitialGridDisplayName(system);
+            var name = GetGridNameKey(system, system.InitialGridDisplayName);
             if (system.InitialStation is { } station)
-                _stations.InitializeNewStation(station, [initialGrid.Owner], name);
-            else
-                _metaData.SetEntityName(initialGrid.Owner, name);
+            {
+                var stationUid = _stations.InitializeNewStation(station, [initialGrid.Owner], KoronusLocalization.GetString(name));
+                _displayNames.SetName(stationUid, name);
+            }
+            _displayNames.SetName(initialGrid.Owner, name);
         }
 
         foreach (var additionalGrid in system.AdditionalGrids)
@@ -505,7 +508,7 @@ public sealed partial class KoronusSectorRuleSystem : GameRuleSystem<KoronusSect
                 _transform.SetCoordinates(loadedGrid.Value.Owner, new EntityCoordinates(mapUid, position));
             }
 
-            _metaData.SetEntityName(loadedGrid.Value.Owner, GetGridDisplayName(system, additionalGrid.DisplayName));
+            _displayNames.SetName(loadedGrid.Value.Owner, GetGridNameKey(system, additionalGrid.DisplayName));
             ConfigureAdditionalGrid(loadedGrid.Value.Owner, additionalGrid);
         }
         ConfigureSystemMap(mapUid, system);
@@ -556,13 +559,16 @@ public sealed partial class KoronusSectorRuleSystem : GameRuleSystem<KoronusSect
                 _transform.SetCoordinates(grid, new EntityCoordinates(mapUid, position + translation));
         }
 
-        var gridName = GetInitialGridDisplayName(system);
+        var gridName = GetGridNameKey(system, system.InitialGridDisplayName);
         var renamedStations = new HashSet<EntityUid>();
         foreach (var (grid, _) in loadedGrids)
         {
-            _metaData.SetEntityName(grid, gridName);
             if (_stations.GetOwningStation(grid) is { } station && renamedStations.Add(station))
-                _stations.RenameStation(station, gridName, false);
+            {
+                _stations.RenameStation(station, KoronusLocalization.GetString(gridName), false);
+                _displayNames.SetName(station, gridName);
+            }
+            _displayNames.SetName(grid, gridName);
 
             TryMarkKoronusBootstrapVesselDomain(grid);
             ConfigureInitialGrid(grid, system);
@@ -674,20 +680,8 @@ public sealed partial class KoronusSectorRuleSystem : GameRuleSystem<KoronusSect
         }
     }
 
-    private string GetInitialGridDisplayName(KoronusSystemPrototype system)
-    {
-        return GetGridDisplayName(system, system.InitialGridDisplayName);
-    }
-
-    private string GetGridDisplayName(KoronusSystemPrototype system, string? gridDisplayName)
-    {
-        if (string.IsNullOrWhiteSpace(gridDisplayName))
-            return system.DisplayName;
-
-        return Loc.TryGetString(gridDisplayName, out var localizedName)
-            ? localizedName
-            : gridDisplayName;
-    }
+    private static string GetGridNameKey(KoronusSystemPrototype system, string? gridDisplayName) =>
+        string.IsNullOrWhiteSpace(gridDisplayName) ? system.DisplayName : gridDisplayName;
 
     private Vector2 GetSafeInitialGridSpawnPosition(KoronusSystemPrototype system, float facilityRadius)
     {

@@ -31,6 +31,7 @@ public sealed partial class StationSystem : SharedStationSystem
     [Dependency] private ChatSystem _chatSystem = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private MetaDataSystem _metaData = default!;
+    [Dependency] private Content.Shared.Localizations.LocalizedEntityNameSystem _displayNames = default!;
 
     private ISawmill _sawmill = default!;
 
@@ -341,7 +342,10 @@ public sealed partial class StationSystem : SharedStationSystem
             throw new ArgumentException("Tried to use a non-station entity as a station!", nameof(station));
 
         if (!string.IsNullOrEmpty(name))
+        {
             _metaData.SetEntityName(mapGrid, name);
+            _displayNames.CopyName(station, mapGrid, name);
+        }
 
         var stationMember = EnsureComp<StationMemberComponent>(mapGrid);
         stationMember.Station = station;
@@ -385,13 +389,22 @@ public sealed partial class StationSystem : SharedStationSystem
     /// <param name="stationData">Resolve pattern, station data component of station.</param>
     /// <param name="metaData">Resolve pattern, metadata component of station.</param>
     /// <exception cref="ArgumentException">Thrown when the given station is not a station.</exception>
-    public void RenameStation(EntityUid station, string name, bool loud = true, StationDataComponent? stationData = null, MetaDataComponent? metaData = null)
+    public void RenameStation(EntityUid station, string name, bool loud = true, StationDataComponent? stationData = null,
+        MetaDataComponent? metaData = null, string? nameKey = null)
     {
         if (!Resolve(station, ref stationData, ref metaData))
             throw new ArgumentException("Tried to use a non-station entity as a station!", nameof(station));
 
         var oldName = metaData.EntityName;
-        _metaData.SetEntityName(station, name, metaData);
+        if (nameKey == null)
+        {
+            _metaData.SetEntityName(station, name, metaData);
+        }
+        else
+        {
+            _displayNames.SetName(station, nameKey, name);
+            name = metaData.EntityName;
+        }
 
         if (loud)
         {

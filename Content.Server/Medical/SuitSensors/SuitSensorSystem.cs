@@ -48,6 +48,7 @@ public sealed partial class SuitSensorSystem : EntitySystem
     [Dependency] private SharedDoAfterSystem _doAfterSystem = default!;
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private Content.Shared.Localizations.LocalizedEntityNameSystem _displayNames = default!;
 
     public override void Initialize()
     {
@@ -396,22 +397,31 @@ public sealed partial class SuitSensorSystem : EntitySystem
             return null;
 
         // try to get mobs id from ID slot
-        var userName = Loc.GetString("suit-sensor-component-unknown-name");
-        var userJob = Loc.GetString("suit-sensor-component-unknown-job");
+        string? nameKey = "suit-sensor-component-unknown-name";
+        string? jobKey = "suit-sensor-component-unknown-job";
+        var userName = Loc.GetString(nameKey);
+        var userJob = Loc.GetString(jobKey);
         var userJobIcon = "JobIconNoId";
         var userJobDepartments = new List<string>();
-        var userLocationName = Loc.GetString("suit-sensor-location-unknown"); // Frontier modification
+        const string unknownLocation = "suit-sensor-location-unknown";
+        var userLocationName = Loc.GetString(unknownLocation);
 
         if (_idCardSystem.TryFindIdCard(sensor.User.Value, out var card))
         {
-            if (card.Comp.FullName != null)
+            if (!string.IsNullOrWhiteSpace(card.Comp.FullName))
+            {
                 userName = card.Comp.FullName;
-            if (card.Comp.LocalizedJobTitle != null)
-                userJob = card.Comp.LocalizedJobTitle;
+                nameKey = card.Comp.OwnerNameKey?.Id;
+            }
+            if (card.Comp.LocalizedJobTitle is { Length: > 0 } title)
+            {
+                userJob = title;
+                jobKey = card.Comp.LocalizedJobTitleKey?.Id;
+            }
             userJobIcon = card.Comp.JobIcon;
 
             foreach (var department in card.Comp.JobDepartments)
-                userJobDepartments.Add(Loc.GetString(_proto.Index(department).Name));
+                userJobDepartments.Add(_proto.Index(department).Name);
         }
 
         // get health mob state
@@ -431,7 +441,12 @@ public sealed partial class SuitSensorSystem : EntitySystem
 
         // finally, form suit sensor status
         // will additonally check the grid and name if it exists, as well if its expedition
-        var status = new SuitSensorStatus(GetNetEntity(uid), userName, userJob, userJobIcon, userJobDepartments, userLocationName);
+        var status = new SuitSensorStatus(GetNetEntity(uid), userName, userJob, userJobIcon, userJobDepartments, userLocationName)
+        {
+            NameKey = nameKey,
+            JobKey = jobKey,
+            LocationKey = unknownLocation,
+        };
         switch (sensor.Mode)
         {
             case SuitSensorMode.SensorBinary:
@@ -459,15 +474,17 @@ public sealed partial class SuitSensorSystem : EntitySystem
 
                     // Frontier modification
                     /// Checks if sensor is present on expedition grid
-                    if(TryComp<SalvageExpeditionComponent>(transform.GridUid.Value, out var salvageComp))
+                    if (HasComp<SalvageExpeditionComponent>(transform.GridUid.Value))
                     {
-                        locationName = Loc.GetString("suit-sensor-location-expedition");
+                        status.LocationKey = "suit-sensor-location-expedition";
+                        locationName = Loc.GetString(status.LocationKey);
                     }
                     else
                     {
                         var meta = MetaData(transform.GridUid.Value);
 
                         locationName = meta.EntityName;
+                        status.LocationKey = _displayNames.GetNameKey(transform.GridUid.Value, meta);
                     }
                 }
                 else if (transform.MapUid != null)
@@ -476,13 +493,14 @@ public sealed partial class SuitSensorSystem : EntitySystem
                     coordinates = new EntityCoordinates(transform.MapUid.Value,
                         _transform.GetWorldPosition(transform, xformQuery)); //Frontier modification
 
-                    locationName = Loc.GetString("suit-sensor-location-space"); // Frontier modification
+                    status.LocationKey = "suit-sensor-location-space";
+                    locationName = Loc.GetString(status.LocationKey);
                 }
                 else
                 {
                     coordinates = EntityCoordinates.Invalid;
 
-                    locationName = Loc.GetString("suit-sensor-location-unknown"); // Frontier modification
+                    locationName = Loc.GetString(unknownLocation);
                 }
 
                 status.Coordinates = GetNetCoordinates(coordinates);
@@ -517,6 +535,12 @@ public sealed partial class SuitSensorSystem : EntitySystem
             payload.Add(SuitSensorConstants.NET_COORDINATES, status.Coordinates);
         if (status.LocationName != null) //Frontier modification
             payload.Add(SuitSensorConstants.NET_LOCATION_NAME, status.LocationName); //Frontier modification
+        if (status.NameKey != null)
+            payload.Add(SuitSensorConstants.NET_NAME_KEY, status.NameKey);
+        if (status.JobKey != null)
+            payload.Add(SuitSensorConstants.NET_JOB_KEY, status.JobKey);
+        if (status.LocationKey != null)
+            payload.Add(SuitSensorConstants.NET_LOCATION_KEY, status.LocationKey);
 
         return payload;
     }
@@ -545,6 +569,9 @@ public sealed partial class SuitSensorSystem : EntitySystem
         payload.TryGetValue(SuitSensorConstants.NET_TOTAL_DAMAGE, out int? totalDamage);
         payload.TryGetValue(SuitSensorConstants.NET_TOTAL_DAMAGE_THRESHOLD, out int? totalDamageThreshold);
         payload.TryGetValue(SuitSensorConstants.NET_COORDINATES, out NetCoordinates? coords);
+        payload.TryGetValue(SuitSensorConstants.NET_NAME_KEY, out string? nameKey);
+        payload.TryGetValue(SuitSensorConstants.NET_JOB_KEY, out string? jobKey);
+        payload.TryGetValue(SuitSensorConstants.NET_LOCATION_KEY, out string? locationKey);
 
         var status = new SuitSensorStatus(suitSensorUid, name, job, jobIcon, jobDepartments, location)
         {
@@ -552,6 +579,9 @@ public sealed partial class SuitSensorSystem : EntitySystem
             TotalDamage = totalDamage,
             TotalDamageThreshold = totalDamageThreshold,
             Coordinates = coords,
+            NameKey = nameKey,
+            JobKey = jobKey,
+            LocationKey = locationKey,
         };
         return status;
     }

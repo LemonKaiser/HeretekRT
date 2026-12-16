@@ -182,18 +182,18 @@ wh40k-chassis-bay-closing-other = {CAPITALIZE(THE($user))} закрывает в
 wh40k-chassis-bay-opened = Сервисный отсек шасси со щелчком открылся.
 wh40k-chassis-bay-closed = Сервисный отсек шасси защёлкнулся.
 wh40k-chassis-bay-closed-refusal = Сначала откройте сервисный отсек шасси.
-wh40k-chassis-bay-pulling = Извлечение: {THE($item)}...
-wh40k-chassis-bay-pulling-other = {CAPITALIZE(THE($user))} извлекает ваш компонент: {$item}!
-wh40k-chassis-bay-pulled = Компонент извлечён: {THE($item)}.
+wh40k-chassis-bay-pulling = Извлечение: {$item}...
+wh40k-chassis-bay-pulling-other = {CAPITALIZE($user)} извлекает ваш компонент: {$item}!
+wh40k-chassis-bay-pulled = Компонент извлечён: {$item}.
 wh40k-chassis-bay-pulled-other = Из вашего шасси извлекли: {$item}!
-wh40k-chassis-bay-installing = Установка {THE($item)} в сервисный отсек...
-wh40k-chassis-bay-installed = Компонент установлен: {THE($item)}.
+wh40k-chassis-bay-installing = Установка в сервисный отсек: {$item}...
+wh40k-chassis-bay-installed = Компонент установлен: {$item}.
 wh40k-chassis-bay-installed-other = В ваш сервисный отсек установили: {$item}.
 wh40k-chassis-bay-no-slot = Нет подходящего слота для этого компонента.
 wh40k-chassis-bay-slot-full = Этот слот уже занят.
 wh40k-chassis-bay-verb-open = Открыть отсек шасси
 wh40k-chassis-bay-verb-close = Закрыть отсек шасси
-wh40k-chassis-bay-verb-pull = Извлечь {$item}
+wh40k-chassis-bay-verb-pull = Извлечь: {$item}
 wh40k-chassis-bay-examine-open = [color=#ffb000]Сервисный отсек торса {THE($target)} открыт![/color]
 
 # Изоляция и Лего-конечности
@@ -237,7 +237,7 @@ wh40k-low-power-enter = ЗАРЯД ИСЧЕРПАН — АВАРИЙНЫЙ РЕ�
 wh40k-low-power-exit = Питание восстановлено. Полная мощность приводов.
 wh40k-low-power-switch-cooldown = Переключение резервного питания ещё не завершено...
 wh40k-low-power-switched = Резервное питание подано на: {$part}.
-wh40k-low-power-verb-switch = Перебросить питание на {$part}
+wh40k-low-power-verb-switch = Перебросить резервное питание: {$part}
 
 # Коллектор радиации
 wh40k-rad-collector-saturated = Коллектор радиации переполнен! Излишек бьёт по шасси!

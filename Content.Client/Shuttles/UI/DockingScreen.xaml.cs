@@ -287,12 +287,15 @@ public sealed partial class DockingScreen : BoxContainer
         var buttonGroup = new ButtonGroup();
         DockingPortState? firstDock = null;
 
-        foreach (var dock in shuttleDocks.OrderBy(x => x.LabelName ?? x.Name)
-                     .ThenBy(x => x.Coordinates.X)
-                     .ThenBy(x => x.Coordinates.Y))
+        var sortedDocks = shuttleDocks
+            .Select(dock => (Dock: dock, Name: dock.GetLabelName() ?? dock.Name))
+            .OrderBy(x => x.Name)
+            .ThenBy(x => x.Dock.Coordinates.X)
+            .ThenBy(x => x.Dock.Coordinates.Y);
+
+        foreach (var (dock, name) in sortedDocks)
         {
             firstDock ??= dock;
-            var name = dock.LabelName ?? dock.Name;
             var title = new RichTextLabel();
             title.SetMessage(name);
             var coordinates = new RichTextLabel

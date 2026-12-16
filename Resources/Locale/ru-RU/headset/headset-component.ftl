@@ -7,7 +7,7 @@ chat-radio-message-wrap = [color={$color}]{$channel} [bold][Name]{$name}[/Name][
 chat-radio-message-wrap-bold = [color={$color}]{$channel} [bold][Name]{$name}[/Name][/bold] {$verb}, "[/color][font="{$fontType}" size={$fontSize}][color={$languageColor}][bold]{$message}[/bold][/font][/color][color={$color}]"[/color]
 # Einstein Engines - Languages end
 
-examine-headset-default-channel = Отображается, что каналом по умолчанию этой гарнитуры является [color={ $color }]{ $channel }[/color].
+examine-headset-default-channel = Используйте { $prefix } для канала по умолчанию ([color={ $color }]{ $channel }[/color]).
 chat-radio-common = Общий
 chat-radio-centcom = УСФ
 chat-radio-command = Командный

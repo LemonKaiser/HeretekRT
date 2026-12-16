@@ -16,6 +16,12 @@ public sealed partial class StationNameSetupComponent : Component
     public string StationNameTemplate { get; private set; } = default!;
 
     /// <summary>
+    /// Localized name format receiving the generated registry designation.
+    /// </summary>
+    [DataField]
+    public string? NameKey { get; private set; }
+
+    /// <summary>
     /// Name generator to use for the station, if any.
     /// </summary>
     [DataField("nameGenerator")]

@@ -14,6 +14,7 @@ public sealed partial class IdExaminableSystem : EntitySystem
     [Dependency] private ExamineSystemShared _examineSystem = default!;
     [Dependency] private InventorySystem _inventorySystem = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private SharedIdCardSystem _cards = default!;
 
     public override void Initialize()
     {
@@ -70,8 +71,6 @@ public sealed partial class IdExaminableSystem : EntitySystem
 
     private string GetNameAndJob(IdCardComponent id)
     {
-        var jobSuffix = string.IsNullOrWhiteSpace(id.LocalizedJobTitle) ? string.Empty : $" ({id.LocalizedJobTitle})";
-
         // Get company information if available
         var companySuffix = string.Empty;
         if (!string.IsNullOrWhiteSpace(id.CompanyName) && id.CompanyName != "None")
@@ -86,15 +85,6 @@ public sealed partial class IdExaminableSystem : EntitySystem
             }
         }
 
-        var val = string.IsNullOrWhiteSpace(id.FullName)
-            ? Loc.GetString(id.NameLocId,
-                ("jobSuffix", jobSuffix),
-                ("companySuffix", companySuffix))
-            : Loc.GetString(id.FullNameLocId,
-                ("fullName", id.FullName),
-                ("jobSuffix", jobSuffix),
-                ("companySuffix", companySuffix));
-
-        return val;
+        return _cards.FormatCardName(id, companySuffix);
     }
 }

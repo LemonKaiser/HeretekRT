@@ -1,4 +1,5 @@
 using Content.Shared.Medical.CrewMonitoring;
+using Content.Shared.Localizations;
 using Robust.Client.UserInterface;
 
 namespace Content.Client.Medical.CrewMonitoring;
@@ -23,10 +24,8 @@ public sealed class CrewMonitoringBoundUserInterface : BoundUserInterface
         {
             gridUid = xform.GridUid;
 
-            if (EntMan.TryGetComponent<MetaDataComponent>(gridUid, out var metaData))
-            {
-                stationName = metaData.EntityName;
-            }
+            if (gridUid is { } grid)
+                stationName = EntMan.System<LocalizedEntityNameSystem>().GetName(grid);
         }
 
         _menu = this.CreateWindow<CrewMonitoringWindow>();

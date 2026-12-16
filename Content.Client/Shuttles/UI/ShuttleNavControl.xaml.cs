@@ -1426,7 +1426,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
             capturedName = hideTargetLabel
                 ? Loc.GetString("shuttle-console-unknown")
                 : _shuttles.GetIFFLabel(targetGrid, self: false, component: targetIff) ??
-                  EntManager.GetComponent<MetaDataComponent>(targetGrid).EntityName;
+                  _shuttles.GetNavigationName(targetGrid);
         }
         else if (TargetingMode == ShuttleNavTargetingMode.Bss &&
                  TryGetTargetBeacon(targetCoordinates, out var targetBeacon))
@@ -2164,7 +2164,8 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
             var labeled = new HashSet<string>();
             foreach (var state in docks)
             {
-                if (state.LabelName == null || labeled.Contains(state.LabelName))
+                var labelName = state.GetLabelName();
+                if (labelName == null || labeled.Contains(labelName))
                     continue;
 
                 var position = state.Coordinates.Position;
@@ -2173,10 +2174,10 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
                 if (!viewBounds.Contains(uiPosition))
                     continue;
 
-                labeled.Add(state.LabelName);
-                var labelDimensions = handle.GetDimensions(Font, state.LabelName, 0.9f);
+                labeled.Add(labelName);
+                var labelDimensions = handle.GetDimensions(Font, labelName, 0.9f);
                 Wh40kBeginTag(uiPosition, (uiPosition / UIScale - labelDimensions / 2) * UIScale);
-                Wh40kTagLine(handle, state.LabelName, UIScale * 0.9f, _dockLabelColor);
+                Wh40kTagLine(handle, labelName, UIScale * 0.9f, _dockLabelColor);
             }
             // End Frontier
         }

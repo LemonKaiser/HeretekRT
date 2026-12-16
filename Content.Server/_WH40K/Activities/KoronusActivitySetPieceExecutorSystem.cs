@@ -15,6 +15,7 @@ using Content.Shared._WH40K.Activities.Prototypes;
 using Content.Shared.Carrying;
 using Content.Shared.Ghost;
 using Content.Shared.Hands;
+using Content.Shared.Localizations;
 using Content.Shared.Maps;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
@@ -63,7 +64,7 @@ public sealed partial class KoronusActivitySetPieceExecutorSystem : EntitySystem
     [Dependency] private ActivityContentAudit _contentAudit = default!;
     [Dependency] private KoronusActivityDirectorSystem _director = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private MetaDataSystem _metadata = default!;
+    [Dependency] private LocalizedEntityNameSystem _displayNames = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private DungeonSystem _dungeons = default!;
 
@@ -342,7 +343,7 @@ public sealed partial class KoronusActivitySetPieceExecutorSystem : EntitySystem
             _director.TryTerminateObjective(instance.Id, KoronusActivityTerminalReason.ContentAuditFailed);
             return;
         }
-        _metadata.SetEntityName(grid, Loc.GetString(template.TitleLocId));
+        _displayNames.SetName(grid, template.TitleLocId);
         EnsureComp<FTLBeaconComponent>(grid);
 
         if (_director.TryBeginObjective(instance.Id, objective, template.Execution, requiresSystemLease: true))

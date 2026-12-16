@@ -1,4 +1,5 @@
 using Content.Shared._Mono.Company;
+using Content.Shared.Localizations;
 using Content.Shared.Shuttles.Components;
 using JetBrains.Annotations;
 using Robust.Shared.Prototypes;
@@ -7,6 +8,8 @@ namespace Content.Shared.Shuttles.Systems;
 
 public abstract partial class SharedShuttleSystem
 {
+    [Dependency] private LocalizedEntityNameSystem _displayNames = default!;
+
     /*
      * Handles the label visibility on radar controls. This can be hiding the label or applying other effects.
      */
@@ -30,7 +33,7 @@ public abstract partial class SharedShuttleSystem
 
     public string? GetIFFLabel(EntityUid gridUid, bool self = false, IFFComponent? component = null)
     {
-        var entName = MetaData(gridUid).EntityName;
+        var entName = GetNavigationName(gridUid);
 
         if (self)
         {
@@ -79,6 +82,8 @@ public abstract partial class SharedShuttleSystem
 
         return labelText;
     }
+
+    public string GetNavigationName(EntityUid entity) => _displayNames.GetName(entity);
 
     /// <summary>
     /// Sets the color for this grid to appear as on radar.

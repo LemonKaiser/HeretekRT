@@ -7,6 +7,7 @@ using Content.Server.Shuttles.Components;
 using Content.Shared._WH40K.Activities.Prototypes;
 using Content.Shared.Ghost;
 using Content.Shared.Interaction;
+using Content.Shared.Localizations;
 using Content.Shared.DoAfter;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
@@ -45,7 +46,7 @@ public sealed partial class KoronusActivityMaterializationSystem : EntitySystem
     [Dependency] private ActivityContentAudit _contentAudit = default!;
     [Dependency] private KoronusActivityDirectorSystem _director = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private MetaDataSystem _metadata = default!;
+    [Dependency] private LocalizedEntityNameSystem _displayNames = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
 
     private TimeSpan _nextCheck;
@@ -176,7 +177,7 @@ public sealed partial class KoronusActivityMaterializationSystem : EntitySystem
         var objective = EnsureComp<KoronusActivityObjectiveComponent>(root);
         objective.InstanceId = instance.Id;
         objective.Execution = template.Execution;
-        _metadata.SetEntityName(root, Loc.GetString(template.TitleLocId));
+        _displayNames.SetName(root, template.TitleLocId);
         EnsureComp<FTLBeaconComponent>(root);
 
         var requiresSystemLease = KoronusActivityRuntimePolicy.RequiresSystemLease(template.Execution);

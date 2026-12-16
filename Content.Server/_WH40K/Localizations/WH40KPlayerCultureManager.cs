@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Content.Shared.Access.Systems;
 using Content.Shared.GameTicking;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Localizations;
@@ -27,6 +28,8 @@ public sealed partial class WH40KPlayerCultureManager : EntitySystem
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private INetManager _netManager = default!;
     [Dependency] private WH40KEntityLocalizationCache _entityLocalization = default!;
+    [Dependency] private LocalizedEntityNameSystem _displayNames = default!;
+    [Dependency] private SharedIdCardSystem _cards = default!;
 
     private readonly Dictionary<NetUserId, string> _cultures = new();
 
@@ -167,21 +170,36 @@ public sealed partial class WH40KPlayerCultureManager : EntitySystem
         {
             var value = args[i].Item2;
             localized[i] = (args[i].Item1, value is EntityUid entity
-                ? GetPlayerEntityName(session, entity)
+                ? GetEntityName(entity, session.AttachedEntity)
                 : value);
         }
 
         return localized;
     }
 
-    private string GetPlayerEntityName(ICommonSession session, EntityUid entity)
+    /// <summary>
+    /// Resolves an entity's visible name inside the active localization scope.
+    /// </summary>
+    public string GetEntityName(EntityUid entity, EntityUid? viewer = null)
     {
-        var name = Identity.Name(entity, EntityManager, session.AttachedEntity);
-        if (!TryComp(entity, out MetaDataComponent? metadata) || metadata.EntityPrototype is not { } prototype)
+        return ResolveDisplayName(entity, Identity.Name(entity, EntityManager, viewer));
+    }
+
+    public string GetTrueEntityName(EntityUid entity) => ResolveDisplayName(entity, Name(entity));
+
+    private string ResolveDisplayName(EntityUid entity, string name)
+    {
+        if (!TryComp(entity, out MetaDataComponent? metadata))
             return name;
 
-        var culture = GetCulture(session);
-        var localized = _entityLocalization.Get(culture, prototype.ID).Name;
+        if (name == metadata.EntityName &&
+            (_displayNames.GetLocalizedName(entity, metadata) ?? _cards.GetLocalizedEntityName(entity, metadata)) is { } displayName)
+            return displayName;
+
+        if (metadata.EntityPrototype is not { } prototype)
+            return name;
+
+        var localized = _entityLocalization.Get(_localization.DefaultCulture?.Name, prototype.ID).Name;
         var russian = _entityLocalization.Get(ContentLocalizationManager.DefaultCultureName, prototype.ID).Name;
         var english = _entityLocalization.Get(ContentLocalizationManager.FallbackCultureName, prototype.ID).Name;
 
