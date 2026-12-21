@@ -1,0 +1,21 @@
+- type: entity
+  id: RMCPropMortar
+  name: M402 mortar
+  suffix: Prop
+  description: A manual, crew-operated mortar system intended to rain down 80mm shells on anything it's aimed at. This one has fired so many rounds the barrel is warped, leaving it non-functional.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+    noRot: false
+  - type: Physics
+    bodyType: Static
+    fixedRotation: false
+    canCollide: false
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/mortar.rsi
+    drawdepth: Effects
+    state: mortar_m402
+  - type: Clickable
+  - type: InteractionOutline
