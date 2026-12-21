@@ -18,10 +18,15 @@ using Content.Server.Temperature.Components;
 using Content.Server.Temperature.Systems;
 using Content.Shared._Mono;
 using Content.Shared._NF.Shipyard.Components;
+using Content.Shared._Shitmed.Medical.Surgery;
 using Content.Shared._WH40K.SectorMap.Components;
 using Content.Shared._WH40K.Construction;
 using Content.Shared._WH40K.SectorMap.Prototypes;
 using Content.Shared._WH40K.ClassProgression;
+using Content.Shared.Access.Components;
+using Content.Shared.Access.Systems;
+using Content.Shared.Ensnaring;
+using Content.Shared.Ensnaring.Components;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Events;
@@ -38,9 +43,11 @@ using Content.Shared.Cuffs.Components;
 using Content.Shared.Construction.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
+using Content.Shared.Doors.Components;
 using Content.Shared.Flash;
 using Content.Shared.Ghost;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Implants;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mining.Components;
 using Content.Shared.Mobs.Components;
@@ -49,6 +56,7 @@ using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.NPC.Components;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Nutrition;
+using Content.Shared.Prying.Components;
 using Content.Shared.Pulling.Events;
 using Content.Shared.Projectiles;
 using Content.Shared.Strip.Components;
@@ -108,6 +116,7 @@ public sealed partial class KoronusSafetyPolicySystem : EntitySystem
     [Dependency] private OperationalDomainSystem _domains = default!;
     [Dependency] private PullingSystem _pulling = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private AccessReaderSystem _accessReader = default!;
 
     private EntityQuery<TransformComponent> _transformQuery;
     private TimeSpan _nextEnvironmentalSafetySweep;
@@ -142,7 +151,12 @@ public sealed partial class KoronusSafetyPolicySystem : EntitySystem
         SubscribeLocalEvent<DamageableComponent, TargetBeforeHyposprayInjectsEvent>(OnHyposprayAttempt);
         SubscribeLocalEvent<DamageableComponent, InjectorTargetAttemptEvent>(OnInjectorAttempt);
         SubscribeLocalEvent<DamageableComponent, ForceFeedAttemptEvent>(OnForceFeedAttempt);
+        SubscribeLocalEvent<SurgeryTargetComponent, SurgeryAttemptEvent>(OnSurgeryAttempt);
+        SubscribeLocalEvent<DamageableComponent, AddImplantAttemptEvent>(OnAddImplantAttempt);
+        SubscribeLocalEvent<DamageableComponent, DrawImplantAttemptEvent>(OnDrawImplantAttempt);
+        SubscribeLocalEvent<EnsnareableComponent, EnsnareAttemptEvent>(OnEnsnareAttempt);
         SubscribeLocalEvent<FlammableComponent, TryIgniteEvent>(OnIgniteAttempt);
+        SubscribeLocalEvent<TransformComponent, BeforePryEvent>(OnDoorBeforePry);
         SubscribeLocalEvent<GunComponent, ShotAttemptedEvent>(OnShotAttempted);
         SubscribeLocalEvent<AnchorableComponent, AnchorAttemptEvent>(OnAnchorAttempt);
         SubscribeLocalEvent<AnchorableComponent, UnanchorAttemptEvent>(OnUnanchorAttempt);
@@ -300,10 +314,14 @@ public sealed partial class KoronusSafetyPolicySystem : EntitySystem
             ? GetRules(targetUid)
             : KoronusSafetyRule.None;
         var targetIsPlayer = target is { Valid: true } player && IsPlayerCharacter(player);
-        var targetIsProtectedNpc = safety == Wh40kClassEffectSafety.NpcOnly &&
-                                   target is { Valid: true } npc &&
+        var targetIsProtectedNpc = target is { Valid: true } npc &&
                                    !targetIsPlayer &&
-                                   ShouldBlockPlayerAgainstMob(source, npc);
+                                   (safety == Wh40kClassEffectSafety.NpcOnly && ShouldBlockPlayerAgainstMob(source, npc) ||
+                                    safety is (Wh40kClassEffectSafety.NpcOnly or
+                                        Wh40kClassEffectSafety.OffensiveDamage or
+                                        Wh40kClassEffectSafety.OffensiveStamina or
+                                        Wh40kClassEffectSafety.OffensiveControl) &&
+                                    ShouldBlockPlayerAgainstNpcInSafeZone(source, npc));
         if (safety == Wh40kClassEffectSafety.DeviceInteraction && IsFootfallSpace(source))
         {
             if (target is { Valid: true } device &&
@@ -427,6 +445,15 @@ public sealed partial class KoronusSafetyPolicySystem : EntitySystem
                 continue;
             }
 
+            if (HasComp<ItemComponent>(current) &&
+                TryComp(current, out TransformComponent? itemXform) &&
+                itemXform.ParentUid.IsValid() &&
+                (IsPlayerCharacter(itemXform.ParentUid) || HasComp<MobStateComponent>(itemXform.ParentUid)))
+            {
+                current = itemXform.ParentUid;
+                continue;
+            }
+
             player = current;
             return true;
         }
@@ -481,10 +508,46 @@ public sealed partial class KoronusSafetyPolicySystem : EntitySystem
     public bool ShouldBlockHarmfulInteraction(EntityUid? source, EntityUid target)
     {
         return ShouldBlockNpcAgainstPlayer(source, target) ||
+               ShouldBlockPlayerAgainstNpcInSafeZone(source, target) ||
                ShouldBlockPlayerAgainstPlayer(source, target, KoronusSafetyRule.PlayerHarmfulInteractions) ||
                ShouldBlockPlayerAgainstMob(source, target) &&
                (HasRule(target, KoronusSafetyRule.PlayerHarmfulInteractions) ||
                 TryResolveResponsiblePlayer(source, out var player) && HasRule(player, KoronusSafetyRule.PlayerHarmfulInteractions));
+    }
+
+    public bool IsNpcAttackProtectedGrid(EntityUid grid)
+    {
+        return IsProtectedFacility(grid) && GetStationProtection(grid)?.BlockNpcAttacks == true;
+    }
+
+    public bool IsProtectedFromNpcCombat(EntityUid entity)
+    {
+        if (TryComp<BodyPartComponent>(entity, out var part) && part.Body is { } partBody)
+            entity = partBody;
+        else if (TryComp<OrganComponent>(entity, out var organ) && organ.Body is { } organBody)
+            entity = organBody;
+
+        if (!TryGetGrid(entity, out var grid) || !IsNpcAttackProtectedGrid(grid))
+            return false;
+
+        if (!TryComp<KoronusGridSafetyProfileComponent>(grid, out var profile) || profile.NpcCombatAreas.Count == 0)
+            return true;
+
+        var localPosition = Vector2.Transform(_transform.GetWorldPosition(entity), _transform.GetInvWorldMatrix(grid));
+        foreach (var area in profile.NpcCombatAreas)
+        {
+            if (area.Contains(localPosition))
+                return false;
+        }
+
+        return true;
+    }
+
+    public bool ShouldBlockNpcTargeting(EntityUid npc, EntityUid target)
+    {
+        return !IsPlayerCharacter(npc) &&
+               IsPlayerCharacter(target) &&
+               (IsProtectedFromNpcCombat(target) || IsProtectedFromNpcCombat(npc));
     }
 
     public bool ShouldBlockNpcAgainstPlayer(EntityUid? source, EntityUid target)
@@ -495,10 +558,22 @@ public sealed partial class KoronusSafetyPolicySystem : EntitySystem
             target = organBody;
 
         return IsPlayerCharacter(target) &&
-               TryGetGrid(target, out var grid) && IsProtectedFacility(grid) &&
-               GetStationProtection(grid)?.BlockNpcAttacks == true &&
                TryResolveResponsibleActor(source, out var actor) &&
-               !IsPlayerCharacter(actor) && HasComp<MobStateComponent>(actor);
+               !IsPlayerCharacter(actor) && HasComp<MobStateComponent>(actor) &&
+               (IsProtectedFromNpcCombat(target) || IsProtectedFromNpcCombat(actor));
+    }
+
+    public bool ShouldBlockPlayerAgainstNpcInSafeZone(EntityUid? source, EntityUid target)
+    {
+        if (TryComp<BodyPartComponent>(target, out var part) && part.Body is { } partBody)
+            target = partBody;
+        else if (TryComp<OrganComponent>(target, out var organ) && organ.Body is { } organBody)
+            target = organBody;
+
+        return !IsPlayerCharacter(target) &&
+               HasComp<MobStateComponent>(target) &&
+               TryResolveResponsiblePlayer(source, out var player) &&
+               (IsProtectedFromNpcCombat(player) || IsProtectedFromNpcCombat(target));
     }
 
     public bool ShouldBlockWireModification(EntityUid user, EntityUid target)
@@ -684,6 +759,7 @@ public sealed partial class KoronusSafetyPolicySystem : EntitySystem
 
         if (ShouldBlockPlayerAgainstPlayer(args.Origin, uid, KoronusSafetyRule.PlayerDamage) ||
             ShouldBlockNpcAgainstPlayer(args.Origin, uid) ||
+            ShouldBlockPlayerAgainstNpcInSafeZone(args.Origin, uid) ||
             (ShouldBlockPlayerAgainstMob(args.Origin, uid) || ShouldBlockPlayerShipDamage(args.Origin, uid)) &&
             !IsJanusGatheringHit(uid, in args))
         {
@@ -713,6 +789,7 @@ public sealed partial class KoronusSafetyPolicySystem : EntitySystem
         if (_eventAdmin.BlocksTeamDamage(args.Source, uid) ||
             ShouldBlockPlayerAgainstPlayer(args.Source, uid, KoronusSafetyRule.PlayerStaminaDamage) ||
             ShouldBlockNpcAgainstPlayer(args.Source, uid) ||
+            ShouldBlockPlayerAgainstNpcInSafeZone(args.Source, uid) ||
             ShouldBlockPlayerAgainstMob(args.Source, uid))
             args.Cancelled = true;
     }
@@ -747,14 +824,22 @@ public sealed partial class KoronusSafetyPolicySystem : EntitySystem
 
     private void OnStripAttempt(EntityUid uid, StrippableComponent component, StripAttemptEvent args)
     {
-        if (ShouldBlockPlayerAgainstPlayer(args.Actor, args.Target, KoronusSafetyRule.OtherPlayerStrip))
+        if (!args.Cancelled &&
+            (ShouldBlockPlayerAgainstPlayer(args.Actor, args.Target, KoronusSafetyRule.OtherPlayerStrip) ||
+             ShouldBlockHarmfulInteraction(args.Actor, args.Target)))
             args.Cancel();
     }
 
     private void OnBuckleAttempt(EntityUid uid, BuckleComponent component, ref BuckleAttemptEvent args)
     {
-        if (!args.Cancelled && args.User != null &&
-            ShouldBlockPlayerAgainstPlayer(args.User, uid, KoronusSafetyRule.ForcedBuckle))
+        if (args.Cancelled || args.User == null)
+            return;
+
+        if (ShouldBlockPlayerAgainstPlayer(args.User, uid, KoronusSafetyRule.ForcedBuckle) ||
+            ShouldBlockHarmfulInteraction(args.User, uid) ||
+            ShouldBlockPlayerAgainstMob(args.User, uid) &&
+            (HasRule(uid, KoronusSafetyRule.ForcedBuckle) ||
+             TryResolveResponsiblePlayer(args.User, out var player) && HasRule(player, KoronusSafetyRule.ForcedBuckle)))
             args.Cancelled = true;
     }
 
@@ -799,6 +884,41 @@ public sealed partial class KoronusSafetyPolicySystem : EntitySystem
     {
         if (ShouldBlockHarmfulInteraction(args.User, args.Target))
             args.Cancel();
+    }
+
+    private void OnSurgeryAttempt(EntityUid uid, SurgeryTargetComponent component, ref SurgeryAttemptEvent args)
+    {
+        if (!args.Cancelled && ShouldBlockHarmfulInteraction(args.User, args.Target))
+            args.Cancelled = true;
+    }
+
+    private void OnAddImplantAttempt(EntityUid uid, DamageableComponent component, AddImplantAttemptEvent args)
+    {
+        if (!args.Cancelled && ShouldBlockHarmfulInteraction(args.User, args.Target))
+            args.Cancel();
+    }
+
+    private void OnDrawImplantAttempt(EntityUid uid, DamageableComponent component, DrawImplantAttemptEvent args)
+    {
+        if (!args.Cancelled && ShouldBlockHarmfulInteraction(args.User, args.Target))
+            args.Cancel();
+    }
+
+    private void OnEnsnareAttempt(EntityUid uid, EnsnareableComponent component, ref EnsnareAttemptEvent args)
+    {
+        if (!args.Cancelled && ShouldBlockHarmfulInteraction(args.Ensnare, args.Target))
+            args.Cancelled = true;
+    }
+
+    private void OnDoorBeforePry(EntityUid uid, TransformComponent component, ref BeforePryEvent args)
+    {
+        if (args.Cancelled || !HasComp<DoorComponent>(uid) || !TryGetGrid(uid, out var grid) || !IsProtectedFacility(grid))
+            return;
+
+        if (TryComp<AirlockComponent>(uid, out var airlock) && airlock.Powered ||
+            TryComp<AccessReaderComponent>(uid, out var accessReader) &&
+            !_accessReader.IsAllowed(args.User, uid, accessReader, logAccess: false))
+            args.Cancelled = true;
     }
 
     private void OnIgniteAttempt(EntityUid uid, FlammableComponent component, ref TryIgniteEvent args)
@@ -954,9 +1074,9 @@ public sealed partial class KoronusSafetyPolicySystem : EntitySystem
     private void OnBodyDragDrop(Entity<BodyComponent> entity, ref DragDropDraggedEvent args)
     {
         if (args.Handled ||
-            !IsPlayerCharacter(entity.Owner) ||
             !HasComp<DisposalUnitComponent>(args.Target) ||
-            !HasRule(args.Target, KoronusSafetyRule.PlayerDisposal))
+            !HasRule(args.Target, KoronusSafetyRule.PlayerDisposal) ||
+            (!IsPlayerCharacter(entity.Owner) && !ShouldBlockPlayerAgainstMob(args.User, entity.Owner)))
         {
             return;
         }

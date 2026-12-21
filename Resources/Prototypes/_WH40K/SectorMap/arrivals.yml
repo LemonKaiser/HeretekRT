@@ -4,6 +4,7 @@
   color: "#8E44AD"
   # Add one grid path per line. One random map arrives per event.
   maps:
+  - /Maps/_WH40K/BrokenCruiser.yml
   - /Maps/_WH40K/Events/chache.yml
   - /Maps/_WH40K/Events/chaosship.yml
   - /Maps/_WH40K/Events/prefracture.yml

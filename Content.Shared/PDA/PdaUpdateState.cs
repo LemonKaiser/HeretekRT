@@ -58,5 +58,6 @@ namespace Content.Shared.PDA
         public string? StationAlertLevel;
         public Color StationAlertColor;
         public DateTime? CurrentDate; // DeltaV - PDA date
+        public int? CurrentDateYear;
     }
 }

@@ -22255,16 +22255,6 @@ entities:
       powerLoad: 5
     - type: Battery
       startingCharge: 0
-  - uid: 1478
-    components:
-    - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: 80.5,-16.5
-      parent: 2
-    - type: ApcPowerReceiver
-      powerLoad: 5
-    - type: Battery
-      startingCharge: 0
   - uid: 1479
     components:
     - type: Transform
@@ -119517,47 +119507,12 @@ entities:
     - type: Transform
       pos: 8.5,-20.5
       parent: 2
-- proto: KoronusFootfallAivoriusArchive
+- proto: KoronusFootfallExpeditionIntake
   entities:
   - uid: 19006
     components:
     - type: Transform
-      pos: 82.5,-15.5
-      parent: 2
-- proto: KoronusFootfallAstropathicRelay
-  entities:
-  - uid: 19007
-    components:
-    - type: Transform
-      pos: 79.5,-18.5
-      parent: 2
-- proto: KoronusFootfallCargoOfficio
-  entities:
-  - uid: 19008
-    components:
-    - type: Transform
-      pos: 78.5,-16.5
-      parent: 2
-- proto: KoronusFootfallFoulstoneSurveyIntake
-  entities:
-  - uid: 19009
-    components:
-    - type: Transform
       pos: 80.5,-16.5
-      parent: 2
-- proto: KoronusFootfallMedicaeIntake
-  entities:
-  - uid: 19010
-    components:
-    - type: Transform
-      pos: 74.5,-18.5
-      parent: 2
-- proto: KoronusFootfallMinersGuild
-  entities:
-  - uid: 19011
-    components:
-    - type: Transform
-      pos: 75.5,-17.5
       parent: 2
 - proto: Lamp
   entities:

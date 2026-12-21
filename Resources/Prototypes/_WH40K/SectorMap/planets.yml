@@ -61,6 +61,13 @@
   launchTransitTime: 10
   transitArrivalTime: 5
   weatherSchedule: Wh40kWeatherTemperate
+  faunaSpawners:
+  - prototype: Wh40kForestBoarSpawner
+    position: -42.5,48.5
+  - prototype: Wh40kForestBoarSpawner
+    position: -21.5,25.5
+  - prototype: Wh40kForestBoarSpawner
+    position: -46.5,-6.5
 
 - type: planet
   id: FoulstoneForestWorld

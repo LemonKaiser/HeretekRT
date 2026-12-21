@@ -320,6 +320,13 @@ public abstract partial class SharedSurgerySystem : EntitySystem
         RemCompDeferred<VictimInfectedComponent>(ent);
     }*/
 
+    public bool CanPerformSurgery(EntityUid user, EntityUid target)
+    {
+        var ev = new SurgeryAttemptEvent(user, target);
+        RaiseLocalEvent(target, ref ev);
+        return !ev.Cancelled;
+    }
+
     protected bool IsSurgeryValid(EntityUid body, EntityUid targetPart, EntProtoId surgery, EntProtoId stepId,
         EntityUid user, out Entity<SurgeryComponent> surgeryEnt, out EntityUid part, out EntityUid step)
     {
@@ -328,6 +335,7 @@ public abstract partial class SharedSurgerySystem : EntitySystem
         step = default;
 
         if (!HasComp<SurgeryTargetComponent>(body) ||
+            !CanPerformSurgery(user, body) ||
             !IsLyingDown(body, user) ||
             GetSingleton(surgery) is not { } surgeryEntId ||
             !TryComp(surgeryEntId, out SurgeryComponent? surgeryComp) ||

@@ -11,6 +11,10 @@
   - type: Item
     size: Normal
     sprite: _WH40K/Objects/Weapons/Melee/sapper_shovel.rsi
+  - type: Clothing
+    quickEquip: false
+    slots:
+    - Belt
   - type: MeleeWeapon
     attackRate: 1.5
     range: 1.2

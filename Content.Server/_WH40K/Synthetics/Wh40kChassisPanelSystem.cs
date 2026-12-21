@@ -1,9 +1,11 @@
 using Content.Server._WH40K.Augments;
+using Content.Server._WH40K.SectorMap.Systems;
 using Content.Server.Popups;
 using Content.Server.Power.EntitySystems;
 using Content.Server.PowerCell;
 using Content.Server.Temperature.Systems;
 using Content.Shared._WH40K.Biotype;
+using Content.Shared._WH40K.Npcs;
 using Content.Shared._WH40K.Synthetics;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
@@ -49,6 +51,7 @@ public sealed partial class Wh40kChassisPanelSystem : SharedWh40kSyntheticsSyste
     [Dependency] private Wh40kAugmentBedSystem _augmentBed = default!;
     [Dependency] private Wh40kChassisIsolationSystem _isolation = default!;
     [Dependency] private Wh40kSyntheticLimbSystem _limbs = default!;
+    [Dependency] private KoronusSafetyPolicySystem _safety = default!;
 
     private TimeSpan _nextState;
 
@@ -168,8 +171,15 @@ public sealed partial class Wh40kChassisPanelSystem : SharedWh40kSyntheticsSyste
         args.Handled = TryStartLink(ent, args.User, args.Used);
     }
 
+    private bool IsProtectedFromOperator(EntityUid body, EntityUid actor)
+        => actor != body &&
+           (HasComp<Wh40kNpcProtectionComponent>(body) || _safety.ShouldBlockHarmfulInteraction(actor, body));
+
     public bool TryStartLink(EntityUid body, EntityUid user, EntityUid tool)
     {
+        if (IsProtectedFromOperator(body, user))
+            return false;
+
         if (!IsSyntheticChassis(body))
         {
             _popup.PopupEntity(Loc.GetString("wh40k-synthetics-not-synthetic"), body, user);
@@ -218,6 +228,9 @@ public sealed partial class Wh40kChassisPanelSystem : SharedWh40kSyntheticsSyste
         if (actor == body)
             return !_mobState.IsDead(body);
 
+        if (IsProtectedFromOperator(body, actor))
+            return false;
+
         return _actionBlocker.CanInteract(actor, body) && _interaction.InRangeUnobstructed(actor, body);
     }
 
@@ -240,7 +253,9 @@ public sealed partial class Wh40kChassisPanelSystem : SharedWh40kSyntheticsSyste
     /// </summary>
     public void OpenFromAugmentTable(EntityUid body, Entity<Wh40kAugmentBedComponent> bed, EntityUid actor)
     {
-        if (!IsSyntheticChassis(body) || (actor != body && !CanAccessPanel(body, actor)))
+        if (IsProtectedFromOperator(body, actor) ||
+            !IsSyntheticChassis(body) ||
+            (actor != body && !CanAccessPanel(body, actor)))
             return;
 
         if (actor == body && _mobState.IsDead(body))

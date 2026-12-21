@@ -117,6 +117,7 @@ public sealed partial class NPCCombatSystem
             }
 
             if (targetXform.MapID != xform.MapID ||
+                _safety.ShouldBlockNpcTargeting(uid, comp.Target) ||
                 HasComp<HostileDroneGridComponent>(xform.GridUid) && _safety.IsProtectedSpaceTarget(comp.Target))
             {
                 comp.Status = CombatStatus.TargetUnreachable;

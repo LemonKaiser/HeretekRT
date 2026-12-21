@@ -53,6 +53,8 @@ entities:
       parent: invalid
     - type: KoronusGridSafetyProfile
       profile: KoronusPlanetProtection
+      npcCombatAreas:
+      - 72,-51,124,23
     - type: MapGrid
       chunks:
         0,0:

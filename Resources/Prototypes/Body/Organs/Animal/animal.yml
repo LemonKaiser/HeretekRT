@@ -9,7 +9,7 @@
   - type: Sprite
     sprite: Mobs/Species/Human/organs.rsi
   - type: StaticPrice
-    price: 5
+    price: 0
   - type: SolutionContainerManager
     solutions:
       food:

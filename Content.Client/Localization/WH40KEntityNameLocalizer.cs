@@ -64,6 +64,13 @@ public sealed partial class WH40KEntityNameLocalizer : EntitySystem
                GetPrototypeName(entity, examiner);
     }
 
+    public EntityLocData GetPrototypeData(EntityPrototype prototype)
+    {
+        var culture = _localization.DefaultCulture?.Name ?? ContentLocalizationManager.DefaultCultureName;
+        var data = GetEntityData(culture, prototype.ID);
+        return ReferenceEquals(data, Empty) ? _localization.GetEntityData(prototype.ID) : data;
+    }
+
     private string GetPrototypeName(EntityUid entity, EntityUid? examiner = null)
     {
         var metadata = MetaData(entity);

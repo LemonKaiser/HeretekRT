@@ -10,6 +10,7 @@ using Content.Server.Mind;
 using Content.Server.Players.PlayTimeTracking;
 using Content.Server.Spawners.Components;
 using Content.Server.Station.Systems;
+using Content.Server.Traits;
 using Content.Shared._WH40K.Act1;
 using Content.Shared._WH40K.CharacterCreation;
 using Content.Shared._WH40K.Dialogue;
@@ -72,6 +73,7 @@ public sealed partial class Act1PrologueSystem : EntitySystem
     [Dependency] private Wh40kPlayerProgressManager _progress = default!;
     [Dependency] private SharedRoleSystem _roles = default!;
     [Dependency] private StationSpawningSystem _stationSpawning = default!;
+    [Dependency] private TraitSystem _traits = default!;
     [Dependency] private FactionJobSystem _factionJobs = default!;
     [Dependency] private TransformSystem _transform = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -693,11 +695,15 @@ public sealed partial class Act1PrologueSystem : EntitySystem
             EnsureComp<PlayerJobComponent>(mob).JobPrototype = job;
             if (_mind.GetMind(session.UserId) is { } mind)
                 _roles.MindAddJobRole(mind, silent: true, jobPrototype: job);
+
+            RemComp<Act1PrologueControlLockComponent>(mob);
+            _traits.ApplyTraits(mob, profile, job, PlayerSpawnLoadoutMode.Default);
         }
         else
         {
             Log.Error($"Act I profile is missing for {session.UserId}; equipping fallback gear.");
             EquipWandererGear(mob);
+            RemComp<Act1PrologueControlLockComponent>(mob);
         }
 
         // Reveal the destination only after the existing body has been moved and
@@ -707,7 +713,6 @@ public sealed partial class Act1PrologueSystem : EntitySystem
         if (sendFadeFromBlack)
             RaiseNetworkEvent(new Act1ProloguePresentationEvent(Act1ProloguePresentationCue.FadeFromBlack), session.Channel);
 
-        RemComp<Act1PrologueControlLockComponent>(mob);
         RemComp<Act1PrologueComponent>(mob);
         RemComp<Act1PrologueInstanceComponent>(mob);
         return true;

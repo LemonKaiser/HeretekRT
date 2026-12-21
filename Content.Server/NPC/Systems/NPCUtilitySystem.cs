@@ -535,7 +535,8 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             {
                 foreach (var ent in _npcFaction.GetNearbyHostiles(owner, vision))
                 {
-                    if (HasComp<HostileDroneGridComponent>(Transform(owner).GridUid) &&
+                    if (_safety.ShouldBlockNpcTargeting(owner, ent) ||
+                        HasComp<HostileDroneGridComponent>(Transform(owner).GridUid) &&
                         _safety.IsProtectedSpaceTarget(ent))
                         continue;
 

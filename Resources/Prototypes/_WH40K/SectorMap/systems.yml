@@ -42,19 +42,12 @@
   spaceDescription: koronus-space-ember-description
   displayName: koronus-system-aivorius-name
   uiPosition: 0.525, 0.817
-  # The authored derelict stays at the lower system marker; it is the Drifting Voidship from Aivorius.
-  initialGridPath: /Maps/_WH40K/BrokenCruiser.yml
-  initialGridDisplayName: koronus-grid-aivorius-name
   spaceMode: Planetary
-  # The voidship grid is authored at 0,0, 6.6 kilometres below this stellar centre.
   stellarCenter: 0, -6600
   # The outer Gas Giant and all controlled orbital launches remain inside the system boundary.
   boundaryRadius: 24000
   enabled: true
   activityEligible: true
-  initialGridSafetyProfile: KoronusOutpostProtection
-  initialGridSafetyRadius: 100
-  showSafetyBoundaries: false
 
 - type: koronusSystem
   id: SottosTomb
@@ -84,9 +77,6 @@
   spaceDescription: koronus-space-veil-description
   displayName: koronus-system-trinnitos-name
   uiPosition: 0.529, 0.731
-  initialGridPath: /Maps/_NF/POI/trade.yml
-  initialGridSpawnDistance: 5600
-  # Each round the trade station is placed at a random angle 5600 m from the star.
   spaceMode: Planetary
   stellarCenter: 0, 4000
   # Внешняя орбита Фоулстоуна — 7300 м; запас включает его радиус, площадку подхода
@@ -94,9 +84,6 @@
   boundaryRadius: 24000
   enabled: true
   activityEligible: true
-  initialGridSafetyProfile: KoronusOutpostProtection
-  initialGridSafetyRadius: 100
-  autoRestockInitialGrid: true
 
 - type: koronusSystem
   id: SystemSpeculum

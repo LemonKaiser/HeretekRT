@@ -138,6 +138,11 @@
   - type: Sprite
     sprite: _WH40K/Objects/Weapons/Melee/hammer_gaechnik.rsi
     state: icon
+  - type: Clothing
+    sprite: _WH40K/Objects/Weapons/Melee/hammer_gaechnik.rsi
+    quickEquip: false
+    slots:
+    - back
   - type: MeleeWeapon
     wideAnimationRotation: 135
     swingLeft: true

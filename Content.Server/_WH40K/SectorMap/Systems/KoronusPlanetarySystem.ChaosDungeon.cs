@@ -66,7 +66,7 @@ public sealed partial class KoronusPlanetarySystem
             !_prototypes.TryIndex(AivoriusBurningSurfaceId, out var surface))
             return null;
 
-        var map = _planetMaps.LoadPlanet("AivoriusBurningWorldSurface", surface.MapPath);
+        var map = LoadProceduralSurface(surface);
         if (map == null)
             return null;
 

@@ -75,6 +75,41 @@
     patientContainerId: patient
 
 - type: entity
+  id: KoronusFootfallExpeditionIntake
+  parent: [BaseStructure, BaseStructureDisableToolUse]
+  name: Footfall expedition intake terminal
+  description: A unified Footfall intake terminal that logs recovered expedition trophies and rescued survivors, issuing standard Imperial bounties directly to the deliverer's account.
+  suffix: WH40K, Footfall
+  components:
+  - type: Sprite
+    sprite: _WH40K/Structures/Machines/Computers/srtimperium.rsi
+    drawdepth: Objects
+    noRot: true
+    layers:
+    - state: computer
+    - state: computer_on
+      shader: unshaded
+  - type: Icon
+    sprite: _WH40K/Structures/Machines/Computers/srtimperium.rsi
+    state: computer
+  - type: InteractionOutline
+  - type: PointLight
+    enabled: true
+    color: "#6ec8ff"
+    radius: 2.2
+    energy: 1.4
+  - type: ContainerContainer
+    containers:
+      patient: !type:ContainerSlot
+  - type: DragInsertContainer
+    containerId: patient
+  - type: ExitContainerOnMove
+    containerId: patient
+  - type: KoronusActivityTrophyReceiver
+    consumer: Universal
+    patientContainerId: patient
+
+- type: entity
   id: KoronusFootfallAstropathicRelay
   parent: KoronusFootfallTrophyReceiverBase
   name: astropathic relay archive intake

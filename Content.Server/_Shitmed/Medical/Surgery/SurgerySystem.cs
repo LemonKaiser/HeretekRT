@@ -106,6 +106,9 @@ public sealed partial class SurgerySystem : SharedSurgerySystem
 
     private void AttemptStartSurgery(Entity<SurgeryToolComponent> ent, EntityUid user, EntityUid target)
     {
+        if (!CanPerformSurgery(user, target))
+            return;
+
         if (!IsLyingDown(target, user))
             return;
 
@@ -123,7 +126,8 @@ public sealed partial class SurgerySystem : SharedSurgerySystem
     {
         if (!args.CanInteract
             || !args.CanAccess
-            || !HasComp<SurgeryTargetComponent>(args.Target))
+            || !HasComp<SurgeryTargetComponent>(args.Target)
+            || !CanPerformSurgery(args.User, args.Target))
             return;
 
         var user = args.User;

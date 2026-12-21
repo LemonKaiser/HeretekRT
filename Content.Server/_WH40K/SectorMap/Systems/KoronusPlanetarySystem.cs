@@ -19,6 +19,7 @@ using Content.Shared._WH40K.SectorMap.Prototypes;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 using Content.Shared.GameTicking;
+using Content.Shared.Light.Components;
 using Content.Shared.Maps;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Parallax;
@@ -577,7 +578,7 @@ public sealed partial class KoronusPlanetarySystem : EntitySystem
 
         if (surface.Planet != null)
         {
-            var planetMap = _planetMaps.LoadPlanet(surface.Planet.Value, surface.MapPath);
+            var planetMap = LoadProceduralSurface(surface);
             if (planetMap == null)
             {
                 Log.Error($"Failed to load Koronus planetary surface {surface.ID} from {surface.MapPath}.");
@@ -619,6 +620,31 @@ public sealed partial class KoronusPlanetarySystem : EntitySystem
 
         _maps.SetPaused(mapId, true);
         RegisterSurfaceMap(rule, surface.ID, system.ID, mapId, terrainGrid);
+    }
+
+    internal EntityUid? LoadProceduralSurface(KoronusPlanetSurfacePrototype surface)
+    {
+        if (surface.Planet is not { } planet ||
+            _planetMaps.LoadPlanet(planet, surface.MapPath, ConfigureAuthoredSurfaceGrid) is not { } map)
+            return null;
+
+        foreach (var spawner in surface.FaunaSpawners)
+            SpawnAttachedTo(spawner.Prototype, new EntityCoordinates(map, spawner.Position));
+
+        return map;
+    }
+
+    private void ConfigureAuthoredSurfaceGrid(Entity<MapGridComponent> grid)
+    {
+        // The base and biome share one tile lattice. Align before the biome reserves the base footprint.
+        var transform = Transform(grid);
+        var position = transform.LocalPosition;
+        var alignedPosition = new Vector2(MathF.Round(position.X), MathF.Round(position.Y));
+        _transform.SetLocalPosition(grid.Owner, alignedPosition, transform);
+
+        // Only explicitly roofed tiles should block daylight on an outdoor surface.
+        EnsureComp<RoofComponent>(grid.Owner);
+        RemComp<ImplicitRoofComponent>(grid.Owner);
     }
 
     private bool TryResolveLanding(

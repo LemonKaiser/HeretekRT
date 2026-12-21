@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared._Shitmed.Medical.Surgery;
 using Content.Shared.Damage.Components;
 using Content.Shared.Electrocution;
 using Content.Shared.Movement.Systems;
@@ -33,6 +34,7 @@ public abstract partial class SharedGodmodeSystem : EntitySystem
         SubscribeLocalEvent<GodmodeComponent, SlipAttemptEvent>(OnSlipAttempt);
         SubscribeLocalEvent<GodmodeComponent, ModifyChangedTemperatureEvent>(OnTemperatureChange);
         SubscribeLocalEvent<GodmodeComponent, ElectrocutionAttemptEvent>(OnElectrocutionAttempt);
+        SubscribeLocalEvent<GodmodeComponent, SurgeryAttemptEvent>(OnSurgeryAttempt);
         SubscribeLocalEvent<GodmodeComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<GodmodeComponent, ComponentShutdown>(OnShutdown);
     }
@@ -56,6 +58,12 @@ public abstract partial class SharedGodmodeSystem : EntitySystem
     private void OnElectrocutionAttempt(Entity<GodmodeComponent> ent, ref ElectrocutionAttemptEvent args)
     {
         args.Cancel();
+    }
+
+    private void OnSurgeryAttempt(Entity<GodmodeComponent> ent, ref SurgeryAttemptEvent args)
+    {
+        if (args.User != args.Target)
+            args.Cancelled = true;
     }
 
     public override void Update(float frameTime)

@@ -1,0 +1,123 @@
+- type: entity
+  id: MobWh40kCatachanLeaper
+  parent: [BaseSimpleMob, MobCombat, MobBloodstream, MobFlammable]
+  name: Catachan leaper
+  description: It swivels all its eyes in search of suitable surroundings.
+  suffix: WH40K
+  components:
+  - type: Body
+    prototype: Animal
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _WH40K/Fauna/Mobs/catachan_leaper.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      state: alive
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: alive
+      Critical:
+        Base: dead
+      Dead:
+        Base: dead
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.62
+        density: 235
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      160: Critical
+      240: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.8
+    baseSprintSpeed: 3.2
+  - type: NpcFactionMember
+    factions:
+    - SimpleHostile
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: MeleeWeapon
+    hidden: true
+    angle: 0
+    attackRate: 0.8
+    animation: WeaponArcBite
+    soundHit:
+      path: /Audio/_WH40K/Fauna/CatachanLeaper/oracles_attack.ogg
+    damage:
+      types:
+        Piercing: 16
+  - type: Wh40kNpcLunge
+    launchSound:
+      path: /Audio/_WH40K/Fauna/CatachanLeaper/oracles_aggressive.ogg
+    damage:
+      types:
+        Blunt: 30
+  - type: Wh40kNpcOpportunisticFire
+  - type: Gun
+    fireRate: 0.06666667
+    showExamineText: false
+    useKey: false
+    selectedMode: FullAuto
+    availableModes:
+    - FullAuto
+    soundGunshot:
+      path: /Audio/Weapons/Xeno/alien_spitacid.ogg
+  - type: RechargeBasicEntityAmmo
+    showExamineText: false
+    rechargeCooldown: 15
+    rechargeSound: null
+  - type: BasicEntityAmmoProvider
+    proto: Wh40kCatachanLeaperAcid
+    capacity: 1
+    count: 1
+  - type: Butcherable
+    spawned:
+    - id: Wh40kOracleEyes
+
+- type: entity
+  id: Wh40kCatachanLeaperAcid
+  parent: BulletAcid
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Caustic: 36
+
+- type: entity
+  id: Wh40kOracleEyes
+  parent: BaseItem
+  name: oracle eyes
+  description: A cluster of eyes harvested from a Catachan leaper.
+  components:
+  - type: Sprite
+    sprite: _WH40K/Fauna/Items/oracle_eyes.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: StaticPrice
+    price: 750
+
+- type: entity
+  id: Wh40kCatachanLeaperNest
+  parent: MarkerBase
+  name: Catachan leaper nest
+  description: A spawn point for a Catachan leaper.
+  components:
+  - type: Sprite
+    layers:
+    - state: blue
+    - sprite: _WH40K/Fauna/Mobs/catachan_leaper.rsi
+      state: alive
+  - type: Wh40kFaunaSpawner
+    mob: MobWh40kCatachanLeaper
+    respawnInterval: 1800

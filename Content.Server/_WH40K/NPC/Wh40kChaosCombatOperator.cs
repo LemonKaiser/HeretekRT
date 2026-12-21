@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
+using Content.Server._WH40K.SectorMap.Systems;
 using Content.Server.Explosion.EntitySystems;
 using Content.Server.NPC;
 using Content.Server.NPC.Components;
@@ -36,8 +37,10 @@ public sealed partial class Wh40kChaosCombatOperator : HTNOperator
     public override Task<(bool Valid, Dictionary<string, object>? Effects)> Plan(
         NPCBlackboard blackboard, CancellationToken cancelToken)
     {
+        var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
         var valid = blackboard.TryGetValue<EntityUid>(TargetKey, out var target, _entities) &&
                     !_entities.Deleted(target) &&
+                    !_entities.System<KoronusSafetyPolicySystem>().ShouldBlockNpcTargeting(owner, target) &&
                     (!_entities.TryGetComponent<MobStateComponent>(target, out var state) ||
                      state.CurrentState == MobState.Alive);
         return Task.FromResult<(bool, Dictionary<string, object>?)>((valid, null));
@@ -57,6 +60,12 @@ public sealed partial class Wh40kChaosCombatOperator : HTNOperator
             !blackboard.TryGetValue<EntityUid>(TargetKey, out var previous, _entities) ||
             !safety.CanFightTarget(owner, previous, tactics))
         {
+            if (blackboard.TryGetValue<EntityUid>(TargetKey, out var oldTarget, _entities) &&
+                _entities.System<KoronusSafetyPolicySystem>().ShouldBlockNpcTargeting(owner, oldTarget))
+            {
+                safety.ForgetTarget(owner, oldTarget, tactics);
+                safety.CancelCover(tactics);
+            }
             tactics.NextTargetCheck = _timing.CurTime + TimeSpan.FromSeconds(0.5);
             var selected = safety.SelectCombatTarget(blackboard, tactics, MeleeRange, TargetKey);
             if (!selected.IsValid())

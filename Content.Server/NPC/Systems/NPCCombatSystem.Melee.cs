@@ -73,6 +73,13 @@ public sealed partial class NPCCombatSystem
             return;
         }
 
+        if (_safety.ShouldBlockNpcTargeting(uid, component.Target))
+        {
+            component.Status = CombatStatus.TargetUnreachable;
+            _steering.Unregister(uid);
+            return;
+        }
+
         if (!xform.Coordinates.TryDistance(EntityManager, targetXform.Coordinates, out var distance))
         {
             component.Status = CombatStatus.TargetUnreachable;

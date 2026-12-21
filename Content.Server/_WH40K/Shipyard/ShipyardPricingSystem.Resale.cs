@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server.Cargo.Components;
 using Content.Server.Destructible;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared.Damage;
@@ -83,7 +84,9 @@ public sealed partial class ShipyardPricingSystem
                 TryComp<ShipyardSellConditionComponent>(entity, out var condition) && condition.PreserveOnSale)
                 return;
 
-            var price = _pricing.GetPrice(entity, includeContents: false);
+            var price = HasComp<CargoSellBlacklistComponent>(entity)
+                ? 0
+                : _pricing.GetPrice(entity, includeContents: false);
             included += price;
             var prototype = MetaData(entity).EntityPrototype?.ID ?? string.Empty;
             equipment[prototype] = equipment.GetValueOrDefault(prototype) + price * EquipmentCondition(entity);

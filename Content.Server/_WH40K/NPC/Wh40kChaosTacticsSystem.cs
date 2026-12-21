@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Server._WH40K.SectorMap.Systems;
 using Content.Server.Explosion.EntitySystems;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.Events;
@@ -40,6 +41,7 @@ public sealed partial class Wh40kChaosTacticsSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private NPCSteeringSystem _steering = default!;
     [Dependency] private SharedDoAfterSystem _obstacleDoAfter = default!;
+    [Dependency] private KoronusSafetyPolicySystem _safety = default!;
 
     private float _hazardAccumulator;
     // Steering runs on worker threads; every lookup must rent its own cleared buffer.

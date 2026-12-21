@@ -23,3 +23,10 @@
   - Passive
   - SimpleNeutral
   defaultHostile: true
+
+- type: npcFaction
+  id: VoidRaiders
+  neutral:
+  - Passive
+  - SimpleNeutral
+  defaultHostile: true

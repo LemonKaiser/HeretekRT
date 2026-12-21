@@ -53,11 +53,16 @@ ent-KoronusFootfallMinersGuild = Miners' Guild assay intake
     .desc = A Footfall terminal for approved mine cores and mineral assay samples.
 ent-KoronusFootfallMedicaeIntake = Medicae rescue intake
     .desc = A protected Footfall terminal for approved expedition survivors.
+ent-KoronusFootfallExpeditionIntake = Footfall expedition intake terminal
+    .desc = A unified Footfall intake terminal for handing in recovered expedition trophies and rescued survivors in exchange for an Imperial bounty payout.
+
 ent-KoronusFootfallAstropathicRelay = Astropathic relay archive intake
     .desc = A Footfall terminal for approved relay ciphers, rescue-pod recordings and archive samples.
 
+ent-MobWH40KActivityRaiderDeckhand = void raider deckhand
+    .desc = A void-sealed raider guarding a stranded cutter with a light lascarbine and boarding blade.
 ent-MobKoronusExpeditionRaider = void scavenger
-    .desc = A hardened scavenger protecting a claim in the void.
+    .desc = A hardened void-sealed scavenger protecting a claim with a lascarbine and boarding blade.
 ent-MobKoronusExpeditionEcho = voidbound warp echo
     .desc = A hostile reflection that follows the living through airless ruins.
 ent-MobKoronusExpeditionHeretic = heretic depot guard

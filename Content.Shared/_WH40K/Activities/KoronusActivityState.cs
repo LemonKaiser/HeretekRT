@@ -107,8 +107,8 @@ public enum KoronusActivityExecutionKind : byte
 }
 
 /// <summary>
-/// The six small, fixed Footfall consumers for recovered expedition property. This is deliberately
-/// not a price table: each consumer accepts a short exact catalogue and never creates currency.
+/// Footfall consumers for recovered expedition property, plus a unified Universal intake
+/// that accepts all approved trophies and rescued survivors.
 /// </summary>
 public enum KoronusActivityTrophyConsumer : byte
 {
@@ -118,6 +118,7 @@ public enum KoronusActivityTrophyConsumer : byte
     MinersGuild,
     Medicae,
     AstropathicRelay,
+    Universal,
 }
 
 /// <summary>
@@ -490,6 +491,9 @@ public static class KoronusActivityRuntimePolicy
         string prototypeId,
         bool isRecoveryPatient)
     {
+        if (consumer == KoronusActivityTrophyConsumer.Universal)
+            return GetFootfallTrophyPayout(prototypeId, isRecoveryPatient) > 0;
+
         foreach (var expedition in KoronusExpeditionCatalog.Profiles)
         {
             if (expedition.Consumer == consumer && expedition.Objective == prototypeId)
@@ -499,18 +503,51 @@ public static class KoronusActivityRuntimePolicy
         return consumer switch
         {
             KoronusActivityTrophyConsumer.AivoriusArchive =>
-                prototypeId is "KoronusMissionBlackBox" or "KoronusAivoriusCutterFlightLog",
+                !isRecoveryPatient && prototypeId is "KoronusMissionBlackBox" or "KoronusAivoriusCutterFlightLog" or "KoronusExpeditionDataCore",
             KoronusActivityTrophyConsumer.FoulstoneSurvey =>
-                prototypeId is "KoronusFoulstoneSurveyCase" or "KoronusFoulstoneAssaySample",
+                !isRecoveryPatient && prototypeId is "KoronusFoulstoneSurveyCase" or "KoronusFoulstoneAssaySample",
             KoronusActivityTrophyConsumer.CargoOfficio =>
-                prototypeId == "KoronusAivoriusCargoManifest",
+                !isRecoveryPatient && prototypeId is "KoronusAivoriusCargoManifest" or "KoronusExpeditionContrabandLedger" or "KoronusExpeditionSealedBonds",
             KoronusActivityTrophyConsumer.MinersGuild =>
-                prototypeId == "KoronusFoulstoneMineCore",
+                !isRecoveryPatient && prototypeId is "KoronusFoulstoneMineCore" or "KoronusExpeditionOreCore",
             KoronusActivityTrophyConsumer.Medicae =>
-                isRecoveryPatient && prototypeId == "KoronusSottosRescuePatient",
+                isRecoveryPatient && prototypeId is "KoronusSottosRescuePatient" or "KoronusExpeditionSurvivor",
             KoronusActivityTrophyConsumer.AstropathicRelay =>
-                prototypeId is "KoronusSottosRescuePod" or "KoronusSottosRelayCipher" or "KoronusSottosCryoSample",
+                !isRecoveryPatient && prototypeId is "KoronusSottosRescuePod" or "KoronusSottosRelayCipher" or "KoronusSottosCryoSample" or "KoronusExpeditionRelicCasket" or "KoronusExpeditionXenoSample",
             _ => false,
+        };
+    }
+
+    public static int GetFootfallTrophyPayout(string prototypeId, bool isRecoveryPatient)
+    {
+        if (isRecoveryPatient)
+        {
+            return prototypeId switch
+            {
+                "KoronusSottosRescuePatient" => 25000,
+                "KoronusExpeditionSurvivor" => 25000,
+                _ => 0,
+            };
+        }
+
+        return prototypeId switch
+        {
+            "KoronusExpeditionRelicCasket" => 30000,
+            "KoronusExpeditionDataCore" => 30000,
+            "KoronusExpeditionXenoSample" => 30000,
+            "KoronusExpeditionContrabandLedger" => 30000,
+            "KoronusExpeditionSealedBonds" => 30000,
+            "KoronusExpeditionOreCore" => 30000,
+            "KoronusAivoriusCutterFlightLog" => 20000,
+            "KoronusSottosCryoSample" => 20000,
+            "KoronusFoulstoneAssaySample" => 20000,
+            "KoronusSottosRelayCipher" => 20000,
+            "KoronusMissionBlackBox" => 15000,
+            "KoronusFoulstoneSurveyCase" => 15000,
+            "KoronusSottosRescuePod" => 15000,
+            "KoronusAivoriusCargoManifest" => 15000,
+            "KoronusFoulstoneMineCore" => 15000,
+            _ => 0,
         };
     }
 }

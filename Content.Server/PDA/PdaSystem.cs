@@ -47,7 +47,7 @@ namespace Content.Server.PDA
         [Dependency] private IPrototypeManager _prototypeManager = default!;
         [Dependency] private IConfigurationManager _config = default!; // DeltaV
 
-        private static DateTime ServerDate; // DeltaV - PDA
+        private static int _yearOffset; // DeltaV - PDA
 
         public override void Initialize()
         {
@@ -73,7 +73,7 @@ namespace Content.Server.PDA
             // Begin DeltaV additions
             Subs.CVar(_config,
                 DCCVars.YearOffset,
-                value => ServerDate = DateTime.Today.AddYears(value),
+                value => _yearOffset = value,
                 true);
             // End DeltaV additions
             SubscribeLocalEvent<PlayerAttachedEvent>(OnPlayerAttached);
@@ -214,7 +214,9 @@ namespace Content.Server.PDA
             var hasInstrument = HasComp<InstrumentComponent>(uid);
             var showUplink = HasComp<UplinkComponent>(uid) && IsUnlocked(uid);
 
-            pda.CurrentDate = pda.DateOverride ?? ServerDate; // DeltaV - PDA date
+            var baseDate = pda.DateOverride ?? DateTime.Today;
+            var displayYear = pda.DateOverride.HasValue ? baseDate.Year : baseDate.Year + _yearOffset;
+            pda.CurrentDate = baseDate; // DeltaV - PDA date
             UpdateStationName(uid, pda);
             UpdateAlertLevel(uid, pda);
             // TODO: Update the level and name of the station with each call to UpdatePdaUi is only needed for latejoin players.
@@ -267,6 +269,7 @@ namespace Content.Server.PDA
                     CompanyName = companyName,
                     CompanyColor = companyColor,
                     CurrentDate = pda.CurrentDate, // DeltaV - PDA date
+                    CurrentDateYear = displayYear,
                     StationAlertLevel = pda.StationAlertLevel,
                     StationAlertColor = pda.StationAlertColor,
                 },

@@ -175,6 +175,13 @@ public abstract partial class SharedImplanterSystem : EntitySystem
         return !ev.Cancelled;
     }
 
+    public bool CanDraw(EntityUid user, EntityUid target, EntityUid implanter)
+    {
+        var ev = new DrawImplantAttemptEvent(user, target, implanter);
+        RaiseLocalEvent(target, ev);
+        return !ev.Cancelled;
+    }
+
     protected bool CheckTarget(EntityUid target, EntityWhitelist? whitelist, EntityWhitelist? blacklist)
     {
         return _whitelistSystem.IsWhitelistPassOrNull(whitelist, target) &&
@@ -185,6 +192,9 @@ public abstract partial class SharedImplanterSystem : EntitySystem
     //TODO: Rework when surgery is in so implant cases can be a thing
     public void Draw(EntityUid implanter, EntityUid user, EntityUid target, ImplanterComponent component)
     {
+        if (!CanDraw(user, target, implanter))
+            return;
+
         var implanterContainer = component.ImplanterSlot.ContainerSlot;
 
         if (implanterContainer is null)
@@ -368,6 +378,13 @@ public sealed class AddImplantAttemptEvent : CancellableEntityEventArgs
         Implant = implant;
         Implanter = implanter;
     }
+}
+
+public sealed class DrawImplantAttemptEvent(EntityUid user, EntityUid target, EntityUid implanter) : CancellableEntityEventArgs
+{
+    public readonly EntityUid User = user;
+    public readonly EntityUid Target = target;
+    public readonly EntityUid Implanter = implanter;
 }
 
 

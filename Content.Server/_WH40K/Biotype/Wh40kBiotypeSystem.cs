@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server.Body.Components;
+using Content.Server.Cargo.Components;
 using Content.Shared._WH40K.Biotype;
 using Content.Shared.Alert;
 using Content.Shared.Body.Part;
@@ -141,6 +142,8 @@ public sealed partial class Wh40kBiotypeSystem : SharedWh40kBiotypeSystem
             var cell = SpawnAttachedTo(startingCell, Transform(mob).Coordinates);
             if (!_containers.Insert(cell, container, force: true))
                 Del(cell);
+            else
+                EnsureComp<CargoSellBlacklistComponent>(cell);
         }
 
         if (proto.DamageModifierSet is { } modifierId &&
@@ -160,7 +163,20 @@ public sealed partial class Wh40kBiotypeSystem : SharedWh40kBiotypeSystem
         {
             _body.Wh40kRebuildBody(mob, bodyProto);
             DropStaleHands(mob);
+            BlacklistBaselineBody(mob);
         }
+    }
+
+    private void BlacklistBaselineBody(EntityUid mob)
+    {
+        foreach (var (part, _) in _body.GetBodyChildren(mob))
+            EnsureComp<CargoSellBlacklistComponent>(part);
+
+        foreach (var (organ, _) in _body.GetBodyOrgans(mob))
+            EnsureComp<CargoSellBlacklistComponent>(organ);
+
+        if (_itemSlots.TryGetSlot(mob, "cell_slot", out var cellSlot) && cellSlot.Item is { } cell)
+            EnsureComp<CargoSellBlacklistComponent>(cell);
     }
 
     private void MergeItemSlots(EntityUid mob, ItemSlotsComponent own, ItemSlotsComponent slots)

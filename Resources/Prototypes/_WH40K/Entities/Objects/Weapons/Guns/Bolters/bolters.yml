@@ -34,6 +34,12 @@
   - type: Item
     sprite: _WH40K/Objects/Weapons/Guns/Bolters/bolter.rsi
     size: Huge
+  - type: Clothing
+    sprite: _WH40K/Objects/Weapons/Guns/Bolters/bolter.rsi
+    quickEquip: false
+    slots:
+    - Back
+    - suitStorage
   - type: MagazineVisuals
     magState: mag
     steps: 1

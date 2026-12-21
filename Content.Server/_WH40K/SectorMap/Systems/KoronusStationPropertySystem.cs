@@ -63,6 +63,7 @@ public sealed partial class KoronusStationPropertySystem : EntitySystem
     };
 
     private readonly EntityWhitelist _dangerous = new() { Components = ["Gun", "Explosive", "ProjectileGrenade", "ScatteringGrenade"] };
+    private readonly EntityWhitelist _displayOnly = new() { Tags = ["SurgeryTool"] };
     private readonly EntityWhitelist _stationaryKits = new() { Tags = ["Medkit"] };
     private readonly HashSet<EntityUid> _pending = new();
     private readonly List<EntityUid> _work = new();
@@ -151,10 +152,12 @@ public sealed partial class KoronusStationPropertySystem : EntitySystem
                     local = stationaryKit || configured.Policy == KoronusStationPropertyPolicy.LocalUse;
                 else
                     local = !_whitelist.IsWhitelistPass(_dangerous, uid) &&
+                            !_whitelist.IsWhitelistPass(_displayOnly, uid) &&
                             (local || _whitelist.IsWhitelistPass(_local, uid));
 
                 if ((HasComp<ItemComponent>(uid) || !xform.Anchored && HasComp<PullableComponent>(uid)) &&
-                    (configured != null || _whitelist.IsWhitelistPass(_dangerous, uid) || !_whitelist.IsWhitelistPass(_free, uid)))
+                    (configured != null || _whitelist.IsWhitelistPass(_dangerous, uid) ||
+                     _whitelist.IsWhitelistPass(_displayOnly, uid) || !_whitelist.IsWhitelistPass(_free, uid)))
                 {
                     var property = configured ?? AddComp<KoronusStationPropertyComponent>(uid);
                     property.HomeGrid = grid;

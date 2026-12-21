@@ -232,7 +232,8 @@ namespace Content.Client.PDA
             // Begin DeltaV additions
             if (state.PdaOwnerInfo.CurrentDate is { } curDate)
             {
-                _currentDate = curDate.ToString("dd/MM/yyyy"); // Wicce: dd MMMM yyyy -> dd/MM/yyyy. Looks nicer.
+                var year = state.PdaOwnerInfo.CurrentDateYear ?? curDate.Year;
+                _currentDate = $"{curDate:dd/MM/}{year:0000}"; // Wicce: dd MMMM yyyy -> dd/MM/yyyy. Looks nicer.
                 CurrentDateLabel.SetMarkup(Loc.GetString(
                     "comp-pda-ui-current-date",
                     ("date", _currentDate)

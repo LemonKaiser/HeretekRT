@@ -4,6 +4,8 @@ using Content.Server.Cargo.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Administration;
 using Content.Shared.Body.Components;
+using Content.Shared.Body.Organ;
+using Content.Shared.Body.Part;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Chemistry.Reagent;
@@ -39,6 +41,8 @@ public sealed partial class PricingSystem : EntitySystem
     public override void Initialize()
     {
         SubscribeLocalEvent<MobPriceComponent, PriceCalculationEvent>(CalculateMobPrice);
+        SubscribeLocalEvent<OrganComponent, PriceCalculationEvent>(OnOrganOrBodyPartPrice);
+        SubscribeLocalEvent<BodyPartComponent, PriceCalculationEvent>(OnOrganOrBodyPartPrice);
 
         _consoleHost.RegisterCommand("appraisegrid",
             "Calculates the total value of the given grids.",
@@ -108,6 +112,20 @@ public sealed partial class PricingSystem : EntitySystem
         var partPenalty = component.Price * (1 - partRatio) * component.MissingBodyPartPenalty;
 
         args.Price += (component.Price - partPenalty) * (_mobStateSystem.IsAlive(uid, state) ? 1.0 : component.DeathPenalty) * (HasComp<LabGrownComponent>(uid) ? 1.0 : component.LabGrownPenalty); // Frontier - LabGrown
+    }
+
+    private void OnOrganOrBodyPartPrice(EntityUid uid, IComponent component, ref PriceCalculationEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        if (HasComp<CargoSellBlacklistComponent>(uid) ||
+            (!TryComp<StaticPriceComponent>(uid, out var staticPrice) || staticPrice.Price <= 0) &&
+            !HasComp<PhysicalCompositionComponent>(uid))
+        {
+            args.Price = 0;
+            args.Handled = true;
+        }
     }
 
     private double GetSolutionPrice(Entity<SolutionContainerManagerComponent> entity)

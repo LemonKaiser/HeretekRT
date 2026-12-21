@@ -1706,6 +1706,9 @@ ent-MobWH40KSlaaneshRapturousDemonette = rapturous daemonette
 ent-MobWH40KWarpDoppelganger = warp doppelganger
     .desc = A hostile reflection torn free from the veil.
 
+ent-WH40KWarpDissolveEffect = warp dissolution
+    .desc = Unstable immaterium residue dissolving back beyond the veil.
+
 ent-MobWH40KWarpRunner = warp runner
     .desc = A quick, half-formed daemon that hunts by speed and numbers.
 

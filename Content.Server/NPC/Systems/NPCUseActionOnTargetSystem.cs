@@ -1,3 +1,4 @@
+using Content.Server._WH40K.SectorMap.Systems;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Shared.Actions;
@@ -9,6 +10,7 @@ public sealed partial class NPCUseActionOnTargetSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private KoronusSafetyPolicySystem _safety = default!;
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -26,6 +28,9 @@ public sealed partial class NPCUseActionOnTargetSystem : EntitySystem
     public bool TryUseTentacleAttack(Entity<NPCUseActionOnTargetComponent?> user, EntityUid target)
     {
         if (!Resolve(user, ref user.Comp, false))
+            return false;
+
+        if (_safety.ShouldBlockNpcTargeting(user.Owner, target))
             return false;
 
         if (!TryComp<EntityWorldTargetActionComponent>(user.Comp.ActionEnt, out var action))

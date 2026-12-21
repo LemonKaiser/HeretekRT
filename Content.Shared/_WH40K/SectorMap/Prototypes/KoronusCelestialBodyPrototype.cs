@@ -295,4 +295,16 @@ public sealed partial class KoronusPlanetSurfacePrototype : IPrototype
     [DataField]
     public ProtoId<WeatherSchedulePrototype>? WeatherSchedule;
 
+    [DataField]
+    public List<KoronusSurfaceFaunaSpawner> FaunaSpawners = [];
+}
+
+[DataDefinition]
+public sealed partial class KoronusSurfaceFaunaSpawner
+{
+    [DataField(required: true)]
+    public EntProtoId Prototype;
+
+    [DataField(required: true)]
+    public Vector2 Position;
 }

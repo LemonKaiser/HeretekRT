@@ -16,7 +16,7 @@
       behaviors:
       - !type:GibPartBehavior
   - type: StaticPrice
-    price: 20
+    price: 0
   - type: Tag
     tags:
     - Trash

@@ -35,6 +35,10 @@
   - type: Item
     size: Normal
     sprite: _WH40K/Objects/Weapons/Melee/power_sword_imperial.rsi
+  - type: Clothing
+    quickEquip: false
+    slots:
+    - Belt
   - type: Tag
     tags:
     - CaptainSabre
@@ -112,7 +116,7 @@
     heldPrefix: off
     size: Normal
   - type: Clothing
-    sprite: Objects/Weapons/Melee/stunprod.rsi
+    sprite: _WH40K/Objects/Weapons/Melee/mace.rsi
     quickEquip: false
     slots:
     - belt

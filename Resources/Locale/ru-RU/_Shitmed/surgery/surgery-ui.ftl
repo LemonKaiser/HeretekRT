@@ -7,6 +7,8 @@
 surgery-verb-text = Начать операцию
 surgery-verb-message = Начата операция над этим существом.
 surgery-ui-window-title = Операция
+surgery-ui-window-title-part = { surgery-ui-window-title } — { $part }
+surgery-ui-window-title-procedure = { surgery-ui-window-title-part }, { $surgery }
 surgery-ui-window-require = Требуется
 surgery-ui-window-parts = < Части
 surgery-ui-window-surgeries = < Операции

@@ -256,6 +256,11 @@ public abstract partial class SharedEnsnareableSystem : EntitySystem
         if (!TryComp<EnsnareableComponent>(target, out var ensnareable))
             return false;
 
+        var attempt = new EnsnareAttemptEvent(target, ensnare);
+        RaiseLocalEvent(target, ref attempt);
+        if (attempt.Cancelled)
+            return false;
+
         var numEnsnares = ensnareable.Container.ContainedEntities.Count;
 
         //Don't do anything if the maximum number of ensnares is applied.
@@ -315,3 +320,6 @@ public abstract partial class SharedEnsnareableSystem : EntitySystem
             _alerts.ShowAlert(target, component.EnsnaredAlert);
     }
 }
+
+[ByRefEvent]
+public record struct EnsnareAttemptEvent(EntityUid Target, EntityUid Ensnare, bool Cancelled = false);

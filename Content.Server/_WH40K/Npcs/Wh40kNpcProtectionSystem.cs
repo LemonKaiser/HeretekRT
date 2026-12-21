@@ -1,24 +1,31 @@
 using Content.Server.Atmos.Components;
+using Content.Server.Atmos.EntitySystems;
 using Content.Server.Body.Components;
 using Content.Shared._WH40K.Npcs;
 using Content.Server.Carrying;
 using Content.Server.Access.Systems;
 using Content.Server.Humanoid.Systems;
+using Content.Shared.Actions.Events;
 using Content.Shared.Clothing;
 using Content.Shared.Inventory;
 using Content.Shared.Body.Systems;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Organ;
 using Content.Shared.Body.Part;
+using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Components.SolutionManager;
+using Content.Shared.Chemistry.Hypospray.Events;
+using Content.Shared.Cuffs.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
+using Content.Shared.Flash;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Maps;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Nutrition;
 using Content.Shared.Physics;
 using Content.Shared.Rejuvenate;
 using Robust.Shared.Containers;
@@ -57,6 +64,13 @@ public sealed partial class Wh40kNpcProtectionSystem : EntitySystem
         SubscribeLocalEvent<Wh40kNpcProtectionComponent, RejuvenateEvent>(OnRejuvenate, after: [typeof(DamageableSystem)]);
         SubscribeLocalEvent<Wh40kNpcProtectionComponent, ContainerGettingInsertedAttemptEvent>(OnInsert);
         SubscribeLocalEvent<Wh40kNpcProtectionComponent, EntInsertedIntoContainerMessage>(OnGearInserted);
+        SubscribeLocalEvent<Wh40kNpcProtectionComponent, CuffAttemptEvent>(OnCuffAttempt);
+        SubscribeLocalEvent<Wh40kNpcProtectionComponent, DisarmAttemptEvent>(OnDisarmAttempt);
+        SubscribeLocalEvent<Wh40kNpcProtectionComponent, FlashAttemptEvent>(OnFlashAttempt);
+        SubscribeLocalEvent<Wh40kNpcProtectionComponent, TargetBeforeHyposprayInjectsEvent>(OnHyposprayAttempt);
+        SubscribeLocalEvent<Wh40kNpcProtectionComponent, InjectorTargetAttemptEvent>(OnInjectorAttempt);
+        SubscribeLocalEvent<Wh40kNpcProtectionComponent, ForceFeedAttemptEvent>(OnForceFeedAttempt);
+        SubscribeLocalEvent<Wh40kNpcProtectionComponent, TryIgniteEvent>(OnIgniteAttempt);
         SubscribeLocalEvent<Wh40kNpcSpawnComponent, MapInitEvent>(OnSpawn,
             after: [typeof(LoadoutSystem), typeof(RandomHumanoidAppearanceSystem)]);
     }
@@ -159,6 +173,20 @@ public sealed partial class Wh40kNpcProtectionSystem : EntitySystem
     }
 
     private void OnInsert(EntityUid uid, Wh40kNpcProtectionComponent comp, ContainerGettingInsertedAttemptEvent ev) => ev.Cancel();
+
+    private void OnCuffAttempt(EntityUid uid, Wh40kNpcProtectionComponent comp, ref CuffAttemptEvent args) => args.Cancel();
+
+    private void OnDisarmAttempt(EntityUid uid, Wh40kNpcProtectionComponent comp, DisarmAttemptEvent args) => args.Cancel();
+
+    private void OnFlashAttempt(EntityUid uid, Wh40kNpcProtectionComponent comp, ref FlashAttemptEvent args) => args.Cancelled = true;
+
+    private void OnHyposprayAttempt(EntityUid uid, Wh40kNpcProtectionComponent comp, TargetBeforeHyposprayInjectsEvent args) => args.Cancel();
+
+    private void OnInjectorAttempt(EntityUid uid, Wh40kNpcProtectionComponent comp, ref InjectorTargetAttemptEvent args) => args.Cancel();
+
+    private void OnForceFeedAttempt(EntityUid uid, Wh40kNpcProtectionComponent comp, ref ForceFeedAttemptEvent args) => args.Cancel();
+
+    private void OnIgniteAttempt(EntityUid uid, Wh40kNpcProtectionComponent comp, ref TryIgniteEvent args) => args.Cancelled = true;
 
     private void OnSpawn(EntityUid uid, Wh40kNpcSpawnComponent comp, MapInitEvent ev)
     {

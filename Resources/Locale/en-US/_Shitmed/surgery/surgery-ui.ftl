@@ -1,6 +1,8 @@
 surgery-verb-text = Start surgery
 surgery-verb-message = Begin surgery on this entity.
 surgery-ui-window-title = Surgery
+surgery-ui-window-title-part = { surgery-ui-window-title } — { $part }
+surgery-ui-window-title-procedure = { surgery-ui-window-title-part }, { $surgery }
 surgery-ui-window-require = Requires
 surgery-ui-window-parts = < Parts
 surgery-ui-window-surgeries = < Surgeries

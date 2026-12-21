@@ -876,6 +876,14 @@ public abstract partial class SharedSurgerySystem
         EntityUid step, bool doPopup, out string? popup, out StepInvalidReason reason,
         out Dictionary<EntityUid, float>? validTools)
     {
+        if (!CanPerformSurgery(user, body))
+        {
+            popup = null;
+            reason = default;
+            validTools = null;
+            return false;
+        }
+
         var type = BodyPartType.Other;
         if (TryComp(part, out BodyPartComponent? partComp))
         {

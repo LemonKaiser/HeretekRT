@@ -1,5 +1,6 @@
 using Content.Client._Shitmed.Xenonids.UI;
 using Content.Client.Administration.UI.CustomControls;
+using Content.Client.Localization;
 using Content.Shared._Shitmed.Medical.Surgery;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Part;
@@ -16,7 +17,7 @@ public sealed partial class SurgeryBui : BoundUserInterface
 {
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IPlayerManager _player = default!;
-
+    private readonly WH40KEntityNameLocalizer _entityNames;
     private readonly SurgerySystem _system;
     [ViewVariables]
     private SurgeryWindow? _window;
@@ -24,7 +25,11 @@ public sealed partial class SurgeryBui : BoundUserInterface
     private bool _isBody;
     private (EntityUid Ent, EntProtoId Proto)? _surgery;
     private readonly List<EntProtoId> _previousSurgeries = new();
-    public SurgeryBui(EntityUid owner, Enum uiKey) : base(owner, uiKey) => _system = _entities.System<SurgerySystem>();
+    public SurgeryBui(EntityUid owner, Enum uiKey) : base(owner, uiKey)
+    {
+        _system = _entities.System<SurgerySystem>();
+        _entityNames = _entities.System<WH40KEntityNameLocalizer>();
+    }
 
     protected override void ReceiveMessage(BoundUserInterfaceMessage message)
     {
@@ -60,7 +65,6 @@ public sealed partial class SurgeryBui : BoundUserInterface
         {
             _window = new SurgeryWindow();
             _window.OnClose += Close;
-            _window.Title = Loc.GetString("surgery-ui-window-title");
 
             _window.PartsButton.OnPressed += _ =>
             {
@@ -333,13 +337,11 @@ public sealed partial class SurgeryBui : BoundUserInterface
         _window.Steps.Visible = type == ViewType.Steps;
         _window.StepsButton.Disabled = type != ViewType.Steps || _previousSurgeries.Count == 0;
 
-        if (_entities.TryGetComponent(_part, out MetaDataComponent? partMeta) &&
-            _entities.TryGetComponent(_surgery?.Ent, out MetaDataComponent? surgeryMeta))
-            _window.Title = $"Surgery - {partMeta.EntityName}, {surgeryMeta.EntityName}";
-        else if (partMeta != null)
-            _window.Title = $"Surgery - {partMeta.EntityName}";
-        else
-            _window.Title = "Surgery";
+        var partName = _part is { } part && _entities.HasComponent<MetaDataComponent>(part) ? _entityNames.GetName(part) : null;
+        var surgeryName = _surgery is { } surgery && _entities.HasComponent<MetaDataComponent>(surgery.Ent)
+            ? _entityNames.GetName(surgery.Ent)
+            : null;
+        _window.SetSelectionTitle(partName, surgeryName);
     }
 
     private enum ViewType

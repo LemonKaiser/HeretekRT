@@ -28,3 +28,7 @@
     - 0,0,2,1
   - type: StaminaDamageOnHit
     damage: 5
+  - type: Clothing
+    quickEquip: false
+    slots:
+    - Belt

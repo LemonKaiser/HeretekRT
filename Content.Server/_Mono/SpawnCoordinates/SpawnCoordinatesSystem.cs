@@ -1,4 +1,5 @@
 using Content.Server._NF.CryoSleep;
+using Content.Server._WH40K.Localizations;
 using Content.Server.Chat.Managers;
 using Content.Server.Roles;
 using Content.Shared.GameTicking;
@@ -13,6 +14,7 @@ namespace Content.Server._Mono.SpawnCoordinates;
 public sealed partial class SpawnCoordinatesSystem : EntitySystem
 {
     [Dependency] private IChatManager _chatManager = default!;
+    [Dependency] private WH40KPlayerCultureManager _playerCulture = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
     public override void Initialize()
@@ -41,7 +43,8 @@ public sealed partial class SpawnCoordinatesSystem : EntitySystem
             return;
 
         // Get the message
-        var message = Loc.GetString("spawn-coordinates", ("x", (int)coordinates.Value.X), ("y", (int)coordinates.Value.Y));
+        var message = _playerCulture.GetPlayerString(ev.Player, "spawn-coordinates",
+            ("x", (int)coordinates.Value.X), ("y", (int)coordinates.Value.Y));
 
         // Send server message
         _chatManager.DispatchServerMessage(ev.Player, message);
@@ -59,7 +62,8 @@ public sealed partial class SpawnCoordinatesSystem : EntitySystem
             return;
 
         // Get the message
-        var message = Loc.GetString("spawn-coordinates", ("x", (int)coordinates.Value.X), ("y", (int)coordinates.Value.Y));
+        var message = _playerCulture.GetPlayerString(uid, "spawn-coordinates",
+            ("x", (int)coordinates.Value.X), ("y", (int)coordinates.Value.Y));
 
         // Add it to the briefing
         args.Append(message);

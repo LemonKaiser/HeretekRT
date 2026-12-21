@@ -1,3 +1,4 @@
+using Content.Server._WH40K.SectorMap.Systems;
 using Content.Server.NPC.Components;
 using Content.Shared.CombatMode;
 using Content.Shared.Damage;
@@ -16,6 +17,7 @@ public sealed partial class NPCRetaliationSystem : EntitySystem
 {
     [Dependency] private NpcFactionSystem _npcFaction = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private KoronusSafetyPolicySystem _safety = default!;
 
     /// <inheritdoc />
     public override void Initialize()
@@ -48,6 +50,9 @@ public sealed partial class NPCRetaliationSystem : EntitySystem
 
         // don't retaliate against the same faction
         if (_npcFaction.IsEntityFriendly(ent.Owner, target))
+            return false;
+
+        if (_safety.ShouldBlockNpcTargeting(ent.Owner, target))
             return false;
 
         _npcFaction.AggroEntity(ent.Owner, target);

@@ -10,6 +10,12 @@ namespace Content.Server.Ghost.Roles.Components;
 public sealed partial class ToggleableGhostRoleComponent : Component
 {
     /// <summary>
+    /// Keeps the wipe verb available without using item activation to start a ghost role.
+    /// </summary>
+    [DataField]
+    public bool WipeOnly;
+
+    /// <summary>
     /// The text shown on the entity's Examine when it is controlled by a player
     /// </summary>
     [DataField]

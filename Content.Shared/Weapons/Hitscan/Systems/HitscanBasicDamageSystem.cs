@@ -58,7 +58,7 @@ public sealed partial class HitscanBasicDamageSystem : EntitySystem
 
             var damageDealt = _damage.TryChangeDamage(hitEntity,
                 modify.Damage,
-                origin: args.Gun,
+                origin: args.Shooter ?? args.Gun,
                 tool: args.Gun,
                 armorPenetration: modify.ArmorPenetration,
                 ignoreResistances: ent.Comp.IgnoreResistances,

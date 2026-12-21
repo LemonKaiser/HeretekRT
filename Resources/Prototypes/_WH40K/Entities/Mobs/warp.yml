@@ -4,26 +4,91 @@
   name: warp doppelganger
   description: A hostile reflection torn free from the veil.
   components:
+  - type: Wh40kWarpDoppelganger
   - type: NpcFactionMember
     factions:
       - SimpleHostile
+  - type: NPCRetaliation
+    attackMemoryLength: 15
+  - type: FactionException
   - type: InputMover
   - type: MobMover
   - type: HTN
     rootTask:
       task: SimpleHumanoidHostileCompound
+    blackboard:
+      NavClimb: !type:Bool
+        true
+      NavSmash: !type:Bool
+        true
   - type: MobThresholds
     thresholds:
       0: Alive
-      50: Dead
+      90: Dead
+  - type: SlowOnDamage
+    speedModifierThresholds: {}
+  - type: BreathingImmunity
+  - type: PressureImmunity
+  - type: Temperature
+    coldDamageThreshold: 0
+    heatDamageThreshold: 1000
+    currentTemperature: 310.15
+  - type: TemperatureSpeed
+    thresholds: {}
+  - type: MeleeWeapon
+    hidden: true
+    altDisarm: false
+    angle: 30
+    attackRate: 1.35
+    animation: WeaponArcClaw
+    soundHit:
+      path: /Audio/Weapons/Xeno/alien_claw_flesh3.ogg
+    damage:
+      types:
+        Slash: 12
+        Blunt: 6
   - type: MovementSpeedModifier
-    baseWalkSpeed: 3
-    baseSprintSpeed: 4.5
+    baseWalkSpeed: 3.2
+    baseSprintSpeed: 4.8
   - type: PointLight
     radius: 2
     energy: 2
     color: "#6f2cff"
     castShadows: false
+
+- type: entity
+  id: WH40KWarpDissolveEffect
+  name: warp dissolution
+  description: Unstable immaterium residue dissolving back beyond the veil.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: Effects/acidifier.rsi
+    drawdepth: Effects
+    noRot: true
+    layers:
+    - state: acid
+      shader: unshaded
+      color: "#c06cff"
+  - type: PointLight
+    radius: 2.5
+    energy: 2.5
+    color: "#8b3dff"
+    castShadows: false
+  - type: LightFade
+    duration: 2.3
+  - type: EmitSoundOnSpawn
+    sound:
+      path: /Audio/Effects/sizzle.ogg
+      params:
+        volume: -2
+  - type: TimedDespawn
+    lifetime: 2.4
+  - type: Tag
+    tags:
+    - HideContextMenu
 
 - type: entity
   id: BaseMobWH40KWarpDaemon

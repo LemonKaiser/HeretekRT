@@ -9,7 +9,7 @@
   - type: Icon
     sprite: Objects/Specific/Robotics/cyborg_parts.rsi
   - type: StaticPrice
-    price: 15 #Goobstation - Increased price
+    price: 0
   - type: BodyPart # Shitmed Change
     species: Cyborg
   - type: Tag

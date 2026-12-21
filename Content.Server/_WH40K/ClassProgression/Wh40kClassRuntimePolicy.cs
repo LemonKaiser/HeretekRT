@@ -340,7 +340,7 @@ public static class Wh40kClassRuntimePolicy
                 Wh40kClassEffectSafety.OffensiveStamina or
                 Wh40kClassEffectSafety.OffensiveControl))
         {
-            return true;
+            return !targetIsProtectedNpc;
         }
 
         var combined = sourceRules | targetRules;

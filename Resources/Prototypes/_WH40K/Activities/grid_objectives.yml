@@ -120,8 +120,80 @@
 
 - type: entity
   id: MobWH40KActivityRaiderDeckhand
-  parent: MobHumanoidHostileBase
+  parent: BaseMobWH40KChaosRanged
   name: void raider deckhand
-  description: A raider guarding a stranded cutter. It has no ship controls, gun, ghost role or takeover.
+  description: A void-sealed raider guarding a stranded cutter with a light lascarbine and boarding blade.
+  suffix: WH40K, Void Raiders
   components:
+  - type: NpcFactionMember
+    factions: [VoidRaiders]
+  - type: Sprite
+    sprite: _WH40K/Mobs/Chaos/stalker.rsi
+  - type: HTN
+    blackboard:
+      MeleeRange: !type:Single
+        2
+      MeleeMissChance: !type:Single
+        0
+      NavClimb: !type:Bool
+        true
+      NavInteract: !type:Bool
+        true
+      NavPry: !type:Bool
+        false
+      NavSmash: !type:Bool
+        true
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      110: Critical
+      140: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3
+    baseSprintSpeed: 3.6
+  - type: Wh40kInnateArmor
+    modifiers:
+      coefficients:
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.9
+  - type: Gun
+    fireRate: 0.9
+    useKey: false
+    selectedMode: SemiAuto
+    availableModes: [SemiAuto]
+    soundGunshot:
+      collection: WH40KLascarbine
+  - type: HitscanBatteryAmmoProvider
+    proto: WH40KRedMediumLaserVoss
+    fireCost: 100
+  - type: Battery
+    maxCharge: 1000
+    startingCharge: 1000
+  - type: BatterySelfRecharger
+    autoRecharge: true
+    autoRechargeRate: 400
+  - type: Wh40kChaosTactics
+    rangedRange: 8
+    retreatRange: 3.5
+  - type: MeleeWeapon
+    hidden: true
+    altDisarm: false
+    angle: 0
+    range: 2
+    attackRate: 1.2
+    animation: WeaponArcSlash
+    soundHit:
+      path: /Audio/Weapons/bladeslice.ogg
+    damage:
+      types:
+        Blunt: 0
+        Slash: 16
+  - type: BreathingImmunity
   - type: PressureImmunity
+  - type: Temperature
+    coldDamageThreshold: 0
+    heatDamageThreshold: 1000
+  - type: MovementIgnoreGravity
+  - type: MovedByPressure
+    enabled: false

@@ -14,4 +14,10 @@ public sealed partial class KoronusActivityTrophyReceiverComponent : Component
 
     [DataField]
     public string PatientContainerId = "patient";
+
+    /// <summary>
+    /// Transient reference to the player currently dragging a rescued survivor into this counter.
+    /// </summary>
+    [ViewVariables]
+    public EntityUid? PendingPatientDeliverer;
 }

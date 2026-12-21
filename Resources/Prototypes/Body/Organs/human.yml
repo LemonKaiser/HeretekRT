@@ -17,6 +17,8 @@
   - type: Sprite
     sprite: Mobs/Species/Human/organs.rsi
   - type: Organ
+  - type: StaticPrice
+    price: 0
   - type: Food
   #    quality: Nasty # Frontier
   - type: Extractable
@@ -46,7 +48,7 @@
   components:
   - type: Gibbable
   - type: StaticPrice
-    price: 4500
+    price: 0
 
 - type: entity
   id: OrganHumanBrain

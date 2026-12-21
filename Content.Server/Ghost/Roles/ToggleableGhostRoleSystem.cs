@@ -32,7 +32,7 @@ public sealed partial class ToggleableGhostRoleSystem : EntitySystem
 
     private void OnUseInHand(EntityUid uid, ToggleableGhostRoleComponent component, UseInHandEvent args)
     {
-        if (args.Handled)
+        if (args.Handled || component.WipeOnly)
             return;
 
         args.Handled = true;
@@ -44,7 +44,7 @@ public sealed partial class ToggleableGhostRoleSystem : EntitySystem
     // Goobstation
     private void OnActivateInWorld(EntityUid uid, ToggleableGhostRoleComponent component, ActivateInWorldEvent args)
     {
-        if (args.Handled)
+        if (args.Handled || component.WipeOnly)
             return;
 
         args.Handled = true;
@@ -135,6 +135,9 @@ public sealed partial class ToggleableGhostRoleSystem : EntitySystem
     // Goobstation
     public void TryActivate(EntityUid uid, ToggleableGhostRoleComponent component, EntityUid user)
     {
+        if (component.WipeOnly)
+            return;
+
         // check if a mind is present
         if (TryComp<MindContainerComponent>(uid, out var mind) && mind.HasMind)
         {

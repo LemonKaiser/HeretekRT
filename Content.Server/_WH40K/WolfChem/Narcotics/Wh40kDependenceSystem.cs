@@ -1,8 +1,8 @@
 using Content.Server.Medical;
+using Content.Server.Traits;
 using Content.Shared._WH40K.WolfChem.Narcotics;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
-using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Jittering;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
@@ -21,11 +21,11 @@ public sealed partial class Wh40kDependenceSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private MobStateSystem _mobState = default!;
-    [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedJitteringSystem _jitter = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private StaminaSystem _stamina = default!;
     [Dependency] private StatusEffectsSystem _status = default!;
+    [Dependency] private TraitSystem _traits = default!;
     [Dependency] private VomitSystem _vomit = default!;
     [Dependency] private Wh40kIntoxicationSystem _intoxication = default!;
 
@@ -91,8 +91,7 @@ public sealed partial class Wh40kDependenceSystem : EntitySystem
         if (gear == null)
             return;
 
-        var item = SpawnAttachedTo(gear, Transform(uid).Coordinates);
-        _hands.TryPickupAnyHand(uid, item, checkActionBlocker: false);
+        _traits.GiveTraitItem(uid, gear.Value);
     }
 
     private void OnDosed(Entity<Wh40kDependenceComponent> ent, ref Wh40kDrugDosedEvent args)

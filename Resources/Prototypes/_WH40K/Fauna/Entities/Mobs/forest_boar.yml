@@ -1,0 +1,110 @@
+- type: entity
+  id: MobWh40kForestBoar
+  parent: [BaseSimpleMob, MobCombat, MobBloodstream, MobFlammable]
+  name: forest boar
+  description: A sturdy wild boar native to the forest.
+  suffix: WH40K
+  components:
+  - type: Body
+    prototype: Animal
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _WH40K/Fauna/Mobs/forest_boar.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      state: boar
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: boar
+      Dead:
+        Base: dead
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.34
+        density: 150
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      110: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.6
+    baseSprintSpeed: 3.2
+  - type: NpcFactionMember
+    factions:
+    - SimpleHostile
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: MeleeWeapon
+    hidden: true
+    angle: 0
+    attackRate: 0.75
+    animation: WeaponArcBite
+    soundHit:
+      path: /Audio/Effects/bite.ogg
+    damage:
+      types:
+        Piercing: 12
+  - type: Wh40kNpcLunge
+    movement: GroundCharge
+    range: 6
+    speed: 9
+    windup: 2
+    cooldown: 20
+    disarm: true
+    staminaDamage: 100
+    playersOnly: true
+    windupSound:
+      path: /Audio/Animals/pig_oink.ogg
+      params:
+        pitch: 0.78
+        variation: 0.05
+    impactSound:
+      path: /Audio/Weapons/smash.ogg
+      params:
+        pitch: 0.88
+  - type: Butcherable
+    spawned:
+    - id: Wh40kBoarHoof
+
+- type: entity
+  id: Wh40kBoarHoof
+  parent: BaseItem
+  name: boar hoof
+  description: A hoof taken from a forest boar.
+  components:
+  - type: Sprite
+    sprite: _WH40K/Fauna/Items/boar_hoof.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: StaticPrice
+    price: 100
+
+- type: entity
+  id: Wh40kForestBoarSpawner
+  parent: MarkerBase
+  name: forest boar pack spawner
+  description: A spawn point for a pack of forest boars.
+  components:
+  - type: Transform
+    anchored: false
+  - type: Sprite
+    layers:
+    - state: blue
+    - sprite: _WH40K/Fauna/Mobs/forest_boar.rsi
+      state: boar
+  - type: Wh40kFaunaSpawner
+    mob: MobWh40kForestBoar
+    respawnInterval: 900
+    population: 5
+    spawnRadius: 3
+    allowedTiles: [FloorChromite]

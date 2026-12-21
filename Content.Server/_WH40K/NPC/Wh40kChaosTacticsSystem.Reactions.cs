@@ -59,7 +59,7 @@ public sealed partial class Wh40kChaosTacticsSystem
         _nextHeardShot[gun] = _timing.CurTime + HearingCooldown;
 
         var attacker = args.User;
-        if (!IsCombatTarget(attacker))
+        if (!IsCombatTarget(attacker) || _safety.IsProtectedFromNpcCombat(attacker))
             return;
 
         var origin = _transform.GetMapCoordinates(gun);
@@ -75,7 +75,8 @@ public sealed partial class Wh40kChaosTacticsSystem
         // One local spatial query per weapon per cooldown, rather than tracking every projectile each tick.
         foreach (var (uid, comp) in _lookup.GetEntitiesInRange<Wh40kChaosTacticsComponent>(origin, AlertVisionRange))
         {
-            if (uid == attacker || Paused(uid) || _factions.IsEntityFriendly(uid, attacker))
+            if (uid == attacker || Paused(uid) || _factions.IsEntityFriendly(uid, attacker) ||
+                _safety.ShouldBlockNpcTargeting(uid, attacker))
                 continue;
             var position = _transform.GetMapCoordinates(uid);
             var offset = position.Position - origin.Position;
@@ -95,6 +96,9 @@ public sealed partial class Wh40kChaosTacticsSystem
 
     private bool RememberThreat(EntityUid uid, EntityUid attacker, Wh40kChaosTacticsComponent comp, bool attacked)
     {
+        if (_safety.ShouldBlockNpcTargeting(uid, attacker))
+            return false;
+
         if (comp.ExternallyDirected)
         {
             if (!_npcs.Enabled || comp.DirectedMovementLocked || Paused(uid) || Deleted(attacker) ||

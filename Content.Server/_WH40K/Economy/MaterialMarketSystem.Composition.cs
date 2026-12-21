@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Server.Xenoarchaeology.XenoArtifacts;
 using Content.Server.Construction.Components;
+using Content.Server.Cargo.Components;
 using Content.Server.Cargo.Systems;
 using Content.Shared._NF.Trade;
 using Content.Shared._WH40K.Merchant;
@@ -251,10 +252,16 @@ public sealed partial class MaterialMarketSystem
         {
             if (!Exists(entity) || HasComp<ContainedSolutionComponent>(entity) || !quote.Seen.Add(entity))
                 return;
+            var blacklisted = HasComp<CargoSellBlacklistComponent>(entity);
             var fraction = fractions == null ? 1 : Math.Clamp(fractions.GetValueOrDefault(entity), 0, 1);
             var prototype = MetaData(entity).EntityPrototype;
             var id = prototype?.ID;
-            if (fraction > 0 && quote.Coefficient > 0 && HasComp<TradeCrateComponent>(entity))
+            if (blacklisted)
+            {
+                // Blacklisted items (station property, baseline implants, organs) never appraise or sell,
+                // even when nested inside a container sold on a cargo pallet.
+            }
+            else if (fraction > 0 && quote.Coefficient > 0 && HasComp<TradeCrateComponent>(entity))
             {
                 var price = specialPrices?.GetValueOrDefault(entity) ?? _legacyPricing.GetPrice(entity, includeContents: false);
                 if (double.IsFinite(price) && price > 0)

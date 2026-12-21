@@ -1,3 +1,4 @@
+using Content.Server.Cargo.Components;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
@@ -118,7 +119,12 @@ public sealed partial class PrybarProstheticsSystem : EntitySystem
         if (!_bodySystem.AttachPart(parentEntity, slotId, newPart, parentPart, newPartComp))
         {
             QueueDel(newPart);
+            return;
         }
+
+        EnsureComp<CargoSellBlacklistComponent>(newPart);
+        foreach (var (child, _) in _bodySystem.GetBodyPartChildren(newPart, newPartComp))
+            EnsureComp<CargoSellBlacklistComponent>(child);
     }
 
     private void DeleteChildParts(EntityUid parent, BodyPartComponent part)

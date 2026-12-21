@@ -150,6 +150,7 @@ public sealed partial class Wh40kChaosTacticsSystem
     {
         CancelThrowWarning(uid, true);
         comp.LastSeenPosition = null;
+        comp.CampPosition = null;
         comp.TargetVisible = false;
         comp.ClearShot = false;
         comp.DirectPathClear = false;

@@ -77,9 +77,11 @@ public sealed partial class PlanetSystem : EntitySystem
 
     /// <summary>
     /// Spawns an initialized planet map from a planet prototype and loads a grid onto it.
+    /// Optional grid configuration runs before biome reservation and map initialization.
     /// Returns the map entity if loading succeeded.
     /// </summary>
-    public EntityUid? LoadPlanet(ProtoId<PlanetPrototype> id, ResPath path)
+    public EntityUid? LoadPlanet(ProtoId<PlanetPrototype> id, ResPath path,
+        Action<Entity<MapGridComponent>>? configureGrid = null)
     {
         var map = SpawnPlanet(id, runMapInit: false);
         var mapId = Comp<MapComponent>(map).MapId;
@@ -89,6 +91,8 @@ public sealed partial class PlanetSystem : EntitySystem
             Del(map);
             return null;
         }
+
+        configureGrid?.Invoke(grid.Value);
 
         // don't want rocks spawning inside the base
         _setTiles.Clear();

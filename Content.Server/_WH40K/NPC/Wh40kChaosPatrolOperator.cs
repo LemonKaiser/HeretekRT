@@ -1,5 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
+using Content.Server._WH40K.SectorMap.Systems;
 using Content.Server.NPC;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
@@ -61,12 +62,17 @@ public sealed partial class Wh40kChaosPatrolOperator : HTNOperator
         {
             if (!returning)
             {
-                // A bounded prefix prevents successive random trips from drifting across the station.
+                // A bounded prefix prevents successive random trips from drifting across the station
+                // or wandering onto a BlockNpcAttacks safezone grid.
+                var safetyPolicy = _entities.System<KoronusSafetyPolicySystem>();
+                var transformSys = _entities.System<SharedTransformSystem>();
                 var count = 0;
                 foreach (var poly in path.Path)
                 {
                     if (!poly.Coordinates.TryDistance(_entities, origin, out var fromHome) ||
-                        fromHome > comp.PatrolRadius)
+                        fromHome > comp.PatrolRadius ||
+                        transformSys.GetGrid(poly.Coordinates) is { } polyGrid &&
+                        safetyPolicy.IsNpcAttackProtectedGrid(polyGrid))
                         break;
                     count++;
                 }

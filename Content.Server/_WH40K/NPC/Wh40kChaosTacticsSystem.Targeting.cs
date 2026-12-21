@@ -31,6 +31,7 @@ public sealed partial class Wh40kChaosTacticsSystem
              !EntityManager.System<Content.Server._WH40K.Bosses.Wh40kChaosMarineSystem>().CanTarget(boss, target)))
             return false;
         return target != uid && IsCombatTarget(target) &&
+               !_safety.ShouldBlockNpcTargeting(uid, target) &&
                Transform(target).MapID == Transform(uid).MapID && Transform(target).MapUid != null &&
                !_factions.IsEntityFriendly(uid, target) &&
                (!TryComp<FactionExceptionComponent>(uid, out var exceptions) ||
@@ -55,6 +56,8 @@ public sealed partial class Wh40kChaosTacticsSystem
         var vision = blackboard.GetValueOrDefault<float>(blackboard.GetVisionRadiusKey(EntityManager), EntityManager);
         var origin = _transform.GetMapCoordinates(uid);
         blackboard.TryGetValue<EntityUid>(targetKey, out var current, EntityManager);
+        if (current.IsValid() && _safety.ShouldBlockNpcTargeting(uid, current))
+            ForgetTarget(uid, current, comp);
         var currentValid = current.IsValid() && CanFightTarget(uid, current, comp);
         var currentVisible = currentValid && CanSeeTarget(uid, current, comp, vision);
         var currentDistance = currentValid ? Vector2.Distance(origin.Position, _transform.GetMapCoordinates(current).Position) : float.MaxValue;

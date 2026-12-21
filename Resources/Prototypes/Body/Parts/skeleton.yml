@@ -19,7 +19,7 @@
   - type: BodyPart
     species: Skeleton # Shitmed Change
   - type: StaticPrice
-    price: 20
+    price: 0
   - type: Tag
     tags:
     - Trash
