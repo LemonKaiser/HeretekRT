@@ -3008,6 +3008,29 @@ namespace Content.Server.Database.Migrations.Sqlite
                     b.ToTable("wh40k_player_reset_audit", (string)null);
                 });
 
+            modelBuilder.Entity("Content.Server.Database.Wh40kQuestProgress", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("AttemptsJson")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("attempts_json");
+
+                    b.Property<long>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("revision");
+
+                    b.HasKey("UserId")
+                        .HasName("PK_wh40k_quest_progresses");
+
+                    b.ToTable("wh40k_quest_progresses", (string)null);
+                });
+
             modelBuilder.Entity("Content.Server.Database.Wh40kRewardDelivery", b =>
                 {
                     b.Property<long>("Id")

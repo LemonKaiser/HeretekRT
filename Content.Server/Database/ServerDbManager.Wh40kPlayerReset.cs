@@ -18,6 +18,7 @@ public sealed partial class ServerDbManager
         Guid actor, string reason, CancellationToken cancel = default)
     {
         DbWriteOpsMetric.Inc();
-        return RunDbCommand(() => _db.ResetWh40kPlayerAsync(userId, temporaryProfile, actor, reason, cancel));
+        return SerializeProfileWrite(() => RunDbCommand(() => _db.ResetWh40kPlayerAsync(userId, temporaryProfile,
+            actor, reason, cancel)), cancel);
     }
 }

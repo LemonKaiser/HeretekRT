@@ -1,4 +1,5 @@
 using Content.Server.Cargo.Components;
+using Content.Shared._WH40K.Quests;
 using Content.Shared.Stacks;
 using Content.Shared.Cargo;
 using Content.Shared.Cargo.BUI;
@@ -41,6 +42,7 @@ public sealed partial class CargoSystem
 
     [Dependency] private RadioSystem _radio = default!; // Mono
     [Dependency] private CurrencyInjectionSystem _currencyInjection = default!;
+    [Dependency] private Wh40kQuestItemSystem _questItems = default!;
     private const int DefaultPalletDistance = 8;
 
     private static readonly SoundPathSpecifier ApproveSound = new("/Audio/Effects/Cargo/ping.ogg");
@@ -494,7 +496,8 @@ public sealed partial class CargoSystem
                 // - anything already being sold
                 // - anything anchored (e.g. light fixtures)
                 // - anything blacklisted (e.g. players).
-                if (toSell.Contains(ent) ||
+                if (toSell.Contains(ent) || _questItems.ContainsQuestItem(ent) ||
+                    HasComp<Content.Server._WH40K.Quests.Wh40kQuestSpawnedComponent>(ent) ||
                     _xformQuery.TryGetComponent(ent, out var xform) &&
                     (xform.Anchored || !CanSell(ent, xform)))
                 {
@@ -665,6 +668,11 @@ public sealed partial class CargoSystem
         var stackPrototype = _protoMan.Index<StackPrototype>(component.CashType);
         _stack.Spawn((int)price, stackPrototype, xform.Coordinates);
         _audio.PlayPvs(ApproveSound, uid);
+        if ((int) price > 0)
+        {
+            var saleEv = new Wh40kCargoPalletSaleCompletedEvent(args.Actor, (int) price);
+            RaiseLocalEvent(ref saleEv);
+        }
         UpdatePalletConsoleInterface((uid, component)); // Frontier: EntityUid<Entity
     }
 
@@ -686,3 +694,6 @@ public sealed partial class CargoSystem
 /// </summary>
 [ByRefEvent]
 public readonly record struct EntitySoldEvent(HashSet<EntityUid> Sold, EntityUid Grid);
+
+[ByRefEvent]
+public readonly record struct Wh40kCargoPalletSaleCompletedEvent(EntityUid Seller, int Amount);

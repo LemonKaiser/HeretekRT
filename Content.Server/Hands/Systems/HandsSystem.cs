@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Server._WH40K.Quests;
 using Content.Server.Inventory;
 using Content.Server.Stack;
 using Content.Server.Stunnable;
@@ -44,6 +45,7 @@ namespace Content.Server.Hands.Systems
         [Dependency] private PullingSystem _pullingSystem = default!;
         [Dependency] private ThrowingSystem _throwingSystem = default!;
         [Dependency] private SharedBodySystem _bodySystem = default!; // Shitmed Change
+        [Dependency] private Wh40kQuestSystem _quests = default!;
         public override void Initialize()
         {
             base.Initialize();
@@ -79,6 +81,11 @@ namespace Content.Server.Hands.Systems
         private void GetComponentState(EntityUid uid, HandsComponent hands, ref ComponentGetState args)
         {
             args.State = new HandsComponentState(hands);
+        }
+
+        protected override bool CanSeeHeldItem(EntityUid item, EntityUid examiner)
+        {
+            return _quests.CanAccessQuestEntity(item, examiner);
         }
 
 

@@ -32,6 +32,12 @@ namespace Content.Shared.Fluids.Components
         [DataField("solution")] public string SolutionName = "puddle";
 
         /// <summary>
+        /// A puddle whose liquid is handled independently of the tile and surrounding puddles.
+        /// </summary>
+        [DataField]
+        public bool Isolated;
+
+        /// <summary>
         /// Default minimum speed someone must be moving to slip for all reagents.
         /// </summary>
         [DataField]

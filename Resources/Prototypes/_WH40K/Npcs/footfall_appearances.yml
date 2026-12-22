@@ -530,3 +530,33 @@
       facialHairColor: "#6B655D"
       eyeColor: "#886D45"
       skinColor: "#B27E59"
+
+- type: humanoidProfile
+  id: WH40KFootfallTobiasGraveAppearance
+  profile:
+    species: Human
+    age: 49
+    sex: Male
+    gender: Male
+    appearance:
+      hair: HumanHairParted
+      hairColor: "#6B655E"
+      facialHair: FacialHairShaved
+      facialHairColor: "#6B655E"
+      eyeColor: "#5C6B73"
+      skinColor: "#E3C2A8"
+
+- type: humanoidProfile
+  id: WH40KFootfallGarrenKellAppearance
+  profile:
+    species: Human
+    age: 34
+    sex: Male
+    gender: Male
+    appearance:
+      hair: HumanHairShort
+      hairColor: "#5A3F2B"
+      facialHair: HumanFacialHairShortbeard
+      facialHairColor: "#5A3F2B"
+      eyeColor: "#697B58"
+      skinColor: "#D6A885"

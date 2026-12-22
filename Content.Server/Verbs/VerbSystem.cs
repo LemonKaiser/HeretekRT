@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Server.Administration.Managers;
 using Content.Server.Popups;
 using Content.Server._WH40K.Localizations;
+using Content.Server._WH40K.Quests;
 using Content.Shared.Administration;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
@@ -23,6 +24,7 @@ namespace Content.Server.Verbs
         [Dependency] private WH40KPlayerCultureManager _playerCulture = default!;
         [Dependency] private SharedKoronusInfrastructureSystem _infrastructure = default!;
         [Dependency] private ActivatableUISystem _activatableUi = default!;
+        [Dependency] private Wh40kQuestSystem _quests = default!;
 
         public override void Initialize()
         {
@@ -87,6 +89,9 @@ namespace Content.Server.Verbs
             return _playerCulture.IsCultureReady(session);
         }
 
+        protected override bool CanAccessVerbTarget(EntityUid user, EntityUid target) =>
+            _quests.CanAccessQuestEntity(target, user);
+
         /// <summary>
         ///     Execute the provided verb.
         /// </summary>
@@ -95,6 +100,9 @@ namespace Content.Server.Verbs
         /// </remarks>
         public override void ExecuteVerb(Verb verb, EntityUid user, EntityUid target, bool forced = false)
         {
+            if (!CanAccessVerbTarget(user, target))
+                return;
+
             if (_infrastructure.IsReadOnly(target) && verb is not ExamineVerb)
             {
                 if (!verb.Disabled && _infrastructure.IsOpenUiVerb(target, verb) &&

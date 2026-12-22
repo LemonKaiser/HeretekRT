@@ -41,7 +41,7 @@ public sealed partial class ShuttleStorageSystem
             rejection = ShuttleStorageResult.Disabled;
         else if (request == Guid.Empty || owner.UserId == Guid.Empty || !Facility(console, out _, out _))
             rejection = ShuttleStorageResult.Denied;
-        else if (_transfer != null || _startup is not { IsCompletedSuccessfully: true })
+        else if (_playerReset.IsResetting(owner) || _transfer != null || _startup is not { IsCompletedSuccessfully: true })
             rejection = ShuttleStorageResult.ServiceBusy;
         else if (_views.TryGetValue(owner, out var cached) && cached.Row is { } previous && previous.Operation == request)
             rejection = (ShuttleStorageResult) previous.Result;

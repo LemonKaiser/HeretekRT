@@ -48,6 +48,7 @@ public abstract partial class ServerDbBase
             await db.Wh40kAccountRpgFoundations.Where(row => row.UserId == userId.UserId).ExecuteDeleteAsync(cancel);
             await db.Wh40kPersistentInventories.Where(row => row.UserId == userId.UserId).ExecuteDeleteAsync(cancel);
             await db.DialoguePersistentMemories.Where(row => row.PlayerUserId == userId.UserId).ExecuteDeleteAsync(cancel);
+            await db.Wh40kQuestProgresses.Where(row => row.UserId == userId.UserId).ExecuteDeleteAsync(cancel);
             await db.GhostPermissions.Where(row => row.PlayerUserId == userId.UserId).ExecuteDeleteAsync(cancel);
             await db.Wh40kDecorationSelections.Where(row => row.UserId == userId.UserId).ExecuteDeleteAsync(cancel);
             await db.WayfarerSafetyDepositBox.Where(row => row.OwnerUserId == userId.UserId).ExecuteDeleteAsync(cancel);

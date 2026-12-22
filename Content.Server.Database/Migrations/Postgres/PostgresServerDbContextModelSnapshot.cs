@@ -3102,6 +3102,29 @@ namespace Content.Server.Database.Migrations.Postgres
                     b.ToTable("wh40k_player_reset_audit", (string)null);
                 });
 
+            modelBuilder.Entity("Content.Server.Database.Wh40kQuestProgress", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("AttemptsJson")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("attempts_json");
+
+                    b.Property<long>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("revision");
+
+                    b.HasKey("UserId")
+                        .HasName("PK_wh40k_quest_progresses");
+
+                    b.ToTable("wh40k_quest_progresses", (string)null);
+                });
+
             modelBuilder.Entity("Content.Server.Database.Wh40kRewardDelivery", b =>
                 {
                     b.Property<long>("Id")

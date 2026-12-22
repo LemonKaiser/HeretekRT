@@ -106,6 +106,60 @@
       - speaker: npc
         text: wh40k-footfall-lore-hestvarn-2-reply
         nextStep: service
+    - text: wh40k-daily-khres-turnin-choice
+      conditions:
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+      - type: QuestReadyToTurnIn
+        quest: Wh40kDailyCargoSales
+      actions:
+      - type: TurnInQuest
+        quest: Wh40kDailyCargoSales
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-khres-turnin-reply
+        nextStep: service
+    - text: wh40k-daily-khres-active-choice
+      conditions:
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+      - type: QuestActive
+        quest: Wh40kDailyCargoSales
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-khres-active-reply
+        nextStep: service
+    - text: wh40k-daily-khres-offer-choice
+      conditions:
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+      - type: QuestAvailable
+        quest: Wh40kDailyCargoSales
+      actions:
+      - type: AcceptQuest
+        quest: Wh40kDailyCargoSales
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-khres-offer-reply
+        nextStep: service
+    - text: wh40k-daily-khres-cooldown-choice
+      textArgs:
+      - id: remaining
+        type: QuestCooldownRemaining
+        value: Wh40kDailyCargoSales
+      conditions:
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+      - type: QuestOnCooldown
+        quest: Wh40kDailyCargoSales
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-khres-cooldown-reply
+        textArgs:
+        - id: remaining
+          type: QuestCooldownRemaining
+          value: Wh40kDailyCargoSales
+        nextStep: service
     - text: wh40k-footfall-dialogue-leave
       nextStep: end
   - id: end
@@ -240,6 +294,54 @@
       - speaker: npc
         text: wh40k-footfall-lore-omicronkhepra-2-reply
         nextStep: service
+    - text: wh40k-daily-khepra-turnin-choice
+      conditions:
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+      - type: QuestReadyToTurnIn
+        quest: Wh40kDailyEngTechFab
+      actions:
+      - type: TurnInQuest
+        quest: Wh40kDailyEngTechFab
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-khepra-turnin-reply
+        nextStep: service
+      failureResponseSteps:
+      - speaker: npc
+        text: wh40k-daily-khepra-turnin-missing
+        nextStep: service
+    - text: wh40k-daily-khepra-offer-choice
+      conditions:
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+      - type: QuestAvailable
+        quest: Wh40kDailyEngTechFab
+      actions:
+      - type: AcceptQuest
+        quest: Wh40kDailyEngTechFab
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-khepra-offer-reply
+        nextStep: service
+    - text: wh40k-daily-khepra-cooldown-choice
+      textArgs:
+      - id: remaining
+        type: QuestCooldownRemaining
+        value: Wh40kDailyEngTechFab
+      conditions:
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+      - type: QuestOnCooldown
+        quest: Wh40kDailyEngTechFab
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-khepra-cooldown-reply
+        textArgs:
+        - id: remaining
+          type: QuestCooldownRemaining
+          value: Wh40kDailyEngTechFab
+        nextStep: service
     - text: wh40k-footfall-dialogue-leave
       nextStep: end
   - id: end
@@ -275,6 +377,60 @@
       responseSteps:
       - speaker: npc
         text: wh40k-footfall-lore-seraholt-2-reply
+        nextStep: service
+    - text: wh40k-daily-sera-turnin-choice
+      conditions:
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+      - type: QuestReadyToTurnIn
+        quest: Wh40kDailyMedbayHealing
+      actions:
+      - type: TurnInQuest
+        quest: Wh40kDailyMedbayHealing
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-sera-turnin-reply
+        nextStep: service
+    - text: wh40k-daily-sera-active-choice
+      conditions:
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+      - type: QuestActive
+        quest: Wh40kDailyMedbayHealing
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-sera-active-reply
+        nextStep: service
+    - text: wh40k-daily-sera-offer-choice
+      conditions:
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+      - type: QuestAvailable
+        quest: Wh40kDailyMedbayHealing
+      actions:
+      - type: AcceptQuest
+        quest: Wh40kDailyMedbayHealing
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-sera-offer-reply
+        nextStep: service
+    - text: wh40k-daily-sera-cooldown-choice
+      textArgs:
+      - id: remaining
+        type: QuestCooldownRemaining
+        value: Wh40kDailyMedbayHealing
+      conditions:
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+      - type: QuestOnCooldown
+        quest: Wh40kDailyMedbayHealing
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-sera-cooldown-reply
+        textArgs:
+        - id: remaining
+          type: QuestCooldownRemaining
+          value: Wh40kDailyMedbayHealing
         nextStep: service
     - text: wh40k-footfall-dialogue-leave
       nextStep: end

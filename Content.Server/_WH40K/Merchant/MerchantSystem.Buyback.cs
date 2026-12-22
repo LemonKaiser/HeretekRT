@@ -8,6 +8,7 @@ using Content.Server._WH40K.Progression;
 using Content.Server._WH40K.PersistentInventory;
 using Content.Shared._WH40K.Merchant;
 using Content.Shared._WH40K.Npcs;
+using Content.Shared._WH40K.Quests;
 using Content.Shared.Hands;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
@@ -32,6 +33,7 @@ public sealed partial class MerchantSystem
     [Dependency] private IServerDbManager _db = default!;
     [Dependency] private PersistentInventorySnapshotSerializer _serializer = default!;
     [Dependency] private Wh40kRewardDeliverySystem _delivery = default!;
+    [Dependency] private Wh40kQuestItemSystem _questItems = default!;
     private readonly HashSet<NetUserId> _selling = new();
     private readonly HashSet<EntityUid> _checking = new();
     private readonly HashSet<EntityUid> _placingTitles = new();
@@ -118,7 +120,7 @@ public sealed partial class MerchantSystem
 
     private bool Eligible(EntityUid body, EntityUid item)
     {
-        if (TerminatingOrDeleted(item) || !_hands.IsHolding(body, item, out var hand) ||
+        if (TerminatingOrDeleted(item) || _questItems.ContainsQuestItem(item) || !_hands.IsHolding(body, item, out var hand) ||
             HasComp<Content.Server._WH40K.SectorMap.Components.KoronusStationPropertyOriginComponent>(item) ||
             !_hands.CanDropHeld(body, hand, checkActionBlocker: false) || !TryComp(item, out MerchantItemTokenComponent? title) ||
             !title.Verified || title.Token == Guid.Empty ||

@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared._WH40K.Quests;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Audio;
 using Content.Shared.Body.Components;
@@ -29,6 +30,7 @@ public abstract partial class SharedMaterialReclaimerSystem : EntitySystem
     [Dependency] protected SharedAudioSystem _audio = default!; // Frontier: private<protected
     [Dependency] protected SharedContainerSystem Container = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
+    [Dependency] protected Wh40kQuestItemSystem QuestItems = default!;
     //[Dependency] private EmagSystem _emag = default!; // Frontier: no point
 
     public const string ActiveReclaimerContainerId = "active-material-reclaimer-container";
@@ -93,6 +95,9 @@ public abstract partial class SharedMaterialReclaimerSystem : EntitySystem
     /// </summary>
     public bool TryStartProcessItem(EntityUid uid, EntityUid item, MaterialReclaimerComponent? component = null, EntityUid? user = null, bool predictSound = true) // Frontier: add predictSound
     {
+        if (QuestItems.ContainsQuestItem(item))
+            return false;
+
         if (!Resolve(uid, ref component))
             return false;
 

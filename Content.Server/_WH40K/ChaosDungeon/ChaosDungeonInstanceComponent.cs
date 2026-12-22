@@ -19,6 +19,7 @@ public enum ChaosDungeonInstanceState : byte
 [RegisterComponent]
 public sealed partial class ChaosDungeonInstanceComponent : Component
 {
+    public Guid? QuestBattle;
     public ChaosDungeonInstanceState State = ChaosDungeonInstanceState.Arriving;
 
     public int Slot;

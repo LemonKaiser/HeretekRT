@@ -11,6 +11,8 @@ using Content.Server._WH40K.Dialogue;
 using Content.Server._WH40K.Merchant;
 using Content.Server._WH40K.PersistentInventory;
 using Content.Server._WH40K.Progression;
+using Content.Server._WH40K.Quests;
+using Content.Server._WH40K.ShuttleStorage;
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.Database;
@@ -112,7 +114,8 @@ public sealed partial class Wh40kPlayerResetSystem : EntitySystem
         if (await _authorization.TryDenyTargetAsync(admin, userId, AdminOperation.Wh40kPlayerReset, username))
             return false;
         var operations = EntityManager.System<Wh40kPersistentOperationSystem>();
-        if (_busy || operations.IsStopping)
+        var shuttles = EntityManager.System<ShuttleStorageSystem>();
+        if (_busy || operations.IsStopping || shuttles.HasTransfer(userId))
             return false;
         if (_players.TryGetSessionById(userId, out var session) && !session.Channel.AuthType.HasStaticUserId())
             return false;
@@ -126,19 +129,35 @@ public sealed partial class Wh40kPlayerResetSystem : EntitySystem
         var actorName = admin?.Name ?? "server-console";
         Wh40kPartyRecord? party = null;
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        var disconnectStarted = false;
+        var drainStarted = false;
         try
         {
+            // A transfer requiring recovery must block the reset before it invalidates a bound life.
+            var shuttle = await _db.GetWh40kShuttleAsync(userId.UserId).WaitAsync(timeout.Token);
+            if (shuttle?.State is Wh40kShuttleState.Storing or Wh40kShuttleState.Loading or Wh40kShuttleState.RecoveryRequired)
+            {
+                Log.Warning($"Cannot reset {username} ({userId}) until their pending shuttle transfer is resolved.");
+                return false;
+            }
+            if (operations.IsStopping)
+                return false;
+
             var load = session?.Status == SessionStatus.InGame ? _userDb.GetLoadTask(session) : Task.CompletedTask;
             // A reconnect that has already passed the network approval still cannot load preferences or spawn.
+            disconnectStarted = true;
             session?.Channel.Disconnect(Loc.GetString("wh40k-player-reset-disconnect"));
             try { await load.WaitAsync(timeout.Token); }
             catch (OperationCanceledException) when (!timeout.IsCancellationRequested) { }
+            if (operations.IsStopping)
+                return false;
+            drainStarted = true;
             await operations.DrainAsync();
             await EntityManager.System<DialogueSystem>().PreparePlayerResetAsync(userId).WaitAsync(timeout.Token);
             await WaitForOperationsAsync(userId).WaitAsync(timeout.Token);
 
             var completions = new List<Task>();
-            var prologues = EntityQueryEnumerator<Act1PrologueInstanceComponent>();
+            var prologues = AllEntityQuery<Act1PrologueInstanceComponent>();
             while (prologues.MoveNext(out _, out var prologue))
                 if (prologue.UserId == userId && prologue.CompletionTask != null)
                     completions.Add(prologue.CompletionTask);
@@ -175,6 +194,8 @@ public sealed partial class Wh40kPlayerResetSystem : EntitySystem
             _inventory.Remove(userId);
             _coins.InvalidateCachedBalance(userId);
             EntityManager.System<GhostPermissionSystem>().ForgetPlayer(userId);
+            EntityManager.System<Wh40kQuestSystem>().ForgetPlayer(userId);
+            shuttles.ForgetPlayer(userId);
             EntityManager.System<Wh40kMedicalTreatmentSystem>().ClearCooldown(userId);
             _parties.InvalidatePlayer(userId);
             if (party != null)
@@ -195,13 +216,15 @@ public sealed partial class Wh40kPlayerResetSystem : EntitySystem
         }
         finally
         {
-            if (_players.TryGetSessionById(userId, out var reconnect) && reconnect.Status != SessionStatus.Disconnected)
+            if (disconnectStarted && _players.TryGetSessionById(userId, out var reconnect) &&
+                reconnect.Status != SessionStatus.Disconnected)
                 reconnect.Channel.Disconnect(Loc.GetString("wh40k-player-reset-disconnect"));
             _userDb.RemoveLoadBarrier(userId);
             barrier.TrySetResult();
             _resetting.TryRemove(userId, out _);
             _busy = false;
-            await operations.ResumeAfterAbortedDrainAsync();
+            if (drainStarted)
+                await operations.ResumeAfterAbortedDrainAsync();
         }
     }
 
@@ -218,15 +241,15 @@ public sealed partial class Wh40kPlayerResetSystem : EntitySystem
             minds.UnVisit(mindId.Value, mind);
             minds.WipeMind(mindId, mind);
         }
-        var bound = EntityQueryEnumerator<PersistentInventoryBoundLifeComponent>();
+        var bound = AllEntityQuery<PersistentInventoryBoundLifeComponent>();
         while (bound.MoveNext(out var body, out var life))
             if (life.UserId == userId)
                 bodies.Add(body);
-        var prologues = EntityQueryEnumerator<Act1PrologueInstanceComponent>();
+        var prologues = AllEntityQuery<Act1PrologueInstanceComponent>();
         while (prologues.MoveNext(out var body, out var prologue))
             if (prologue.UserId == userId)
                 bodies.Add(body);
-        var boxes = EntityQueryEnumerator<SafetyDepositBoxComponent>();
+        var boxes = AllEntityQuery<SafetyDepositBoxComponent>();
         while (boxes.MoveNext(out var box, out var contents))
             if (contents.OwnerId == userId.UserId)
                 bodies.Add(box);

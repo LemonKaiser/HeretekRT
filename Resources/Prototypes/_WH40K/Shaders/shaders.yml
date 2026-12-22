@@ -59,6 +59,11 @@
   path: "/Textures/_WH40K/Shaders/act1_shatter.swsl"
 
 - type: shader
+  id: HeretekAct1CryoBlur
+  kind: source
+  path: "/Textures/_WH40K/Shaders/act1_cryo_blur.swsl"
+
+- type: shader
   id: HeretekScreenSaturation
   kind: source
   path: "/Textures/_WH40K/Shaders/screen_saturation.swsl"
@@ -102,3 +107,8 @@
   id: Wh40kWallOcclusion
   kind: source
   path: "/Textures/_WH40K/Shaders/wall_occlusion.swsl"
+
+- type: shader
+  id: Wh40kQuestSilhouette
+  kind: source
+  path: "/Textures/_WH40K/Shaders/quest_silhouette.swsl"

@@ -15,6 +15,7 @@ public enum Act1ProloguePhase : byte
     Vision,
     Fracture,
     Transition,
+    CryoAwakening,
 }
 
 /// <summary>
@@ -33,6 +34,9 @@ public enum Act1PrologueMarkerRole : byte
     VisionSeven,
     VisionEight,
     FootfallArrival,
+    CryoAwakeningPlayer,
+    CryoAwakeningPriest,
+    CryoAwakeningLocker,
 }
 
 /// <summary>
@@ -45,6 +49,9 @@ public enum Act1ProloguePresentationCue : byte
     CancelTransition,
     ShatterToBlack,
     FadeFromBlack,
+    EyeOpen,
+    QuickFadeToBlack,
+    QuickFadeFromBlack,
 }
 
 /// <summary>
@@ -61,6 +68,9 @@ public static class Act1ProloguePresentationTiming
     public static readonly TimeSpan FractureMaxHoldDuration = TimeSpan.FromMilliseconds(450);
     public static readonly TimeSpan ShatterToBlackDuration = TimeSpan.FromMilliseconds(500);
     public static readonly TimeSpan FadeFromBlackDuration = TimeSpan.FromSeconds(1.8);
+    public static readonly TimeSpan EyeOpenDuration = TimeSpan.FromSeconds(5.6);
+    public static readonly TimeSpan QuickFadeToBlackDuration = TimeSpan.FromMilliseconds(250);
+    public static readonly TimeSpan QuickFadeFromBlackDuration = TimeSpan.FromMilliseconds(550);
 
     public static float GetFractureProgress(TimeSpan elapsed)
     {
@@ -83,6 +93,9 @@ public static class Act1ProloguePresentationTiming
         Act1ProloguePresentationCue.FadeToBlack => FadeToBlackDuration,
         Act1ProloguePresentationCue.ShatterToBlack => ShatterToBlackDuration,
         Act1ProloguePresentationCue.FadeFromBlack => FadeFromBlackDuration,
+        Act1ProloguePresentationCue.EyeOpen => EyeOpenDuration,
+        Act1ProloguePresentationCue.QuickFadeToBlack => QuickFadeToBlackDuration,
+        Act1ProloguePresentationCue.QuickFadeFromBlack => QuickFadeFromBlackDuration,
         _ => TimeSpan.Zero,
     };
 }

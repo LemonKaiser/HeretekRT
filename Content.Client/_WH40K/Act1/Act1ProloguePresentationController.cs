@@ -36,8 +36,10 @@ public sealed partial class Act1ProloguePresentationController : UIController,
 
     private Act1ProloguePresentationControl? _control;
     private Act1PrologueShatterOverlay? _shatterOverlay;
+    private Act1PrologueBlurOverlay? _blurOverlay;
     private TimeSpan? _startedAt;
     private bool _holdingBlack;
+    private bool _holdingQuickBlack;
     private bool _introPending;
 
     public void OnSystemLoaded(Act1PrologueControlLockSystem system)
@@ -57,7 +59,7 @@ public sealed partial class Act1ProloguePresentationController : UIController,
         // The transition is attached directly to the persistent window root, so
         // rebuilding Lobby/Gameplay screens cannot remove it. Reattach only an
         // active transition so a fresh gameplay state never starts black.
-        if (_holdingBlack || _introPending || _startedAt != null)
+        if (_holdingBlack || _holdingQuickBlack || _introPending || _startedAt != null)
             EnsureActiveControl();
     }
 
@@ -73,8 +75,10 @@ public sealed partial class Act1ProloguePresentationController : UIController,
     {
         _startedAt = null;
         _holdingBlack = false;
+        _holdingQuickBlack = false;
         _introPending = false;
         ClearShatter();
+        ClearBlur();
         if (_control == null)
             return;
 
@@ -88,16 +92,17 @@ public sealed partial class Act1ProloguePresentationController : UIController,
 
         var active = _players.LocalEntity is { } player &&
                      _entities.HasComponent<Act1PrologueComponent>(player);
-        if (!active && !_holdingBlack && !_introPending && _startedAt == null)
+        if (!active && !_holdingBlack && !_holdingQuickBlack && !_introPending && _startedAt == null)
         {
             if (_control != null)
                 _control.Visible = false;
             ClearShatter();
+            ClearBlur();
         }
 
         // Keep the same fade alive across Lobby -> Gameplay. The persistent root
         // and existing timer prevent a flash of the world between both states.
-        if (_holdingBlack || _introPending || _startedAt != null)
+        if (_holdingBlack || _holdingQuickBlack || _introPending || _startedAt != null)
             EnsureActiveControl();
 
         if (_control == null)
@@ -113,14 +118,31 @@ public sealed partial class Act1ProloguePresentationController : UIController,
             else if (elapsed >= Act1ProloguePresentationTiming.TransitionTimeout)
                 CancelLobbyTransition();
         }
+        else if (_holdingQuickBlack)
+        {
+            var elapsed = _startedAt is { } startedAt ? _timing.CurTime - startedAt : TimeSpan.Zero;
+            _control.SetElapsed(TimeSpan.FromTicks(Math.Min(elapsed.Ticks, Act1ProloguePresentationTiming.QuickFadeToBlackDuration.Ticks)));
+
+            if (elapsed >= Act1ProloguePresentationTiming.TransitionTimeout)
+            {
+                _holdingQuickBlack = false;
+                StartCue(Act1ProloguePresentationCue.QuickFadeFromBlack);
+            }
+        }
         else if (_startedAt is { } presentationStartedAt)
         {
             var elapsed = _timing.CurTime - presentationStartedAt;
             _control.SetElapsed(elapsed);
+            if (_control.CurrentCue == Act1ProloguePresentationCue.EyeOpen)
+                SetBlur(Act1ProloguePresentationControl.EvaluateEyeOpenBlur((float) elapsed.TotalSeconds));
+            else
+                ClearBlur();
+
             if (elapsed >= _control.Duration)
             {
                 _control.Visible = false;
                 _startedAt = null;
+                ClearBlur();
             }
         }
 
@@ -153,18 +175,44 @@ public sealed partial class Act1ProloguePresentationController : UIController,
             return;
         }
 
-        if (!active && ev.Cue is not Act1ProloguePresentationCue.FadeFromBlack)
+        if (!active && ev.Cue is not (Act1ProloguePresentationCue.FadeFromBlack or Act1ProloguePresentationCue.QuickFadeFromBlack or Act1ProloguePresentationCue.EyeOpen))
             return;
 
         if (ev.Cue == Act1ProloguePresentationCue.ShatterToBlack)
         {
+            ClearBlur();
             ShowFracture(1f, blackout: true);
             return;
         }
 
+        if (ev.Cue == Act1ProloguePresentationCue.EyeOpen)
+        {
+            _holdingBlack = false;
+            _holdingQuickBlack = false;
+            _introPending = false;
+            // Start EyeOpen (closure = 1.0, full black) and blur before removing shatter so there is no one-frame flash.
+            StartCue(Act1ProloguePresentationCue.EyeOpen);
+            SetBlur(Act1ProloguePresentationControl.EvaluateEyeOpenBlur(0f));
+            ClearShatter();
+            return;
+        }
+
+        if (ev.Cue == Act1ProloguePresentationCue.QuickFadeToBlack)
+        {
+            ClearShatter();
+            ClearBlur();
+            _holdingBlack = false;
+            _introPending = false;
+            _holdingQuickBlack = true;
+            StartCue(Act1ProloguePresentationCue.QuickFadeToBlack);
+            return;
+        }
+
         _holdingBlack = false;
+        _holdingQuickBlack = false;
         _introPending = false;
         ClearShatter();
+        ClearBlur();
         StartCue(ev.Cue);
     }
 
@@ -177,6 +225,7 @@ public sealed partial class Act1ProloguePresentationController : UIController,
             return;
 
         ClearShatter();
+        ClearBlur();
         _holdingBlack = true;
         StartCue(Act1ProloguePresentationCue.FadeToBlack);
     }
@@ -185,6 +234,7 @@ public sealed partial class Act1ProloguePresentationController : UIController,
     {
         _holdingBlack = false;
         _introPending = false;
+        ClearBlur();
         StartCue(Act1ProloguePresentationCue.Intro);
     }
 
@@ -196,6 +246,7 @@ public sealed partial class Act1ProloguePresentationController : UIController,
         _holdingBlack = false;
         _introPending = false;
         ClearShatter();
+        ClearBlur();
         StartCue(Act1ProloguePresentationCue.FadeFromBlack);
     }
 
@@ -261,5 +312,29 @@ public sealed partial class Act1ProloguePresentationController : UIController,
     {
         if (_shatterOverlay != null && _overlays.HasOverlay<Act1PrologueShatterOverlay>())
             _overlays.RemoveOverlay(_shatterOverlay);
+    }
+
+    private void SetBlur(float strength)
+    {
+        if (strength <= 0.001f)
+        {
+            ClearBlur();
+            return;
+        }
+
+        _blurOverlay ??= new Act1PrologueBlurOverlay();
+        _blurOverlay.BlurStrength = Math.Clamp(strength, 0f, 1f);
+        if (!_overlays.HasOverlay<Act1PrologueBlurOverlay>())
+            _overlays.AddOverlay(_blurOverlay);
+    }
+
+    private void ClearBlur()
+    {
+        if (_blurOverlay != null)
+        {
+            _blurOverlay.BlurStrength = 0f;
+            if (_overlays.HasOverlay<Act1PrologueBlurOverlay>())
+                _overlays.RemoveOverlay(_blurOverlay);
+        }
     }
 }

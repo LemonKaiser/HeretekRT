@@ -104,6 +104,12 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
     // Mono - logic substantially modified
     private void OnPuddleSpread(Entity<PuddleComponent> entity, ref SpreadNeighborsEvent args)
     {
+        if (entity.Comp.Isolated)
+        {
+            RemCompDeferred<ActiveEdgeSpreaderComponent>(entity);
+            return;
+        }
+
         // Mono
         if (!_solutionContainerSystem.ResolveSolution(entity.Owner, entity.Comp.SolutionName, ref entity.Comp.Solution))
         {
@@ -150,7 +156,7 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
             // Resolve all our neighbours first, so we can use their properties to decide who to operate on first.
             foreach (var neighbor in args.Neighbors)
             {
-                if (!_puddleQuery.TryGetComponent(neighbor, out var puddle) ||
+                if (!_puddleQuery.TryGetComponent(neighbor, out var puddle) || puddle.Isolated ||
                     !_solutionContainerSystem.ResolveSolution(neighbor, puddle.SolutionName, ref puddle.Solution,
                         out var neighborSolution) ||
                     CanFullyEvaporate(neighborSolution))
@@ -353,10 +359,13 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         }
 
         _deletionQueue.Remove(entity);
-        _atmos.SetPuddleFlammabilityAtTile(entity, args.Solution.GetSolutionFlammability(_prototypeManager));
-        UpdateSlip((entity, entity.Comp), args.Solution);
-        UpdateSlow(entity, args.Solution);
-        UpdateEvaporation(entity, args.Solution);
+        if (!entity.Comp.Isolated)
+        {
+            _atmos.SetPuddleFlammabilityAtTile(entity, args.Solution.GetSolutionFlammability(_prototypeManager));
+            UpdateSlip((entity, entity.Comp), args.Solution);
+            UpdateSlow(entity, args.Solution);
+            UpdateEvaporation(entity, args.Solution);
+        }
         UpdateAppearance(entity, entity.Comp);
     }
 
@@ -544,7 +553,7 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         PuddleComponent? puddleComponent = null,
         SolutionContainerManagerComponent? sol = null)
     {
-        if (!Resolve(puddleUid, ref puddleComponent, ref sol))
+        if (!Resolve(puddleUid, ref puddleComponent, ref sol) || puddleComponent.Isolated)
             return false;
 
         _solutionContainerSystem.EnsureAllSolutions((puddleUid, sol));
@@ -746,7 +755,7 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
                 continue;
             }
 
-            if (!puddleQuery.TryGetComponent(ent, out var puddle))
+            if (!puddleQuery.TryGetComponent(ent, out var puddle) || puddle.Isolated)
                 continue;
 
             if (TryAddSolution(ent.Value, solution, sound, puddleComponent: puddle))
@@ -800,7 +809,7 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
 
         while (anc.MoveNext(out var ent))
         {
-            if (!puddleQuery.HasComponent(ent.Value))
+            if (!puddleQuery.TryGetComponent(ent, out var puddle) || puddle.Isolated)
                 continue;
 
             puddleUid = ent.Value;

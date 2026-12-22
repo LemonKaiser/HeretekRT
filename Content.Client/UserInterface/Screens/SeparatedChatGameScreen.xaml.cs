@@ -92,12 +92,15 @@ public sealed partial class SeparatedChatGameScreen : InGameScreen
         _hudHidden = true;
     }
 
-    public override void SetHudVisibleFully(bool visible)
+    public override void SetHudVisibleFully(bool visible, bool keepChatVisible = false)
     {
         SetHudVisible(visible);
 
         if (!visible)
+        {
             TopBar.Visible = false;
+            ChatContainer.Visible = keepChatVisible;
+        }
     }
 
     public override void AttachDialogueOverlay(Control overlay)

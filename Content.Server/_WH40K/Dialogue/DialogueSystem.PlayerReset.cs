@@ -14,5 +14,6 @@ public sealed partial class DialogueSystem
             .ToArray();
         await Task.WhenAll(pending);
         ClearPersistentMemoryCache(userId);
+        EntityManager.System<Content.Server._WH40K.Story.Wh40kStoryAccessSystem>().ClearCache(userId);
     }
 }

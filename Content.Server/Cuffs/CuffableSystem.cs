@@ -1,3 +1,4 @@
+using Content.Server._WH40K.Quests;
 using Content.Shared.Cuffs;
 using Content.Shared.Cuffs.Components;
 using JetBrains.Annotations;
@@ -14,6 +15,9 @@ namespace Content.Server.Cuffs
 
             SubscribeLocalEvent<CuffableComponent, ComponentGetState>(OnCuffableGetState);
         }
+
+        protected override bool IsPrivateQuestTarget(EntityUid target)
+            => HasComp<Wh40kQuestPrivateCombatComponent>(target);
 
         private void OnCuffableGetState(EntityUid uid, CuffableComponent component, ref ComponentGetState args)
         {

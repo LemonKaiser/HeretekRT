@@ -4,6 +4,7 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Content.Shared._WH40K.OfferItem;
+using Content.Shared._WH40K.Quests;
 using Content.Server._WH40K.Localizations;
 using Robust.Shared.Player;
 using Robust.Shared.Timing;
@@ -23,6 +24,7 @@ public sealed partial class OfferItemSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popups = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private WH40KPlayerCultureManager _playerCulture = default!;
+    [Dependency] private Wh40kQuestItemSystem _questItems = default!;
 
     public override void Initialize()
     {
@@ -103,6 +105,7 @@ public sealed partial class OfferItemSystem : EntitySystem
     private bool CanCreateOffer(EntityUid source, EntityUid target, EntityUid item)
     {
         return _hands.IsHolding(source, item, out _) &&
+               !_questItems.ContainsQuestItem(item) &&
                _blocker.CanInteract(source, target) &&
                _interaction.InRangeUnobstructed(source, target, 2f);
     }
@@ -110,6 +113,7 @@ public sealed partial class OfferItemSystem : EntitySystem
     private bool CanCompleteOffer(EntityUid source, EntityUid target, EntityUid item)
     {
         return _hands.IsHolding(source, item, out _) &&
+               !_questItems.ContainsQuestItem(item) &&
                _hands.TryGetEmptyHand(target, out _) &&
                _blocker.CanInteract(source, target) &&
                _blocker.CanInteract(target, source) &&
@@ -119,6 +123,7 @@ public sealed partial class OfferItemSystem : EntitySystem
     private bool IsValidOffer(EntityUid source, OfferingItemComponent offer)
     {
         return offer.Target is { } target && offer.Item is { } item && Exists(target) && Exists(item) &&
+               !_questItems.ContainsQuestItem(item) &&
                TryComp<OfferedItemComponent>(target, out var receiver) && receiver.Source == source && receiver.Item == item &&
                _hands.IsHolding(source, item, out _);
     }

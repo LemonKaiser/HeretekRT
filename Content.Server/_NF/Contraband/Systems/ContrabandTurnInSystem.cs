@@ -8,6 +8,7 @@ using Content.Shared._NF.Contraband;
 using Content.Shared._NF.Contraband.BUI;
 using Content.Shared._NF.Contraband.Components;
 using Content.Shared._NF.Contraband.Events;
+using Content.Shared._WH40K.Quests;
 using Content.Shared.Contraband;
 using Content.Shared.Stacks;
 using Robust.Server.GameObjects;
@@ -34,6 +35,7 @@ public sealed partial class ContrabandTurnInSystem : SharedContrabandTurnInSyste
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private GeneticDatabaseSystem _geneticDatabase = default!; // Mono
     [Dependency] private Wh40kNarcoticGoodsSystem _wh40kNarcoticGoods = default!;
+    [Dependency] private Wh40kQuestItemSystem _questItems = default!;
 
     private EntityQuery<MobStateComponent> _mobQuery;
     private EntityQuery<TransformComponent> _xformQuery;
@@ -152,7 +154,7 @@ public sealed partial class ContrabandTurnInSystem : SharedContrabandTurnInSyste
                 // - anything already being sold
                 // - anything anchored (e.g. light fixtures)
                 // - anything blacklisted (e.g. players). // Mono: actually putting contraband values on players is something that needs to be allowed
-                if (toSell.Contains(ent) ||
+                if (toSell.Contains(ent) || _questItems.ContainsQuestItem(ent) ||
                     _xformQuery.TryGetComponent(ent, out var xform) &&
                     (xform.Anchored || !CanSell(ent, xform)))
                 {

@@ -55,5 +55,38 @@
     stateDoorClosed: chaos_armory_door
 
 - type: entity
+  id: LockerWH40KFootfallCryoWardrobe
+  parent: LockerWH40KImperium
+  name: stasis sanctuary wardrobe
+  description: A sturdy Imperial locker stocked with plain traveling clothes for newly awakened sleepers.
+  suffix: WH40K, Footfall
+  components:
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Lock
+    locked: true
+    unlockOnClick: false
+
+- type: entity
+  id: LockerWH40KAct1CryoWardrobe
+  parent: ClosetSteelBase
+  name: stasis sanctuary wardrobe
+  description: A sturdy Imperial locker stocked with plain traveling clothes for newly awakened sleepers.
+  suffix: WH40K, Act I, Cutscene
+  components:
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Sprite
+    noRot: true
+    sprite: _WH40K/Structures/Storage/closet.rsi
+  - type: Appearance
+  - type: EntityStorageVisuals
+    stateBaseClosed: imperium
+    stateDoorOpen: imperium_open
+    stateDoorClosed: imperium_door
+
+- type: entity
   parent: GunSafe
   id: WH40KFootfallWinningsSafe

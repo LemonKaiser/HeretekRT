@@ -373,6 +373,7 @@ namespace Content.Server.Lathe
 
                             // Mono: Handle printable contraband
                             _contraband.HandleContrabandValueByCompany(result, prodComp.Actor);
+                            RaiseLocalEvent(uid, new LatheEntityProducedEvent(uid, result, comp.CurrentRecipe.ID));
 
                             // This is the first point at which the result exists, so cancelled and resource-starved
                             // jobs never create a cosmetic effect. The per-lathe cooldown also bounds looped batches.
@@ -710,5 +711,12 @@ namespace Content.Server.Lathe
 
             return base.CanProduce(uid, recipe, amount, component);
         }
+    }
+
+    public sealed class LatheEntityProducedEvent(EntityUid lathe, EntityUid produced, string recipeId) : EntityEventArgs
+    {
+        public EntityUid Lathe { get; } = lathe;
+        public EntityUid Produced { get; } = produced;
+        public string RecipeId { get; } = recipeId;
     }
 }

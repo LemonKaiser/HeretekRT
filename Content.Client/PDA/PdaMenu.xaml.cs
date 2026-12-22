@@ -1,4 +1,5 @@
 using Content.Client.GameTicking.Managers;
+using Content.Client._WH40K.Quests;
 using Content.Shared.PDA;
 using Robust.Shared.Utility;
 using Content.Shared.CartridgeLoader;
@@ -255,19 +256,12 @@ namespace Content.Client.PDA
         {
             ProgramList.RemoveAllChildren();
 
-            if (programs.Count == 0)
-            {
-                ProgramList.AddChild(new Label()
-                {
-                    Text = Loc.GetString("comp-pda-io-no-programs-available"),
-                    FontColorOverride = PdaTerminalPalette.SecondaryText,
-                    HorizontalAlignment = HAlignment.Center,
-                    VerticalAlignment = VAlignment.Center,
-                    VerticalExpand = true
-                });
-
-                return;
-            }
+            var quests = _entitySystem.GetEntitySystem<Wh40kQuestClientSystem>();
+            var journal = new PdaProgramItem { ToolTip = Loc.GetString("wh40k-quest-journal") };
+            journal.ProgramName.Text = Loc.GetString("wh40k-quest-program-name");
+            journal.Icon.DisplayRect.Texture = quests.JournalIcon;
+            journal.OnPressed += _ => quests.OpenJournal();
+            ProgramList.AddChild(journal);
 
             foreach (var (uid, component) in programs)
             {

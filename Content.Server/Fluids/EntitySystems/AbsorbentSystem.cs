@@ -322,6 +322,11 @@ public sealed partial class AbsorbentSystem : SharedAbsorbentSystem
         if (!TryComp(target, out PuddleComponent? puddle))
             return false;
 
+        var attempt = new PuddleMopAttemptEvent(user);
+        RaiseLocalEvent(target, ref attempt);
+        if (attempt.Cancelled)
+            return true;
+
         if (!_solutionContainerSystem.ResolveSolution(target, puddle.SolutionName, ref puddle.Solution, out var puddleSolution) || puddleSolution.Volume <= 0)
             return false;
 
@@ -352,7 +357,7 @@ public sealed partial class AbsorbentSystem : SharedAbsorbentSystem
         // Do tile reactions first
         var transform = Transform(target);
         var gridUid = transform.GridUid;
-        if (TryComp(gridUid, out MapGridComponent? mapGrid))
+        if (!puddle.Isolated && TryComp(gridUid, out MapGridComponent? mapGrid))
         {
             var tileRef = _mapSystem.GetTileRef(gridUid.Value, mapGrid, transform.Coordinates);
             _puddleSystem.DoTileReactions(tileRef, absorberSplit);
@@ -363,12 +368,30 @@ public sealed partial class AbsorbentSystem : SharedAbsorbentSystem
             }
         }
 
-        _solutionContainerSystem.AddSolution(puddle.Solution.Value, absorberSplit);
-        _solutionContainerSystem.AddSolution(absorberSoln, puddleSplit);
-
-        _audio.PlayPvs(absorber.PickupSound, target);
+        if (puddle.Isolated)
+        {
+            _solutionContainerSystem.UpdateChemicals(puddle.Solution.Value);
+            _solutionContainerSystem.UpdateChemicals(absorberSoln);
+            _audio.PlayStatic(absorber.PickupSound, user, transform.Coordinates);
+        }
+        else
+        {
+            _solutionContainerSystem.AddSolution(puddle.Solution.Value, absorberSplit);
+            _solutionContainerSystem.AddSolution(absorberSoln, puddleSplit);
+            _audio.PlayPvs(absorber.PickupSound, target);
+        }
         if (useDelay != null)
             _useDelay.TryResetDelay((used, useDelay));
+
+        if (puddle.Isolated)
+        {
+            if (puddleSplit.Volume > FixedPoint2.Zero)
+            {
+                var mopped = new PuddleMoppedEvent(user, used);
+                RaiseLocalEvent(target, ref mopped);
+            }
+            return true;
+        }
 
         var userXform = Transform(user);
         var targetPos = _transform.GetWorldPosition(target);
@@ -387,3 +410,9 @@ public sealed partial class AbsorbentSystem : SharedAbsorbentSystem
     }
     // End Frontier
 }
+
+[ByRefEvent]
+public record struct PuddleMopAttemptEvent(EntityUid User, bool Cancelled = false);
+
+[ByRefEvent]
+public readonly record struct PuddleMoppedEvent(EntityUid User, EntityUid Used = default);

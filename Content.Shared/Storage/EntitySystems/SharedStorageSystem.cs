@@ -204,6 +204,9 @@ public abstract partial class SharedStorageSystem : EntitySystem
 
         foreach (var (ent, location) in component.StoredItems)
         {
+            if (args.Player is { } player && !CanSeeStoredItem(ent, player))
+                continue;
+
             storedItems[GetNetEntity(ent)] = location;
         }
 
@@ -217,6 +220,8 @@ public abstract partial class SharedStorageSystem : EntitySystem
             Blacklist = component.Blacklist
         };
     }
+
+    protected virtual bool CanSeeStoredItem(EntityUid item, ICommonSession player) => true;
 
     public override void Shutdown()
     {

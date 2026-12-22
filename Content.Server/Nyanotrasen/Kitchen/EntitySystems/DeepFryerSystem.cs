@@ -56,6 +56,7 @@ using Robust.Shared.Random;
 using Robust.Shared.Timing;
 using Content.Shared._NF.Kitchen.Components; // Frontier
 using Content.Server._NF.Kitchen.Components; // Frontier
+using Content.Shared._WH40K.Quests;
 
 namespace Content.Server.Nyanotrasen.Kitchen.EntitySystems;
 
@@ -82,6 +83,7 @@ public sealed partial class DeepFryerSystem : SharedDeepfryerSystem
     [Dependency] private AmbientSoundSystem _ambientSoundSystem = default!;
     [Dependency] private MetaDataSystem _metaDataSystem = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
+    [Dependency] private Wh40kQuestItemSystem _questItems = default!;
 
     private static readonly string CookingDamageType = "Heat";
     private static readonly float CookingDamageAmount = 10.0f;
@@ -286,6 +288,9 @@ public sealed partial class DeepFryerSystem : SharedDeepfryerSystem
     /// </summary>
     private void DeepFry(EntityUid uid, DeepFryerComponent component, EntityUid item)
     {
+        if (_questItems.ContainsQuestItem(item))
+            return;
+
         if (MetaData(item).EntityPrototype?.ID == component.CharredPrototype)
             return;
 

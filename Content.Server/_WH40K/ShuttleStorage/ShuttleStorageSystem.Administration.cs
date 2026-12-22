@@ -11,10 +11,18 @@ public sealed partial class ShuttleStorageSystem
     public bool Ready => _startup is { IsCompletedSuccessfully: true } && !Busy;
     public Task<Wh40kShuttleSlot?> InspectAccountAsync(Guid owner) => _db.GetWh40kShuttleAsync(owner);
 
+    internal bool HasTransfer(NetUserId owner) => _transfer?.Owner == owner;
+
+    internal void ForgetPlayer(NetUserId owner)
+    {
+        _views.Remove(owner);
+        _cooldowns.Remove(owner);
+    }
+
     public Task<ShuttleStorageResult> ResolveAsync(NetUserId owner, string mode, string reason,
         string administrator, EntityUid? console = null)
     {
-        if (!Ready || _stopping || string.IsNullOrWhiteSpace(reason) || reason.Length > 512)
+        if (!Ready || _stopping || _playerReset.IsResetting(owner) || string.IsNullOrWhiteSpace(reason) || reason.Length > 512)
             return Task.FromResult(ShuttleStorageResult.Busy);
         var operation = new Transfer(owner, console ?? EntityUid.Invalid, null, 0, Guid.NewGuid(), _epoch);
         _transfer = operation;

@@ -5,6 +5,7 @@ using Content.Shared.Kitchen.Components;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Stack;
+using Content.Shared._WH40K.Quests;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Containers.ItemSlots;
@@ -45,6 +46,7 @@ namespace Content.Server.Kitchen.EntitySystems
         [Dependency] private SharedDoAfterSystem _doAfterSystem = default!; // Mono
         [Dependency] private RandomHelperSystem _randomHelper = default!;
         [Dependency] private JitteringSystem _jitter = default!;
+        [Dependency] private Wh40kQuestItemSystem _questItems = default!;
 
         public override void Initialize()
         {
@@ -96,6 +98,9 @@ namespace Content.Server.Kitchen.EntitySystems
 
                 foreach (var item in inputContainer.ContainedEntities.ToList())
                 {
+                    if (_questItems.ContainsQuestItem(item))
+                        continue;
+
                     var solution = active.Program switch
                     {
                         GrinderProgram.Grind => GetGrindSolution(item),
@@ -210,6 +215,12 @@ namespace Content.Server.Kitchen.EntitySystems
 
             if (args.Handled)
                 return;
+
+            if (_questItems.ContainsQuestItem(heldEnt))
+            {
+                _popupSystem.PopupEntity(Loc.GetString("reagent-grinder-component-cannot-put-entity-message"), entity.Owner, args.User);
+                return;
+            }
 
             // Cap the chamber. Don't want someone putting in 500 entities and ejecting them all at once.
             // Maybe I should have done that for the microwave too?
@@ -346,8 +357,8 @@ namespace Content.Server.Kitchen.EntitySystems
                     return;
                 }
 
-                // If it isn't extractable, skip it
-                if (!HasComp<ExtractableComponent>(item))
+                // If it isn't extractable or contains a quest item, skip it
+                if (!HasComp<ExtractableComponent>(item) || _questItems.ContainsQuestItem(item))
                     continue;
 
                 // Try to insert the item. If we can't, escape out of this function
@@ -417,6 +428,9 @@ namespace Content.Server.Kitchen.EntitySystems
 
         private bool CanGrind(EntityUid uid)
         {
+            if (_questItems.ContainsQuestItem(uid))
+                return false;
+
             var solutionName = CompOrNull<ExtractableComponent>(uid)?.GrindableSolution;
 
             return solutionName is not null && _solutionContainersSystem.TryGetSolution(uid, solutionName, out _, out _);
@@ -424,7 +438,7 @@ namespace Content.Server.Kitchen.EntitySystems
 
         private bool CanJuice(EntityUid uid)
         {
-            return CompOrNull<ExtractableComponent>(uid)?.JuiceSolution is not null;
+            return !_questItems.ContainsQuestItem(uid) && CompOrNull<ExtractableComponent>(uid)?.JuiceSolution is not null;
         }
     }
 }

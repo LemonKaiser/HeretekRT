@@ -1,4 +1,6 @@
+using System.Linq;
 using System.Numerics;
+using Content.Server._WH40K.Quests;
 using Content.Shared._WH40K.Bosses;
 using Content.Shared.Ghost;
 using Content.Shared.Mobs;
@@ -107,6 +109,9 @@ public sealed partial class ChaosDungeonSystem
         member.Gate = gate;
         member.IsBoss = true;
         instance.Comp.ArenaMembers.Add(boss);
+        var battle = Guid.NewGuid();
+        instance.Comp.QuestBattle = battle;
+        RaiseLocalEvent(new Wh40kQuestBattleStartedEvent(battle, "ChaosDungeon", instance.Comp.Participants.Keys.ToArray()));
     }
 
     private void OnArenaMove(Entity<ChaosDungeonArenaMemberComponent> ent, ref MoveEvent args)
@@ -172,6 +177,11 @@ public sealed partial class ChaosDungeonSystem
 
     private void RemoveFog(ChaosDungeonInstanceComponent instance)
     {
+        if (instance.QuestBattle is { } battle)
+        {
+            instance.QuestBattle = null;
+            RaiseLocalEvent(new Wh40kQuestBattleEndedEvent(battle));
+        }
         instance.BossSpawnAt = null;
         foreach (var member in instance.ArenaMembers)
         {

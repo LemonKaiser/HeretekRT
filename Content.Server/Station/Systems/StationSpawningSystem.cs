@@ -236,7 +236,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
                     //Frontier - we handle bank stuff so we are wrapping each item spawn inside our own cached check.
                     //If the user's preferences haven't been loaded, only give them free items or fallbacks.
                     //This way, we will spawn every item we can afford in the order that they were originally sorted.
-                    if (loadoutProto.Price <= bankBalance && (loadoutProto.Price <= 0 || hasBalance))
+                    if (loadoutProto.Price <= 0 || (hasBalance && loadoutProto.Price <= bankBalance))
                     {
                         bankBalance -= int.Max(0, loadoutProto.Price); // Treat negatives as zero.
                         EquipStartingGear(entity.Value, loadoutProto, raiseEvent: false);
@@ -293,7 +293,9 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
             if (hasBalance)
             {
                 // also spend long-term currency on this
-                _bank.TryBankWithdraw(session!, prefs!, profile!, (int)(initialBankBalance - bankBalance), out var newBalance, true);
+                var spent = (int)(initialBankBalance - bankBalance);
+                if (spent > 0)
+                    _bank.TryBankWithdraw(session!, prefs!, profile!, spent, out var newBalance, true);
             }
             /// End Frontier: overwriting EquipRoleLoadout
         }

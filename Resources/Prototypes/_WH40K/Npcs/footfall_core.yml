@@ -28,10 +28,58 @@
   - type: Loadout
     prototypes: [WH40KFootfallAdministrationGear]
   - type: DialogueInteractable
-    dialogue: WH40KFootfallMarisVeyra
+    persistMemory: true
+    persistentMemoryKey: footfall_maris_veyra_story
+    baseDialogue: WH40KFootfallMarisVeyra
+    dialogues:
+    - dialogue: WH40KAct1MarisFinale
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kAct1ReportSecurityToMaris
+    - dialogue: WH40KAct1MarisFinale
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1ReportSecurityToMaris
+    - dialogue: WH40KAct1MarisAfterEngineering
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kAct1ReportEngineeringToMaris
+    - dialogue: WH40KAct1MarisAfterEngineering
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1ReportEngineeringToMaris
+    - dialogue: WH40KAct1MarisAfterMedical
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kAct1ReportMedicalToMaris
+    - dialogue: WH40KAct1MarisAfterMedical
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1ReportMedicalToMaris
+    - dialogue: WH40KAct1MarisAfterCargo
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kAct1ReportCargoToMaris
+    - dialogue: WH40KAct1MarisAfterCargo
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1ReportCargoToMaris
+    - dialogue: WH40KAct1MarisAfterJanitor
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kAct1ReportJanitorToMaris
+    - dialogue: WH40KAct1MarisAfterJanitor
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1ReportJanitorToMaris
+    - dialogue: WH40KAct1MarisIntro
+      conditions:
+      - type: Flag
+        flag: wh40k_act1_maris_intro_done
+        value: false
     interactionRange: 3
-    maxDialogueRange: 3
-    requireLineOfSight: true
+    maxDialogueRange: 6
+    requireLineOfSight: false
 
 - type: entity
   id: MarkerWH40KFootfallMarisVeyra
@@ -60,7 +108,45 @@
   - type: Loadout
     prototypes: [WH40KFootfallCargoGear]
   - type: DialogueInteractable
-    dialogue: WH40KFootfallHestVarn
+    persistMemory: true
+    persistentMemoryKey: footfall_khres_van_story
+    baseDialogue: WH40KFootfallHestVarn
+    dialogues:
+    - dialogue: WH40KAct1KhresQ3TurnIn
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kAct1CargoQ3
+    - dialogue: WH40KAct1KhresQ3Active
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1CargoQ3
+    - dialogue: WH40KAct1KhresQ2TurnIn
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kAct1CargoQ2
+    - dialogue: WH40KAct1KhresQ2Active
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1CargoQ2
+    - dialogue: WH40KAct1KhresQ1TurnIn
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kAct1CargoQ1
+    - dialogue: WH40KAct1KhresQ1Active
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1CargoQ1
+    - dialogue: WH40KAct1KhresIntro
+      conditions:
+      - type: Flag
+        flag: wh40k_act1_khres_intro_done
+        value: false
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+        value: false
+      - type: GlobalFlag
+        flag: wh40k_story_access_Cargo
+        value: true
     interactionRange: 3
     maxDialogueRange: 3
     requireLineOfSight: true
@@ -195,7 +281,45 @@
   - type: Loadout
     prototypes: [WH40KFootfallMechanicusGear]
   - type: DialogueInteractable
-    dialogue: WH40KFootfallOmicronKhepra
+    persistMemory: true
+    persistentMemoryKey: footfall_omicron_khepra_story
+    baseDialogue: WH40KFootfallOmicronKhepra
+    dialogues:
+    - dialogue: WH40KAct1KhepraQ3TurnIn
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kAct1EngQ3
+    - dialogue: WH40KAct1KhepraQ3Active
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1EngQ3
+    - dialogue: WH40KAct1KhepraQ2TurnIn
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kAct1EngQ2
+    - dialogue: WH40KAct1KhepraQ2Active
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1EngQ2
+    - dialogue: WH40KAct1KhepraQ1TurnIn
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kAct1EngQ1
+    - dialogue: WH40KAct1KhepraQ1Active
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1EngQ1
+    - dialogue: WH40KAct1KhepraIntro
+      conditions:
+      - type: Flag
+        flag: wh40k_act1_khepra_intro_done
+        value: false
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+        value: false
+      - type: GlobalFlag
+        flag: wh40k_story_access_Engineering
+        value: true
     interactionRange: 3
     maxDialogueRange: 3
     requireLineOfSight: true
@@ -225,7 +349,65 @@
   - type: Loadout
     prototypes: [WH40KFootfallMedicaeChiefGear]
   - type: DialogueInteractable
-    dialogue: WH40KFootfallSeraHolt
+    persistMemory: true
+    persistentMemoryKey: footfall_sera_holt_story
+    baseDialogue: WH40KFootfallSeraHolt
+    dialogues:
+    - dialogue: WH40KAct1SeraQ3TurnIn
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kAct1MedQ3
+    - dialogue: WH40KAct1SeraQ3Active
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1MedQ3
+    - dialogue: WH40KAct1SeraQ2TurnIn
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kAct1MedQ2
+    - dialogue: WH40KAct1SeraQ2Active
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1MedQ2
+    - dialogue: WH40KAct1SeraQ2Failed
+      conditions:
+      - type: QuestOutcome
+        quest: Wh40kAct1MedQ2
+        outcome: wrong-organ
+    - dialogue: WH40KAct1SeraQ2Failed
+      conditions:
+      - type: QuestOutcome
+        quest: Wh40kAct1MedQ2
+        outcome: timed-out
+    - dialogue: WH40KAct1SeraQ2Failed
+      conditions:
+      - type: QuestOutcome
+        quest: Wh40kAct1MedQ2
+        outcome: disconnected
+    - dialogue: WH40KAct1SeraQ2Failed
+      conditions:
+      - type: QuestOutcome
+        quest: Wh40kAct1MedQ2
+        outcome: unavailable
+    - dialogue: WH40KAct1SeraQ1TurnIn
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kAct1MedQ1
+    - dialogue: WH40KAct1SeraQ1Active
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1MedQ1
+    - dialogue: WH40KAct1SeraIntro
+      conditions:
+      - type: Flag
+        flag: wh40k_act1_sera_intro_done
+        value: false
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+        value: false
+      - type: GlobalFlag
+        flag: wh40k_story_access_Medical
+        value: true
     interactionRange: 3
     maxDialogueRange: 3
     requireLineOfSight: true

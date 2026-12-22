@@ -38,7 +38,8 @@ namespace Content.Shared.Preferences
         public const int MaxLoadoutNameLength = 32;
         public const int MaxDescLength = 2048; // Mono 512<2048
 
-        public const int DefaultBalance = 0;
+        public const int DefaultBalance = -100_000;
+        public const int MinBankBalance = -1_000_000;
 
         //private readonly Dictionary<string, JobPriority> _jobPriorities; // Frontier: commented out during merge.
         //private readonly List<string> _antagPreferences; // Frontier: commented out during merge.
@@ -865,12 +866,8 @@ namespace Content.Shared.Preferences
             var linksFlavorText = SanitizeAndTruncate(LinksFlavorText, configManager.GetCVar(CCVars.FlavorLinksLength));
 
             // Frontier
-            //make sure theres no funny bank stuff going on
-            var bankBalance = BankBalance;
-            if (BankBalance <= 0)
-            {
-                bankBalance = 0;
-            }
+            // Allow negative debt balances down to MinBankBalance.
+            var bankBalance = Math.Clamp(BankBalance, MinBankBalance, int.MaxValue);
             // End Frontier
 
             var appearance = HumanoidCharacterAppearance.EnsureValid(Appearance, Species, Sex);

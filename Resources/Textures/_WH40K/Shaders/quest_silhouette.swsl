@@ -1,0 +1,3 @@
+void fragment() {
+    COLOR = vec4(MODULATE.rgb, zTexture(UV).a * MODULATE.a);
+}

@@ -148,3 +148,42 @@
       shader: unshaded
   - type: Act1PrologueMarker
     role: FootfallArrival
+
+- type: entity
+  id: MarkerWH40KAct1CryoPlayer
+  parent: MarkerBase
+  name: Act I cryo awakening player point
+  suffix: WH40K, Mapping
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+      shader: unshaded
+  - type: Act1PrologueMarker
+    role: CryoAwakeningPlayer
+
+- type: entity
+  id: MarkerWH40KAct1CryoPriest
+  parent: MarkerBase
+  name: Act I Father Declan point
+  suffix: WH40K, Mapping
+  components:
+  - type: Sprite
+    layers:
+    - state: pink
+      shader: unshaded
+  - type: Act1PrologueMarker
+    role: CryoAwakeningPriest
+
+- type: entity
+  id: MarkerWH40KAct1CryoLocker
+  parent: MarkerBase
+  name: Act I cryo wardrobe point
+  suffix: WH40K, Mapping
+  components:
+  - type: Sprite
+    layers:
+    - state: pink
+      shader: unshaded
+  - type: Act1PrologueMarker
+    role: CryoAwakeningLocker

@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Content.Server._WH40K.Quests;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Shared.CCVar;
@@ -121,6 +122,11 @@ namespace Content.Server.NPC.Systems
                 return;
             }
 
+            if (TryComp<Wh40kQuestPrivateCombatComponent>(uid, out var privateCombat) && !privateCombat.ShouldBeAwake)
+            {
+                return;
+            }
+
             Log.Debug($"Waking {ToPrettyString(uid)}");
             EnsureComp<ActiveNPCComponent>(uid);
         }
@@ -201,6 +207,13 @@ namespace Content.Server.NPC.Systems
                 // Skip dead or incapacitated NPCs.
                 if (_mobState.IsIncapacitated(npcUid))
                     continue;
+
+                if (TryComp<Wh40kQuestPrivateCombatComponent>(npcUid, out var privateCombat) && !privateCombat.ShouldBeAwake)
+                {
+                    if (IsAwake(npcUid, htn))
+                        SleepNPC(npcUid, htn);
+                    continue;
+                }
 
                 var npcCoords = _transform.GetMapCoordinates(npcUid, npcTransform);
                 var hasNearbyPlayer = EntityManager.System<Content.Server._WH40K.Waypoints.Wh40kWaypointSystem>().AutopilotEngaged(npcUid, htn);

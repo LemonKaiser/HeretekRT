@@ -22,9 +22,9 @@ ent-MobWH40KFootfallArbitesDetective = { wh40k-footfall-arbites-detective-name }
 ent-MarkerWH40KFootfallArbitesDetective = { wh40k-footfall-arbites-detective-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
 
-wh40k-footfall-arbites-detainee-name = Задержанный грузчик
-wh40k-footfall-arbites-detainee-desc = Сидит в наручниках и старательно избегает взгляда на накладную.
-wh40k-footfall-arbites-detainee-marker = Точка спавна: Задержанный грузчик
+wh40k-footfall-arbites-detainee-name = Виктор Крэйн
+wh40k-footfall-arbites-detainee-desc = Задержанный докер в наручниках. Старательно отводит взгляд от протокола и делает вид, что впервые слышит про доковые кражи.
+wh40k-footfall-arbites-detainee-marker = Точка спавна: Виктор Крэйн
 wh40k-footfall-arbites-detainee-line-1 = Я ящик не крал. Я его сопровождал. Он очень уверенно направлялся к выходу.
 wh40k-footfall-arbites-detainee-line-2 = Пропуск мне дали вместе с работой. Теперь выяснилось, что работа настоящая, а пропуск — художественный.
 wh40k-footfall-arbites-detainee-line-3 = Про отпечатки я уже объяснил: ящик скользкий. Если бы не держал, он бы ещё и сбежал.

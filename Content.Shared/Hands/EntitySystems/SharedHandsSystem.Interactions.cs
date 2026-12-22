@@ -219,11 +219,13 @@ public abstract partial class SharedHandsSystem : EntitySystem
         args.Used ??= component.ActiveHandEntity;
     }
 
+    protected virtual bool CanSeeHeldItem(EntityUid item, EntityUid examiner) => true;
+
     //TODO: Actually shows all items/clothing/etc.
     private void HandleExamined(EntityUid examinedUid, HandsComponent handsComp, ExaminedEvent args)
     {
         var heldItemNames = EnumerateHeld(examinedUid, handsComp)
-            .Where(entity => !HasComp<VirtualItemComponent>(entity))
+            .Where(entity => !HasComp<VirtualItemComponent>(entity) && CanSeeHeldItem(entity, args.Examiner))
             .Select(item => FormattedMessage.EscapeText(_examineNames.GetDisplayName(item, args.Examiner)))
             .Select(itemName => Loc.GetString("comp-hands-examine-wrapper", ("item", itemName)))
             .ToList();

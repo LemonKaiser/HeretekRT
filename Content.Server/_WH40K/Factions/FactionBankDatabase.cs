@@ -27,14 +27,15 @@ public sealed partial class ServerDbManager
     // Profile writes and treasury mutations must reach the database in cache update order.
     private readonly SemaphoreSlim _profileWrites = new(1, 1);
 
-    private async Task<T> SerializeProfileWrite<T>(Func<Task<T>> write)
+    private async Task<T> SerializeProfileWrite<T>(Func<Task<T>> write, CancellationToken cancel = default)
     {
-        await _profileWrites.WaitAsync();
+        await _profileWrites.WaitAsync(cancel);
         try { return await write(); }
         finally { _profileWrites.Release(); }
     }
 
-    private Task SerializeProfileWrite(Func<Task> write) => SerializeProfileWrite(async () => { await write(); return true; });
+    private Task SerializeProfileWrite(Func<Task> write, CancellationToken cancel = default)
+        => SerializeProfileWrite(async () => { await write(); return true; }, cancel);
 
     public Task<FactionBankData> GetFactionBankDataAsync() => RunDbCommand(() => _db.GetFactionBankDataAsync());
     public Task<FactionBankTransaction?> GetFactionBankEntryAsync(Guid id) => RunDbCommand(() => _db.GetFactionBankEntryAsync(id));

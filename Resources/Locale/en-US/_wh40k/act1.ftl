@@ -63,3 +63,31 @@ heretek-act1-fracture-001 = Look closer. The whiteness is not empty. It is crack
 heretek-act1-fracture-002 = The first crack is always small. It needs only one name with nowhere left to return.
 heretek-act1-fracture-003 = Time is running out. Do not cling to a place that has already decided to let you go.
 heretek-act1-fracture-004 = When the fracture closes, take a step. Beyond it waits not an answer, but a beginning.
+
+ent-WH40KAct1Echo = temporal echo
+ent-WH40KAct1Vision = possible incarnation
+ent-WH40KAct1VisionManifestation = vision manifestation
+
+heretek-act1-cryo-declan-01 = Praise the Emperor, the lower pod thawed. Easy, don't get up too fast.
+heretek-act1-cryo-declan-02 = You're on Footfall, in the stasis bay. I'm Father Declan. Catch your breath.
+heretek-act1-cryo-declan-03 = Your pod stayed sealed for months. I was starting to think the timer had jammed.
+heretek-act1-cryo-declan-04 = If your head is ringing, that's normal. Outside is Footfall, last port before Koronus.
+heretek-act1-cryo-declan-05 = All sorts wake up here. Lost crews, sellswords, and folks someone tucked away in ice.
+heretek-act1-cryo-declan-06 = You're not on my manifest, so check in at Administration first. Ask for Maris Veyra.
+heretek-act1-cryo-declan-07 = Feel your legs yet? Come on, get up slowly, time to shake off the cold.
+heretek-act1-cryo-declan-08 = Wait, better not visit Maris naked. Stay here, I'll grab you some clothes.
+heretek-act1-cryo-declan-09 = Here, take these. Sweater, trousers, and the basics. Get dressed and go see Maris.
+
+ent-MobWH40KAct1CryoPriest = { wh40k-footfall-hab-cryopriest-name }
+    .desc = { wh40k-footfall-hab-cryopriest-desc }
+ent-ClothingUniformJumpsuitWH40KStasisRobe = stasis robe
+    .desc = A plain pale garment of the stasis sanctuary worn by sleepers upon waking from long slumber.
+ent-LightWH40KAct1WarmSmallLight = warm wall light
+    .desc = A small warm lamp lighting the stasis sanctuary.
+ent-LockerWH40KFootfallCryoWardrobe = stasis sanctuary wardrobe
+    .desc = A sturdy Imperial locker stocked with plain traveling clothes for newly awakened sleepers.
+ent-LockerWH40KAct1CryoWardrobe = stasis sanctuary wardrobe
+    .desc = A sturdy Imperial locker stocked with plain traveling clothes for newly awakened sleepers.
+ent-MarkerWH40KAct1CryoPlayer = Act I cryo awakening player point
+ent-MarkerWH40KAct1CryoPriest = Act I Father Declan point
+ent-MarkerWH40KAct1CryoLocker = Act I cryo wardrobe point

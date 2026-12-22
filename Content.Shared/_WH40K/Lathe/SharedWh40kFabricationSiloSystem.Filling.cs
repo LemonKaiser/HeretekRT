@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared._WH40K.Quests;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
@@ -21,6 +22,7 @@ public abstract partial class SharedWh40kFabricationSiloSystem
     [Dependency] private SharedInjectorSystem _injector = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedPopupSystem _popups = default!;
+    [Dependency] private Wh40kQuestItemSystem _questItems = default!;
 
     private void InitializeFilling()
     {
@@ -136,6 +138,9 @@ public abstract partial class SharedWh40kFabricationSiloSystem
 
     private bool TryFillFrom(Entity<Wh40kFabricationSiloComponent> ent, EntityUid user, EntityUid used)
     {
+        if (_questItems.ContainsQuestItem(used))
+            return false;
+
         if (HasComp<AbsorbentComponent>(used))
         {
             _popups.PopupClient(Loc.GetString("fabrication-silo-no-draw"), ent, user);
@@ -179,7 +184,7 @@ public abstract partial class SharedWh40kFabricationSiloSystem
 
     private bool TryInsertPart(Entity<Wh40kFabricationSiloComponent> ent, EntityUid user, EntityUid used)
     {
-        if (ent.Comp.Parts is not { } parts || HasComp<ToolComponent>(used))
+        if (ent.Comp.Parts is not { } parts || HasComp<ToolComponent>(used) || _questItems.ContainsQuestItem(used))
             return false;
 
         if (!IsAcceptedPart(used))
@@ -207,8 +212,16 @@ public abstract partial class SharedWh40kFabricationSiloSystem
 
     private void OnTransferAttempt(Entity<Wh40kFabricationSiloComponent> ent, ref SolutionTransferAttemptEvent args)
     {
-        if (args.To != ent.Owner ||
-            !_solution.TryGetDrainableSolution(args.From, out _, out var solution))
+        if (args.To != ent.Owner)
+            return;
+
+        if (_questItems.ContainsQuestItem(args.From))
+        {
+            args.Cancel(Loc.GetString("fabrication-silo-part-rejected"));
+            return;
+        }
+
+        if (!_solution.TryGetDrainableSolution(args.From, out _, out var solution))
             return;
 
         var refused = solution.Contents
@@ -239,7 +252,7 @@ public abstract partial class SharedWh40kFabricationSiloSystem
         var full = false;
         foreach (var item in args.DumpQueue)
         {
-            if (!IsAcceptedPart(item))
+            if (_questItems.ContainsQuestItem(item) || !IsAcceptedPart(item))
             {
                 refused = true;
                 continue;

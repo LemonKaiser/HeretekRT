@@ -240,6 +240,7 @@ namespace Content.Server.Forensics
                 }
 
                 scanner.LastScannedName = MetaData(args.Args.Target.Value).EntityName;
+                RaiseLocalEvent(new ForensicScanCompletedEvent(uid, args.Args.User, args.Args.Target.Value));
             }
 
             OpenUserInterface(args.Args.User, (uid, scanner));
@@ -403,5 +404,12 @@ namespace Content.Server.Forensics
 
             UpdateUserInterface(uid, component);
         }
+    }
+
+    public sealed class ForensicScanCompletedEvent(EntityUid scanner, EntityUid user, EntityUid target) : EntityEventArgs
+    {
+        public EntityUid Scanner { get; } = scanner;
+        public EntityUid User { get; } = user;
+        public EntityUid Target { get; } = target;
     }
 }

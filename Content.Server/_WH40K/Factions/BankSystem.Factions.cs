@@ -69,7 +69,7 @@ public sealed partial class BankSystem
         mutation = null;
         if (_factionPayoutBusy.Contains(user) || EntityManager.System<Wh40kPlayerResetSystem>().IsResetting(user))
             return false;
-        var faction = taxable ? _factions.GetActiveFaction(user)?.Id : null;
+        var faction = taxable && balance >= 0 ? _factions.GetActiveFaction(user)?.Id : null;
         if (faction == null)
             return (long) balance + gross <= int.MaxValue;
         if (!_factionBankHealthy || !FactionBankReady.IsCompletedSuccessfully)

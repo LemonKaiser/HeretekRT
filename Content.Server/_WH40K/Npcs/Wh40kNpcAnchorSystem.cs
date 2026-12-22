@@ -48,6 +48,16 @@ public sealed partial class Wh40kNpcAnchorSystem : EntitySystem
     public bool HasRegisteredBody(ProtoId<Wh40kNpcAnchorPrototype> key)
         => _bodies.TryGetValue(key, out var bodies) && bodies.Count > 0;
 
+    public bool TryGetBody(ProtoId<Wh40kNpcAnchorPrototype> key, out EntityUid uid)
+    {
+        uid = default;
+        if (!_bodies.TryGetValue(key, out var bodies) || bodies.Count != 1)
+            return false;
+
+        uid = bodies.Single();
+        return !TerminatingOrDeleted(uid);
+    }
+
     private void OnAnchorStartup(EntityUid uid, Wh40kNpcAnchorComponent component, ComponentStartup args)
         => Register(_anchors, component.Anchor, uid);
 

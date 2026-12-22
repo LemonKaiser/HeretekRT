@@ -122,6 +122,14 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             return;
         }
 
+        if (voucher is { OwnerUserId: { } ownerUserId } &&
+            (!_player.TryGetSessionByEntity(player, out var buyerSession) || buyerSession.UserId.UserId != ownerUserId))
+        {
+            ConsolePopup(player, Loc.GetString("wh40k-story-voucher-wrong-owner"));
+            PlayDenySound(player, shipyardConsoleUid, component);
+            return;
+        }
+
         if (HasComp<ShuttleDeedComponent>(targetId))
         {
             ConsolePopup(player, Loc.GetString("shipyard-console-already-deeded"));
@@ -490,6 +498,16 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         TryComp<IdCardComponent>(targetId, out var idCard);
         TryComp<ShipyardVoucherComponent>(targetId, out var voucher);
         if (idCard is null && voucher is null)
+        {
+            ConsolePopup(player, Loc.GetString("shipyard-console-no-idcard"));
+            PlayDenySound(player, uid, component);
+            return;
+        }
+
+        if (voucher != null &&
+            voucher.OwnerUserId is { } ownerId &&
+            (!TryComp<Robust.Shared.Player.ActorComponent>(player, out var sellActor) ||
+             sellActor.PlayerSession.UserId.UserId != ownerId))
         {
             ConsolePopup(player, Loc.GetString("shipyard-console-no-idcard"));
             PlayDenySound(player, uid, component);
@@ -901,9 +919,11 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             var listedByGroup = listing?.Groups is { } groups
                 ? groups.Contains(vessel.Group)
                 : key != null && key != ShipyardConsoleUiKey.Custom && vessel.Group == key;
+            var voucherBypass = voucherAllowed.Contains(vessel.ID);
 
-            if ((!listedExplicitly && !listedByGroup) ||
-                (listing?.ExcludedShuttles.Contains(vessel.ID) ?? false))
+            if (!voucherBypass &&
+                ((!listedExplicitly && !listedByGroup) ||
+                 (listing?.ExcludedShuttles.Contains(vessel.ID) ?? false)))
                 continue;
 
             bool hasAccess = initialHasAccess;
@@ -1068,6 +1088,16 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             return;
         }
 
+        if (TryComp<ShipyardVoucherComponent>(targetId, out var renameVoucher) &&
+            renameVoucher.OwnerUserId is { } renameOwnerId &&
+            (!TryComp<Robust.Shared.Player.ActorComponent>(player, out var renameActor) ||
+             renameActor.PlayerSession.UserId.UserId != renameOwnerId))
+        {
+            ConsolePopup(player, Loc.GetString("shipyard-console-no-idcard"));
+            PlayDenySound(player, uid, component);
+            return;
+        }
+
         if (!TryComp<ShuttleDeedComponent>(targetId, out var deed) || deed.ShuttleUid == null)
         {
             ConsolePopup(player, Loc.GetString("shipyard-console-no-deed"));
@@ -1132,6 +1162,16 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             return;
 
         if (component.TargetIdSlot.ContainerSlot?.ContainedEntity is not { Valid: true } targetId)
+        {
+            ConsolePopup(player, Loc.GetString("shipyard-console-no-idcard"));
+            PlayDenySound(player, uid, component);
+            return;
+        }
+
+        if (TryComp<ShipyardVoucherComponent>(targetId, out var renameVoucher) &&
+            renameVoucher.OwnerUserId is { } renameOwnerId &&
+            (!TryComp<Robust.Shared.Player.ActorComponent>(player, out var renameActor) ||
+             renameActor.PlayerSession.UserId.UserId != renameOwnerId))
         {
             ConsolePopup(player, Loc.GetString("shipyard-console-no-idcard"));
             PlayDenySound(player, uid, component);

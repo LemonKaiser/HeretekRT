@@ -17,7 +17,7 @@ wh40k-footfall-faction-minersguild = Гильдия шахтёров
 
 wh40k-footfall-npc-marisveyra-name = Марис Вейра
 wh40k-footfall-npc-marisveyra-desc = Сенешаль экспедиций и представитель администрации Футфола.
-wh40k-footfall-npc-hestvarn-name = Хест Варн
+wh40k-footfall-npc-hestvarn-name = Хрес Ван
 wh40k-footfall-npc-hestvarn-desc = Квартирмейстер, отвечающий за грузы и снабжение Футфола.
 wh40k-footfall-npc-avelinequill-name = Авелина Квилл
 wh40k-footfall-npc-avelinequill-desc = Навигатор, составляющий маршруты экспедиций из Футфола.

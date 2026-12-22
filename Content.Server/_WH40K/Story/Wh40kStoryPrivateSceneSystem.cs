@@ -1,0 +1,612 @@
+using System.Numerics;
+using System.Linq;
+using Content.Server._WH40K.Dialogue;
+using Content.Server._WH40K.Localizations;
+using Content.Server._WH40K.Progression;
+using Content.Server.Chat.Managers;
+using Content.Server.Chat.Systems;
+using Content.Server.NPC.Components;
+using Content.Server.NPC.Systems;
+using Content.Shared._WH40K.Npcs;
+using Content.Shared._WH40K.Story;
+using Content.Shared.Chat;
+using Content.Shared.Eye;
+using Content.Shared.GameTicking;
+using Content.Shared.Interaction;
+using Content.Shared.SSDIndicator;
+using Robust.Server.GameObjects;
+using Robust.Server.GameStates;
+using Robust.Server.Player;
+using Robust.Shared.Audio.Systems;
+using Robust.Shared.Enums;
+using Robust.Shared.Map;
+using Robust.Shared.Network;
+using Robust.Shared.Player;
+using Robust.Shared.Timing;
+
+namespace Content.Server._WH40K.Story;
+
+/// <summary>
+/// Plays private in-world story cutscenes without teleporting the player or disturbing shared NPCs.
+/// </summary>
+public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
+{
+    public const string MarisDebtCheckSceneId = "MarisDebtCheck";
+    public const string MarisDebtCloseSceneId = "MarisDebtClose";
+    public const string FizzoCargoLaughSceneId = "FizzoCargoLaugh";
+    public const string DetaineeQuizRejectSceneId = "DetaineeQuizReject";
+    private const string PrivateMarisPrototype = "MobWH40KStoryPrivateMaris";
+    private const string PrivateFizzoPrototype = "MobWH40KStoryPrivateFizzo";
+    private const string FinanceClerkAnchor = "FootfallFinanceClerk";
+    private const float WalkArrivalRadius = 0.35f;
+    private const float WalkTimeoutSeconds = 5.0f;
+
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private NPCSteeringSystem _steering = default!;
+    [Dependency] private RotateToFaceSystem _rotate = default!;
+    [Dependency] private PvsOverrideSystem _pvsOverride = default!;
+    [Dependency] private VisibilitySystem _visibility = default!;
+    [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private IChatManager _chatManager = default!;
+    [Dependency] private WH40KPlayerCultureManager _culture = default!;
+    [Dependency] private Wh40kProgressManager _rpgProgress = default!;
+    [Dependency] private DialogueSystem _dialogue = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private IPlayerManager _playerManager = default!;
+    [Dependency] private Robust.Shared.Physics.Systems.SharedPhysicsSystem _physics = default!;
+
+    private readonly Dictionary<NetUserId, ActivePrivateScene> _scenes = new();
+    private ISawmill _sawmill = default!;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        _sawmill = Logger.GetSawmill("wh40k.story.scene");
+        _playerManager.PlayerStatusChanged += OnPlayerStatusChanged;
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
+    }
+
+    public override void Shutdown()
+    {
+        _playerManager.PlayerStatusChanged -= OnPlayerStatusChanged;
+        base.Shutdown();
+    }
+
+    private void OnRoundRestart(RoundRestartCleanupEvent ev)
+    {
+        foreach (var scene in _scenes.Values.ToArray())
+            CleanupScene(scene, notifyDialogue: false);
+        _scenes.Clear();
+    }
+
+    private void OnPlayerStatusChanged(object? sender, SessionStatusEventArgs e)
+    {
+        if (e.NewStatus == SessionStatus.Disconnected)
+            CancelScene(e.Session.UserId);
+    }
+
+    public bool StartScene(ICommonSession session, EntityUid player, EntityUid realNpc, string sceneId)
+    {
+        CancelScene(session.UserId);
+
+        if (Deleted(player) || Deleted(realNpc))
+            return false;
+
+        if (sceneId == FizzoCargoLaughSceneId)
+            return StartFizzoLaughScene(session, player, realNpc);
+
+        if (sceneId == DetaineeQuizRejectSceneId)
+            return StartDetaineeRejectScene(session, player, realNpc);
+
+        if (sceneId != MarisDebtCheckSceneId && sceneId != MarisDebtCloseSceneId)
+        {
+            _sawmill.Warning($"Unknown private story scene id '{sceneId}'.");
+            return false;
+        }
+
+        var isCloseScene = sceneId == MarisDebtCloseSceneId;
+
+        var clerk = FindAnchorOnSameGrid(realNpc, FinanceClerkAnchor);
+        if (clerk == null)
+        {
+            _sawmill.Warning($"Could not find NPC anchor '{FinanceClerkAnchor}' near {ToPrettyString(realNpc)} for scene '{sceneId}'.");
+            return false;
+        }
+
+        var marisXform = Transform(realNpc);
+        var marisCoords = marisXform.Coordinates;
+        var marisRot = marisXform.LocalRotation;
+        var clerkCoords = Transform(clerk.Value).Coordinates;
+        var approachCoords = clerkCoords.Offset(new Vector2(-1f, 0f));
+
+        var actor = Spawn(PrivateMarisPrototype, marisCoords);
+        RemComp<SSDIndicatorComponent>(actor);
+        if (TryComp<Robust.Shared.Physics.FixturesComponent>(actor, out var fixtures))
+        {
+            foreach (var (id, fixture) in fixtures.Fixtures)
+                _physics.SetCollisionMask(actor, id, fixture, 0, fixtures);
+        }
+
+        var vis = EnsureComp<VisibilityComponent>(actor);
+        _visibility.SetLayer((actor, vis), (int) VisibilityFlags.QuestPrivate, refresh: false);
+        Dirty(actor, vis);
+        _pvsOverride.AddForceSend(actor, session);
+        _transform.SetLocalRotation(actor, marisRot);
+
+        RaiseNetworkEvent(new Wh40kPrivateSceneHideEntityEvent(GetNetEntity(realNpc), true), session);
+
+        _scenes[session.UserId] = new ActivePrivateScene(
+            session,
+            player,
+            realNpc,
+            clerk.Value,
+            actor,
+            marisCoords,
+            marisRot,
+            clerkCoords,
+            approachCoords,
+            _timing.CurTime + TimeSpan.FromSeconds(0.45),
+            isCloseScene ? MarisSceneStep.CloseStartDelay : MarisSceneStep.StartDelay);
+        return true;
+    }
+
+    private bool StartFizzoLaughScene(ICommonSession session, EntityUid player, EntityUid realNpc)
+    {
+        var xform = Transform(realNpc);
+        var actor = Spawn(PrivateFizzoPrototype, xform.Coordinates);
+        RemComp<SSDIndicatorComponent>(actor);
+
+        var vis = EnsureComp<VisibilityComponent>(actor);
+        _visibility.SetLayer((actor, vis), (int) VisibilityFlags.QuestPrivate, refresh: false);
+        Dirty(actor, vis);
+        _pvsOverride.AddForceSend(actor, session);
+        _transform.SetLocalRotation(actor, xform.LocalRotation);
+
+        RaiseNetworkEvent(new Wh40kPrivateSceneHideEntityEvent(GetNetEntity(realNpc), true), session);
+
+        _scenes[session.UserId] = new ActivePrivateScene(
+            session,
+            player,
+            realNpc,
+            realNpc,
+            actor,
+            xform.Coordinates,
+            xform.LocalRotation,
+            xform.Coordinates,
+            xform.Coordinates,
+            _timing.CurTime,
+            MarisSceneStep.FizzoTurnLeft);
+        return true;
+    }
+
+    private bool StartDetaineeRejectScene(ICommonSession session, EntityUid player, EntityUid realNpc)
+    {
+        var xform = Transform(realNpc);
+        SendPrivateSpeech(session, realNpc, _culture.GetPlayerString(player, "wh40k-act1-detainee-quiz-reject"));
+
+        _scenes[session.UserId] = new ActivePrivateScene(
+            session,
+            player,
+            realNpc,
+            realNpc,
+            realNpc,
+            xform.Coordinates,
+            xform.LocalRotation,
+            xform.Coordinates,
+            xform.Coordinates,
+            _timing.CurTime + TimeSpan.FromSeconds(2.0),
+            MarisSceneStep.Finish,
+            spawnedActor: false);
+        return true;
+    }
+
+    public void CancelScene(NetUserId userId)
+    {
+        if (!_scenes.Remove(userId, out var scene))
+            return;
+
+        CleanupScene(scene, notifyDialogue: false);
+    }
+
+    public override void Update(float frameTime)
+    {
+        if (_scenes.Count == 0)
+            return;
+
+        var now = _timing.CurTime;
+        foreach (var (userId, scene) in _scenes.ToArray())
+        {
+            if (Deleted(scene.Player) || Deleted(scene.Actor) || Deleted(scene.RealMaris) || Deleted(scene.Clerk)
+                || scene.Session.Status != SessionStatus.InGame)
+            {
+                _scenes.Remove(userId);
+                CleanupScene(scene, notifyDialogue: true);
+                continue;
+            }
+
+            AdvanceScene(userId, scene, now);
+        }
+    }
+
+    private void AdvanceScene(NetUserId userId, ActivePrivateScene scene, TimeSpan now)
+    {
+        switch (scene.Step)
+        {
+            case MarisSceneStep.StartDelay:
+                if (now < scene.NextAt)
+                    return;
+                RegisterWalk(scene.Actor, scene.ApproachCoords);
+                scene.Step = MarisSceneStep.WalkToClerk;
+                scene.NextAt = now + TimeSpan.FromSeconds(WalkTimeoutSeconds);
+                return;
+
+            case MarisSceneStep.WalkToClerk:
+                if (!HasArrived(scene.Actor, scene.ApproachCoords) && now < scene.NextAt)
+                    return;
+                StopWalk(scene.Actor);
+                if (!HasArrived(scene.Actor, scene.ApproachCoords))
+                    _transform.SetCoordinates(scene.Actor, scene.ApproachCoords);
+                _rotate.TryFaceCoordinates(scene.Actor, _transform.ToMapCoordinates(scene.ClerkCoords).Position);
+                scene.Step = MarisSceneStep.LineMarisAsk;
+                scene.NextAt = now + TimeSpan.FromSeconds(0.7);
+                return;
+
+            case MarisSceneStep.LineMarisAsk:
+                if (now < scene.NextAt)
+                    return;
+                SendPrivateLine(scene, scene.Actor, "wh40k-act1-maris-scene-01", ("name", Name(scene.Player)));
+                scene.Step = MarisSceneStep.LineClerkOrigin;
+                scene.NextAt = now + TimeSpan.FromSeconds(3.8);
+                return;
+
+            case MarisSceneStep.LineClerkOrigin:
+                if (now < scene.NextAt)
+                    return;
+                SendPrivateLine(scene, scene.Clerk, GetOriginLineKey(scene.Session.UserId));
+                scene.Step = MarisSceneStep.LineClerkLost;
+                scene.NextAt = now + TimeSpan.FromSeconds(4.4);
+                return;
+
+            case MarisSceneStep.LineClerkLost:
+                if (now < scene.NextAt)
+                    return;
+                SendPrivateLine(scene, scene.Clerk, "wh40k-act1-maris-scene-02");
+                scene.Step = MarisSceneStep.LineClerkDebtLow;
+                scene.NextAt = now + TimeSpan.FromSeconds(4.4);
+                return;
+
+            case MarisSceneStep.LineClerkDebtLow:
+                if (now < scene.NextAt)
+                    return;
+                SendPrivateLine(scene, scene.Clerk, "wh40k-act1-maris-scene-03");
+                scene.Step = MarisSceneStep.LineClerkDebtHigh;
+                scene.NextAt = now + TimeSpan.FromSeconds(3.2);
+                return;
+
+            case MarisSceneStep.LineClerkDebtHigh:
+                if (now < scene.NextAt)
+                    return;
+                SendPrivateLine(scene, scene.Clerk, "wh40k-act1-maris-scene-04");
+                scene.Step = MarisSceneStep.FacePlayer;
+                scene.NextAt = now + TimeSpan.FromSeconds(3.8);
+                return;
+
+            case MarisSceneStep.FacePlayer:
+                if (now < scene.NextAt)
+                    return;
+                _rotate.TryFaceCoordinates(scene.Actor, _transform.GetMapCoordinates(scene.Player).Position);
+                scene.Step = MarisSceneStep.FaceClerkBack;
+                scene.NextAt = now + TimeSpan.FromSeconds(1.4);
+                return;
+
+            case MarisSceneStep.FaceClerkBack:
+                if (now < scene.NextAt)
+                    return;
+                _rotate.TryFaceCoordinates(scene.Actor, _transform.ToMapCoordinates(scene.ClerkCoords).Position);
+                scene.Step = MarisSceneStep.StartWalkBack;
+                scene.NextAt = now + TimeSpan.FromSeconds(1.0);
+                return;
+
+            case MarisSceneStep.StartWalkBack:
+                if (now < scene.NextAt)
+                    return;
+                RegisterWalk(scene.Actor, scene.MarisHomeCoords);
+                scene.Step = MarisSceneStep.WalkBackToChair;
+                scene.NextAt = now + TimeSpan.FromSeconds(WalkTimeoutSeconds);
+                return;
+
+            case MarisSceneStep.WalkBackToChair:
+                if (!HasArrived(scene.Actor, scene.MarisHomeCoords) && now < scene.NextAt)
+                    return;
+                StopWalk(scene.Actor);
+                if (!HasArrived(scene.Actor, scene.MarisHomeCoords))
+                    _transform.SetCoordinates(scene.Actor, scene.MarisHomeCoords);
+                _transform.SetLocalRotation(scene.Actor, scene.MarisHomeRot);
+                scene.Step = MarisSceneStep.Finish;
+                scene.NextAt = now + TimeSpan.FromSeconds(0.5);
+                return;
+
+            case MarisSceneStep.FizzoTurnLeft:
+                if (now < scene.NextAt)
+                    return;
+                _transform.SetLocalRotation(scene.Actor, Transform(scene.Actor).LocalRotation + Angle.FromDegrees(-90));
+                scene.Step = MarisSceneStep.FizzoTurnRight;
+                scene.NextAt = now + TimeSpan.FromSeconds(0.22);
+                return;
+
+            case MarisSceneStep.FizzoTurnRight:
+                if (now < scene.NextAt)
+                    return;
+                _transform.SetLocalRotation(scene.Actor, Transform(scene.Actor).LocalRotation + Angle.FromDegrees(180));
+                scene.Step = MarisSceneStep.FizzoLaugh;
+                scene.NextAt = now + TimeSpan.FromSeconds(0.22);
+                return;
+
+            case MarisSceneStep.FizzoLaugh:
+                if (now < scene.NextAt)
+                    return;
+                _rotate.TryFaceCoordinates(scene.Actor, _transform.GetMapCoordinates(scene.Player).Position);
+                _audio.PlayGlobal("/Audio/_WH40K/Dialogue/horse_laugh.ogg", scene.Session);
+                scene.Step = MarisSceneStep.Finish;
+                scene.NextAt = now + TimeSpan.FromSeconds(0.75);
+                return;
+
+            case MarisSceneStep.CloseStartDelay:
+                if (now < scene.NextAt)
+                    return;
+                RegisterWalk(scene.Actor, scene.ApproachCoords);
+                scene.Step = MarisSceneStep.CloseWalkToClerk;
+                scene.NextAt = now + TimeSpan.FromSeconds(WalkTimeoutSeconds);
+                return;
+
+            case MarisSceneStep.CloseWalkToClerk:
+                if (!HasArrived(scene.Actor, scene.ApproachCoords) && now < scene.NextAt)
+                    return;
+                StopWalk(scene.Actor);
+                if (!HasArrived(scene.Actor, scene.ApproachCoords))
+                    _transform.SetCoordinates(scene.Actor, scene.ApproachCoords);
+                _rotate.TryFaceCoordinates(scene.Actor, _transform.ToMapCoordinates(scene.ClerkCoords).Position);
+                scene.Step = MarisSceneStep.CloseLineMarisAsk;
+                scene.NextAt = now + TimeSpan.FromSeconds(0.6);
+                return;
+
+            case MarisSceneStep.CloseLineMarisAsk:
+                if (now < scene.NextAt)
+                    return;
+                SendPrivateLine(scene, scene.Actor, "wh40k-act1-maris-close-scene-01", ("name", Name(scene.Player)));
+                scene.Step = MarisSceneStep.CloseLineClerkSeals;
+                scene.NextAt = now + TimeSpan.FromSeconds(3.8);
+                return;
+
+            case MarisSceneStep.CloseLineClerkSeals:
+                if (now < scene.NextAt)
+                    return;
+                SendPrivateLine(scene, scene.Clerk, "wh40k-act1-maris-close-scene-02");
+                scene.Step = MarisSceneStep.CloseLineClerkZero;
+                scene.NextAt = now + TimeSpan.FromSeconds(4.0);
+                return;
+
+            case MarisSceneStep.CloseLineClerkZero:
+                if (now < scene.NextAt)
+                    return;
+                SendPrivateLine(scene, scene.Clerk, "wh40k-act1-maris-close-scene-03");
+                scene.Step = MarisSceneStep.CloseLineMarisVoucher;
+                scene.NextAt = now + TimeSpan.FromSeconds(4.0);
+                return;
+
+            case MarisSceneStep.CloseLineMarisVoucher:
+                if (now < scene.NextAt)
+                    return;
+                SendPrivateLine(scene, scene.Actor, "wh40k-act1-maris-close-scene-04");
+                scene.Step = MarisSceneStep.CloseFacePlayer;
+                scene.NextAt = now + TimeSpan.FromSeconds(3.4);
+                return;
+
+            case MarisSceneStep.CloseFacePlayer:
+                if (now < scene.NextAt)
+                    return;
+                _rotate.TryFaceCoordinates(scene.Actor, _transform.GetMapCoordinates(scene.Player).Position);
+                scene.Step = MarisSceneStep.CloseStartWalkBack;
+                scene.NextAt = now + TimeSpan.FromSeconds(1.2);
+                return;
+
+            case MarisSceneStep.CloseStartWalkBack:
+                if (now < scene.NextAt)
+                    return;
+                RegisterWalk(scene.Actor, scene.MarisHomeCoords);
+                scene.Step = MarisSceneStep.CloseWalkBackToChair;
+                scene.NextAt = now + TimeSpan.FromSeconds(WalkTimeoutSeconds);
+                return;
+
+            case MarisSceneStep.CloseWalkBackToChair:
+                if (!HasArrived(scene.Actor, scene.MarisHomeCoords) && now < scene.NextAt)
+                    return;
+                StopWalk(scene.Actor);
+                if (!HasArrived(scene.Actor, scene.MarisHomeCoords))
+                    _transform.SetCoordinates(scene.Actor, scene.MarisHomeCoords);
+                _transform.SetLocalRotation(scene.Actor, scene.MarisHomeRot);
+                scene.Step = MarisSceneStep.Finish;
+                scene.NextAt = now + TimeSpan.FromSeconds(0.5);
+                return;
+
+            case MarisSceneStep.Finish:
+                if (now < scene.NextAt)
+                    return;
+                _scenes.Remove(userId);
+                CleanupScene(scene, notifyDialogue: true);
+                return;
+        }
+    }
+
+    private void CleanupScene(ActivePrivateScene scene, bool notifyDialogue)
+    {
+        if (scene.SpawnedActor)
+        {
+            if (!Deleted(scene.Actor))
+            {
+                StopWalk(scene.Actor);
+                QueueDel(scene.Actor);
+            }
+
+            if (!Deleted(scene.RealMaris) && scene.Session.Status == SessionStatus.InGame)
+                RaiseNetworkEvent(new Wh40kPrivateSceneHideEntityEvent(GetNetEntity(scene.RealMaris), false), scene.Session);
+        }
+
+        if (notifyDialogue)
+            _dialogue.CompletePrivateScene(scene.Session.UserId);
+    }
+
+    private void RegisterWalk(EntityUid actor, EntityCoordinates coords)
+    {
+        var steering = _steering.Register(actor, coords);
+        steering.DirectMove = true;
+    }
+
+    private void StopWalk(EntityUid actor)
+    {
+        if (!Deleted(actor))
+            _steering.Unregister(actor);
+    }
+
+    private bool HasArrived(EntityUid actor, EntityCoordinates target)
+    {
+        var actorCoords = _transform.ToMapCoordinates(Transform(actor).Coordinates);
+        var targetCoords = _transform.ToMapCoordinates(target);
+        return actorCoords.MapId == targetCoords.MapId
+               && (actorCoords.Position - targetCoords.Position).Length() <= WalkArrivalRadius;
+    }
+
+    public void SendPrivateSpeech(ICommonSession session, EntityUid speaker, string message)
+    {
+        if (Deleted(speaker) || session.Status != SessionStatus.InGame)
+            return;
+
+        var wrapped = _chat.WrapMessage(
+            "chat-manager-entity-say-wrap-message",
+            InGameICChatType.Speak,
+            speaker,
+            Name(speaker),
+            message,
+            null,
+            obfuscated: false);
+        _chatManager.ChatMessageToOne(ChatChannel.Local, message, wrapped, speaker, hideChat: false, session.Channel);
+    }
+
+    private void SendPrivateLine(ActivePrivateScene scene, EntityUid speaker, string locKey, params (string, object)[] args)
+    {
+        if (Deleted(speaker) || scene.Session.Status != SessionStatus.InGame)
+            return;
+
+        var text = _culture.GetPlayerString(scene.Player, locKey, args);
+        SendPrivateSpeech(scene.Session, speaker, text);
+    }
+
+    private string GetOriginLineKey(NetUserId userId)
+    {
+        if (!_rpgProgress.TryGetAccount(userId, out var account))
+            return "wh40k-act1-maris-scene-origin-default";
+
+        return account.Foundation.OriginId switch
+        {
+            "astra-militarum-commander" => "wh40k-act1-maris-scene-origin-commander",
+            "commissar" => "wh40k-act1-maris-scene-origin-commissar",
+            "crime-lord" => "wh40k-act1-maris-scene-origin-crime-lord",
+            "ministorum-priest" => "wh40k-act1-maris-scene-origin-priest",
+            "navy-officer" => "wh40k-act1-maris-scene-origin-navy",
+            "noble" => "wh40k-act1-maris-scene-origin-noble",
+            "sanctioned-psyker" => "wh40k-act1-maris-scene-origin-psyker",
+            "arbitrator" => "wh40k-act1-maris-scene-origin-arbitrator",
+            _ => "wh40k-act1-maris-scene-origin-default",
+        };
+    }
+
+    private EntityUid? FindAnchorOnSameGrid(EntityUid reference, string anchor)
+    {
+        var refXform = Transform(reference);
+        var query = EntityQueryEnumerator<Wh40kNpcIdentityComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var identity, out var xform))
+        {
+            if (identity.Anchor == anchor
+                && xform.MapID == refXform.MapID
+                && xform.GridUid == refXform.GridUid)
+            {
+                return uid;
+            }
+        }
+
+        return null;
+    }
+
+    private enum MarisSceneStep : byte
+    {
+        StartDelay,
+        WalkToClerk,
+        LineMarisAsk,
+        LineClerkOrigin,
+        LineClerkLost,
+        LineClerkDebtLow,
+        LineClerkDebtHigh,
+        FacePlayer,
+        FaceClerkBack,
+        StartWalkBack,
+        WalkBackToChair,
+        FizzoTurnLeft,
+        FizzoTurnRight,
+        FizzoLaugh,
+        CloseStartDelay,
+        CloseWalkToClerk,
+        CloseLineMarisAsk,
+        CloseLineClerkSeals,
+        CloseLineClerkZero,
+        CloseLineMarisVoucher,
+        CloseFacePlayer,
+        CloseStartWalkBack,
+        CloseWalkBackToChair,
+        Finish,
+    }
+
+    private sealed class ActivePrivateScene
+    {
+        public ICommonSession Session { get; }
+        public EntityUid Player { get; }
+        public EntityUid RealMaris { get; }
+        public EntityUid Clerk { get; }
+        public EntityUid Actor { get; }
+        public EntityCoordinates MarisHomeCoords { get; }
+        public Angle MarisHomeRot { get; }
+        public EntityCoordinates ClerkCoords { get; }
+        public EntityCoordinates ApproachCoords { get; }
+        public MarisSceneStep Step { get; set; }
+        public TimeSpan NextAt { get; set; }
+        public bool SpawnedActor { get; }
+
+        public ActivePrivateScene(
+            ICommonSession session,
+            EntityUid player,
+            EntityUid realMaris,
+            EntityUid clerk,
+            EntityUid actor,
+            EntityCoordinates marisHomeCoords,
+            Angle marisHomeRot,
+            EntityCoordinates clerkCoords,
+            EntityCoordinates approachCoords,
+            TimeSpan nextAt,
+            MarisSceneStep step = MarisSceneStep.StartDelay,
+            bool spawnedActor = true)
+        {
+            Session = session;
+            Player = player;
+            RealMaris = realMaris;
+            Clerk = clerk;
+            Actor = actor;
+            MarisHomeCoords = marisHomeCoords;
+            MarisHomeRot = marisHomeRot;
+            ClerkCoords = clerkCoords;
+            ApproachCoords = approachCoords;
+            NextAt = nextAt;
+            Step = step;
+            SpawnedActor = spawnedActor;
+        }
+    }
+}

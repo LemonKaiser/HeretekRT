@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Server._WH40K.Quests;
 using Content.Server.Body.Components;
 using Content.Server.Construction;
 using Content.Server.Botany.Components;
@@ -35,6 +36,7 @@ using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Content.Shared.Contraband; // Frontier
+using Content.Shared._WH40K.Quests;
 
 namespace Content.Server.Medical.BiomassReclaimer
 {
@@ -56,6 +58,7 @@ namespace Content.Server.Medical.BiomassReclaimer
         [Dependency] private MaterialStorageSystem _material = default!;
         [Dependency] private SharedMindSystem _minds = default!;
         [Dependency] private InventorySystem _inventory = default!;
+        [Dependency] private Wh40kQuestItemSystem _questItems = default!;
 
         public static readonly ProtoId<MaterialPrototype> BiomassPrototype = "Biomass";
 
@@ -226,8 +229,18 @@ namespace Content.Server.Medical.BiomassReclaimer
             args.Handled = true;
         }
 
+        private bool IsProtectedQuestTarget(EntityUid target)
+        {
+            return _questItems.ContainsQuestItem(target) ||
+                   HasComp<Wh40kQuestPrivateCombatComponent>(target) ||
+                   HasComp<Wh40kQuestPatientComponent>(target);
+        }
+
         private void StartProcessing(EntityUid toProcess, Entity<BiomassReclaimerComponent> ent, PhysicsComponent? physics = null)
         {
+            if (IsProtectedQuestTarget(toProcess))
+                return;
+
             if (!Resolve(toProcess, ref physics))
                 return;
 
@@ -265,6 +278,9 @@ namespace Content.Server.Medical.BiomassReclaimer
         private bool CanGib(Entity<BiomassReclaimerComponent> reclaimer, EntityUid dragged)
         {
             if (HasComp<ActiveBiomassReclaimerComponent>(reclaimer))
+                return false;
+
+            if (IsProtectedQuestTarget(dragged))
                 return false;
 
             bool isPlant = HasComp<ProduceComponent>(dragged);

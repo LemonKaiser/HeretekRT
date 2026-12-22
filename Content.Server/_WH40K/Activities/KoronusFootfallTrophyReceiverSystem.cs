@@ -5,6 +5,7 @@ using Content.Server._WH40K.Localizations;
 using Content.Server._WH40K.SectorMap.Systems;
 using Content.Shared._NF.Bank;
 using Content.Shared._WH40K.Activities;
+using Content.Shared._WH40K.Quests;
 using Content.Shared.Containers;
 using Content.Shared.DragDrop;
 using Content.Shared.Ghost;
@@ -34,6 +35,7 @@ public sealed partial class KoronusFootfallTrophyReceiverSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private WH40KPlayerCultureManager _playerCulture = default!;
+    [Dependency] private Wh40kQuestItemSystem _questItems = default!;
 
     public override void Initialize()
     {
@@ -242,7 +244,8 @@ public sealed partial class KoronusFootfallTrophyReceiverSystem : EntitySystem
             HasComp<KoronusActivityObjectiveComponent>(item) ||
             HasComp<KoronusActivityOwnedComponent>(item) ||
             TerminatingOrDeleted(item) ||
-            EntityManager.IsQueuedForDeletion(item))
+            EntityManager.IsQueuedForDeletion(item) ||
+            _questItems.ContainsQuestItem(item))
         {
             return false;
         }

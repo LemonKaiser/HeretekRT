@@ -1,0 +1,226 @@
+- type: entity
+  id: MobHumanWh40kQuestRangeCommander
+  parent: MobHumanWH40KDialogueDummy
+  name: dock test commander
+  description: Issues and receives assignments on the quest test deck.
+  suffix: WH40K, Quest test deck
+  save: true
+  components:
+  - type: Wh40kQuestAnchor
+    id: FootfallDockCommander
+  - type: DialogueInteractable
+    dialogue: Wh40kQuestRangeDialogue
+    dialogues: []
+
+- type: entity
+  id: MobHumanWh40kQuestRangeDeputy
+  parent: MobHumanWh40kQuestRangeCommander
+  name: dock test deputy
+  description: Receives reports for the dock test commander.
+  components:
+  - type: Wh40kQuestAnchor
+    id: FootfallDockDeputy
+
+- type: entity
+  id: Wh40kQuestRangeRelay
+  parent: WH40KQuestTestTerminal
+  name: dock relay terminal
+  description: Read its diagnostic report by interacting with an empty hand.
+  suffix: WH40K, Quest test deck
+  save: true
+  components:
+  - type: Wh40kQuestAnchor
+    id: FootfallOuterRelay
+
+- type: entity
+  id: Wh40kQuestRangeAnchor
+  parent: MarkerBase
+  name: quest test anchor
+  description: The map supplies the target ID, group and any activation radius.
+  suffix: WH40K, Quest test deck
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+  - type: Wh40kQuestAnchor
+    id: QuestRangeMarker
+
+- type: entity
+  id: Wh40kQuestRangeReceiver
+  parent: BaseItem
+  name: borrowed interference receiver
+  description: Keep it in your hand while measuring signals in the test warehouse.
+  suffix: WH40K, Quest loan
+  save: false
+  components:
+  - type: Sprite
+    sprite: _NF/Objects/Tools/multitool.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: NoPersistentInventory
+
+- type: entity
+  id: Wh40kQuestRangeEmitter
+  name: interference emitter
+  description: A small test emitter shown to the person searching for its signal.
+  suffix: WH40K, Quest test device
+  save: false
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _NF/Objects/Tools/multitool.rsi
+    state: red-unlit
+
+- type: entity
+  id: Wh40kQuestCleanupPuddle
+  name: sticky puddle
+  description: A spill to clean up with a wet mop.
+  suffix: WH40K, Quest test cleanup
+  save: false
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Sprite
+    sprite: Fluids/puddle.rsi
+    state: splat0
+    drawdepth: Puddles
+  - type: Appearance
+  - type: SolutionContainerManager
+    solutions:
+      puddle:
+        maxVol: 20
+        reagents:
+        - ReagentId: JuiceOrange
+          Quantity: 10
+  - type: Puddle
+    isolated: true
+
+- type: entity
+  id: MobWh40kQuestRangeSentry
+  parent: [BaseMobWH40KNecron, FlyingMobBase]
+  name: test sentry drone
+  description: A hostile training construct that guards the Aivorius test deck.
+  suffix: WH40K, Quest test combat
+  save: false
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _WH40K/Objects/Devices/servo_skull.rsi
+    layers:
+    - state: icon
+      map: ["enum.DamageStateVisualLayers.Base"]
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: icon
+      Dead:
+        Base: deactivate
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      40: Dead
+  - type: MeleeWeapon
+    damage:
+      types:
+        Blunt: 6
+
+- type: entity
+  id: MobWh40kQuestRangeBrawler
+  parent: MobHuman
+  name: test bay brawler
+  description: A participant in the Aivorius restraint exercise.
+  suffix: WH40K, Quest test combat
+  save: false
+  components:
+  - type: Wh40kQuestPrivateCombat
+  - type: Loadout
+    prototypes: [LimitedPassengerGear]
+  - type: NpcFactionMember
+    factions: []
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      30: Critical
+      120: Dead
+  - type: HTN
+    rootTask:
+      task: Wh40kQuestRangeBrawlerCombat
+
+- type: htnCompound
+  id: Wh40kQuestRangeBrawlerCombat
+  branches:
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:UtilityOperator
+        proto: OrderedTargets
+    - !type:HTNCompoundTask
+      task: MeleeAttackOrderedTargetCompound
+
+- type: entity
+  id: MobWh40kQuestRangePatient
+  parent: MobHuman
+  name: dock patient
+  description: A worker with bruises, burns and active bleeding. Treat all injuries.
+  suffix: WH40K, Quest test patient
+  save: false
+  components:
+  - type: Wh40kQuestPatient
+    initialDamage:
+      types:
+        Blunt: 18
+        Heat: 12
+    initialBleeding: 2
+  - type: Bloodstream
+    bleedPuddleThreshold: 10000
+    bleedReductionAmount: 0
+  - type: Loadout
+    prototypes: [LimitedPassengerGear]
+
+- type: entity
+  id: Wh40kQuestLoanCuffs
+  parent: BaseItem
+  name: temporary quest handcuffs
+  description: Issued for the Aivorius restraint exercise. They only work on your assigned brawlers.
+  suffix: WH40K, Quest loan
+  save: false
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/handcuffs.rsi
+    state: handcuff
+  - type: Item
+    size: Small
+  - type: Handcuff
+    cuffedRSI: Objects/Misc/handcuffs.rsi
+    bodyIconState: body-overlay
+  - type: UseDelay
+    delay: 3
+
+- type: entity
+  id: Wh40kQuestLoanTreatmentKit
+  parent: BaseItem
+  name: temporary treatment kit
+  description: A dressing kit supplied for your assigned patient. Keep treating them until all wounds have healed.
+  suffix: WH40K, Quest loan
+  save: false
+  components:
+  - type: Sprite
+    sprite: _DV/Objects/Specific/medical.rsi
+    state: brutepack-full
+  - type: Item
+    size: Small
+  - type: Healing
+    damageContainers: [Biological]
+    damage:
+      types:
+        Blunt: -10
+        Heat: -10
+        Bloodloss: -20
+    bloodlossModifier: -5
+    ModifyBloodLevel: 100

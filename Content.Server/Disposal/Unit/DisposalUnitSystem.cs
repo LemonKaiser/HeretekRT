@@ -33,6 +33,17 @@ public sealed partial class DisposalUnitSystem : SharedDisposalUnitSystem
         }
     }
 
+    public override void AfterInsert(EntityUid uid, DisposalUnitComponent component, EntityUid inserted,
+        EntityUid? user = null, bool doInsert = false)
+    {
+        base.AfterInsert(uid, component, inserted, user, doInsert);
+        if (component.Container.Contains(inserted))
+        {
+            var ev = new DisposalItemInsertedEvent(uid, user);
+            RaiseLocalEvent(inserted, ref ev);
+        }
+    }
+
     private void OnDestruction(EntityUid uid, DisposalUnitComponent component, DestructionEventArgs args)
     {
         TryEjectContents(uid, component);

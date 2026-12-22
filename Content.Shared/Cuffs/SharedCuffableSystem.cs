@@ -25,6 +25,7 @@ using Content.Shared.Rejuvenate;
 using Content.Shared.Stunnable;
 using Content.Shared.Timing;
 using Content.Shared.Verbs;
+using Content.Shared._WH40K.Quests;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
@@ -327,6 +328,11 @@ namespace Content.Shared.Cuffs
             args.Handled = true;
         }
 
+        protected virtual bool IsPrivateQuestTarget(EntityUid target) => false;
+
+        private bool IsPrivateQuestCuff(EntityUid cuff, EntityUid target)
+            => HasComp<Wh40kQuestLoanMarkerComponent>(cuff) || IsPrivateQuestTarget(target);
+
         private void OnAddCuffDoAfter(EntityUid uid, HandcuffComponent component, AddCuffDoAfterEvent args)
         {
             var user = args.Args.User;
@@ -338,30 +344,57 @@ namespace Content.Shared.Cuffs
 
             if (args.Handled)
                 return;
+
+            var loanCuff = HasComp<Wh40kQuestLoanMarkerComponent>(uid);
+            if (loanCuff && !_net.IsServer)
+            {
+                args.Handled = true;
+                return;
+            }
             args.Handled = true;
 
             if (!args.Cancelled && TryAddNewCuffs(target, user, uid, cuffable))
             {
                 component.Used = true;
-                _audio.PlayPredicted(component.EndCuffSound, uid, user);
+                var privateCuff = IsPrivateQuestCuff(uid, target);
+                if (loanCuff)
+                {
+                    if (_net.IsServer)
+                        _audio.PlayEntity(component.EndCuffSound, user, target);
+                }
+                else if (!privateCuff)
+                {
+                    _audio.PlayPredicted(component.EndCuffSound, uid, user);
 
-                _popup.PopupEntity(Loc.GetString("handcuff-component-cuff-observer-success-message",
-                        ("user", Identity.Name(user, EntityManager)), ("target", Identity.Name(target, EntityManager))),
-                    target, Filter.Pvs(target, entityManager: EntityManager)
-                        .RemoveWhere(e => e.AttachedEntity == target || e.AttachedEntity == user), true);
+                    _popup.PopupEntity(Loc.GetString("handcuff-component-cuff-observer-success-message",
+                            ("user", Identity.Name(user, EntityManager)), ("target", Identity.Name(target, EntityManager))),
+                        target, Filter.Pvs(target, entityManager: EntityManager)
+                            .RemoveWhere(e => e.AttachedEntity == target || e.AttachedEntity == user), true);
+                }
 
                 if (target == user)
                 {
-                    _popup.PopupClient(Loc.GetString("handcuff-component-cuff-self-success-message"), user, user);
+                    if (loanCuff)
+                        _popup.PopupEntity(Loc.GetString("handcuff-component-cuff-self-success-message"), user, user);
+                    else
+                        _popup.PopupClient(Loc.GetString("handcuff-component-cuff-self-success-message"), user, user);
                     _adminLog.Add(LogType.Action, LogImpact.Medium,
                         $"{ToPrettyString(user):player} has cuffed himself");
                 }
                 else
                 {
-                    _popup.PopupClient(Loc.GetString("handcuff-component-cuff-other-success-message",
-                        ("otherName", Identity.Name(target, EntityManager, user))), user, user);
-                    _popup.PopupClient(Loc.GetString("handcuff-component-cuff-by-other-success-message",
-                        ("otherName", Identity.Name(user, EntityManager, target))), target, target);
+                    if (loanCuff)
+                    {
+                        _popup.PopupEntity(Loc.GetString("handcuff-component-cuff-other-success-message",
+                            ("otherName", Identity.Name(target, EntityManager, user))), user, user);
+                    }
+                    else
+                    {
+                        _popup.PopupClient(Loc.GetString("handcuff-component-cuff-other-success-message",
+                            ("otherName", Identity.Name(target, EntityManager, user))), user, user);
+                        _popup.PopupClient(Loc.GetString("handcuff-component-cuff-by-other-success-message",
+                            ("otherName", Identity.Name(user, EntityManager, target))), target, target);
+                    }
                     _adminLog.Add(LogType.Action, LogImpact.Medium,
                         $"{ToPrettyString(user):player} has cuffed {ToPrettyString(target):player}");
                 }
@@ -370,17 +403,28 @@ namespace Content.Shared.Cuffs
             {
                 if (target == user)
                 {
-                    _popup.PopupClient(Loc.GetString("handcuff-component-cuff-interrupt-self-message"), user, user);
+                    if (loanCuff)
+                        _popup.PopupEntity(Loc.GetString("handcuff-component-cuff-interrupt-self-message"), user, user);
+                    else
+                        _popup.PopupClient(Loc.GetString("handcuff-component-cuff-interrupt-self-message"), user, user);
                 }
                 else
                 {
                     // TODO Fix popup message wording
                     // This message assumes that the user being handcuffed is the one that caused the handcuff to fail.
 
-                    _popup.PopupClient(Loc.GetString("handcuff-component-cuff-interrupt-message",
-                        ("targetName", Identity.Name(target, EntityManager, user))), user, user);
-                    _popup.PopupClient(Loc.GetString("handcuff-component-cuff-interrupt-other-message",
-                        ("otherName", Identity.Name(user, EntityManager, target))), target, target);
+                    if (loanCuff)
+                    {
+                        _popup.PopupEntity(Loc.GetString("handcuff-component-cuff-interrupt-message",
+                            ("targetName", Identity.Name(target, EntityManager, user))), user, user);
+                    }
+                    else
+                    {
+                        _popup.PopupClient(Loc.GetString("handcuff-component-cuff-interrupt-message",
+                            ("targetName", Identity.Name(target, EntityManager, user))), user, user);
+                        _popup.PopupClient(Loc.GetString("handcuff-component-cuff-interrupt-other-message",
+                            ("otherName", Identity.Name(user, EntityManager, target))), target, target);
+                    }
                 }
             }
         }
@@ -472,9 +516,29 @@ namespace Content.Shared.Cuffs
                 return false;
 
             // Success!
-            _hands.TryDrop(user, handcuff);
+            var loanAuthorized = Wh40kQuestLoanUseAttemptEvent.Check(EntityManager, handcuff, user, target, Wh40kQuestLoanUse.Cuff);
+            if (!loanAuthorized)
+                return false;
 
-            _container.Insert(handcuff, component.Container);
+            if (HasComp<Wh40kQuestLoanMarkerComponent>(handcuff))
+            {
+                // Insertion still checks removal from the original container, even when forced.
+                if (!_container.TryGetContainingContainer((handcuff, null, null), out var hand) || hand.Owner != user ||
+                    !_container.Remove(handcuff, hand, reparent: false, force: true))
+                    return false;
+
+                if (!_container.Insert(handcuff, component.Container, force: true))
+                {
+                    if (!_container.Insert(handcuff, hand, force: true))
+                        Del(handcuff);
+                    return false;
+                }
+            }
+            else
+            {
+                _hands.TryDrop(user, handcuff);
+                _container.Insert(handcuff, component.Container);
+            }
             UpdateHeldItems(target, handcuff, component);
             return true;
         }
@@ -483,6 +547,12 @@ namespace Content.Shared.Cuffs
         public bool TryCuffing(EntityUid user, EntityUid target, EntityUid handcuff, HandcuffComponent? handcuffComponent = null, CuffableComponent? cuffable = null)
         {
             if (!Resolve(handcuff, ref handcuffComponent) || !Resolve(target, ref cuffable, false))
+                return false;
+
+            var loanCuff = HasComp<Wh40kQuestLoanMarkerComponent>(handcuff);
+            if (loanCuff && !_net.IsServer)
+                return true;
+            if (!Wh40kQuestLoanUseAttemptEvent.Check(EntityManager, handcuff, user, target, Wh40kQuestLoanUse.Cuff))
                 return false;
 
             if (!TryComp<HandsComponent>(target, out var hands))
@@ -499,7 +569,7 @@ namespace Content.Shared.Cuffs
                 return true;
             }
 
-            if (!_hands.CanDrop(user, handcuff))
+            if (!loanCuff && !_hands.CanDrop(user, handcuff))
             {
                 _popup.PopupClient(Loc.GetString("handcuff-component-cannot-drop-cuffs", ("target", Identity.Name(target, EntityManager, user))), user, user);
                 return false;
@@ -530,24 +600,47 @@ namespace Content.Shared.Cuffs
             if (!_doAfter.TryStartDoAfter(doAfterEventArgs))
                 return true;
 
-            _popup.PopupEntity(Loc.GetString("handcuff-component-start-cuffing-observer",
-                    ("user", Identity.Name(user, EntityManager)), ("target", Identity.Name(target, EntityManager))),
-                target, Filter.Pvs(target, entityManager: EntityManager)
-                    .RemoveWhere(e => e.AttachedEntity == target || e.AttachedEntity == user), true);
+            var privateCuff = IsPrivateQuestCuff(handcuff, target);
+            if (!privateCuff)
+            {
+                _popup.PopupEntity(Loc.GetString("handcuff-component-start-cuffing-observer",
+                        ("user", Identity.Name(user, EntityManager)), ("target", Identity.Name(target, EntityManager))),
+                    target, Filter.Pvs(target, entityManager: EntityManager)
+                        .RemoveWhere(e => e.AttachedEntity == target || e.AttachedEntity == user), true);
+            }
 
             if (target == user)
             {
-                _popup.PopupClient(Loc.GetString("handcuff-component-target-self"), user, user);
+                if (loanCuff)
+                    _popup.PopupEntity(Loc.GetString("handcuff-component-target-self"), user, user);
+                else
+                    _popup.PopupClient(Loc.GetString("handcuff-component-target-self"), user, user);
             }
             else
             {
-                _popup.PopupClient(Loc.GetString("handcuff-component-start-cuffing-target-message",
-                    ("targetName", Identity.Name(target, EntityManager, user))), user, user);
-                _popup.PopupEntity(Loc.GetString("handcuff-component-start-cuffing-by-other-message",
-                    ("otherName", Identity.Name(user, EntityManager, target))), target, target);
+                if (loanCuff)
+                {
+                    _popup.PopupEntity(Loc.GetString("handcuff-component-start-cuffing-target-message",
+                        ("targetName", Identity.Name(target, EntityManager, user))), user, user);
+                }
+                else
+                {
+                    _popup.PopupClient(Loc.GetString("handcuff-component-start-cuffing-target-message",
+                        ("targetName", Identity.Name(target, EntityManager, user))), user, user);
+                    _popup.PopupEntity(Loc.GetString("handcuff-component-start-cuffing-by-other-message",
+                        ("otherName", Identity.Name(user, EntityManager, target))), target, target);
+                }
             }
 
-            _audio.PlayPredicted(handcuffComponent.StartCuffSound, handcuff, user);
+            if (loanCuff)
+            {
+                if (_net.IsServer)
+                    _audio.PlayEntity(handcuffComponent.StartCuffSound, user, target);
+            }
+            else if (!privateCuff)
+            {
+                _audio.PlayPredicted(handcuffComponent.StartCuffSound, handcuff, user);
+            }
             return true;
         }
 
@@ -651,14 +744,18 @@ namespace Content.Shared.Cuffs
 
             _adminLog.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(user)} is trying to uncuff {ToPrettyString(target)}");
 
-            _popup.PopupEntity(
-                Loc.GetString("cuffable-component-start-uncuffing-observer",
-                    ("user", Identity.Name(user, EntityManager)),
-                    ("target", Identity.Name(target, EntityManager))),
-                target,
-                Filter.Pvs(target, entityManager: EntityManager)
-                    .RemoveWhere(e => e.AttachedEntity == target || e.AttachedEntity == user),
-                true);
+            var privateCuff = IsPrivateQuestCuff(cuffsToRemove.Value, target);
+            if (!privateCuff)
+            {
+                _popup.PopupEntity(
+                    Loc.GetString("cuffable-component-start-uncuffing-observer",
+                        ("user", Identity.Name(user, EntityManager)),
+                        ("target", Identity.Name(target, EntityManager))),
+                    target,
+                    Filter.Pvs(target, entityManager: EntityManager)
+                        .RemoveWhere(e => e.AttachedEntity == target || e.AttachedEntity == user),
+                    true);
+            }
 
             if (target == user)
             {
@@ -676,12 +773,25 @@ namespace Content.Shared.Cuffs
                     target);
             }
 
-            _audio.PlayPredicted(isOwner ? cuff.StartBreakoutSound : cuff.StartUncuffSound, target, user);
+            var loanUncuff = HasComp<Wh40kQuestLoanMarkerComponent>(cuffsToRemove.Value);
+            if (loanUncuff)
+            {
+                if (_net.IsServer)
+                    _audio.PlayEntity(isOwner ? cuff.StartBreakoutSound : cuff.StartUncuffSound, user, target);
+            }
+            else if (!privateCuff)
+            {
+                _audio.PlayPredicted(isOwner ? cuff.StartBreakoutSound : cuff.StartUncuffSound, target, user);
+            }
         }
 
         public void Uncuff(EntityUid target, EntityUid? user, EntityUid cuffsToRemove, CuffableComponent? cuffable = null, HandcuffComponent? cuff = null)
         {
             if (!Resolve(target, ref cuffable) || !Resolve(cuffsToRemove, ref cuff))
+                return;
+
+            var loanCuff = HasComp<Wh40kQuestLoanMarkerComponent>(cuffsToRemove);
+            if (loanCuff && !_net.IsServer)
                 return;
 
             if (!cuff.Used || cuff.Removing || TerminatingOrDeleted(cuffsToRemove) || TerminatingOrDeleted(target))
@@ -697,34 +807,56 @@ namespace Content.Shared.Cuffs
 
             cuff.Removing = true;
             cuff.Used = false;
-            _audio.PlayPredicted(cuff.EndUncuffSound, target, user);
-
-            _container.Remove(cuffsToRemove, cuffable.Container);
-
-            if (_net.IsServer)
+            var privateCuff = IsPrivateQuestCuff(cuffsToRemove, target);
+            if (loanCuff)
             {
-                // Handles spawning broken cuffs on server to avoid client misprediction
-                if (cuff.BreakOnRemove)
+                if (_net.IsServer && user != null)
+                    _audio.PlayEntity(cuff.EndUncuffSound, user.Value, target);
+            }
+            else if (!privateCuff)
+            {
+                _audio.PlayPredicted(cuff.EndUncuffSound, target, user);
+            }
+
+            if (loanCuff)
+                Del(cuffsToRemove);
+            else
+            {
+                _container.Remove(cuffsToRemove, cuffable.Container);
+
+                if (_net.IsServer)
                 {
-                    QueueDel(cuffsToRemove);
-                    var trash = SpawnAttachedTo(cuff.BrokenPrototype, Transform(cuffsToRemove).Coordinates);
-                    _hands.PickupOrDrop(user, trash);
-                }
-                else
-                {
-                    _hands.PickupOrDrop(user, cuffsToRemove);
+                    // Handles spawning broken cuffs on server to avoid client misprediction
+                    if (cuff.BreakOnRemove)
+                    {
+                        QueueDel(cuffsToRemove);
+                        var trash = SpawnAttachedTo(cuff.BrokenPrototype, Transform(cuffsToRemove).Coordinates);
+                        _hands.PickupOrDrop(user, trash);
+                    }
+                    else
+                    {
+                        _hands.PickupOrDrop(user, cuffsToRemove);
+                    }
                 }
             }
 
             if (cuffable.CuffedHandCount == 0)
             {
                 if (user != null)
-                    _popup.PopupPredicted(Loc.GetString("cuffable-component-remove-cuffs-success-message"), user.Value, user.Value);
+                {
+                    if (privateCuff)
+                        _popup.PopupEntity(Loc.GetString("cuffable-component-remove-cuffs-success-message"), user.Value, user.Value);
+                    else
+                        _popup.PopupPredicted(Loc.GetString("cuffable-component-remove-cuffs-success-message"), user.Value, user.Value);
+                }
 
                 if (target != user && user != null)
                 {
-                    _popup.PopupPredicted(Loc.GetString("cuffable-component-remove-cuffs-by-other-success-message",
-                        ("otherName", Identity.Name(user.Value, EntityManager, user))), target, target);
+                    if (!privateCuff)
+                    {
+                        _popup.PopupPredicted(Loc.GetString("cuffable-component-remove-cuffs-by-other-success-message",
+                            ("otherName", Identity.Name(user.Value, EntityManager, user))), target, target);
+                    }
                     _adminLog.Add(LogType.Action, LogImpact.Medium,
                         $"{ToPrettyString(user):player} has successfully uncuffed {ToPrettyString(target):player}");
                 }
@@ -738,18 +870,35 @@ namespace Content.Shared.Cuffs
             {
                 if (user != target)
                 {
-                    _popup.PopupPredicted(Loc.GetString("cuffable-component-remove-cuffs-partial-success-message",
-                        ("cuffedHandCount", cuffable.CuffedHandCount),
-                        ("otherName", Identity.Name(user.Value, EntityManager, user.Value))), user.Value, user.Value);
-                    _popup.PopupPredicted(Loc.GetString(
-                        "cuffable-component-remove-cuffs-by-other-partial-success-message",
-                        ("otherName", Identity.Name(user.Value, EntityManager, user.Value)),
-                        ("cuffedHandCount", cuffable.CuffedHandCount)), target, target);
+                    if (privateCuff)
+                    {
+                        _popup.PopupEntity(Loc.GetString("cuffable-component-remove-cuffs-partial-success-message",
+                            ("cuffedHandCount", cuffable.CuffedHandCount),
+                            ("otherName", Identity.Name(user.Value, EntityManager, user.Value))), user.Value, user.Value);
+                    }
+                    else
+                    {
+                        _popup.PopupPredicted(Loc.GetString("cuffable-component-remove-cuffs-partial-success-message",
+                            ("cuffedHandCount", cuffable.CuffedHandCount),
+                            ("otherName", Identity.Name(user.Value, EntityManager, user.Value))), user.Value, user.Value);
+                        _popup.PopupPredicted(Loc.GetString(
+                            "cuffable-component-remove-cuffs-by-other-partial-success-message",
+                            ("otherName", Identity.Name(user.Value, EntityManager, user.Value)),
+                            ("cuffedHandCount", cuffable.CuffedHandCount)), target, target);
+                    }
                 }
                 else
                 {
-                    _popup.PopupPredicted(Loc.GetString("cuffable-component-remove-cuffs-partial-success-message",
-                        ("cuffedHandCount", cuffable.CuffedHandCount)), user.Value, user.Value);
+                    if (privateCuff)
+                    {
+                        _popup.PopupEntity(Loc.GetString("cuffable-component-remove-cuffs-partial-success-message",
+                            ("cuffedHandCount", cuffable.CuffedHandCount)), user.Value, user.Value);
+                    }
+                    else
+                    {
+                        _popup.PopupPredicted(Loc.GetString("cuffable-component-remove-cuffs-partial-success-message",
+                            ("cuffedHandCount", cuffable.CuffedHandCount)), user.Value, user.Value);
+                    }
                 }
             }
             cuff.Removing = false;

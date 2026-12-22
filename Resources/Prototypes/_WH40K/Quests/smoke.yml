@@ -1,0 +1,142 @@
+- type: entity
+  id: MobHumanWH40KQuestTest
+  parent: MobHumanWH40KDialogueDummy
+  name: quest test officer
+  description: Offers a simple relay inspection and accepts the report.
+  suffix: WH40K, Quest test
+  components:
+  - type: Wh40kQuestAnchor
+    id: QuestTestIssuer
+  - type: DialogueInteractable
+    dialogue: WH40KQuestTestDialogue
+    dialogues: []
+
+- type: entity
+  id: WH40KQuestTestTerminal
+  parent: BaseStructure
+  name: quest test terminal
+  description: Interact with an empty hand to read the report.
+  suffix: WH40K, Quest test
+  components:
+  - type: Sprite
+    sprite: _NF/Objects/Tools/multitool.rsi
+    state: icon
+  - type: Wh40kQuestAnchor
+    id: QuestTestTerminal
+
+- type: wh40kQuest
+  id: WH40KQuestTestRelay
+  title: wh40k-quest-test-relay
+  summary: wh40k-quest-test-relay-summary
+  issuer: QuestTestIssuer
+  turnIn:
+    guidance: Exact
+  stages:
+  - id: inspect
+    objectives:
+    - id: read-relay
+      type: Interact
+      target: QuestTestTerminal
+      text: wh40k-quest-test-relay-goal
+      guidance: Exact
+  rewards:
+  - id: experience
+    type: Experience
+    amount: 25
+
+- type: wh40kQuest
+  id: WH40KQuestTestSignal
+  title: wh40k-quest-test-signal
+  summary: wh40k-quest-test-signal-summary
+  issuer: QuestTestIssuer
+  requiresCompleted: [WH40KQuestTestRelay]
+  stages:
+  - id: read-signal
+    objectives:
+    - id: check-signal
+      type: Interact
+      target: QuestTestTerminal
+      text: wh40k-quest-test-signal-goal
+
+- type: wh40kQuest
+  id: WH40KQuestTestReport
+  title: wh40k-quest-test-report
+  summary: wh40k-quest-test-report-summary
+  issuer: QuestTestIssuer
+  requiresCompleted: [WH40KQuestTestRelay]
+  stages:
+  - id: read-report
+    objectives:
+    - id: check-report
+      type: Interact
+      target: QuestTestTerminal
+      text: wh40k-quest-test-report-goal
+
+- type: wh40kQuest
+  id: WH40KQuestTestCurrency
+  title: wh40k-quest-test-currency
+  summary: wh40k-quest-test-currency-summary
+  issuer: QuestTestIssuer
+  stages:
+  - id: confirm-stipend
+    objectives:
+    - id: read-stipend
+      type: Interact
+      target: QuestTestTerminal
+      text: wh40k-quest-test-currency-goal
+  rewards:
+  - id: currency
+    type: Currency
+    amount: 250
+
+- type: wh40kDialogue
+  id: WH40KQuestTestDialogue
+  interactionMode: Personal
+  steps:
+  - speaker: npc
+    type: choice
+    text: wh40k-quest-test-greeting
+    choices:
+    - text: wh40k-quest-test-relay
+      conditions:
+      - type: QuestAvailable
+        quest: WH40KQuestTestRelay
+      actions:
+      - type: AcceptQuest
+        quest: WH40KQuestTestRelay
+    - text: wh40k-quest-test-signal
+      conditions:
+      - type: QuestAvailable
+        quest: WH40KQuestTestSignal
+      actions:
+      - type: AcceptQuest
+        quest: WH40KQuestTestSignal
+    - text: wh40k-quest-test-report
+      conditions:
+      - type: QuestAvailable
+        quest: WH40KQuestTestReport
+      actions:
+      - type: AcceptQuest
+        quest: WH40KQuestTestReport
+    - text: wh40k-quest-test-submit
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: WH40KQuestTestRelay
+      actions:
+      - type: TurnInQuest
+        quest: WH40KQuestTestRelay
+    - text: wh40k-quest-test-submit-signal
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: WH40KQuestTestSignal
+      actions:
+      - type: TurnInQuest
+        quest: WH40KQuestTestSignal
+    - text: wh40k-quest-test-submit-report
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: WH40KQuestTestReport
+      actions:
+      - type: TurnInQuest
+        quest: WH40KQuestTestReport
+    - text: wh40k-quest-test-leave

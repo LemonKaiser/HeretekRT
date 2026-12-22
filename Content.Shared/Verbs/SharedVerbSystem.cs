@@ -98,6 +98,9 @@ namespace Content.Shared.Verbs
             SortedSet<Verb> verbs = new();
             extraCategories = new();
 
+            if (!CanAccessVerbTarget(user, target))
+                return verbs;
+
             // accessibility checks
             var canAccess = force || _interactionSystem.InRangeAndAccessible(user, target);
 
@@ -172,6 +175,8 @@ namespace Content.Shared.Verbs
 
             return verbs;
         }
+
+        protected virtual bool CanAccessVerbTarget(EntityUid user, EntityUid target) => true;
 
         /// <summary>
         ///     Execute the provided verb.

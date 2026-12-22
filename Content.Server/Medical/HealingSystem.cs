@@ -5,6 +5,7 @@ using Content.Server.Medical.Components;
 using Content.Server.Popups;
 using Content.Server.Stack;
 using Content.Server._WH40K.Progression;
+using Content.Server._WH40K.Quests;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Damage;
 using Content.Shared.Database;
@@ -27,6 +28,7 @@ using Robust.Shared.Audio;
 // Shitmed Change
 using Content.Shared._Shitmed.Targeting;
 using Content.Shared._WH40K.Synthetics;
+using Content.Shared._WH40K.Quests;
 using Content.Shared.Body.Components;
 using Content.Shared.Damage.Prototypes;
 using Robust.Shared.Prototypes;
@@ -67,6 +69,9 @@ public sealed partial class HealingSystem : EntitySystem
         if (!TryComp(args.Used, out HealingComponent? healing))
             return;
 
+        if (!Wh40kQuestLoanUseAttemptEvent.Check(EntityManager, args.Used.Value, args.User, entity.Owner, Wh40kQuestLoanUse.Heal))
+            return;
+
         if (args.Handled || args.Cancelled)
             return;
 
@@ -77,15 +82,20 @@ public sealed partial class HealingSystem : EntitySystem
         var classModifier = new Wh40kClassHealingAttemptEvent(args.Used.Value, entity.Owner, completing: true);
         RaiseLocalEvent(args.User, classModifier);
 
+        var treatedBlood = false;
+
         // Heal some bloodloss damage.
         if (healing.BloodlossModifier != 0)
         {
             if (!TryComp<BloodstreamComponent>(entity.Owner, out var bloodstream))
                 return;
-            var isBleeding = bloodstream.BleedAmount > 0;
+            var bleedBefore = bloodstream.BleedAmount;
+            var isBleeding = bleedBefore > 0;
             _bloodstreamSystem.TryModifyBleedAmount(
                 entity.Owner,
                 healing.BloodlossModifier * classModifier.BloodlossMultiplier);
+            if (bloodstream.BleedAmount < bleedBefore)
+                treatedBlood = true;
             if (isBleeding != bloodstream.BleedAmount > 0)
             {
                 if (entity.Owner == args.User)
@@ -97,9 +107,16 @@ public sealed partial class HealingSystem : EntitySystem
 
         // Restores missing blood
         if (healing.ModifyBloodLevel != 0)
+        {
+            var bloodBefore = TryComp<BloodstreamComponent>(entity.Owner, out var bloodComp)
+                ? _bloodstreamSystem.GetBloodLevelPercentage(entity.Owner, bloodComp)
+                : 0f;
             _bloodstreamSystem.TryModifyBloodLevel(
                 entity.Owner,
                 healing.ModifyBloodLevel * classModifier.HealingMultiplier);
+            if (bloodComp != null && _bloodstreamSystem.GetBloodLevelPercentage(entity.Owner, bloodComp) > bloodBefore)
+                treatedBlood = true;
+        }
 
         var treatmentDamage = healing.Damage;
         if (bloodOnly)
@@ -116,7 +133,7 @@ public sealed partial class HealingSystem : EntitySystem
             origin: args.User,
             canSever: false); // Shitmed Change
 
-        if (healed == null && healing.BloodlossModifier != 0)
+        if (healed == null && !treatedBlood && healing.BloodlossModifier != 0)
             return;
 
         var total = healed?.GetTotal() ?? FixedPoint2.Zero;
@@ -133,6 +150,7 @@ public sealed partial class HealingSystem : EntitySystem
         else
         {
             QueueDel(args.Used.Value);
+            dontRepeat = true;
         }
 
         if (entity.Owner != args.User)
@@ -146,15 +164,26 @@ public sealed partial class HealingSystem : EntitySystem
                 $"{ToPrettyString(args.User):user} healed themselves for {total:damage} damage");
         }
 
-        _audio.PlayPvs(healing.HealingEndSound, entity.Owner);
+        if (IsPrivateQuestTreatment(args.Used.Value, entity.Owner))
+            _audio.PlayEntity(healing.HealingEndSound, args.User, entity.Owner);
+        else
+            _audio.PlayPvs(healing.HealingEndSound, entity.Owner);
 
         // Logic to determine the whether or not to repeat the healing action
         args.Repeat = bloodOnly
             ? !dontRepeat && NeedsBloodTreatment(entity, healing)
-            : HasDamage(entity.Comp, healing) && !dontRepeat || IsPartDamaged(args.User, entity); // Shitmed Change
+            : !dontRepeat && (HasDamage(entity.Comp, healing) || IsPartDamaged(args.User, entity) ||
+                healing.BloodlossModifier < 0 && TryComp<BloodstreamComponent>(entity.Owner, out var repeatBleed) && repeatBleed.BleedAmount > 0 ||
+                healing.ModifyBloodLevel > 0 && TryComp<BloodstreamComponent>(entity.Owner, out var repeatBlood) &&
+                _bloodstreamSystem.GetBloodLevelPercentage(entity.Owner, repeatBlood) < 1f); // Shitmed Change
         if (!args.Repeat && !dontRepeat)
             _popupSystem.PopupEntity(Loc.GetString("medical-item-finished-using", ("item", args.Used)), entity.Owner, args.User);
         args.Handled = true;
+
+        if (entity.Owner != args.User && (total != FixedPoint2.Zero || treatedBlood))
+        {
+            RaiseLocalEvent(new Wh40kQuestPatientTreatedEvent(args.User, entity.Owner));
+        }
 
         if (entity.Owner != args.User && total != FixedPoint2.Zero)
         {
@@ -238,8 +267,14 @@ public sealed partial class HealingSystem : EntitySystem
             args.Handled = true;
     }
 
+    private bool IsPrivateQuestTreatment(EntityUid item, EntityUid target)
+        => HasComp<Wh40kQuestLoanMarkerComponent>(item) || HasComp<Wh40kQuestPatientComponent>(target);
+
     private bool TryHeal(EntityUid uid, EntityUid user, EntityUid target, HealingComponent component)
     {
+        if (!Wh40kQuestLoanUseAttemptEvent.Check(EntityManager, uid, user, target, Wh40kQuestLoanUse.Heal))
+            return false;
+
         if (!TryComp<DamageableComponent>(target, out var targetDamage))
             return false;
 
@@ -255,6 +290,9 @@ public sealed partial class HealingSystem : EntitySystem
         var anythingToDo = bloodOnly ? NeedsBloodTreatment((target, targetDamage), component) :
             HasDamage(targetDamage, component) ||
             IsPartDamaged(user, target) || // Shitmed Change
+            component.BloodlossModifier < 0
+                && TryComp<BloodstreamComponent>(target, out var bleedStream)
+                && bleedStream.BleedAmount > 0 ||
             component.ModifyBloodLevel > 0 // Special case if healing item can restore lost blood...
                 && TryComp<BloodstreamComponent>(target, out var bloodstream)
                 && _solutionContainerSystem.ResolveSolution(target, bloodstream.BloodSolutionName, ref bloodstream.BloodSolution, out var bloodSolution)
@@ -266,7 +304,10 @@ public sealed partial class HealingSystem : EntitySystem
             return false;
         }
 
-        _audio.PlayPvs(component.HealingBeginSound, uid);
+        if (IsPrivateQuestTreatment(uid, target))
+            _audio.PlayEntity(component.HealingBeginSound, user, uid);
+        else
+            _audio.PlayPvs(component.HealingBeginSound, uid);
 
         var isNotSelf = user != target;
 

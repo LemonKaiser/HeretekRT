@@ -9,6 +9,7 @@ using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Events;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Speech;
+using Content.Shared.Standing;
 using Content.Shared.Throwing;
 
 namespace Content.Shared._WH40K.Act1;
@@ -40,6 +41,7 @@ public abstract partial class SharedAct1PrologueControlLockSystem : EntitySystem
         SubscribeLocalEvent<Act1PrologueControlLockComponent, ComponentShutdown>(
             (Entity<Act1PrologueControlLockComponent> entity, ref ComponentShutdown _) => _actionBlocker.UpdateCanMove(entity.Owner));
         SubscribeLocalEvent<Act1PrologueControlLockComponent, UpdateCanMoveEvent>(OnUpdateCanMove);
+        SubscribeLocalEvent<Act1PrologueControlLockComponent, StandAttemptEvent>(OnStandAttempt);
     }
 
     public void SetBlockMovement(EntityUid uid, bool blockMovement)
@@ -51,6 +53,25 @@ public abstract partial class SharedAct1PrologueControlLockSystem : EntitySystem
         component.BlockMovement = blockMovement;
         Dirty(uid, component);
         _actionBlocker.UpdateCanMove(uid);
+    }
+
+    public void SetForceLying(EntityUid uid, bool forceLying)
+    {
+        var component = EnsureComp<Act1PrologueControlLockComponent>(uid);
+        if (component.ForceLying == forceLying)
+            return;
+
+        component.ForceLying = forceLying;
+        Dirty(uid, component);
+    }
+
+    private static void OnStandAttempt(
+        EntityUid uid,
+        Act1PrologueControlLockComponent component,
+        StandAttemptEvent args)
+    {
+        if (component.LifeStage <= ComponentLifeStage.Running && component.ForceLying)
+            args.Cancel();
     }
 
     private static void OnAttempt(

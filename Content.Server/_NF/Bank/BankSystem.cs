@@ -251,6 +251,50 @@ public sealed partial class BankSystem : SharedBankSystem
     }
 
     /// <summary>
+    /// Sets an active character's bank balance directly, clamped to valid debt and upper bounds.
+    /// Intended for debug/admin story commands.
+    /// </summary>
+    public bool TrySetBankBalance(EntityUid mobUid, int newBalance)
+    {
+        if (!TryComp<BankAccountComponent>(mobUid, out var bank)
+            || !_playerManager.TryGetSessionByEntity(mobUid, out var session)
+            || !_prefsManager.TryGetCachedPreferences(session.UserId, out var prefs)
+            || prefs.SelectedCharacter is not HumanoidCharacterProfile profile)
+        {
+            return false;
+        }
+
+        var index = prefs.IndexOfCharacter(profile);
+        if (index == -1)
+            return false;
+
+        var clamped = Math.Clamp(newBalance, HumanoidCharacterProfile.MinBankBalance, int.MaxValue);
+        var updated = profile.WithBankBalance(clamped);
+        _prefsManager.SetProfile(session.UserId, index, updated);
+        bank.Balance = clamped;
+        Dirty(mobUid, bank);
+        RaiseLocalEvent(new BalanceChangedEvent(session, clamped));
+        return true;
+    }
+
+    /// <summary>
+    /// Reduces a negative bank balance (debt) by the given percentage, clamped so it never goes above zero.
+    /// If the account is already at or above zero, returns true without modifying the balance.
+    /// </summary>
+    public bool TryReduceDebtByPercent(EntityUid mobUid, int percent)
+    {
+        if (percent <= 0 || percent > 100 || !TryGetBalance(mobUid, out var balance))
+            return false;
+
+        if (balance >= 0)
+            return true;
+
+        var reduction = Math.Max(1, (int) Math.Round(Math.Abs((double) balance) * percent / 100.0, MidpointRounding.AwayFromZero));
+        var nextBalance = Math.Min(0, balance + reduction);
+        return TrySetBankBalance(mobUid, nextBalance);
+    }
+
+    /// <summary>
     /// Attempts to remove money from a character's bank account without a backing entity.
     /// This should only be used in cases where a character doesn't have a backing entity.
     /// </summary>

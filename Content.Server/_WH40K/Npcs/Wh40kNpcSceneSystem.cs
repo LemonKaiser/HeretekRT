@@ -1,7 +1,9 @@
 using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Standing;
+using Content.Server._WH40K.Quests;
 using Content.Shared._WH40K.Npcs;
+using Content.Shared.Interaction.Components;
 using Content.Server.Humanoid.Systems;
 using Content.Shared.Humanoid;
 using System.Linq;
@@ -10,6 +12,7 @@ using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 using Content.Shared.Rotation;
+using Content.Shared.SSDIndicator;
 using Content.Shared.Clothing;
 using Content.Shared.Cuffs;
 using Content.Shared.Cuffs.Components;
@@ -55,6 +58,8 @@ public sealed partial class Wh40kNpcSceneSystem : EntitySystem
         comp.Facing = xform.LocalRotation;
         // MapInit subscriber order must not let buckling capture a chair-relative protection home.
         if (TryComp<Wh40kNpcProtectionComponent>(uid, out var protection)) protection.Home ??= comp.Home;
+        if (!HasComp<ActorComponent>(uid) && (HasComp<Wh40kNpcIdentityComponent>(uid) || HasComp<Wh40kQuestAnchorComponent>(uid)))
+            RemComp<SSDIndicatorComponent>(uid);
         foreach (var marking in comp.Markings) _humanoid.AddMarking(uid, marking.Id, Color.White, forced: true);
         if (comp.Smoking && !HasComp<ActorComponent>(uid) &&
             _inventory.TryGetSlotEntity(uid, "mask", out var cigarette) && HasComp<SmokableComponent>(cigarette))
@@ -63,6 +68,8 @@ public sealed partial class Wh40kNpcSceneSystem : EntitySystem
             TryComp<CuffableComponent>(uid, out var cuffable) && cuffable.CuffedHandCount == 0)
         {
             var cuffs = SpawnAttachedTo(cuffsProto, xform.Coordinates);
+            EnsureComp<Wh40kNpcGearComponent>(cuffs);
+            EnsureComp<UnremoveableComponent>(cuffs).DeleteOnDrop = false;
             if (!_cuffs.TryAddNewCuffs(uid, uid, cuffs, cuffable))
                 QueueDel(cuffs);
         }

@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using Content.Shared.Access;
 using Content.Shared._WH40K.Dialogue;
+using Content.Shared._WH40K.Quests;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._WH40K.Dialogue;
@@ -253,6 +254,8 @@ public static class DialoguePrototypeValidator
                 ValidateConditions(choice.Conditions, $"{choicePath}.conditions", prototypeManager, diagnostics);
                 ValidateLocalizationArguments(choice.TextArgs, $"{choicePath}.textArgs", prototypeManager, participants, diagnostics);
                 ValidateActions(choice.Actions, $"{choicePath}.actions", prototypeManager, participants, diagnostics);
+                if (choice.Actions.Any(action => IsQuestAction(action.Type)) && (choice.Actions.Count != 1 || step.Actions.Count != 0))
+                    Add(diagnostics, "combined-quest-action", choicePath, "A quest operation must be the only action of the choice and its step.");
                 ValidateRootStepReference(choice.NextStep, $"{choicePath}.nextStep", rootStepIndices, diagnostics);
 
                 if (choice.NextDialogue != null && !string.IsNullOrWhiteSpace(choice.NextStep))
@@ -306,16 +309,21 @@ public static class DialoguePrototypeValidator
     {
         for (var i = 0; i < actions.Count; i++)
         {
-            if (!DialogueActionRequirementSystem.IsRequirementAction(actions[i].Type))
+            if (!DialogueActionRequirementSystem.IsRequirementAction(actions[i].Type) && !IsQuestAction(actions[i].Type))
                 continue;
 
             Add(
                 diagnostics,
                 "requirement-action-outside-choice",
                 $"{path}[{i}].type",
-                "Item, bank, and access transactions are allowed only in a choice's actions so failure is handled safely.");
+                "Item, bank, access, and quest transactions are allowed only in a choice's actions so failure is handled safely.");
         }
     }
+
+    private static bool IsQuestAction(DialogueActionType type) => type is
+        DialogueActionType.AcceptQuest or
+        DialogueActionType.TurnInQuest or
+        DialogueActionType.SetQuestOutcome;
 
     private static void ValidateStepPresentation(
         DialogueStep step,
@@ -459,6 +467,10 @@ public static class DialoguePrototypeValidator
                 case DialogueLocArgumentType.PrototypeName:
                     ValidatePortraitPrototype(argument.Prototype, $"{argumentPath}.prototype", prototypeManager, diagnostics);
                     break;
+                case DialogueLocArgumentType.QuestCooldownRemaining:
+                    if (string.IsNullOrWhiteSpace(argument.Value) || !prototypeManager.HasIndex<Wh40kQuestPrototype>(argument.Value))
+                        Add(diagnostics, "missing-quest", $"{argumentPath}.value", "QuestCooldownRemaining requires an existing quest prototype id.");
+                    break;
             }
         }
     }
@@ -599,15 +611,48 @@ public static class DialoguePrototypeValidator
                     ValidateItemCondition(condition, conditionPath, prototypeManager, diagnostics);
                     break;
                 case DialogueConditionType.BankBalanceAtLeast:
-                    if (condition.Amount <= 0)
+                    if (condition.Amount < 0)
                     {
                         Add(
                             diagnostics,
                             "invalid-bank-balance-amount",
                             $"{conditionPath}.amount",
-                            "BankBalanceAtLeast requires an amount greater than zero.");
+                            "BankBalanceAtLeast requires a non-negative amount.");
                     }
 
+                    break;
+                case DialogueConditionType.QuestAvailable:
+                case DialogueConditionType.QuestReadyToTurnIn:
+                case DialogueConditionType.QuestActive:
+                    if (condition.Quest is not { } quest || !prototypeManager.HasIndex(quest))
+                        Add(diagnostics, "missing-quest", conditionPath, "A quest condition requires an existing quest prototype.");
+                    break;
+                case DialogueConditionType.QuestStage:
+                    if (condition.Quest is not { } stageQuest || !prototypeManager.HasIndex(stageQuest))
+                        Add(diagnostics, "missing-quest", conditionPath, "A quest stage condition requires an existing quest prototype.");
+                    if (string.IsNullOrWhiteSpace(condition.Stage))
+                        Add(diagnostics, "missing-quest-stage", $"{conditionPath}.stage", "QuestStage condition requires a stage id.");
+                    break;
+                case DialogueConditionType.QuestOutcome:
+                    if (condition.Quest is not { } outcomeQuest || !prototypeManager.HasIndex(outcomeQuest))
+                        Add(diagnostics, "missing-quest", conditionPath, "A quest outcome condition requires an existing quest prototype.");
+                    if (string.IsNullOrWhiteSpace(condition.Outcome))
+                        Add(diagnostics, "missing-quest-outcome", $"{conditionPath}.outcome", "QuestOutcome condition requires an outcome name.");
+                    break;
+                case DialogueConditionType.CharacteristicAtLeast:
+                case DialogueConditionType.CharacteristicAtMost:
+                    if (condition.Characteristic == null)
+                        Add(diagnostics, "missing-characteristic", $"{conditionPath}.characteristic", $"{condition.Type} requires a characteristic.");
+                    if (condition.Amount < 0)
+                        Add(diagnostics, "invalid-characteristic-amount", $"{conditionPath}.amount", $"{condition.Type} requires a non-negative amount.");
+                    break;
+                case DialogueConditionType.GlobalFlag:
+                    if (string.IsNullOrWhiteSpace(condition.Flag))
+                        Add(diagnostics, "missing-condition-flag", $"{conditionPath}.flag", "GlobalFlag condition requires a flag name.");
+                    break;
+                case DialogueConditionType.QuestOnCooldown:
+                    if (condition.Quest is not { } cdQuest || !prototypeManager.HasIndex(cdQuest))
+                        Add(diagnostics, "missing-quest", conditionPath, "QuestOnCooldown requires an existing quest prototype.");
                     break;
             }
         }
@@ -634,6 +679,20 @@ public static class DialoguePrototypeValidator
 
             switch (action.Type)
             {
+                case DialogueActionType.AcceptQuest:
+                case DialogueActionType.TurnInQuest:
+                    if (action.Quest is not { } quest || !prototypeManager.HasIndex(quest) || action.OnlyIfPreviousActionSucceeded)
+                        Add(diagnostics, "invalid-quest-action", actionPath, "A quest action requires an existing quest prototype and runs on its own.");
+                    break;
+                case DialogueActionType.SetQuestOutcome:
+                    if (action.Quest is not { } outcomeQuest || !prototypeManager.HasIndex(outcomeQuest) ||
+                        string.IsNullOrWhiteSpace(action.Outcome) || action.OnlyIfPreviousActionSucceeded)
+                        Add(diagnostics, "invalid-quest-action", actionPath, "SetQuestOutcome requires an existing quest prototype, an outcome name, and runs on its own.");
+                    break;
+                case DialogueActionType.EngageQuestCombat:
+                    if (action.Quest is { } combatQuest && !prototypeManager.HasIndex(combatQuest))
+                        Add(diagnostics, "invalid-quest-action", actionPath, "EngageQuestCombat references a missing quest prototype.");
+                    break;
                 case DialogueActionType.GiveItem:
                     if (action.Prototype == null)
                     {
@@ -677,8 +736,33 @@ public static class DialoguePrototypeValidator
                         $"{actionPath}.amount",
                         $"{action.Type} requires an amount greater than zero.");
                     break;
-                case DialogueActionType.AddAccess or DialogueActionType.RemoveAccess:
+                case DialogueActionType.AddAccess or DialogueActionType.RemoveAccess or DialogueActionType.AddPersistentAccess:
                     ValidateAccessAction(action, actionPath, prototypeManager, diagnostics);
+                    break;
+                case DialogueActionType.RunPrivateScene when string.IsNullOrWhiteSpace(action.SceneId):
+                    Add(diagnostics, "missing-scene-id", $"{actionPath}.sceneId", "RunPrivateScene requires a sceneId.");
+                    break;
+                case DialogueActionType.GrantStoryQuest:
+                case DialogueActionType.CompleteStoryQuest:
+                case DialogueActionType.RestartQuest:
+                case DialogueActionType.HandInQuestCrafted:
+                    if (action.Quest is not { } storyQuest || !prototypeManager.HasIndex(storyQuest))
+                        Add(diagnostics, "invalid-quest-action", actionPath, $"{action.Type} requires an existing quest prototype.");
+                    break;
+                case DialogueActionType.CreditQuestObjective:
+                    if (action.Quest is not { } objQuest || !prototypeManager.HasIndex(objQuest))
+                        Add(diagnostics, "invalid-quest-action", actionPath, "CreditQuestObjective requires an existing quest prototype.");
+                    if (string.IsNullOrWhiteSpace(action.Objective))
+                        Add(diagnostics, "invalid-quest-action", $"{actionPath}.objective", "CreditQuestObjective requires an objective id.");
+                    break;
+                case DialogueActionType.GiveStoryPaper:
+                    if (action.Prototype == null || !prototypeManager.HasIndex<EntityPrototype>(action.Prototype.Value))
+                        Add(diagnostics, "missing-give-item-entity", $"{actionPath}.prototype", "GiveStoryPaper requires an existing entity prototype.");
+                    if (action.Quest is not { } paperQuest || !prototypeManager.HasIndex(paperQuest))
+                        Add(diagnostics, "invalid-quest-action", actionPath, "GiveStoryPaper requires an existing quest prototype.");
+                    break;
+                case DialogueActionType.ReduceDebtPercent when action.Amount is < 1 or > 100:
+                    Add(diagnostics, "invalid-bank-action-amount", $"{actionPath}.amount", "ReduceDebtPercent requires an amount between 1 and 100.");
                     break;
                 case DialogueActionType.SendChat when action.Message is not { Id: { Length: > 0 } }:
                     Add(diagnostics, "missing-chat-message", $"{actionPath}.message", "SendChat requires a localization id.");

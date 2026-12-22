@@ -295,6 +295,8 @@
   components:
   - type: Wh40kAmbientNpc
     profile: FootfallMarketBuyerOne
+  - type: Wh40kQuestAnchor
+    id: FootfallCargoRecipient5
   - type: Wh40kNpcScene
     pose: Standing
   - type: Loadout

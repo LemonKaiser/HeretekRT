@@ -1,6 +1,8 @@
-﻿using Content.Server.Body.Systems;
+﻿using Content.Server._WH40K.Quests;
+using Content.Server.Body.Systems;
 using Content.Server.Kitchen.Components;
 using Content.Server.Nutrition.EntitySystems;
+using Content.Shared._WH40K.Quests;
 using Content.Shared.Body.Components;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
@@ -34,6 +36,7 @@ public sealed partial class SharpSystem : EntitySystem
     [Dependency] private TransformSystem _transform = default!;
     [Dependency] private IRobustRandom _robustRandom = default!;
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
+    [Dependency] private Wh40kQuestItemSystem _questItems = default!;
 
     public override void Initialize()
     {
@@ -54,8 +57,18 @@ public sealed partial class SharpSystem : EntitySystem
             args.Handled = true;
     }
 
+    private bool IsProtectedQuestTarget(EntityUid target)
+    {
+        return _questItems.ContainsQuestItem(target) ||
+               HasComp<Wh40kQuestPrivateCombatComponent>(target) ||
+               HasComp<Wh40kQuestPatientComponent>(target);
+    }
+
     private bool TryStartButcherDoafter(EntityUid knife, EntityUid target, EntityUid user)
     {
+        if (IsProtectedQuestTarget(target))
+            return false;
+
         if (!TryComp<ButcherableComponent>(target, out var butcher))
             return false;
 
@@ -103,7 +116,8 @@ public sealed partial class SharpSystem : EntitySystem
 
         component.Butchering.Remove(args.Args.Target.Value);
 
-        if (_containerSystem.IsEntityInContainer(args.Args.Target.Value))
+        if (_containerSystem.IsEntityInContainer(args.Args.Target.Value) ||
+            IsProtectedQuestTarget(args.Args.Target.Value))
         {
             args.Handled = true;
             return;
@@ -143,7 +157,7 @@ public sealed partial class SharpSystem : EntitySystem
 
     private void OnGetInteractionVerbs(EntityUid uid, ButcherableComponent component, GetVerbsEvent<InteractionVerb> args)
     {
-        if (component.Type != ButcheringType.Knife || !args.CanAccess || !args.CanInteract)
+        if (component.Type != ButcheringType.Knife || !args.CanAccess || !args.CanInteract || IsProtectedQuestTarget(uid))
             return;
 
         // if the user has no hands, don't show them the verb if they have no SharpComponent either

@@ -45,6 +45,7 @@ using Content.Shared.Chat;
 using Content.Shared.Damage;
 using Robust.Shared.Utility;
 using Content.Shared._NF.Kitchen.Components; // Frontier
+using Content.Shared._WH40K.Quests;
 
 namespace Content.Server.Kitchen.EntitySystems
 {
@@ -73,6 +74,7 @@ namespace Content.Server.Kitchen.EntitySystems
         [Dependency] private IPrototypeManager _prototype = default!;
         [Dependency] private IAdminLogManager _adminLogger = default!;
         [Dependency] private SharedSuicideSystem _suicide = default!;
+        [Dependency] private Wh40kQuestItemSystem _questItems = default!;
 
         private static readonly EntProtoId MalfunctionSpark = "Spark";
 
@@ -391,6 +393,12 @@ namespace Content.Server.Kitchen.EntitySystems
                 return;
             }
 
+            if (_questItems.ContainsQuestItem(args.EntityUid))
+            {
+                args.Cancel();
+                return;
+            }
+
             if (TryComp<ItemComponent>(args.EntityUid, out var item))
             {
                 if (_item.GetSizePrototype(item.Size) > _item.GetSizePrototype(ent.Comp.MaxItemSize))
@@ -422,6 +430,12 @@ namespace Content.Server.Kitchen.EntitySystems
             if (ent.Comp.Broken)
             {
                 _popupSystem.PopupEntity(Loc.GetString("microwave-component-interact-using-broken"), ent, args.User);
+                return;
+            }
+
+            if (_questItems.ContainsQuestItem(args.Used))
+            {
+                _popupSystem.PopupEntity(Loc.GetString("microwave-component-interact-using-transfer-fail"), ent, args.User);
                 return;
             }
 

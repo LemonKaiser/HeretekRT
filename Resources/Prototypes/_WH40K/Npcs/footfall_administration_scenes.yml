@@ -69,6 +69,10 @@
   gear: WH40KFootfallAdministrationFinanceGear
   services: [Social]
 
+- type: wh40kNpcAnchor
+  id: FootfallFinanceClerk
+  profile: FootfallAdministrationFinanceClerk
+
 - type: localizedDataset
   id: WH40KFootfallAdministrationFinanceClerkReplies
   values:
@@ -82,8 +86,10 @@
   description: wh40k-footfall-administration-administrationfinanceclerk-desc
   suffix: WH40K, Footfall, Administration and public, Seated
   components:
-  - type: Wh40kAmbientNpc
-    profile: FootfallAdministrationFinanceClerk
+  - type: HumanoidAppearance
+    initial: WH40KFootfallTobiasGraveAppearance
+  - type: Wh40kNpcIdentity
+    anchor: FootfallFinanceClerk
   - type: Wh40kNpcScene
     pose: Seated
   - type: Loadout
@@ -102,7 +108,9 @@
   description: wh40k-footfall-administration-marker-desc
   suffix: WH40K, Footfall, Mapping, Administration and public, Seated
   components:
-  - type: Wh40kAmbientNpcSpawn
+  - type: Wh40kNpcAnchor
+    anchor: FootfallFinanceClerk
+  - type: Wh40kNpcSpawn
     prototype: MobWH40KFootfallAdministrationFinanceClerk
 
 - type: wh40kNpcProfile
@@ -132,6 +140,8 @@
   components:
   - type: Wh40kAmbientNpc
     profile: FootfallAdministrationSmokingClerk
+  - type: Wh40kQuestAnchor
+    id: FootfallCargoRecipient2
   - type: Wh40kNpcScene
     pose: Standing
     smoking: true
@@ -423,6 +433,8 @@
   components:
   - type: Wh40kAmbientNpc
     profile: FootfallPublicResidentStandingTwo
+  - type: Wh40kQuestAnchor
+    id: FootfallCargoRecipient3
   - type: Wh40kNpcScene
     pose: Standing
   - type: Loadout
@@ -471,6 +483,8 @@
   components:
   - type: Wh40kAmbientNpc
     profile: FootfallPublicWindowWatcher
+  - type: Wh40kQuestAnchor
+    id: FootfallCargoRecipient6
   - type: Wh40kNpcScene
     pose: Standing
   - type: Loadout

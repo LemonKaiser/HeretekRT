@@ -36,11 +36,13 @@ public sealed partial class Act1PrologueHudController : UIController, IOnStateEn
     {
         base.FrameUpdate(args);
 
-        var active = _players.LocalEntity is { } player &&
-                     _entities.HasComponent<Act1PrologueComponent>(player);
-        if (active)
+        Act1PrologueComponent? prologue = null;
+        var hasPrologue = _players.LocalEntity is { } player &&
+                          _entities.TryGetComponent(player, out prologue);
+        if (hasPrologue)
         {
-            HideHud();
+            var keepChat = prologue!.Phase == Act1ProloguePhase.CryoAwakening;
+            HideHud(keepChat);
             if (!_wasActive)
                 _contentAudio.DisableAmbientMusic();
         }
@@ -49,13 +51,13 @@ public sealed partial class Act1PrologueHudController : UIController, IOnStateEn
             RestoreHud();
         }
 
-        _wasActive = active;
+        _wasActive = hasPrologue;
     }
 
-    private void HideHud()
+    private void HideHud(bool keepChatVisible)
     {
         if (UIManager.ActiveScreen is InGameScreen screen)
-            screen.SetHudVisibleFully(false);
+            screen.SetHudVisibleFully(false, keepChatVisible);
     }
 
     private void RestoreHud()

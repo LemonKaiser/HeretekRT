@@ -55,5 +55,5 @@ wh40k-service-dorianbale-farewell = Держите снаряжение под �
 wh40k-service-dorianbale-barter = Защитное снаряжение стоит дешевле хорошего похоронного заказа. Это вся моя рекламная кампания и весь ответ про скидку.
 wh40k-service-fizzo-title = Прилавок Физзо
 wh40k-service-fizzo-intro = Напиток и тихая минутка? Это я могу.
-wh40k-service-hestvarn-title = Складской инвентарь Варна
+wh40k-service-hestvarn-title = Складской инвентарь Вана
 wh40k-service-hestvarn-intro = Оценить, подписать, упаковать и донести. Всё для честного учёта — даже если груз уверяет, что он тут случайно.

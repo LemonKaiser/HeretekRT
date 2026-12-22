@@ -1,0 +1,2505 @@
+- type: wh40kDialogue
+  id: WH40KAct1MarisIntro
+  interactionMode: Personal
+  repeatable: false
+  scene:
+    allowCancel: false
+    resumeMode: Continue
+  steps:
+  - id: p1-01
+    speaker: npc
+    text: wh40k-act1-maris-p1-01
+  - id: p1-02
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-maris-p1-02
+    choices:
+    - text: wh40k-act1-maris-p1-02-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-maris-p1-02-r1
+        nextStep: p1-03
+    - text: wh40k-act1-maris-p1-02-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-maris-p1-02-r2
+        nextStep: p1-03
+    - text: wh40k-act1-maris-p1-02-c3
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-maris-p1-02-r3
+        nextStep: p1-03
+  - id: p1-03
+    speaker: npc
+    text: wh40k-act1-maris-p1-03
+  - id: p1-04
+    speaker: initiator
+    text: wh40k-act1-maris-p1-04
+  - id: p1-05
+    speaker: npc
+    text: wh40k-act1-maris-p1-05
+  - id: p1-06
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-maris-p1-06
+    choices:
+    - text: wh40k-act1-maris-p1-06-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-maris-p1-06-r1
+        nextStep: p1-07
+    - text: wh40k-act1-maris-p1-06-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-maris-p1-06-r2
+        nextStep: p1-07
+    - text: wh40k-act1-maris-p1-06-c3
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-maris-p1-06-r3
+        nextStep: p1-07
+  - id: p1-07
+    speaker: npc
+    text: wh40k-act1-maris-p1-07
+  - id: p1-08
+    speaker: initiator
+    text: wh40k-act1-maris-p1-08
+  - id: p1-09
+    speaker: npc
+    text: wh40k-act1-maris-p1-09
+  - id: p1-10
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-maris-p1-10
+    choices:
+    - text: wh40k-act1-maris-p1-10-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-maris-p1-10-r1
+        nextStep: p1-11
+    - text: wh40k-act1-maris-p1-10-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-maris-p1-10-r2
+        nextStep: p1-11
+  - id: p1-11
+    speaker: npc
+    text: wh40k-act1-maris-p1-11
+    actions:
+    - type: RunPrivateScene
+      sceneId: MarisDebtCheck
+    nextStep: db-check-scene
+  - id: db-check-scene
+    speaker: npc
+    text: wh40k-act1-maris-scene-wait
+    sceneState:
+      showWindow: false
+      showActors: false
+      showDim: false
+    nextStep: p3-01
+  - id: p3-01
+    speaker: npc
+    text: wh40k-act1-maris-p3-01
+    sceneState:
+      showWindow: true
+      showActors: true
+      showDim: true
+  - id: p3-02
+    speaker: initiator
+    text: wh40k-act1-maris-p3-02
+  - id: p3-03
+    speaker: npc
+    text: wh40k-act1-maris-p3-03
+  - id: p3-04
+    speaker: npc
+    text: wh40k-act1-maris-p3-04
+  - id: p3-05
+    speaker: initiator
+    text: wh40k-act1-maris-p3-05
+  - id: p3-06
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-maris-p3-06
+    choices:
+    - text: wh40k-act1-maris-p3-06-c-paid
+      conditions:
+      - type: BankBalanceAtLeast
+        amount: 0
+      nextStep: speedrun-01
+    - text: wh40k-act1-maris-p3-06-c-debt
+      nextStep: main-01
+  - id: speedrun-01
+    speaker: npc
+    text: wh40k-act1-maris-speedrun-01
+  - id: speedrun-02
+    speaker: npc
+    lineType: Narration
+    text: wh40k-act1-maris-speedrun-02
+  - id: speedrun-03
+    speaker: npc
+    text: wh40k-act1-maris-speedrun-03
+  - id: speedrun-04
+    speaker: npc
+    text: wh40k-act1-maris-speedrun-04
+    actions:
+    - type: CompleteStorySpeedrun
+    - type: SetFlag
+      flag: wh40k_act1_maris_intro_done
+      value: true
+  - id: speedrun-05
+    speaker: npc
+    text: wh40k-act1-maris-speedrun-05
+    actions:
+    - type: CloseDialogue
+  - id: main-01
+    speaker: npc
+    text: wh40k-act1-maris-main-01
+  - id: main-02
+    speaker: npc
+    text: wh40k-act1-maris-main-02
+  - id: main-03
+    speaker: npc
+    text: wh40k-act1-maris-main-03
+  - id: main-04
+    speaker: npc
+    text: wh40k-act1-maris-main-04
+  - id: main-05
+    speaker: npc
+    text: wh40k-act1-maris-main-05
+    actions:
+    - type: AddPersistentAccess
+      accesses: [ Janitor ]
+  - id: main-06
+    speaker: npc
+    text: wh40k-act1-maris-main-06
+    actions:
+    - type: GrantStoryQuest
+      quest: Wh40kAct1MeetJanitor
+    - type: SetFlag
+      flag: wh40k_act1_maris_intro_done
+      value: true
+
+- type: wh40kDialogue
+  id: WH40KFootfallGarrenKell
+  interactionMode: Personal
+  repeatable: true
+  scene:
+    resumeMode: Restart
+  steps:
+  - id: intro
+    speaker: npc
+    text: wh40k-footfall-dialogue-garrenkell-intro
+  - id: menu
+    type: Choice
+    speaker: npc
+    text: wh40k-footfall-dialogue-garrenkell-service
+    choices:
+    - text: wh40k-footfall-dialogue-garrenkell-work-choice
+      responseSteps:
+      - speaker: npc
+        text: wh40k-footfall-dialogue-garrenkell-work-reply
+        nextStep: menu
+    - text: wh40k-daily-garren-turnin-choice
+      conditions:
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+      - type: QuestReadyToTurnIn
+        quest: Wh40kDailyJanitorCleanup
+      actions:
+      - type: TurnInQuest
+        quest: Wh40kDailyJanitorCleanup
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-garren-turnin-reply
+        nextStep: menu
+    - text: wh40k-daily-garren-active-choice
+      conditions:
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+      - type: QuestActive
+        quest: Wh40kDailyJanitorCleanup
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-garren-active-reply
+        nextStep: menu
+    - text: wh40k-daily-garren-offer-choice
+      conditions:
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+      - type: QuestAvailable
+        quest: Wh40kDailyJanitorCleanup
+      actions:
+      - type: AcceptQuest
+        quest: Wh40kDailyJanitorCleanup
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-garren-offer-reply
+        nextStep: menu
+    - text: wh40k-daily-garren-cooldown-choice
+      textArgs:
+      - id: remaining
+        type: QuestCooldownRemaining
+        value: Wh40kDailyJanitorCleanup
+      conditions:
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+      - type: QuestOnCooldown
+        quest: Wh40kDailyJanitorCleanup
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-garren-cooldown-reply
+        textArgs:
+        - id: remaining
+          type: QuestCooldownRemaining
+          value: Wh40kDailyJanitorCleanup
+        nextStep: menu
+    - text: wh40k-footfall-dialogue-leave
+      nextStep: end
+  - id: end
+    speaker: npc
+    text: wh40k-footfall-dialogue-garrenkell-farewell
+
+- type: wh40kDialogue
+  id: WH40KAct1GarrenIntro
+  interactionMode: Personal
+  repeatable: false
+  scene:
+    allowCancel: false
+    resumeMode: Continue
+  steps:
+  - id: g01
+    speaker: npc
+    text: wh40k-act1-garren-intro-01
+  - id: g02
+    speaker: initiator
+    text: wh40k-act1-garren-intro-02
+  - id: g03
+    speaker: npc
+    text: wh40k-act1-garren-intro-03
+  - id: g04
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-garren-intro-04
+    choices:
+    - text: wh40k-act1-garren-intro-04-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-garren-intro-04-r1
+        nextStep: g05
+    - text: wh40k-act1-garren-intro-04-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-garren-intro-04-r2
+        nextStep: g05
+  - id: g05
+    speaker: npc
+    text: wh40k-act1-garren-intro-05
+  - id: g06
+    speaker: npc
+    text: wh40k-act1-garren-intro-06
+  - id: g07
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-garren-intro-07
+    choices:
+    - text: wh40k-act1-garren-intro-07-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-garren-intro-07-r1
+        nextStep: g08
+    - text: wh40k-act1-garren-intro-07-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-garren-intro-07-r2
+        nextStep: g08
+  - id: g08
+    speaker: npc
+    text: wh40k-act1-garren-intro-08
+    actions:
+    - type: GrantStoryQuest
+      quest: Wh40kAct1JanitorQ1
+    - type: SetFlag
+      flag: wh40k_act1_garren_intro_done
+      value: true
+
+- type: wh40kDialogue
+  id: WH40KAct1GarrenQ1Active
+  interactionMode: Personal
+  repeatable: true
+  scene:
+    allowCancel: false
+    resumeMode: Restart
+  steps:
+  - id: menu
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-garren-q1-active-01
+    choices:
+    - text: wh40k-act1-garren-restart-choice
+      actions:
+      - type: RestartQuest
+        quest: Wh40kAct1JanitorQ1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-garren-restart-reply
+        actions:
+        - type: CloseDialogue
+    - text: wh40k-act1-garren-back-choice
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-garren-q1-active-bye
+        actions:
+        - type: CloseDialogue
+
+- type: wh40kDialogue
+  id: WH40KAct1GarrenQ1TurnIn
+  interactionMode: Personal
+  repeatable: false
+  scene:
+    allowCancel: false
+    resumeMode: Continue
+  steps:
+  - id: t01
+    speaker: npc
+    text: wh40k-act1-garren-q1-turnin-01
+  - id: t02
+    speaker: initiator
+    text: wh40k-act1-garren-q1-turnin-02
+  - id: t03
+    speaker: npc
+    text: wh40k-act1-garren-q1-turnin-03
+  - id: t04
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-garren-q1-turnin-04
+    choices:
+    - text: wh40k-act1-garren-q1-turnin-04-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-garren-q1-turnin-04-r1
+        nextStep: t05
+    - text: wh40k-act1-garren-q1-turnin-04-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-garren-q1-turnin-04-r2
+        nextStep: t05
+  - id: t05
+    speaker: npc
+    text: wh40k-act1-garren-q1-turnin-05
+  - id: t06
+    speaker: npc
+    text: wh40k-act1-garren-q1-turnin-06
+    actions:
+    - type: CompleteStoryQuest
+      quest: Wh40kAct1JanitorQ1
+    - type: GrantStoryQuest
+      quest: Wh40kAct1JanitorQ2
+
+- type: wh40kDialogue
+  id: WH40KAct1GarrenQ2Active
+  interactionMode: Personal
+  repeatable: true
+  scene:
+    allowCancel: false
+    resumeMode: Restart
+  steps:
+  - id: menu
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-garren-q2-active-01
+    choices:
+    - text: wh40k-act1-garren-restart-choice
+      actions:
+      - type: RestartQuest
+        quest: Wh40kAct1JanitorQ2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-garren-restart-reply
+        actions:
+        - type: CloseDialogue
+    - text: wh40k-act1-garren-back-choice
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-garren-q2-active-bye
+        actions:
+        - type: CloseDialogue
+
+- type: wh40kDialogue
+  id: WH40KAct1GarrenQ2TurnIn
+  interactionMode: Personal
+  repeatable: false
+  scene:
+    allowCancel: false
+    resumeMode: Continue
+  steps:
+  - id: t01
+    speaker: npc
+    text: wh40k-act1-garren-q2-turnin-01
+  - id: t02
+    speaker: npc
+    text: wh40k-act1-garren-q2-turnin-02
+  - id: t03
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-garren-q2-turnin-03
+    choices:
+    - text: wh40k-act1-garren-q2-turnin-03-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-garren-q2-turnin-03-r1
+        nextStep: t04
+    - text: wh40k-act1-garren-q2-turnin-03-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-garren-q2-turnin-03-r2
+        nextStep: t04
+  - id: t04
+    speaker: npc
+    text: wh40k-act1-garren-q2-turnin-04
+  - id: t05
+    speaker: npc
+    text: wh40k-act1-garren-q2-turnin-05
+  - id: t06
+    speaker: npc
+    text: wh40k-act1-garren-q2-turnin-06
+    actions:
+    - type: CompleteStoryQuest
+      quest: Wh40kAct1JanitorQ2
+    - type: GrantStoryQuest
+      quest: Wh40kAct1JanitorQ3
+
+- type: wh40kDialogue
+  id: WH40KAct1GarrenQ3Active
+  interactionMode: Personal
+  repeatable: true
+  scene:
+    allowCancel: false
+    resumeMode: Restart
+  steps:
+  - id: menu
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-garren-q3-active-01
+    choices:
+    - text: wh40k-act1-garren-restart-choice
+      actions:
+      - type: RestartQuest
+        quest: Wh40kAct1JanitorQ3
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-garren-restart-reply
+        actions:
+        - type: CloseDialogue
+    - text: wh40k-act1-garren-back-choice
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-garren-q3-active-bye
+        actions:
+        - type: CloseDialogue
+
+- type: wh40kDialogue
+  id: WH40KAct1GarrenQ3TurnIn
+  interactionMode: Personal
+  repeatable: false
+  scene:
+    allowCancel: false
+    resumeMode: Continue
+  steps:
+  - id: t01
+    speaker: npc
+    text: wh40k-act1-garren-q3-turnin-01
+  - id: t02
+    speaker: initiator
+    text: wh40k-act1-garren-q3-turnin-02
+  - id: t03
+    speaker: npc
+    text: wh40k-act1-garren-q3-turnin-03
+  - id: t04
+    speaker: npc
+    text: wh40k-act1-garren-q3-turnin-04
+  - id: t05
+    speaker: npc
+    text: wh40k-act1-garren-q3-turnin-05
+    actions:
+    - type: GiveStoryPaper
+      prototype: Wh40kQuestJanitorReferencePaper
+      quest: Wh40kAct1ReportJanitorToMaris
+      message: wh40k-act1-garren-paper-content
+  - id: t06
+    speaker: npc
+    text: wh40k-act1-garren-q3-turnin-06
+    actions:
+    - type: CompleteStoryQuest
+      quest: Wh40kAct1JanitorQ3
+    - type: GrantStoryQuest
+      quest: Wh40kAct1ReportJanitorToMaris
+
+- type: wh40kDialogue
+  id: WH40KAct1MarisAfterJanitor
+  interactionMode: Personal
+  repeatable: false
+  scene:
+    allowCancel: false
+    resumeMode: Continue
+  steps:
+  - id: m01
+    speaker: npc
+    text: wh40k-act1-maris-after-janitor-01
+  - id: m02
+    speaker: npc
+    text: wh40k-act1-maris-after-janitor-02
+  - id: m03
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-maris-after-janitor-03
+    choices:
+    - text: wh40k-act1-maris-after-janitor-03-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-maris-after-janitor-03-r1
+        nextStep: m04
+    - text: wh40k-act1-maris-after-janitor-03-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-maris-after-janitor-03-r2
+        nextStep: m04
+  - id: m04
+    speaker: npc
+    text: wh40k-act1-maris-after-janitor-04
+    actions:
+    - type: ReduceDebtPercent
+      amount: 20
+  - id: m05
+    speaker: npc
+    text: wh40k-act1-maris-after-janitor-05
+  - id: m06
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-maris-after-janitor-06
+    choices:
+    - text: wh40k-act1-maris-after-janitor-06-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-maris-after-janitor-06-r1
+        nextStep: m07
+    - text: wh40k-act1-maris-after-janitor-06-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-maris-after-janitor-06-r2
+        nextStep: m07
+  - id: m07
+    speaker: npc
+    text: wh40k-act1-maris-after-janitor-07
+    actions:
+    - type: AddPersistentAccess
+      accesses: [ Cargo ]
+  - id: m08
+    speaker: npc
+    text: wh40k-act1-maris-after-janitor-08
+    actions:
+    - type: CompleteStoryQuest
+      quest: Wh40kAct1ReportJanitorToMaris
+    - type: GrantStoryQuest
+      quest: Wh40kAct1MeetCargo
+    - type: SetFlag
+      flag: wh40k_act1_maris_janitor_done
+      value: true
+
+- type: wh40kDialogue
+  id: WH40KAct1KhresIntro
+  interactionMode: Personal
+  repeatable: false
+  scene:
+    allowCancel: false
+    resumeMode: Continue
+  steps:
+  - id: k01
+    speaker: npc
+    text: wh40k-act1-khres-intro-01
+  - id: k02
+    speaker: initiator
+    text: wh40k-act1-khres-intro-02
+  - id: k03
+    speaker: npc
+    text: wh40k-act1-khres-intro-03
+  - id: k04
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-khres-intro-04
+    choices:
+    - text: wh40k-act1-khres-intro-04-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khres-intro-04-r1
+        nextStep: k05
+    - text: wh40k-act1-khres-intro-04-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khres-intro-04-r2
+        nextStep: k05
+  - id: k05
+    speaker: npc
+    text: wh40k-act1-khres-intro-05
+  - id: k06
+    speaker: npc
+    text: wh40k-act1-khres-intro-06
+    actions:
+    - type: GrantStoryQuest
+      quest: Wh40kAct1CargoQ1
+    - type: SetFlag
+      flag: wh40k_act1_khres_intro_done
+      value: true
+
+- type: wh40kDialogue
+  id: WH40KAct1KhresQ1Active
+  interactionMode: Personal
+  repeatable: true
+  scene:
+    allowCancel: false
+    resumeMode: Restart
+  steps:
+  - id: menu
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-khres-q1-active-01
+    choices:
+    - text: wh40k-act1-khres-restart-choice
+      actions:
+      - type: RestartQuest
+        quest: Wh40kAct1CargoQ1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khres-restart-reply
+        actions:
+        - type: CloseDialogue
+    - text: wh40k-act1-khres-back-choice
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khres-q1-active-bye
+        actions:
+        - type: CloseDialogue
+
+- type: wh40kDialogue
+  id: WH40KAct1KhresQ1TurnIn
+  interactionMode: Personal
+  repeatable: false
+  scene:
+    allowCancel: false
+    resumeMode: Continue
+  steps:
+  - id: t01
+    speaker: npc
+    text: wh40k-act1-khres-q1-turnin-01
+  - id: t02
+    speaker: npc
+    text: wh40k-act1-khres-q1-turnin-02
+  - id: t03
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-khres-q1-turnin-03
+    choices:
+    - text: wh40k-act1-khres-q1-turnin-03-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khres-q1-turnin-03-r1
+        nextStep: t04
+    - text: wh40k-act1-khres-q1-turnin-03-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khres-q1-turnin-03-r2
+        nextStep: t04
+  - id: t04
+    speaker: npc
+    text: wh40k-act1-khres-q1-turnin-04
+  - id: t05
+    speaker: npc
+    text: wh40k-act1-khres-q1-turnin-05
+  - id: t06
+    speaker: npc
+    text: wh40k-act1-khres-q1-turnin-06
+    actions:
+    - type: CompleteStoryQuest
+      quest: Wh40kAct1CargoQ1
+    - type: GrantStoryQuest
+      quest: Wh40kAct1CargoQ2
+
+- type: wh40kDialogue
+  id: WH40KAct1KhresQ2Active
+  interactionMode: Personal
+  repeatable: true
+  scene:
+    allowCancel: false
+    resumeMode: Restart
+  steps:
+  - id: menu
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-khres-q2-active-01
+    choices:
+    - text: wh40k-act1-khres-restart-choice
+      actions:
+      - type: RestartQuest
+        quest: Wh40kAct1CargoQ2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khres-restart-reply
+        actions:
+        - type: CloseDialogue
+    - text: wh40k-act1-khres-back-choice
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khres-q2-active-bye
+        actions:
+        - type: CloseDialogue
+
+- type: wh40kDialogue
+  id: WH40KAct1KhresQ2TurnIn
+  interactionMode: Personal
+  repeatable: false
+  scene:
+    allowCancel: false
+    resumeMode: Continue
+  steps:
+  - id: t01
+    speaker: npc
+    text: wh40k-act1-khres-q2-turnin-01
+  - id: t02
+    speaker: npc
+    text: wh40k-act1-khres-q2-turnin-02
+  - id: t03
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-khres-q2-turnin-03
+    choices:
+    - text: wh40k-act1-khres-q2-turnin-03-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khres-q2-turnin-03-r1
+        nextStep: t04
+    - text: wh40k-act1-khres-q2-turnin-03-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khres-q2-turnin-03-r2
+        nextStep: t04
+  - id: t04
+    speaker: npc
+    text: wh40k-act1-khres-q2-turnin-04
+  - id: t05
+    speaker: npc
+    text: wh40k-act1-khres-q2-turnin-05
+  - id: t06
+    speaker: npc
+    text: wh40k-act1-khres-q2-turnin-06
+    actions:
+    - type: CompleteStoryQuest
+      quest: Wh40kAct1CargoQ2
+    - type: GrantStoryQuest
+      quest: Wh40kAct1CargoQ3
+
+- type: wh40kDialogue
+  id: WH40KAct1KhresQ3Active
+  interactionMode: Personal
+  repeatable: true
+  scene:
+    allowCancel: false
+    resumeMode: Restart
+  steps:
+  - id: menu
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-khres-q3-active-01
+    choices:
+    - text: wh40k-act1-khres-restart-choice
+      actions:
+      - type: RestartQuest
+        quest: Wh40kAct1CargoQ3
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khres-restart-reply
+        actions:
+        - type: CloseDialogue
+    - text: wh40k-act1-khres-back-choice
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khres-q3-active-bye
+        actions:
+        - type: CloseDialogue
+
+- type: wh40kDialogue
+  id: WH40KAct1KhresQ3TurnIn
+  interactionMode: Personal
+  repeatable: false
+  scene:
+    allowCancel: false
+    resumeMode: Continue
+  steps:
+  - id: t01
+    speaker: npc
+    text: wh40k-act1-khres-q3-turnin-01
+  - id: t02
+    type: Choice
+    speaker: initiator
+    text: wh40k-act1-khres-q3-turnin-02
+    choices:
+    - text: wh40k-act1-khres-q3-turnin-02-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khres-q3-turnin-02-r1
+        nextStep: t03
+    - text: wh40k-act1-khres-q3-turnin-02-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khres-q3-turnin-02-r2
+        nextStep: t03
+  - id: t03
+    speaker: npc
+    text: wh40k-act1-khres-q3-turnin-03
+  - id: t04
+    speaker: npc
+    text: wh40k-act1-khres-q3-turnin-04
+  - id: t05
+    speaker: npc
+    text: wh40k-act1-khres-q3-turnin-05
+    actions:
+    - type: GiveStoryPaper
+      prototype: Wh40kQuestCargoReferencePaper
+      quest: Wh40kAct1ReportCargoToMaris
+      message: wh40k-act1-khres-paper-content
+      stampName: stamp-component-stamped-name-qm
+      stampColor: "#a23e3e"
+      stampState: paper_stamp-qm
+  - id: t06
+    speaker: npc
+    text: wh40k-act1-khres-q3-turnin-06
+    actions:
+    - type: CompleteStoryQuest
+      quest: Wh40kAct1CargoQ3
+    - type: GrantStoryQuest
+      quest: Wh40kAct1ReportCargoToMaris
+
+- type: wh40kDialogue
+  id: WH40KFizzoCargoDelivery
+  interactionMode: Personal
+  repeatable: false
+  scene:
+    allowCancel: false
+    resumeMode: Continue
+  steps:
+  - id: f01
+    speaker: npc
+    text: wh40k-act1-fizzo-01
+  - id: f02
+    type: Choice
+    speaker: initiator
+    lineType: Thought
+    text: wh40k-act1-fizzo-02
+    choices:
+    - text: wh40k-act1-fizzo-02-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-fizzo-02-r1
+        actions:
+        - type: RunPrivateScene
+          sceneId: FizzoCargoLaugh
+        nextStep: f03-laugh
+    - text: wh40k-act1-fizzo-02-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-fizzo-02-r2
+        actions:
+        - type: RunPrivateScene
+          sceneId: FizzoCargoLaugh
+        nextStep: f03-laugh
+  - id: f03-laugh
+    speaker: npc
+    lineType: Narration
+    text: wh40k-act1-fizzo-scene-wait
+    sceneState:
+      showWindow: false
+      showActors: false
+      showDim: false
+    nextStep: f04
+  - id: f04
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-fizzo-04
+    sceneState:
+      showWindow: true
+      showActors: true
+      showDim: true
+    choices:
+    - text: wh40k-act1-fizzo-04-c-story
+      nextStep: f05
+    - text: wh40k-act1-fizzo-04-c-leave
+      nextStep: f-leave
+  - id: f-leave
+    speaker: npc
+    text: wh40k-act1-fizzo-leave-01
+    actions:
+    - type: CloseDialogue
+  - id: f05
+    speaker: npc
+    text: wh40k-act1-fizzo-05
+  - id: f06
+    speaker: npc
+    text: wh40k-act1-fizzo-06
+  - id: f07
+    speaker: npc
+    text: wh40k-act1-fizzo-07
+  - id: f08
+    speaker: npc
+    text: wh40k-act1-fizzo-08
+  - id: f09
+    speaker: npc
+    text: wh40k-act1-fizzo-09
+  - id: f10
+    speaker: npc
+    text: wh40k-act1-fizzo-10
+    actions:
+    - type: CloseDialogue
+
+# ===== Part 5: Maris after Cargo + Sera Holt (Medbay) =====
+
+- type: wh40kDialogue
+  id: WH40KAct1MarisAfterCargo
+  interactionMode: Personal
+  repeatable: false
+  scene:
+    allowCancel: false
+    resumeMode: Continue
+  steps:
+  - id: m01
+    speaker: npc
+    text: wh40k-act1-maris-cargo-01
+  - id: m02
+    speaker: npc
+    text: wh40k-act1-maris-cargo-02
+  - id: m03
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-maris-cargo-03
+    choices:
+    - text: wh40k-act1-maris-cargo-03-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-maris-cargo-03-r1
+        nextStep: m04
+    - text: wh40k-act1-maris-cargo-03-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-maris-cargo-03-r2
+        nextStep: m04
+  - id: m04
+    speaker: npc
+    text: wh40k-act1-maris-cargo-04
+    actions:
+    - type: ReduceDebtPercent
+      amount: 20
+  - id: m05
+    speaker: npc
+    text: wh40k-act1-maris-cargo-05
+  - id: m06
+    speaker: npc
+    text: wh40k-act1-maris-cargo-06
+    actions:
+    - type: AddPersistentAccess
+      accesses:
+      - Medical
+      - Chemistry
+  - id: m07
+    speaker: npc
+    text: wh40k-act1-maris-cargo-07
+    actions:
+    - type: CompleteStoryQuest
+      quest: Wh40kAct1ReportCargoToMaris
+    - type: GrantStoryQuest
+      quest: Wh40kAct1MeetMedical
+
+- type: wh40kDialogue
+  id: WH40KAct1SeraIntro
+  interactionMode: Personal
+  repeatable: false
+  scene:
+    allowCancel: false
+    resumeMode: Continue
+  steps:
+  - id: s01
+    speaker: npc
+    text: wh40k-act1-sera-intro-01
+  - id: s02
+    speaker: npc
+    text: wh40k-act1-sera-intro-02
+  - id: s03
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-sera-intro-03
+    choices:
+    - text: wh40k-act1-sera-intro-03-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-sera-intro-03-r1
+        nextStep: s04
+    - text: wh40k-act1-sera-intro-03-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-sera-intro-03-r2
+        nextStep: s04
+  - id: s04
+    speaker: npc
+    text: wh40k-act1-sera-intro-04
+  - id: s05
+    speaker: npc
+    text: wh40k-act1-sera-intro-05
+  - id: s06
+    speaker: npc
+    text: wh40k-act1-sera-intro-06
+    actions:
+    - type: GrantStoryQuest
+      quest: Wh40kAct1MedQ1
+    - type: SetFlag
+      flag: wh40k_act1_sera_intro_done
+      value: true
+
+- type: wh40kDialogue
+  id: WH40KAct1SeraQ1Active
+  interactionMode: Personal
+  repeatable: true
+  scene:
+    allowCancel: false
+    resumeMode: Restart
+  steps:
+  - id: menu
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-sera-q1-active-01
+    choices:
+    - text: wh40k-act1-sera-restart-choice
+      actions:
+      - type: RestartQuest
+        quest: Wh40kAct1MedQ1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-sera-restart-reply
+        actions:
+        - type: CloseDialogue
+    - text: wh40k-act1-sera-back-choice
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-sera-q1-active-bye
+        actions:
+        - type: CloseDialogue
+
+- type: wh40kDialogue
+  id: WH40KAct1SeraQ1TurnIn
+  interactionMode: Personal
+  repeatable: false
+  scene:
+    allowCancel: false
+    resumeMode: Continue
+  steps:
+  - id: t01
+    speaker: npc
+    text: wh40k-act1-sera-q1-turnin-01
+  - id: t02
+    speaker: npc
+    text: wh40k-act1-sera-q1-turnin-02
+  - id: t03
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-sera-q1-turnin-03
+    choices:
+    - text: wh40k-act1-sera-q1-turnin-03-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-sera-q1-turnin-03-r1
+        nextStep: t04
+    - text: wh40k-act1-sera-q1-turnin-03-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-sera-q1-turnin-03-r2
+        nextStep: t04
+  - id: t04
+    speaker: npc
+    text: wh40k-act1-sera-q1-turnin-04
+  - id: t05
+    speaker: npc
+    text: wh40k-act1-sera-q1-turnin-05
+  - id: t06
+    speaker: npc
+    text: wh40k-act1-sera-q1-turnin-06
+    actions:
+    - type: CompleteStoryQuest
+      quest: Wh40kAct1MedQ1
+    - type: GrantStoryQuest
+      quest: Wh40kAct1MedQ2
+
+- type: wh40kDialogue
+  id: WH40KAct1SeraQ2Active
+  interactionMode: Personal
+  repeatable: true
+  scene:
+    allowCancel: false
+    resumeMode: Restart
+  steps:
+  - id: menu
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-sera-q2-active-01
+    choices:
+    - text: wh40k-act1-sera-restart-choice
+      actions:
+      - type: RestartQuest
+        quest: Wh40kAct1MedQ2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-sera-restart-reply
+        actions:
+        - type: CloseDialogue
+    - text: wh40k-act1-sera-back-choice
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-sera-q2-active-bye
+        actions:
+        - type: CloseDialogue
+
+- type: wh40kDialogue
+  id: WH40KAct1SeraQ2Failed
+  interactionMode: Personal
+  repeatable: true
+  scene:
+    allowCancel: false
+    resumeMode: Restart
+  steps:
+  - id: menu
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-sera-q2-failed-01
+    choices:
+    - text: wh40k-act1-sera-q2-retry-choice
+      actions:
+      - type: GrantStoryQuest
+        quest: Wh40kAct1MedQ2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-sera-q2-retry-reply
+        actions:
+        - type: CloseDialogue
+
+- type: wh40kDialogue
+  id: WH40KAct1SeraQ2TurnIn
+  interactionMode: Personal
+  repeatable: false
+  scene:
+    allowCancel: false
+    resumeMode: Continue
+  steps:
+  - id: t01
+    speaker: npc
+    text: wh40k-act1-sera-q2-turnin-01
+  - id: t02
+    speaker: npc
+    text: wh40k-act1-sera-q2-turnin-02
+  - id: t03
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-sera-q2-turnin-03
+    choices:
+    - text: wh40k-act1-sera-q2-turnin-03-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-sera-q2-turnin-03-r1
+        nextStep: t04
+    - text: wh40k-act1-sera-q2-turnin-03-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-sera-q2-turnin-03-r2
+        nextStep: t04
+  - id: t04
+    speaker: npc
+    text: wh40k-act1-sera-q2-turnin-04
+  - id: t05
+    speaker: npc
+    text: wh40k-act1-sera-q2-turnin-05
+    actions:
+    - type: GiveStoryPaper
+      prototype: Wh40kQuestChemRecipePaper
+      quest: Wh40kAct1MedQ3
+      message: wh40k-act1-sera-chem-recipe-content
+  - id: t06
+    speaker: npc
+    text: wh40k-act1-sera-q2-turnin-06
+    actions:
+    - type: CompleteStoryQuest
+      quest: Wh40kAct1MedQ2
+    - type: GrantStoryQuest
+      quest: Wh40kAct1MedQ3
+
+- type: wh40kDialogue
+  id: WH40KAct1SeraQ3Active
+  interactionMode: Personal
+  repeatable: true
+  scene:
+    allowCancel: false
+    resumeMode: Restart
+  steps:
+  - id: menu
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-sera-q3-active-01
+    choices:
+    - text: wh40k-act1-sera-restart-choice
+      actions:
+      - type: RestartQuest
+        quest: Wh40kAct1MedQ3
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-sera-restart-reply
+        actions:
+        - type: CloseDialogue
+    - text: wh40k-act1-sera-back-choice
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-sera-q3-active-bye
+        actions:
+        - type: CloseDialogue
+
+- type: wh40kDialogue
+  id: WH40KAct1SeraQ3TurnIn
+  interactionMode: Personal
+  repeatable: false
+  scene:
+    allowCancel: false
+    resumeMode: Continue
+  steps:
+  - id: t01
+    speaker: npc
+    text: wh40k-act1-sera-q3-turnin-01
+  - id: t02
+    speaker: npc
+    text: wh40k-act1-sera-q3-turnin-02
+  - id: t03
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-sera-q3-turnin-03
+    choices:
+    - text: wh40k-act1-sera-q3-turnin-03-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-sera-q3-turnin-03-r1
+        nextStep: t04
+    - text: wh40k-act1-sera-q3-turnin-03-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-sera-q3-turnin-03-r2
+        nextStep: t04
+  - id: t04
+    speaker: npc
+    text: wh40k-act1-sera-q3-turnin-04
+  - id: t05
+    speaker: npc
+    text: wh40k-act1-sera-q3-turnin-05
+    actions:
+    - type: GiveStoryPaper
+      prototype: Wh40kQuestMedicalReferencePaper
+      quest: Wh40kAct1ReportMedicalToMaris
+      message: wh40k-act1-sera-paper-content
+      stampName: stamp-component-stamped-name-cmo
+      stampColor: "#33ccff"
+      stampState: paper_stamp-cmo
+  - id: t06
+    speaker: npc
+    text: wh40k-act1-sera-q3-turnin-06
+    actions:
+    - type: CompleteStoryQuest
+      quest: Wh40kAct1MedQ3
+    - type: GrantStoryQuest
+      quest: Wh40kAct1ReportMedicalToMaris
+    - type: CloseDialogue
+
+# ===== Part 6: Maris after Medbay + Omicron-7 Khepra (Engineering) =====
+
+- type: wh40kDialogue
+  id: WH40KAct1MarisAfterMedical
+  interactionMode: Personal
+  repeatable: false
+  scene:
+    allowCancel: false
+    resumeMode: Continue
+  steps:
+  - id: m01
+    speaker: npc
+    text: wh40k-act1-maris-med-01
+  - id: m02
+    speaker: npc
+    text: wh40k-act1-maris-med-02
+  - id: m03
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-maris-med-03
+    choices:
+    - text: wh40k-act1-maris-med-03-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-maris-med-03-r1
+        nextStep: m04
+    - text: wh40k-act1-maris-med-03-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-maris-med-03-r2
+        nextStep: m04
+  - id: m04
+    speaker: npc
+    text: wh40k-act1-maris-med-04
+    actions:
+    - type: ReduceDebtPercent
+      amount: 20
+  - id: m05
+    speaker: npc
+    text: wh40k-act1-maris-med-05
+  - id: m06
+    speaker: npc
+    text: wh40k-act1-maris-med-06
+    actions:
+    - type: AddPersistentAccess
+      accesses:
+      - Engineering
+      - Atmospherics
+  - id: m07
+    speaker: npc
+    text: wh40k-act1-maris-med-07
+    actions:
+    - type: CompleteStoryQuest
+      quest: Wh40kAct1ReportMedicalToMaris
+    - type: GrantStoryQuest
+      quest: Wh40kAct1MeetEngineering
+
+- type: wh40kDialogue
+  id: WH40KAct1KhepraIntro
+  interactionMode: Personal
+  repeatable: false
+  scene:
+    allowCancel: false
+    resumeMode: Continue
+  steps:
+  - id: k01
+    speaker: npc
+    text: wh40k-act1-khepra-intro-01
+  - id: k02
+    speaker: initiator
+    text: wh40k-act1-khepra-intro-02
+  - id: k03
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-khepra-intro-03
+    choices:
+    - text: wh40k-act1-khepra-intro-03-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khepra-intro-03-r1
+        nextStep: k04
+    - text: wh40k-act1-khepra-intro-03-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khepra-intro-03-r2
+        nextStep: k04
+  - id: k04
+    speaker: npc
+    text: wh40k-act1-khepra-intro-04
+  - id: k05
+    speaker: npc
+    text: wh40k-act1-khepra-intro-05
+  - id: k06
+    speaker: npc
+    text: wh40k-act1-khepra-intro-06
+  - id: k07
+    speaker: npc
+    text: wh40k-act1-khepra-intro-07
+    actions:
+    - type: GrantStoryQuest
+      quest: Wh40kAct1EngQ1
+    - type: SetFlag
+      flag: wh40k_act1_khepra_intro_done
+      value: true
+
+- type: wh40kDialogue
+  id: WH40KAct1KhepraQ1Active
+  interactionMode: Personal
+  repeatable: true
+  scene:
+    allowCancel: false
+    resumeMode: Restart
+  steps:
+  - id: menu
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-khepra-q1-active-01
+    choices:
+    - text: wh40k-act1-khepra-q1-handin-choice
+      actions:
+      - type: HandInQuestCrafted
+        quest: Wh40kAct1EngQ1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khepra-q1-handin-reply
+        actions:
+        - type: CloseDialogue
+    - text: wh40k-act1-khepra-restart-choice
+      actions:
+      - type: RestartQuest
+        quest: Wh40kAct1EngQ1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khepra-restart-reply
+        actions:
+        - type: CloseDialogue
+    - text: wh40k-act1-khepra-back-choice
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khepra-q1-active-bye
+        actions:
+        - type: CloseDialogue
+
+- type: wh40kDialogue
+  id: WH40KAct1KhepraQ1TurnIn
+  interactionMode: Personal
+  repeatable: false
+  scene:
+    allowCancel: false
+    resumeMode: Continue
+  steps:
+  - id: t01
+    speaker: npc
+    text: wh40k-act1-khepra-q1-turnin-01
+  - id: t02
+    speaker: npc
+    text: wh40k-act1-khepra-q1-turnin-02
+  - id: t03
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-khepra-q1-turnin-03
+    choices:
+    - text: wh40k-act1-khepra-q1-turnin-03-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khepra-q1-turnin-03-r1
+        nextStep: t04
+    - text: wh40k-act1-khepra-q1-turnin-03-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khepra-q1-turnin-03-r2
+        nextStep: t04
+  - id: t04
+    speaker: npc
+    text: wh40k-act1-khepra-q1-turnin-04
+  - id: t05
+    speaker: npc
+    text: wh40k-act1-khepra-q1-turnin-05
+  - id: t06
+    speaker: npc
+    text: wh40k-act1-khepra-q1-turnin-06
+    actions:
+    - type: CompleteStoryQuest
+      quest: Wh40kAct1EngQ1
+    - type: GrantStoryQuest
+      quest: Wh40kAct1EngQ2
+
+- type: wh40kDialogue
+  id: WH40KAct1KhepraQ2Active
+  interactionMode: Personal
+  repeatable: true
+  scene:
+    allowCancel: false
+    resumeMode: Restart
+  steps:
+  - id: menu
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-khepra-q2-active-01
+    choices:
+    - text: wh40k-act1-khepra-restart-choice
+      actions:
+      - type: RestartQuest
+        quest: Wh40kAct1EngQ2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khepra-restart-reply
+        actions:
+        - type: CloseDialogue
+    - text: wh40k-act1-khepra-back-choice
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khepra-q2-active-bye
+        actions:
+        - type: CloseDialogue
+
+- type: wh40kDialogue
+  id: WH40KAct1KhepraQ2TurnIn
+  interactionMode: Personal
+  repeatable: false
+  scene:
+    allowCancel: false
+    resumeMode: Continue
+  steps:
+  - id: t01
+    speaker: npc
+    text: wh40k-act1-khepra-q2-turnin-01
+  - id: t02
+    speaker: npc
+    text: wh40k-act1-khepra-q2-turnin-02
+  - id: t03
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-khepra-q2-turnin-03
+    choices:
+    - text: wh40k-act1-khepra-q2-turnin-03-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khepra-q2-turnin-03-r1
+        nextStep: t04
+    - text: wh40k-act1-khepra-q2-turnin-03-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khepra-q2-turnin-03-r2
+        nextStep: t04
+  - id: t04
+    speaker: npc
+    text: wh40k-act1-khepra-q2-turnin-04
+  - id: t05
+    speaker: npc
+    text: wh40k-act1-khepra-q2-turnin-05
+  - id: t06
+    speaker: npc
+    text: wh40k-act1-khepra-q2-turnin-06
+    actions:
+    - type: CompleteStoryQuest
+      quest: Wh40kAct1EngQ2
+    - type: GrantStoryQuest
+      quest: Wh40kAct1EngQ3
+
+- type: wh40kDialogue
+  id: WH40KAct1KhepraQ3Active
+  interactionMode: Personal
+  repeatable: true
+  scene:
+    allowCancel: false
+    resumeMode: Restart
+  steps:
+  - id: menu
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-khepra-q3-active-01
+    choices:
+    - text: wh40k-act1-khepra-restart-choice
+      actions:
+      - type: RestartQuest
+        quest: Wh40kAct1EngQ3
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khepra-restart-reply
+        actions:
+        - type: CloseDialogue
+    - text: wh40k-act1-khepra-back-choice
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khepra-q3-active-bye
+        actions:
+        - type: CloseDialogue
+
+- type: wh40kDialogue
+  id: WH40KAct1KhepraQ3TurnIn
+  interactionMode: Personal
+  repeatable: false
+  scene:
+    allowCancel: false
+    resumeMode: Continue
+  steps:
+  - id: t01
+    speaker: npc
+    text: wh40k-act1-khepra-q3-turnin-01
+  - id: t02
+    speaker: npc
+    text: wh40k-act1-khepra-q3-turnin-02
+  - id: t03
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-khepra-q3-turnin-03
+    choices:
+    - text: wh40k-act1-khepra-q3-turnin-03-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khepra-q3-turnin-03-r1
+        nextStep: t04
+    - text: wh40k-act1-khepra-q3-turnin-03-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-khepra-q3-turnin-03-r2
+        nextStep: t04
+  - id: t04
+    speaker: npc
+    text: wh40k-act1-khepra-q3-turnin-04
+  - id: t05
+    speaker: npc
+    text: wh40k-act1-khepra-q3-turnin-05
+    actions:
+    - type: GiveStoryPaper
+      prototype: Wh40kQuestEngineeringReferencePaper
+      quest: Wh40kAct1ReportEngineeringToMaris
+      message: wh40k-act1-khepra-paper-content
+      stampName: stamp-component-stamped-name-ce
+      stampColor: "#c69b17"
+      stampState: paper_stamp-ce
+  - id: t06
+    speaker: npc
+    text: wh40k-act1-khepra-q3-turnin-06
+    actions:
+    - type: CompleteStoryQuest
+      quest: Wh40kAct1EngQ3
+    - type: GrantStoryQuest
+      quest: Wh40kAct1ReportEngineeringToMaris
+    - type: CloseDialogue
+
+# ===== Part 7: Murochka Hawkins (Security) =====
+
+- type: wh40kDialogue
+  id: WH40KAct1MarisAfterEngineering
+  interactionMode: Personal
+  repeatable: false
+  scene:
+    allowCancel: false
+    resumeMode: Continue
+  steps:
+  - id: m01
+    speaker: npc
+    text: wh40k-act1-maris-eng-01
+  - id: m02
+    speaker: npc
+    text: wh40k-act1-maris-eng-02
+  - id: m03
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-maris-eng-03
+    choices:
+    - text: wh40k-act1-maris-eng-03-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-maris-eng-03-r1
+        nextStep: m04
+    - text: wh40k-act1-maris-eng-03-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-maris-eng-03-r2
+        nextStep: m04
+  - id: m04
+    speaker: npc
+    text: wh40k-act1-maris-eng-04
+    actions:
+    - type: ReduceDebtPercent
+      amount: 20
+  - id: m05
+    speaker: npc
+    text: wh40k-act1-maris-eng-05
+  - id: m06
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-maris-eng-06
+    choices:
+    - text: wh40k-act1-maris-eng-06-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-maris-eng-06-r1
+        nextStep: m07
+    - text: wh40k-act1-maris-eng-06-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-maris-eng-06-r2
+        nextStep: m07
+  - id: m07
+    speaker: npc
+    text: wh40k-act1-maris-eng-07
+  - id: m08
+    speaker: npc
+    text: wh40k-act1-maris-eng-08
+    actions:
+    - type: CompleteStoryQuest
+      quest: Wh40kAct1ReportEngineeringToMaris
+    - type: AddPersistentAccess
+      accesses: [ Security ]
+    - type: GrantStoryQuest
+      quest: Wh40kAct1MeetSecurity
+
+- type: wh40kDialogue
+  id: WH40KAct1MurochkaIntro
+  interactionMode: Personal
+  repeatable: false
+  scene:
+    allowCancel: false
+    resumeMode: Continue
+  steps:
+  - id: m01
+    speaker: npc
+    text: wh40k-act1-murochka-intro-01
+  - id: m02
+    speaker: npc
+    text: wh40k-act1-murochka-intro-02
+  - id: m03
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-murochka-intro-03
+    choices:
+    - text: wh40k-act1-murochka-intro-03-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-murochka-intro-03-r1
+        nextStep: m04
+    - text: wh40k-act1-murochka-intro-03-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-murochka-intro-03-r2
+        nextStep: m04
+  - id: m04
+    speaker: npc
+    text: wh40k-act1-murochka-intro-04
+  - id: m05
+    speaker: npc
+    text: wh40k-act1-murochka-intro-05
+  - id: m06
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-murochka-intro-06
+    choices:
+    - text: wh40k-act1-murochka-intro-06-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-murochka-intro-06-r1
+        nextStep: m07
+    - text: wh40k-act1-murochka-intro-06-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-murochka-intro-06-r2
+        nextStep: m07
+  - id: m07
+    speaker: npc
+    text: wh40k-act1-murochka-intro-07
+  - id: m08
+    speaker: npc
+    text: wh40k-act1-murochka-intro-08
+    actions:
+    - type: SetFlag
+      flag: wh40k_act1_murochka_intro_done
+      value: true
+    - type: GrantStoryQuest
+      quest: Wh40kAct1SecQ1
+
+- type: wh40kDialogue
+  id: WH40KAct1MurochkaQ1Active
+  interactionMode: Personal
+  repeatable: true
+  scene:
+    allowCancel: false
+    resumeMode: Restart
+  steps:
+  - id: menu
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-murochka-q1-active-01
+    choices:
+    - text: wh40k-act1-murochka-restart-choice
+      actions:
+      - type: RestartQuest
+        quest: Wh40kAct1SecQ1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-murochka-restart-reply
+        actions:
+        - type: CloseDialogue
+    - text: wh40k-act1-murochka-back-choice
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-murochka-q1-active-bye
+        actions:
+        - type: CloseDialogue
+
+- type: wh40kDialogue
+  id: WH40KAct1MurochkaQ2Active
+  interactionMode: Personal
+  repeatable: true
+  scene:
+    allowCancel: false
+    resumeMode: Restart
+  steps:
+  - id: menu
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-murochka-q2-active-01
+    choices:
+    - text: wh40k-act1-murochka-restart-choice
+      actions:
+      - type: RestartQuest
+        quest: Wh40kAct1SecQ2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-murochka-restart-reply
+        actions:
+        - type: CloseDialogue
+    - text: wh40k-act1-murochka-back-choice
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-murochka-q2-active-bye
+        actions:
+        - type: CloseDialogue
+
+- type: wh40kDialogue
+  id: WH40KAct1MurochkaQ3Active
+  interactionMode: Personal
+  repeatable: true
+  scene:
+    allowCancel: false
+    resumeMode: Restart
+  steps:
+  - id: menu
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-murochka-q3-active-01
+    choices:
+    - text: wh40k-act1-murochka-restart-choice
+      actions:
+      - type: RestartQuest
+        quest: Wh40kAct1SecQ3
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-murochka-restart-reply
+        actions:
+        - type: CloseDialogue
+    - text: wh40k-act1-murochka-back-choice
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-murochka-q3-active-bye
+        actions:
+        - type: CloseDialogue
+
+- type: wh40kDialogue
+  id: WH40KAct1MurochkaQ3Failed
+  interactionMode: Personal
+  repeatable: true
+  scene:
+    allowCancel: false
+    resumeMode: Restart
+  steps:
+  - id: f01
+    speaker: npc
+    text: wh40k-act1-murochka-q3-failed-01
+  - id: f02
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-murochka-q3-failed-02
+    choices:
+    - text: wh40k-act1-murochka-q3-failed-02-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-murochka-q3-failed-02-r1
+        nextStep: f03
+    - text: wh40k-act1-murochka-q3-failed-02-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-murochka-q3-failed-02-r2
+        nextStep: f03
+  - id: f03
+    speaker: npc
+    text: wh40k-act1-murochka-q3-failed-03
+  - id: f04
+    speaker: npc
+    text: wh40k-act1-murochka-q3-failed-04
+    actions:
+    - type: GrantStoryQuest
+      quest: Wh40kAct1SecQ3
+    - type: CloseDialogue
+
+- type: wh40kDialogue
+  id: WH40KAct1MurochkaQ1TurnIn
+  interactionMode: Personal
+  repeatable: false
+  scene:
+    allowCancel: false
+    resumeMode: Continue
+  steps:
+  - id: t01
+    speaker: npc
+    text: wh40k-act1-murochka-q1-turnin-01
+  - id: t02
+    speaker: npc
+    text: wh40k-act1-murochka-q1-turnin-02
+  - id: t03
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-murochka-q1-turnin-03
+    choices:
+    - text: wh40k-act1-murochka-q1-turnin-03-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-murochka-q1-turnin-03-r1
+        nextStep: t04
+    - text: wh40k-act1-murochka-q1-turnin-03-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-murochka-q1-turnin-03-r2
+        nextStep: t04
+  - id: t04
+    speaker: npc
+    text: wh40k-act1-murochka-q1-turnin-04
+  - id: t05
+    speaker: npc
+    text: wh40k-act1-murochka-q1-turnin-05
+  - id: t06
+    speaker: npc
+    text: wh40k-act1-murochka-q1-turnin-06
+    actions:
+    - type: CompleteStoryQuest
+      quest: Wh40kAct1SecQ1
+    - type: GrantStoryQuest
+      quest: Wh40kAct1SecQ2
+
+- type: wh40kDialogue
+  id: WH40KAct1MurochkaQ2TurnIn
+  interactionMode: Personal
+  repeatable: false
+  scene:
+    allowCancel: false
+    resumeMode: Continue
+  steps:
+  - id: t01
+    speaker: npc
+    text: wh40k-act1-murochka-q2-turnin-01
+  - id: t02
+    speaker: npc
+    text: wh40k-act1-murochka-q2-turnin-02
+  - id: t03
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-murochka-q2-turnin-03
+    choices:
+    - text: wh40k-act1-murochka-q2-turnin-03-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-murochka-q2-turnin-03-r1
+        nextStep: t04
+    - text: wh40k-act1-murochka-q2-turnin-03-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-murochka-q2-turnin-03-r2
+        nextStep: t04
+  - id: t04
+    speaker: npc
+    text: wh40k-act1-murochka-q2-turnin-04
+  - id: t05
+    speaker: npc
+    text: wh40k-act1-murochka-q2-turnin-05
+  - id: t06
+    speaker: npc
+    text: wh40k-act1-murochka-q2-turnin-06
+    actions:
+    - type: CompleteStoryQuest
+      quest: Wh40kAct1SecQ2
+    - type: GrantStoryQuest
+      quest: Wh40kAct1SecQ3
+
+- type: wh40kDialogue
+  id: WH40KAct1MurochkaQ3TurnIn
+  interactionMode: Personal
+  repeatable: false
+  scene:
+    allowCancel: false
+    resumeMode: Continue
+  steps:
+  - id: t01
+    speaker: npc
+    text: wh40k-act1-murochka-q3-turnin-01
+  - id: t02
+    speaker: npc
+    text: wh40k-act1-murochka-q3-turnin-02
+  - id: t03
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-murochka-q3-turnin-03
+    choices:
+    - text: wh40k-act1-murochka-q3-turnin-03-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-murochka-q3-turnin-03-r1
+        nextStep: t04
+    - text: wh40k-act1-murochka-q3-turnin-03-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-murochka-q3-turnin-03-r2
+        nextStep: t04
+  - id: t04
+    speaker: npc
+    text: wh40k-act1-murochka-q3-turnin-04
+  - id: t05
+    speaker: npc
+    text: wh40k-act1-murochka-q3-turnin-05
+    actions:
+    - type: GiveStoryPaper
+      prototype: Wh40kQuestSecurityReferencePaper
+      quest: Wh40kAct1ReportSecurityToMaris
+      message: wh40k-act1-murochka-paper-content
+      stampName: stamp-component-stamped-name-hos
+      stampColor: "#cc0000"
+      stampState: paper_stamp-hos
+  - id: t06
+    speaker: npc
+    text: wh40k-act1-murochka-q3-turnin-06
+    actions:
+    - type: CompleteStoryQuest
+      quest: Wh40kAct1SecQ3
+    - type: GrantStoryQuest
+      quest: Wh40kAct1ReportSecurityToMaris
+
+- type: wh40kDialogue
+  id: WH40KAct1DetectiveQ1Intro
+  interactionMode: Personal
+  repeatable: true
+  scene:
+    allowCancel: false
+    resumeMode: Restart
+  steps:
+  - id: d01
+    speaker: npc
+    text: wh40k-act1-detective-q1-intro-01
+  - id: d02
+    speaker: npc
+    text: wh40k-act1-detective-q1-intro-02
+  - id: d03
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-detective-q1-intro-03
+    choices:
+    - text: wh40k-act1-detective-q1-intro-03-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-detective-q1-intro-03-r1
+        nextStep: d04
+    - text: wh40k-act1-detective-q1-intro-03-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-detective-q1-intro-03-r2
+        nextStep: d04
+  - id: d04
+    speaker: npc
+    text: wh40k-act1-detective-q1-intro-04
+  - id: d05
+    speaker: npc
+    text: wh40k-act1-detective-q1-intro-05
+    actions:
+    - type: CloseDialogue
+
+- type: wh40kDialogue
+  id: WH40KAct1DetectiveQ1Wait
+  interactionMode: Personal
+  repeatable: true
+  scene:
+    allowCancel: true
+    resumeMode: Restart
+  steps:
+  - id: w01
+    speaker: npc
+    text: wh40k-act1-detective-q1-wait-01
+    actions:
+    - type: CloseDialogue
+
+- type: wh40kDialogue
+  id: WH40KAct1DetectiveQ1Done
+  interactionMode: Personal
+  repeatable: true
+  scene:
+    allowCancel: false
+    resumeMode: Restart
+  steps:
+  - id: d01
+    speaker: npc
+    text: wh40k-act1-detective-q1-done-01
+  - id: d02
+    speaker: npc
+    text: wh40k-act1-detective-q1-done-02
+  - id: d03
+    speaker: npc
+    text: wh40k-act1-detective-q1-done-03
+    actions:
+    - type: CloseDialogue
+
+- type: wh40kDialogue
+  id: WH40KAct1DetaineeWaitBrief
+  interactionMode: Personal
+  repeatable: true
+  scene:
+    allowCancel: true
+    resumeMode: Restart
+  steps:
+  - id: w01
+    speaker: npc
+    text: wh40k-act1-detainee-wait-brief-01
+    actions:
+    - type: CloseDialogue
+
+- type: wh40kDialogue
+  id: WH40KAct1DetaineeQuiz
+  interactionMode: Personal
+  repeatable: true
+  scene:
+    allowCancel: false
+    resumeMode: Restart
+  steps:
+  - id: q01
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-krane-q01
+    sceneState:
+      showWindow: true
+      showActors: true
+      showDim: true
+    choices:
+    - text: wh40k-act1-krane-q01-c1
+      nextStep: reject_reset
+      actions:
+      - type: RunPrivateScene
+        sceneId: DetaineeQuizReject
+    - text: wh40k-act1-krane-q01-c2
+      nextStep: q02
+    - text: wh40k-act1-krane-q01-c3
+      nextStep: reject_reset
+      actions:
+      - type: RunPrivateScene
+        sceneId: DetaineeQuizReject
+    - text: wh40k-act1-krane-leave
+      actions:
+      - type: CloseDialogue
+  - id: q02
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-krane-q02
+    choices:
+    - text: wh40k-act1-krane-q02-c1
+      nextStep: q03
+    - text: wh40k-act1-krane-q02-c2
+      nextStep: reject_reset
+      actions:
+      - type: RunPrivateScene
+        sceneId: DetaineeQuizReject
+    - text: wh40k-act1-krane-q02-c3
+      nextStep: reject_reset
+      actions:
+      - type: RunPrivateScene
+        sceneId: DetaineeQuizReject
+  - id: q03
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-krane-q03
+    choices:
+    - text: wh40k-act1-krane-q03-c1
+      nextStep: reject_reset
+      actions:
+      - type: RunPrivateScene
+        sceneId: DetaineeQuizReject
+    - text: wh40k-act1-krane-q03-c2
+      nextStep: reject_reset
+      actions:
+      - type: RunPrivateScene
+        sceneId: DetaineeQuizReject
+    - text: wh40k-act1-krane-q03-c3
+      nextStep: q04
+  - id: q04
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-krane-q04
+    choices:
+    - text: wh40k-act1-krane-q04-c1
+      nextStep: reject_reset
+      actions:
+      - type: RunPrivateScene
+        sceneId: DetaineeQuizReject
+    - text: wh40k-act1-krane-q04-c2
+      nextStep: q05
+    - text: wh40k-act1-krane-q04-c3
+      nextStep: reject_reset
+      actions:
+      - type: RunPrivateScene
+        sceneId: DetaineeQuizReject
+  - id: q05
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-krane-q05
+    choices:
+    - text: wh40k-act1-krane-q05-c1
+      nextStep: reject_reset
+      actions:
+      - type: RunPrivateScene
+        sceneId: DetaineeQuizReject
+    - text: wh40k-act1-krane-q05-c2
+      nextStep: reject_reset
+      actions:
+      - type: RunPrivateScene
+        sceneId: DetaineeQuizReject
+    - text: wh40k-act1-krane-q05-c3
+      nextStep: q06
+  - id: q06
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-krane-q06
+    choices:
+    - text: wh40k-act1-krane-q06-c1
+      nextStep: q07
+    - text: wh40k-act1-krane-q06-c2
+      nextStep: reject_reset
+      actions:
+      - type: RunPrivateScene
+        sceneId: DetaineeQuizReject
+    - text: wh40k-act1-krane-q06-c3
+      nextStep: reject_reset
+      actions:
+      - type: RunPrivateScene
+        sceneId: DetaineeQuizReject
+  - id: q07
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-krane-q07
+    choices:
+    - text: wh40k-act1-krane-q07-c1
+      nextStep: reject_reset
+      actions:
+      - type: RunPrivateScene
+        sceneId: DetaineeQuizReject
+    - text: wh40k-act1-krane-q07-c2
+      nextStep: q08
+    - text: wh40k-act1-krane-q07-c3
+      nextStep: reject_reset
+      actions:
+      - type: RunPrivateScene
+        sceneId: DetaineeQuizReject
+  - id: q08
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-krane-q08
+    choices:
+    - text: wh40k-act1-krane-q08-c1
+      nextStep: reject_reset
+      actions:
+      - type: RunPrivateScene
+        sceneId: DetaineeQuizReject
+    - text: wh40k-act1-krane-q08-c2
+      nextStep: reject_reset
+      actions:
+      - type: RunPrivateScene
+        sceneId: DetaineeQuizReject
+    - text: wh40k-act1-krane-q08-c3
+      nextStep: q09
+  - id: q09
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-krane-q09
+    choices:
+    - text: wh40k-act1-krane-q09-c1
+      nextStep: q10
+    - text: wh40k-act1-krane-q09-c2
+      nextStep: reject_reset
+      actions:
+      - type: RunPrivateScene
+        sceneId: DetaineeQuizReject
+    - text: wh40k-act1-krane-q09-c3
+      nextStep: reject_reset
+      actions:
+      - type: RunPrivateScene
+        sceneId: DetaineeQuizReject
+  - id: q10
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-krane-q10
+    choices:
+    - text: wh40k-act1-krane-q10-c1
+      nextStep: reject_reset
+      actions:
+      - type: RunPrivateScene
+        sceneId: DetaineeQuizReject
+    - text: wh40k-act1-krane-q10-c2
+      nextStep: q11
+    - text: wh40k-act1-krane-q10-c3
+      nextStep: reject_reset
+      actions:
+      - type: RunPrivateScene
+        sceneId: DetaineeQuizReject
+  - id: q11
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-krane-q11
+    choices:
+    - text: wh40k-act1-krane-q11-c1
+      nextStep: reject_reset
+      actions:
+      - type: RunPrivateScene
+        sceneId: DetaineeQuizReject
+    - text: wh40k-act1-krane-q11-c2
+      nextStep: reject_reset
+      actions:
+      - type: RunPrivateScene
+        sceneId: DetaineeQuizReject
+    - text: wh40k-act1-krane-q11-c3
+      nextStep: q12
+  - id: q12
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-krane-q12
+    choices:
+    - text: wh40k-act1-krane-q12-c1
+      nextStep: win01
+    - text: wh40k-act1-krane-q12-c2
+      nextStep: reject_reset
+      actions:
+      - type: RunPrivateScene
+        sceneId: DetaineeQuizReject
+    - text: wh40k-act1-krane-q12-c3
+      nextStep: reject_reset
+      actions:
+      - type: RunPrivateScene
+        sceneId: DetaineeQuizReject
+  - id: reject_reset
+    speaker: npc
+    text: wh40k-act1-detainee-quiz-reject-hidden
+    sceneState:
+      showWindow: false
+      showActors: false
+      showDim: false
+    nextStep: q01
+  - id: win01
+    speaker: npc
+    text: wh40k-act1-krane-win-01
+  - id: win02
+    speaker: npc
+    text: wh40k-act1-krane-win-02
+  - id: win03
+    speaker: npc
+    text: wh40k-act1-krane-win-03
+    actions:
+    - type: CreditQuestObjective
+      quest: Wh40kAct1SecQ1
+      objective: interrogate
+    - type: CloseDialogue
+
+- type: wh40kDialogue
+  id: WH40KAct1BanditLeaderTalk
+  interactionMode: Personal
+  repeatable: true
+  scene:
+    allowCancel: false
+    resumeMode: Restart
+  steps:
+  - id: b01
+    speaker: npc
+    text: wh40k-act1-bandit-talk-01
+  - id: b02
+    speaker: npc
+    text: wh40k-act1-bandit-talk-02
+  - id: b03
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-bandit-talk-03
+    choices:
+    - text: wh40k-act1-bandit-talk-c-melee
+      conditions:
+      - type: CharacteristicAtLeast
+        characteristic: Melee
+        amount: 22
+      actions:
+      - type: SetQuestOutcome
+        quest: Wh40kAct1SecQ3
+        outcome: peaceful-surrender
+        pacifyCombat: true
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-bandit-talk-r-melee
+    - text: wh40k-act1-bandit-talk-c-fight
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-bandit-talk-r-fight
+        actions:
+        - type: EngageQuestCombat
+          quest: Wh40kAct1SecQ3
+
+# ===== Part 8: Maris Veyra Finale =====
+
+- type: wh40kDialogue
+  id: WH40KAct1MarisFinale
+  interactionMode: Personal
+  repeatable: false
+  scene:
+    allowCancel: false
+    resumeMode: Continue
+  steps:
+  - id: f01
+    speaker: npc
+    text: wh40k-act1-maris-finale-01
+  - id: f02
+    speaker: npc
+    text: wh40k-act1-maris-finale-02
+  - id: f03
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-maris-finale-03
+    choices:
+    - text: wh40k-act1-maris-finale-03-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-maris-finale-03-r1
+        nextStep: f04
+    - text: wh40k-act1-maris-finale-03-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-maris-finale-03-r2
+        nextStep: f04
+  - id: f04
+    speaker: npc
+    text: wh40k-act1-maris-finale-04
+    actions:
+    - type: RunPrivateScene
+      sceneId: MarisDebtClose
+    nextStep: f05
+  - id: f05
+    speaker: npc
+    text: wh40k-act1-maris-finale-scene-wait
+    sceneState:
+      showWindow: false
+      showActors: false
+      showDim: false
+    nextStep: f06
+  - id: f06
+    speaker: npc
+    text: wh40k-act1-maris-finale-05
+    sceneState:
+      showWindow: true
+      showActors: true
+      showDim: true
+    actions:
+    - type: CompleteStoryQuest
+      quest: Wh40kAct1ReportSecurityToMaris
+    - type: ReduceDebtPercent
+      amount: 100
+    - type: CompleteStoryFinale
+  - id: f07
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-maris-finale-06
+    choices:
+    - text: wh40k-act1-maris-finale-06-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-maris-finale-06-r1
+        nextStep: f08
+    - text: wh40k-act1-maris-finale-06-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-maris-finale-06-r2
+        nextStep: f08
+  - id: f08
+    speaker: npc
+    text: wh40k-act1-maris-finale-07
+  - id: f09
+    speaker: npc
+    text: wh40k-act1-maris-finale-08
+

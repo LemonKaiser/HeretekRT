@@ -63,16 +63,19 @@ namespace Content.Server.Construction
                 {
                     foreach (var storedEntity in storage.Container.ContainedEntities!)
                     {
-                        yield return storedEntity;
+                        if (!_questItems.ContainsQuestItem(storedEntity))
+                            yield return storedEntity;
                     }
                 }
 
-                yield return item;
+                if (!_questItems.ContainsQuestItem(item))
+                    yield return item;
             }
             // <Goobstation> - lets slimepeople and constructors use their storageAdd commentMore actions
             if (TryComp<StorageComponent>(user, out var userStorage))
                 foreach (var userItem in userStorage.Container.ContainedEntities!)
-                    yield return userItem;
+                    if (!_questItems.ContainsQuestItem(userItem))
+                        yield return userItem;
             // </Goobstation>
 
             if (_inventorySystem.TryGetContainerSlotEnumerator(user, out var containerSlotEnumerator))
@@ -86,11 +89,13 @@ namespace Content.Server.Construction
                     {
                         foreach (var storedEntity in storage.Container.ContainedEntities)
                         {
-                            yield return storedEntity;
+                            if (!_questItems.ContainsQuestItem(storedEntity))
+                                yield return storedEntity;
                         }
                     }
 
-                    yield return containerSlot.ContainedEntity.Value;
+                    if (!_questItems.ContainsQuestItem(containerSlot.ContainedEntity.Value))
+                        yield return containerSlot.ContainedEntity.Value;
                 }
             }
 
@@ -99,7 +104,7 @@ namespace Content.Server.Construction
             // Goobstation - conflict landmine: replace magic constant with ConstructGrabRange
             foreach (var near in _lookupSystem.GetEntitiesInRange(pos, ConstructGrabRange, LookupFlags.Contained | LookupFlags.Dynamic | LookupFlags.Sundries | LookupFlags.Approximate))
             {
-                if (near == user)
+                if (near == user || _questItems.ContainsQuestItem(near))
                     continue;
                 if (_interactionSystem.InRangeUnobstructed(pos, near, ConstructGrabRange) && _container.IsInSameOrParentContainer(user, near))
                     yield return near;
@@ -197,6 +202,9 @@ namespace Content.Server.Construction
                     case MaterialConstructionGraphStep materialStep:
                         foreach (var entity in EnumerateNearby(user))
                         {
+                            if (_questItems.ContainsQuestItem(entity))
+                                continue;
+
                             if (!materialStep.EntityValid(entity, out var stack))
                                 continue;
 
@@ -227,6 +235,9 @@ namespace Content.Server.Construction
                     case ArbitraryInsertConstructionGraphStep arbitraryStep:
                         foreach (var entity in new HashSet<EntityUid>(EnumerateNearby(user)))
                         {
+                            if (_questItems.ContainsQuestItem(entity))
+                                continue;
+
                             if (!arbitraryStep.EntityValid(entity, EntityManager, Factory))
                                 continue;
 

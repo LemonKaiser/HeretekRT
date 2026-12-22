@@ -12,6 +12,11 @@ namespace Content.Server.KillTracking;
 /// </summary>
 public sealed class KillTrackingSystem : EntitySystem
 {
+    public void TrackDeath(EntityUid uid)
+    {
+        EnsureComp<KillTrackerComponent>(uid).KillState = MobState.Dead;
+    }
+
     /// <inheritdoc/>
     public override void Initialize()
     {

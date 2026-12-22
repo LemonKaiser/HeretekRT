@@ -14,7 +14,52 @@
   - type: Loadout
     prototypes: [WH40KFootfallArbitesChiefGear]
   - type: DialogueInteractable
-    dialogue: WH40KFootfallLucanRho
+    persistMemory: true
+    persistentMemoryKey: footfall_murochka_story
+    baseDialogue: WH40KFootfallLucanRho
+    dialogues:
+    - dialogue: WH40KAct1MurochkaQ3TurnIn
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kAct1SecQ3
+    - dialogue: WH40KAct1MurochkaQ3Active
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1SecQ3
+    - dialogue: WH40KAct1MurochkaQ3Failed
+      conditions:
+      - type: QuestAvailable
+        quest: Wh40kAct1SecQ3
+      - type: QuestOutcome
+        quest: Wh40kAct1SecQ3
+        outcome: player-crit
+    - dialogue: WH40KAct1MurochkaQ2TurnIn
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kAct1SecQ2
+    - dialogue: WH40KAct1MurochkaQ2Active
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1SecQ2
+    - dialogue: WH40KAct1MurochkaQ1TurnIn
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kAct1SecQ1
+    - dialogue: WH40KAct1MurochkaQ1Active
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1SecQ1
+    - dialogue: WH40KAct1MurochkaIntro
+      conditions:
+      - type: Flag
+        flag: wh40k_act1_murochka_intro_done
+        value: false
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+        value: false
+      - type: GlobalFlag
+        flag: wh40k_story_access_Security
+        value: true
     interactionRange: 3
     maxDialogueRange: 3
     requireLineOfSight: true

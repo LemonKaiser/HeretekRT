@@ -422,6 +422,9 @@ public sealed partial class CargoSystem
                     continue;
                 }
 
+                if (_questItems.ContainsQuestItem(ent))
+                    continue;
+
                 CheckEntityForPirateBounties(ent, ref bountySearchState);
             }
         }
@@ -533,6 +536,12 @@ public sealed partial class CargoSystem
         if (state.HandledEntities.Contains(uid))
             return;
 
+        if (_questItems.ContainsQuestItem(uid))
+        {
+            state.HandledEntities.Add(uid);
+            return;
+        }
+
         // Add this container to the list of entities to remove.
         var bounty = state.CrateBounties[id]; // store the particular bounty we're looking up.
         if (bounty.Calculating) // Bounty check is already happening in a parent, return.
@@ -573,6 +582,12 @@ public sealed partial class CargoSystem
         if (state.HandledEntities.Contains(uid))
             return;
 
+        if (_questItems.ContainsQuestItem(uid))
+        {
+            state.HandledEntities.Add(uid);
+            return;
+        }
+
         // 3a. If tagged as labelled, check contents against crate bounties.  If it satisfies any of them, note it as solved.
         if (TryComp<PirateBountyLabelComponent>(uid, out var label))
             CheckEntityForPirateCrateBounty(uid, ref state, label.Id);
@@ -591,6 +606,9 @@ public sealed partial class CargoSystem
     // Checks an object against a bounty, adjusts the bounty's state and returns true if it matches.
     private bool AdjustBountyForEntity(EntityUid target, PirateBountyState bounty)
     {
+        if (_questItems.ContainsQuestItem(target))
+            return false;
+
         foreach (var entry in bounty.Prototype.Entries)
         {
             // Should add an assertion here, entry.Name should exist.

@@ -6,6 +6,7 @@ using Content.Server.Nutrition.Components;
 using Content.Shared.Nutrition.Components;
 using Content.Server.Popups;
 using Content.Server.Stack;
+using Content.Shared._WH40K.Quests;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Organ;
@@ -63,6 +64,7 @@ public sealed partial class FoodSystem : EntitySystem
     [Dependency] private StomachSystem _stomach = default!;
     [Dependency] private UtensilSystem _utensil = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
+    [Dependency] private Wh40kQuestItemSystem _questItems = default!;
 
     public const float MaxFeedDistance = 1.0f;
 
@@ -109,7 +111,7 @@ public sealed partial class FoodSystem : EntitySystem
     public (bool Success, bool Handled) TryFeed(EntityUid user, EntityUid target, EntityUid food, FoodComponent foodComp)
     {
         //Suppresses eating yourself and alive mobs
-        if (food == user || (_mobState.IsAlive(food) && foodComp.RequireDead))
+        if (food == user || _questItems.ContainsQuestItem(food) || (_mobState.IsAlive(food) && foodComp.RequireDead))
             return (false, false);
 
         // Target can't be fed or they're already eating
@@ -394,7 +396,7 @@ public sealed partial class FoodSystem : EntitySystem
 
     private void AddEatVerb(Entity<FoodComponent> entity, ref GetVerbsEvent<AlternativeVerb> ev)
     {
-        if (entity.Owner == ev.User ||
+        if (entity.Owner == ev.User || _questItems.ContainsQuestItem(entity) ||
             !ev.CanInteract ||
             !ev.CanAccess ||
             !TryComp<BodyComponent>(ev.User, out var body) ||

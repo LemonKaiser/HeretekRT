@@ -11,6 +11,7 @@ using Content.Shared._NF.Bank.Components;
 using Content.Shared._WF.SafetyDepositBox.BUI;
 using Content.Shared._WF.SafetyDepositBox.Components;
 using Content.Shared._WF.SafetyDepositBox.Events;
+using Content.Shared._WH40K.Quests;
 using Content.Shared.Database;
 using Content.Shared.Storage;
 using Content.Shared.Storage.EntitySystems;
@@ -48,8 +49,10 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
     [Dependency] private MapLoaderSystem _loader = default!;
     [Dependency] private MonoCoinsManager _coinBase = default!; // I had to.
     [Dependency] private ISharedPlayerManager _playerManager = default!;
+    [Dependency] private Wh40kQuestItemSystem _questItems = default!;
 
     private readonly HashSet<Guid> _pendingBoxes = new();
+    private readonly HashSet<EntityUid> _depositingBoxes = new();
 
     public override void Initialize()
     {
@@ -63,6 +66,10 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         SubscribeLocalEvent<SafetyDepositConsoleComponent, SafetyDepositReclaimMessage>(OnReclaim);
         SubscribeLocalEvent<SafetyDepositConsoleComponent, EntInsertedIntoContainerMessage>(OnSlotChanged);
         SubscribeLocalEvent<SafetyDepositConsoleComponent, EntRemovedFromContainerMessage>(OnSlotChanged);
+        SubscribeLocalEvent<SafetyDepositBoxComponent, StorageInteractAttemptEvent>(OnDepositingBoxStorageInteract);
+        SubscribeLocalEvent<SafetyDepositBoxComponent, StorageInteractUsingAttemptEvent>(OnDepositingBoxStorageInteractUsing);
+        SubscribeLocalEvent<SafetyDepositBoxComponent, ContainerIsRemovingAttemptEvent>(OnDepositingBoxContainerAttempt);
+        SubscribeLocalEvent<SafetyDepositBoxComponent, ContainerIsInsertingAttemptEvent>(OnDepositingBoxContainerAttempt);
     }
 
     private void OnConsoleInit(EntityUid uid, SafetyDepositConsoleComponent component, ComponentInit args)
@@ -334,6 +341,13 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
             return;
         }
 
+        if (_questItems.ContainsQuestItem(boxEntity.Value))
+        {
+            ConsolePopup(player, "Quest items cannot be stored in a safety deposit box.");
+            PlayDenySound(uid, component);
+            return;
+        }
+
         DepositBoxAsync(uid, component, player, boxEntity.Value, boxComp, storageComp);
     }
 
@@ -350,58 +364,107 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         SafetyDepositBoxComponent boxComp,
         StorageComponent storageComp)
     {
-        var entityDataList = new List<string>();
+        if (!Exists(consoleUid) || !Exists(boxEntity) || component.BoxSlot.Item != boxEntity ||
+            boxComp.BoxId is not { } boxId)
+            return;
 
-        Log.Info($"DepositBoxAsync: Box has {storageComp.Container.ContainedEntities.Count} items");
+        if (!_pendingBoxes.Add(boxId))
+            return;
 
-        // Serialize each item in the box - store prototype + component data
-        foreach (var item in storageComp.Container.ContainedEntities)
+        _depositingBoxes.Add(boxEntity);
+        _itemSlots.SetLock(consoleUid, component.BoxSlot, true);
+        try
         {
-            try
+            if (_questItems.ContainsQuestItem(boxEntity))
             {
-                Log.Info($"Serializing item: {ToPrettyString(item)}");
-                using var writer = new StringWriter();
-                _loader.TrySaveEntity(item, writer);
-                entityDataList.Add(writer.ToString());
+                ConsolePopup(player, "Quest items cannot be stored in a safety deposit box.");
+                PlayDenySound(consoleUid, component);
+                return;
             }
-            catch (Exception ex)
+
+            var entityDataList = new List<string>();
+
+            Log.Info($"DepositBoxAsync: Box has {storageComp.Container.ContainedEntities.Count} items");
+
+            // Serialize each item in the box - store prototype + component data
+            foreach (var item in storageComp.Container.ContainedEntities)
             {
-                Log.Error($"Failed to serialize item {ToPrettyString(item)} in safety deposit box: {ex}");
+                try
+                {
+                    Log.Info($"Serializing item: {ToPrettyString(item)}");
+                    using var writer = new StringWriter();
+                    _loader.TrySaveEntity(item, writer);
+                    entityDataList.Add(writer.ToString());
+                }
+                catch (Exception ex)
+                {
+                    Log.Error($"Failed to serialize item {ToPrettyString(item)} in safety deposit box: {ex}");
+                }
             }
+
+            Log.Info($"Saving {entityDataList.Count} items to database for box {boxId}");
+
+            // Get nickname from label if it exists
+            string? nickname = null;
+            if (TryComp<LabelComponent>(boxEntity, out var boxLabel) && !string.IsNullOrEmpty(boxLabel.CurrentLabel))
+            {
+                nickname = boxLabel.CurrentLabel;
+                Log.Info($"Saving box nickname: {nickname}");
+            }
+
+            // Save to database
+            await _dbManager.DepositSafetyDepositBoxItems(boxId, entityDataList);
+
+            // Update nickname if one was set
+            if (nickname != null)
+            {
+                await _dbManager.UpdateSafetyDepositBoxNickname(boxId, nickname);
+            }
+
+            // Unlock and remove from slot before deleting to properly update UI
+            if (Exists(consoleUid))
+            {
+                _itemSlots.SetLock(consoleUid, component.BoxSlot, false);
+                _itemSlots.TryEject(consoleUid, component.BoxSlot, null, out _);
+            }
+
+            // Delete the physical box
+            if (Exists(boxEntity))
+                QueueDel(boxEntity);
+
+            ConsolePopup(player, "Safety deposit box contents saved. The box has been stored.");
+            PlayConfirmSound(consoleUid, component);
+
+            _adminLogger.Add(LogType.Action, LogImpact.Medium,
+                $"{ToPrettyString(player):actor} deposited safety deposit box {boxId} with {storageComp.Container.ContainedEntities.Count} items");
+
+            UpdateUI(consoleUid, component, player);
         }
-
-        Log.Info($"Saving {entityDataList.Count} items to database for box {boxComp.BoxId}");
-
-        // Get nickname from label if it exists
-        string? nickname = null;
-        if (TryComp<LabelComponent>(boxEntity, out var boxLabel) && !string.IsNullOrEmpty(boxLabel.CurrentLabel))
+        finally
         {
-            nickname = boxLabel.CurrentLabel;
-            Log.Info($"Saving box nickname: {nickname}");
+            _depositingBoxes.Remove(boxEntity);
+            _pendingBoxes.Remove(boxId);
+            if (Exists(consoleUid) && component.BoxSlot.Locked)
+                _itemSlots.SetLock(consoleUid, component.BoxSlot, false);
         }
+    }
 
-        // Save to database
-        await _dbManager.DepositSafetyDepositBoxItems(boxComp.BoxId!.Value, entityDataList);
+    private void OnDepositingBoxStorageInteract(EntityUid uid, SafetyDepositBoxComponent component, ref StorageInteractAttemptEvent args)
+    {
+        if (_depositingBoxes.Contains(uid))
+            args.Cancelled = true;
+    }
 
-        // Update nickname if one was set
-        if (nickname != null)
-        {
-            await _dbManager.UpdateSafetyDepositBoxNickname(boxComp.BoxId!.Value, nickname);
-        }
+    private void OnDepositingBoxStorageInteractUsing(EntityUid uid, SafetyDepositBoxComponent component, ref StorageInteractUsingAttemptEvent args)
+    {
+        if (_depositingBoxes.Contains(uid))
+            args.Cancelled = true;
+    }
 
-        // Remove from slot before deleting to properly update UI
-        _itemSlots.TryEject(consoleUid, component.BoxSlot, null, out _);
-
-        // Delete the physical box
-        QueueDel(boxEntity);
-
-        ConsolePopup(player, "Safety deposit box contents saved. The box has been stored.");
-        PlayConfirmSound(consoleUid, component);
-
-        _adminLogger.Add(LogType.Action, LogImpact.Medium,
-            $"{ToPrettyString(player):actor} deposited safety deposit box {boxComp.BoxId} with {storageComp.Container.ContainedEntities.Count} items");
-
-        UpdateUI(consoleUid, component, player);
+    private void OnDepositingBoxContainerAttempt(EntityUid uid, SafetyDepositBoxComponent component, CancellableEntityEventArgs args)
+    {
+        if (_depositingBoxes.Contains(uid))
+            args.Cancel();
     }
 
     private void OnWithdraw(EntityUid uid, SafetyDepositConsoleComponent component, SafetyDepositWithdrawMessage args)

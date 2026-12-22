@@ -61,6 +61,7 @@ public sealed partial class CleanTileReaction : ITileReaction
 
             // Existing puddle cleaning logic
             if (!puddleQuery.TryGetComponent(entity, out var puddle) ||
+                puddle.Isolated ||
                 !solutionContainerSystem.TryGetSolution(entity, puddle.SolutionName, out var puddleSolution, out _))
             {
                 continue;

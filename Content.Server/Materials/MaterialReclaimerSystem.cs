@@ -194,7 +194,7 @@ public sealed partial class MaterialReclaimerSystem : SharedMaterialReclaimerSys
         float completion = 1f,
         MaterialReclaimerComponent? component = null)
     {
-        if (!Resolve(uid, ref component))
+        if (!Resolve(uid, ref component) || QuestItems.ContainsQuestItem(item))
             return;
 
         base.Reclaim(uid, item, completion, component);

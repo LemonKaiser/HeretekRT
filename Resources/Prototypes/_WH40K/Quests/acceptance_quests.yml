@@ -1,0 +1,296 @@
+- type: wh40kQuest
+  id: Wh40kFootfallRelayCheck
+  category: Inspection
+  location: wh40k-quest-location-footfall-dock
+  title: wh40k-quest-range-relay-title
+  summary: wh40k-quest-range-relay-summary
+  issuer: FootfallDockCommander
+  turnIn:
+    receivers: [FootfallDockCommander, FootfallDockDeputy]
+    receiverText: wh40k-quest-receiver-footfall
+    guidance: Exact
+  stages:
+  - id: inspect-relay
+    objectives:
+    - id: inspect
+      type: Interact
+      target: FootfallOuterRelay
+      guidance: Exact
+      durationSeconds: 3
+      text: wh40k-quest-range-relay-goal
+  rewards:
+  - id: experience
+    type: Experience
+    amount: 25
+
+- type: wh40kQuest
+  id: Wh40kFootfallInterference
+  category: Search
+  location: wh40k-quest-location-footfall-dock
+  title: wh40k-quest-range-interference-offer
+  summary: wh40k-quest-range-interference-summary
+  issuer: FootfallDockCommander
+  requiresCompleted: [Wh40kFootfallRelayCheck]
+  turnIn:
+    receivers: [FootfallDockCommander, FootfallDockDeputy]
+    receiverText: wh40k-quest-receiver-footfall
+  stages:
+  - id: find-emitter
+    spawns:
+    - id: emitter
+      target: DockEmitter
+      prototype: Wh40kQuestRangeEmitter
+      anchorGroup: FootfallWarehouseSearchPoints
+      visibility: OwnerOnly
+      serverEntity: true
+    loans:
+    - id: receiver
+      prototype: Wh40kQuestRangeReceiver
+      useArea: FootfallWarehouseDistrict
+    objectives:
+    - id: measure
+      type: Interact
+      target: DockEmitter
+      requiredLoan: receiver
+      durationSeconds: 4
+      text: wh40k-quest-range-interference-goal
+  rewards:
+  - id: experience
+    type: Experience
+    amount: 35
+
+- type: wh40kQuest
+  id: Wh40kFootfallDroneContainment
+  category: Combat
+  location: wh40k-quest-location-aivorius-bay
+  title: wh40k-quest-range-sentries-title
+  summary: wh40k-quest-range-sentries-summary
+  issuer: FootfallDockCommander
+  requiresCompleted: [Wh40kFootfallRelayCheck]
+  turnIn:
+    receivers: [FootfallDockCommander, FootfallDockDeputy]
+    receiverText: wh40k-quest-receiver-footfall
+    guidance: Exact
+  timer:
+    startAtStage: clear-drones
+    durationSeconds: 240
+    until: ObjectivesComplete
+  timeout:
+    outcome: timed-out
+    retryAfterSeconds: 60
+  failOn:
+  - type: TargetLost
+    target: DockSentries
+    replacementLimit: 1
+    outcome: target-lost
+    retryAfterSeconds: 60
+  stages:
+  - id: reach-service-dock
+    objectives:
+    - id: arrive
+      type: ReachArea
+      target: QuestServiceDockEntry
+      guidance: Area
+      text: wh40k-quest-range-sentries-arrive
+  - id: clear-drones
+    spawns:
+    - id: sentries
+      target: DockSentries
+      prototype: MobWh40kQuestRangeSentry
+      anchorGroup: QuestServiceDockCombatPoints
+      count: 2
+      visibility: Shared
+    objectives:
+    - id: neutralize
+      type: Defeat
+      target: DockSentries
+      count: 2
+      credit: OwnerKillOrAssist
+      text: wh40k-quest-range-sentries-goal
+  rewards:
+  - id: experience
+    type: Experience
+    amount: 45
+  - id: repair-tool
+    type: Item
+    prototype: Multitool
+    amount: 1
+
+- type: wh40kQuest
+  id: Wh40kFootfallCleanup
+  category: Cleanup
+  location: wh40k-quest-location-footfall-dock
+  title: wh40k-quest-range-cleanup-title
+  summary: wh40k-quest-range-cleanup-summary
+  issuer: FootfallDockCommander
+  turnIn:
+    receivers: [FootfallDockCommander, FootfallDockDeputy]
+    receiverText: wh40k-quest-receiver-footfall
+  stages:
+  - id: clean-dock
+    spawns:
+    - id: litter
+      target: DockLitter
+      prototype: FoodPacketChipsTrash
+      anchorGroup: FootfallDockCleanupPoints
+      visibility: OwnerOnly
+      serverEntity: true
+      outline: Hover
+      count: 5
+    - id: puddle
+      target: DockSpill
+      prototype: Wh40kQuestCleanupPuddle
+      anchorGroup: FootfallDockSpillPoints
+      visibility: OwnerOnly
+      serverEntity: true
+    objectives:
+    - id: clean
+      type: Dispose
+      target: DockLitter
+      count: 5
+      text: wh40k-quest-range-cleanup-goal
+    - id: mop
+      type: Mop
+      target: DockSpill
+      text: wh40k-quest-range-cleanup-mop
+  rewards:
+  - id: experience
+    type: Experience
+    amount: 25
+
+- type: wh40kQuest
+  id: Wh40kFootfallWaterDelivery
+  location: wh40k-quest-location-footfall-dock
+  title: wh40k-quest-range-supply-title
+  summary: wh40k-quest-range-supply-summary
+  issuer: FootfallDockCommander
+  turnIn:
+    receivers: [FootfallDockCommander, FootfallDockDeputy]
+    receiverText: wh40k-quest-receiver-footfall
+  stages:
+  - id: deliver-water
+    objectives:
+    - id: deliver
+      type: Deliver
+      prototype: DrinkWaterBottleFull
+      count: 2
+      text: wh40k-quest-range-supply-goal
+  rewards:
+  - id: experience
+    type: Experience
+    amount: 20
+
+- type: wh40kQuest
+  id: Wh40kWeeklyChaosDungeonBoss
+  location: wh40k-quest-location-chaos-dungeon
+  title: wh40k-quest-range-weekly-title
+  summary: wh40k-quest-range-weekly-summary
+  issuer: FootfallDockCommander
+  turnIn:
+    receivers: [FootfallDockCommander, FootfallDockDeputy]
+    receiverText: wh40k-quest-receiver-footfall
+  repeat: Weekly
+  team:
+    minimumMembers: 2
+  stages:
+  - id: boss
+    objectives:
+    - id: defeat
+      type: DungeonBossDefeated
+      dungeon: ChaosDungeon
+      credit: PartyParticipants
+      text: wh40k-quest-range-weekly-goal
+  rewards:
+  - id: experience
+    type: Experience
+    amount: 100
+
+- type: wh40kQuest
+  id: Wh40kFootfallBrawlerCapture
+  category: Combat
+  location: wh40k-quest-location-aivorius-bay
+  title: wh40k-quest-range-brawlers-title
+  summary: wh40k-quest-range-brawlers-summary
+  issuer: FootfallDockCommander
+  requiresCompleted: [Wh40kFootfallRelayCheck]
+  loans:
+  - id: arrest-cuffs
+    prototype: Wh40kQuestLoanCuffs
+    use: Cuff
+    target: DockBrawlers
+  turnIn:
+    receivers: [FootfallDockCommander, FootfallDockDeputy]
+    receiverText: wh40k-quest-receiver-footfall
+    guidance: Exact
+  stages:
+  - id: reach-service-dock
+    objectives:
+    - id: arrive
+      type: ReachArea
+      target: QuestServiceDockEntry
+      guidance: Area
+      text: wh40k-quest-range-sentries-arrive
+  - id: escort-brawlers
+    spawns:
+    - id: brawlers
+      target: DockBrawlers
+      prototype: MobWh40kQuestRangeBrawler
+      anchorGroup: QuestServiceDockCombatPoints
+      count: 2
+      visibility: OwnerOnly
+      serverEntity: true
+    objectives:
+    - id: escort
+      type: Capture
+      target: DockBrawlers
+      captureDestination: QuestServiceDockCapturePoint
+      count: 2
+      guidance: Area
+      text: wh40k-quest-range-brawlers-goal
+  rewards:
+  - id: experience
+    type: Experience
+    amount: 40
+
+- type: wh40kQuest
+  id: Wh40kFootfallPatientTreatment
+  location: wh40k-quest-location-footfall-dock
+  title: wh40k-quest-range-patient-title
+  summary: wh40k-quest-range-patient-summary
+  issuer: FootfallDockCommander
+  autoComplete: true
+  loans:
+  - id: treatment-kit
+    prototype: Wh40kQuestLoanTreatmentKit
+    use: Heal
+    target: DockPatient
+  timer:
+    durationSeconds: 180
+    until: ObjectivesComplete
+  timeout:
+    outcome: timed-out
+    retryAfterSeconds: 30
+  failOn:
+  - type: TargetLost
+    target: DockPatient
+    outcome: target-lost
+    retryAfterSeconds: 30
+  stages:
+  - id: treat-patient
+    spawns:
+    - id: patient
+      target: DockPatient
+      prototype: MobWh40kQuestRangePatient
+      anchorGroup: FootfallDockPatientPoints
+      visibility: OwnerOnly
+      serverEntity: true
+    objectives:
+    - id: recover
+      type: Heal
+      target: DockPatient
+      guidance: Exact
+      text: wh40k-quest-range-patient-goal
+  rewards:
+  - id: experience
+    type: Experience
+    amount: 30

@@ -174,7 +174,11 @@ public sealed partial class Wh40kNpcProtectionSystem : EntitySystem
 
     private void OnInsert(EntityUid uid, Wh40kNpcProtectionComponent comp, ContainerGettingInsertedAttemptEvent ev) => ev.Cancel();
 
-    private void OnCuffAttempt(EntityUid uid, Wh40kNpcProtectionComponent comp, ref CuffAttemptEvent args) => args.Cancel();
+    private void OnCuffAttempt(EntityUid uid, Wh40kNpcProtectionComponent comp, ref CuffAttemptEvent args)
+    {
+        if (args.User != uid || args.Target != uid)
+            args.Cancel();
+    }
 
     private void OnDisarmAttempt(EntityUid uid, Wh40kNpcProtectionComponent comp, DisarmAttemptEvent args) => args.Cancel();
 

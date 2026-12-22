@@ -348,6 +348,8 @@
     profile: FootfallOperatingSurgeon
   - type: Wh40kNpcScene
     pose: Standing
+  - type: Wh40kQuestAnchor
+    id: FootfallOperatingSurgeon
   - type: Loadout
     prototypes: [WH40KFootfallOperatingSurgeonGear]
   - type: DialogueInteractable

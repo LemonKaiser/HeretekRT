@@ -28,6 +28,60 @@
       - speaker: npc
         text: wh40k-footfall-arbites-chief-report
         nextStep: service
+    - text: wh40k-daily-murochka-turnin-choice
+      conditions:
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+      - type: QuestReadyToTurnIn
+        quest: Wh40kDailySecurityHunt
+      actions:
+      - type: TurnInQuest
+        quest: Wh40kDailySecurityHunt
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-murochka-turnin-reply
+        nextStep: service
+    - text: wh40k-daily-murochka-active-choice
+      conditions:
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+      - type: QuestActive
+        quest: Wh40kDailySecurityHunt
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-murochka-active-reply
+        nextStep: service
+    - text: wh40k-daily-murochka-offer-choice
+      conditions:
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+      - type: QuestAvailable
+        quest: Wh40kDailySecurityHunt
+      actions:
+      - type: AcceptQuest
+        quest: Wh40kDailySecurityHunt
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-murochka-offer-reply
+        nextStep: service
+    - text: wh40k-daily-murochka-cooldown-choice
+      textArgs:
+      - id: remaining
+        type: QuestCooldownRemaining
+        value: Wh40kDailySecurityHunt
+      conditions:
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+      - type: QuestOnCooldown
+        quest: Wh40kDailySecurityHunt
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-murochka-cooldown-reply
+        textArgs:
+        - id: remaining
+          type: QuestCooldownRemaining
+          value: Wh40kDailySecurityHunt
+        nextStep: service
     - text: wh40k-footfall-dialogue-leave
       nextStep: end
   - id: end

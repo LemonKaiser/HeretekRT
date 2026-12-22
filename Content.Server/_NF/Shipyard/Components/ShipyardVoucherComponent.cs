@@ -59,4 +59,10 @@ public sealed partial class ShipyardVoucherComponent : Component
     /// </summary>
     [DataField]
     public bool CanBeUnassigned = true;
+
+    /// <summary>
+    ///     WH40K: Optional account owner restriction for personal story shipyard vouchers.
+    /// </summary>
+    [DataField]
+    public Guid? OwnerUserId;
 }

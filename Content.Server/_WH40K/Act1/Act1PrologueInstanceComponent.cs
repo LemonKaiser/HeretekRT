@@ -7,6 +7,24 @@ using System.Threading.Tasks;
 
 namespace Content.Server._WH40K.Act1;
 
+public enum Act1CryoAwakeningStep : byte
+{
+    None,
+    EyeOpen,
+    DeclanApproach,
+    DeclanIntroLines,
+    PlayerStandUp,
+    DeclanWardrobeLine,
+    DeclanWalkToLocker,
+    LockerOpen,
+    LockerTakeClothes,
+    LockerClose,
+    DeclanReturn,
+    DeclanOfferLine,
+    EquipBlackout,
+    EquipBlackoutReveal,
+}
+
 /// <summary>
 /// Server-only ownership record for a disposable corridor on the shared Act I map.
 /// </summary>
@@ -34,4 +52,22 @@ public sealed partial class Act1PrologueInstanceComponent : Component
     public HumanoidCharacterProfile? PostPrologueProfile;
     public string PostPrologueJob = "Wanderer";
     public Task<Wh40kPlayerProgressSnapshot>? CompletionTask;
+
+    public EntityUid CryoGrid = EntityUid.Invalid;
+    public int CryoSlot = -1;
+    public EntityUid CryoPriest = EntityUid.Invalid;
+    public EntityUid CryoLocker = EntityUid.Invalid;
+    public EntityUid CryoPropClothes = EntityUid.Invalid;
+    public EntityCoordinates CryoPlayerSpot = EntityCoordinates.Invalid;
+    public EntityCoordinates CryoTalkSpot = EntityCoordinates.Invalid;
+    public EntityCoordinates CryoLockerStandSpot = EntityCoordinates.Invalid;
+    public Act1CryoAwakeningStep AwakeningStep = Act1CryoAwakeningStep.None;
+    public int AwakeningLineIndex;
+    public TimeSpan AwakeningNextAt;
+    public TimeSpan AwakeningMoveDeadline;
+    public bool AwakeningMoveStarted;
+    public bool IsDebugCryoOnly;
+    public bool RevealGrantsMeetMarisQuest;
+    public List<(string Slot, EntityUid Item)> DebugStashedGear = new();
+    public List<(string HandName, EntityUid Item)> DebugStashedHands = new();
 }

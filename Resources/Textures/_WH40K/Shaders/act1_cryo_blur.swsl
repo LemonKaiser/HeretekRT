@@ -1,0 +1,43 @@
+light_mode unshaded;
+
+uniform sampler2D SCREEN_TEXTURE;
+uniform highp float blurStrength;
+
+void fragment()
+{
+    highp vec2 screenUv = FRAGCOORD.xy * SCREEN_PIXEL_SIZE;
+    highp float strength = clamp(blurStrength, 0.0, 1.0);
+    if (strength <= 0.001)
+    {
+        COLOR = zTextureSpec(SCREEN_TEXTURE, screenUv);
+        return;
+    }
+
+    highp vec2 px = SCREEN_PIXEL_SIZE;
+    highp float r1 = strength * 3.0;
+    highp float r2 = strength * 6.5;
+
+    highp vec3 color = zTextureSpec(SCREEN_TEXTURE, screenUv).rgb * 0.20;
+
+    // Inner ring (8 directions, weight 0.06 each = 0.48)
+    color += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + vec2( 1.0000,  0.0000) * px * r1, vec2(0.001), vec2(0.999))).rgb * 0.06;
+    color += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + vec2(-1.0000,  0.0000) * px * r1, vec2(0.001), vec2(0.999))).rgb * 0.06;
+    color += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + vec2( 0.0000,  1.0000) * px * r1, vec2(0.001), vec2(0.999))).rgb * 0.06;
+    color += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + vec2( 0.0000, -1.0000) * px * r1, vec2(0.001), vec2(0.999))).rgb * 0.06;
+    color += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + vec2( 0.7071,  0.7071) * px * r1, vec2(0.001), vec2(0.999))).rgb * 0.06;
+    color += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + vec2(-0.7071,  0.7071) * px * r1, vec2(0.001), vec2(0.999))).rgb * 0.06;
+    color += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + vec2( 0.7071, -0.7071) * px * r1, vec2(0.001), vec2(0.999))).rgb * 0.06;
+    color += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + vec2(-0.7071, -0.7071) * px * r1, vec2(0.001), vec2(0.999))).rgb * 0.06;
+
+    // Outer staggered ring (8 directions rotated by 22.5 deg, weight 0.04 each = 0.32)
+    color += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + vec2( 0.9239,  0.3827) * px * r2, vec2(0.001), vec2(0.999))).rgb * 0.04;
+    color += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + vec2(-0.9239,  0.3827) * px * r2, vec2(0.001), vec2(0.999))).rgb * 0.04;
+    color += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + vec2( 0.9239, -0.3827) * px * r2, vec2(0.001), vec2(0.999))).rgb * 0.04;
+    color += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + vec2(-0.9239, -0.3827) * px * r2, vec2(0.001), vec2(0.999))).rgb * 0.04;
+    color += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + vec2( 0.3827,  0.9239) * px * r2, vec2(0.001), vec2(0.999))).rgb * 0.04;
+    color += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + vec2(-0.3827,  0.9239) * px * r2, vec2(0.001), vec2(0.999))).rgb * 0.04;
+    color += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + vec2( 0.3827, -0.9239) * px * r2, vec2(0.001), vec2(0.999))).rgb * 0.04;
+    color += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + vec2(-0.3827, -0.9239) * px * r2, vec2(0.001), vec2(0.999))).rgb * 0.04;
+
+    COLOR = vec4(color, 1.0);
+}

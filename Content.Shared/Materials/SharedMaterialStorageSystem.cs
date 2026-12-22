@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Shared._Mono.Fuel;
+using Content.Shared._WH40K.Quests;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Mobs;
@@ -25,6 +26,7 @@ public abstract partial class SharedMaterialStorageSystem : EntitySystem
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
     [Dependency] private MaterialFuelSystem _materialFuelSystem = default!; // Monolith
     [Dependency] private SharedStackSystem _sharedStackSystem = default!; // Frontier
+    [Dependency] private Wh40kQuestItemSystem _questItems = default!;
 
     /// <summary>
     /// Default volume for a sheet if the material's entity prototype has no material composition.
@@ -338,7 +340,9 @@ public abstract partial class SharedMaterialStorageSystem : EntitySystem
         MaterialComponent? material = null,
         PhysicalCompositionComponent? composition = null)
     {
-        if (!Resolve(receiver, ref storage))
+        var isQuestItem = _questItems.ContainsQuestItem(toInsert);
+        var isQuestLathe = HasComp<Wh40kQuestLatheMarkerComponent>(receiver);
+        if (isQuestItem != isQuestLathe || !Resolve(receiver, ref storage))
             return false;
 
         if (!Resolve(toInsert, ref material, ref composition, false))
@@ -397,7 +401,9 @@ public abstract partial class SharedMaterialStorageSystem : EntitySystem
         PhysicalCompositionComponent? composition = null)
     {
         empty = false;
-        if (!Resolve(receiver, ref storage))
+        var isQuestItem = _questItems.ContainsQuestItem(toInsert);
+        var isQuestLathe = HasComp<Wh40kQuestLatheMarkerComponent>(receiver);
+        if (isQuestItem != isQuestLathe || !Resolve(receiver, ref storage))
             return false;
 
         if (!Resolve(toInsert, ref material, ref composition, false))

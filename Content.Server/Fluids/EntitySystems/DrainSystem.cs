@@ -157,6 +157,7 @@ public sealed partial class DrainSystem : SharedDrainSystem
             {
                 _puddles.Clear();
                 _lookup.GetEntitiesInRange(Transform(uid).Coordinates, drain.Range, _puddles);
+                _puddles.RemoveWhere(p => p.Comp.Isolated);
 
                 if (_puddles.Count == 0 && drainSolution.Volume <= 0)
                 {

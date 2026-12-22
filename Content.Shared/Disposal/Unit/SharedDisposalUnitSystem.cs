@@ -140,7 +140,7 @@ public abstract partial class SharedDisposalUnitSystem : EntitySystem
         if (!ActionBlockerSystem.CanDrop(args.User))
             return;
 
-        if (!CanInsert(uid, component, args.Using.Value))
+        if (!CanInsert(uid, component, args.Using.Value, args.User))
             return;
 
         InteractionVerb insertVerb = new()
@@ -223,7 +223,7 @@ public abstract partial class SharedDisposalUnitSystem : EntitySystem
             return;
         }
 
-        if (!CanInsert(uid, component, args.Used) || !_handsSystem.TryDropIntoContainer(args.User, args.Used, component.Container))
+        if (!CanInsert(uid, component, args.Used, args.User) || !_handsSystem.TryDropIntoContainer(args.User, args.Used, component.Container))
         {
             return;
         }
@@ -439,7 +439,7 @@ public abstract partial class SharedDisposalUnitSystem : EntitySystem
         if (args.Handled)
             return;
 
-        args.CanDrop = CanInsert(uid, component, args.Dragged);
+        args.CanDrop = CanInsert(uid, component, args.Dragged, args.User);
         args.Handled = true;
     }
 
@@ -449,10 +449,10 @@ public abstract partial class SharedDisposalUnitSystem : EntitySystem
         args.Handled = true;
     }
 
-    public virtual bool CanInsert(EntityUid uid, DisposalUnitComponent component, EntityUid entity)
+    public virtual bool CanInsert(EntityUid uid, DisposalUnitComponent component, EntityUid entity, EntityUid? user = null)
     {
         // TODO: All of the below should be using the EXISTING EVENT
-        if (!Containers.CanInsert(entity, component.Container))
+        if (!CanAcceptItem(uid, entity, user) || !Containers.CanInsert(entity, component.Container))
             return false;
 
         if (!Transform(uid).Anchored)
@@ -472,6 +472,13 @@ public abstract partial class SharedDisposalUnitSystem : EntitySystem
             return false;
     }
 
+    private bool CanAcceptItem(EntityUid unit, EntityUid item, EntityUid? user)
+    {
+        var ev = new DisposalInsertAttemptEvent(unit, user);
+        RaiseLocalEvent(item, ref ev);
+        return !ev.Cancelled;
+    }
+
     public void DoInsertDisposalUnit(EntityUid uid,
         EntityUid toInsert,
         EntityUid user,
@@ -480,7 +487,7 @@ public abstract partial class SharedDisposalUnitSystem : EntitySystem
         if (!Resolve(uid, ref disposal))
             return;
 
-        if (!Containers.Insert(toInsert, disposal.Container))
+        if (!CanAcceptItem(uid, toInsert, user) || !Containers.Insert(toInsert, disposal.Container))
             return;
 
         _adminLog.Add(LogType.Action, LogImpact.Medium, $"{ToPrettyString(user):player} inserted {ToPrettyString(toInsert)} into {ToPrettyString(uid)}");
@@ -494,7 +501,7 @@ public abstract partial class SharedDisposalUnitSystem : EntitySystem
         bool doInsert = false)
     {
         Audio.PlayPredicted(component.InsertSound, uid, user: user);
-        if (doInsert && !Containers.Insert(inserted, component.Container))
+        if (doInsert && (!CanAcceptItem(uid, inserted, user) || !Containers.Insert(inserted, component.Container)))
             return;
 
         if (user != inserted && user != null)
@@ -520,7 +527,7 @@ public abstract partial class SharedDisposalUnitSystem : EntitySystem
             return false;
         }
 
-        if (!CanInsert(unitId, unit, toInsertId))
+        if (!CanInsert(unitId, unit, toInsertId, userId))
             return false;
 
         bool insertingSelf = userId == toInsertId;

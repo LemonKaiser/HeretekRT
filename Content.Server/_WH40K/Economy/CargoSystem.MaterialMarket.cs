@@ -204,6 +204,11 @@ public sealed partial class CargoSystem
             PalletPayout.Inc(accounting.Cash);
             PalletStaticValue.Inc(quote.StaticGoodsAmount * quote.Coefficient);
             _audio.PlayPvs(ApproveSound, console);
+            if (accounting.Cash > 0)
+            {
+                var saleEv = new Wh40kCargoPalletSaleCompletedEvent(actor, accounting.Cash);
+                RaiseLocalEvent(ref saleEv);
+            }
             SendMaterialSaleResult(console, actor, new(true, quote.Sold.Count, accounting.Cash, accounting.Gross - accounting.Cash));
             UpdateMaterialPalletInterface(console, grid);
             return true;

@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared._WH40K.Quests;
 using Content.Shared.Administration.Logs;
 using Content.Shared.CombatMode;
 using Content.Shared.Cuffs;
@@ -32,6 +33,7 @@ public abstract partial class SharedStrippableSystem : EntitySystem
     [Dependency] private SharedHandsSystem _handsSystem = default!;
     [Dependency] private SharedPopupSystem _popupSystem = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private Wh40kQuestItemSystem _questItems = default!;
 
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
 
@@ -159,6 +161,9 @@ public abstract partial class SharedStrippableSystem : EntitySystem
         if (!CanStrip(user, target))
             return false;
 
+        if (_questItems.ContainsQuestItem(held))
+            return false;
+
         if (user.Comp.ActiveHand == null)
             return false;
 
@@ -263,6 +268,9 @@ public abstract partial class SharedStrippableSystem : EntitySystem
         string slot)
     {
         if (!CanStrip(user, target))
+            return false;
+
+        if (_questItems.ContainsQuestItem(item))
             return false;
 
         if (!_inventorySystem.TryGetSlotEntity(target, slot, out var slotItem))
@@ -379,6 +387,9 @@ public abstract partial class SharedStrippableSystem : EntitySystem
         if (!target.Comp.CanBeStripped)
             return false;
 
+        if (_questItems.ContainsQuestItem(held))
+            return false;
+
         if (user.Comp.ActiveHand == null)
             return false;
 
@@ -491,6 +502,9 @@ public abstract partial class SharedStrippableSystem : EntitySystem
             return false;
 
         if (!target.Comp.CanBeStripped)
+            return false;
+
+        if (_questItems.ContainsQuestItem(item))
             return false;
 
         if (!_handsSystem.TryGetHand(target, handName, out var handSlot, target.Comp))

@@ -99,7 +99,7 @@
   categories: [HideSpawnMenu]
   components:
   - type: Handcuff
-    used: true
+    used: false
 
 - type: startingGear
   id: WH40KFootfallArbitesDetectiveGear
@@ -289,12 +289,32 @@
   components:
   - type: Wh40kAmbientNpc
     profile: FootfallArbitesDetective
+  - type: Wh40kQuestAnchor
+    id: FootfallArbitesDetective
   - type: Wh40kNpcScene
     pose: Seated
   - type: Loadout
     prototypes: [WH40KFootfallArbitesDetectiveGear]
   - type: DialogueInteractable
+    interactionRange: 3
+    maxDialogueRange: 4
+    requireLineOfSight: true
     dialogues:
+    - dialogue: WH40KAct1DetectiveQ1Done
+      conditions:
+      - type: QuestStage
+        quest: Wh40kAct1SecQ1
+        stage: debrief-detective
+    - dialogue: WH40KAct1DetectiveQ1Wait
+      conditions:
+      - type: QuestStage
+        quest: Wh40kAct1SecQ1
+        stage: interrogate-krane
+    - dialogue: WH40KAct1DetectiveQ1Intro
+      conditions:
+      - type: QuestStage
+        quest: Wh40kAct1SecQ1
+        stage: brief-detective
     - chat: wh40k-footfall-arbites-detective-line-1
       chatDataset: WH40KFootfallArbitesDetectiveChatter
       speaker: npc
@@ -337,13 +357,28 @@
   components:
   - type: Wh40kAmbientNpc
     profile: FootfallArbitesDetainee
+  - type: Wh40kQuestAnchor
+    id: FootfallArbitesDetainee
   - type: Wh40kNpcScene
     pose: Seated
     cuffs: HandcuffsWH40KFootfallScene
   - type: Loadout
     prototypes: [WH40KFootfallLaborerGear]
   - type: DialogueInteractable
+    interactionRange: 3
+    maxDialogueRange: 4
+    requireLineOfSight: true
     dialogues:
+    - dialogue: WH40KAct1DetaineeQuiz
+      conditions:
+      - type: QuestStage
+        quest: Wh40kAct1SecQ1
+        stage: interrogate-krane
+    - dialogue: WH40KAct1DetaineeWaitBrief
+      conditions:
+      - type: QuestStage
+        quest: Wh40kAct1SecQ1
+        stage: brief-detective
     - chat: wh40k-footfall-arbites-detainee-line-1
       chatDataset: WH40KFootfallArbitesDetaineeChatter
       speaker: npc

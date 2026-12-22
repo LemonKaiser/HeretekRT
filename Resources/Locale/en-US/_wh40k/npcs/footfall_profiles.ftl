@@ -17,7 +17,7 @@ wh40k-footfall-faction-minersguild = Miners' Guild
 
 wh40k-footfall-npc-marisveyra-name = Maris Veyra
 wh40k-footfall-npc-marisveyra-desc = Expedition Seneschal serving Footfall's administration department.
-wh40k-footfall-npc-hestvarn-name = Hest Varn
+wh40k-footfall-npc-hestvarn-name = Khres Van
 wh40k-footfall-npc-hestvarn-desc = Quartermaster serving Footfall's cargo department.
 wh40k-footfall-npc-avelinequill-name = Aveline Quill
 wh40k-footfall-npc-avelinequill-desc = Navigator serving Footfall's navigation department.

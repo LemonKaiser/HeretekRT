@@ -220,6 +220,9 @@ public sealed partial class HypospraySystem : SharedHypospraySystem
         _reactiveSystem.DoEntityReaction(target, removedSolution, ReactionMethod.Injection);
         _solutionContainers.TryAddSolution(targetSoln.Value, removedSolution);
 
+        if (target != user)
+            RaiseLocalEvent(new Content.Server._WH40K.Quests.Wh40kQuestPatientTreatedEvent(user, target));
+
         // The solution has passed every eligibility and capacity check and was just transferred.
         _particles.Spawn(
             target,

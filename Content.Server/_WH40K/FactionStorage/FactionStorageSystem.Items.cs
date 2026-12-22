@@ -8,6 +8,7 @@ using Content.Server.Storage.Components;
 using Content.Shared._WH40K.FactionStorage;
 using Content.Shared._WH40K.Merchant;
 using Content.Shared._WH40K.Npcs;
+using Content.Shared._WH40K.Quests;
 using Content.Shared.Explosion.Components;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Inventory;
@@ -20,6 +21,8 @@ namespace Content.Server._WH40K.FactionStorage;
 
 public sealed partial class FactionStorageSystem
 {
+    [Dependency] private Wh40kQuestItemSystem _questItems = default!;
+
     private static readonly PersistentInventoryLimits ItemLimits = new(MaxRoots: 1);
 
     private bool CanStore(IReadOnlyList<EntityUid> entities, bool restoring = false)
@@ -31,6 +34,7 @@ public sealed partial class FactionStorageSystem
                 HasComp<InventoryComponent>(item) || HasComp<UnremoveableComponent>(item) ||
                 HasComp<ActiveTimerTriggerComponent>(item) || HasComp<PersistentInventoryOperationComponent>(item) ||
                 HasComp<Wh40kRewardDeliveryClaimComponent>(item) || HasComp<Wh40kNpcGearComponent>(item) ||
+                _questItems.ContainsQuestItem(item) ||
                 !restoring && TryComp(item, out MerchantItemTokenComponent? title) && !title.Verified)
                 return false;
         }

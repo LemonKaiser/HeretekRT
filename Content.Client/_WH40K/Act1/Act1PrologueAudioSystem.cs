@@ -46,12 +46,20 @@ public sealed partial class Act1PrologueAudioSystem : EntitySystem
     {
         base.Update(frameTime);
 
-        var inPrologue = _players.LocalEntity is { } player && HasComp<Act1PrologueComponent>(player);
+        Act1PrologueComponent? prologue = null;
+        var inPrologue = _players.LocalEntity is { } player &&
+                         TryComp(player, out prologue);
         if (inPrologue)
         {
             _wasInPrologue = true;
-            if (!_stopUntilPrologueEnds)
+            if (prologue!.Phase == Act1ProloguePhase.CryoAwakening)
+            {
+                StopNullTrack();
+            }
+            else if (!_stopUntilPrologueEnds)
+            {
                 _music.Request(this, _nullMusic, NullMusicParams, 300, 0, 0);
+            }
 
             return;
         }
@@ -86,7 +94,14 @@ public sealed partial class Act1PrologueAudioSystem : EntitySystem
             return;
         }
 
-        if (ev.Cue is not (Act1ProloguePresentationCue.FadeFromBlack or Act1ProloguePresentationCue.CancelTransition))
+        if (ev.Cue == Act1ProloguePresentationCue.EyeOpen)
+        {
+            _stopUntilPrologueEnds = true;
+            StopNullTrack();
+            return;
+        }
+
+        if (ev.Cue is not (Act1ProloguePresentationCue.FadeFromBlack or Act1ProloguePresentationCue.QuickFadeFromBlack or Act1ProloguePresentationCue.CancelTransition))
             return;
 
         // Stop the prologue track at the handoff cue, while the screen is still black.

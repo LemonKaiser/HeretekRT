@@ -409,6 +409,10 @@
   services: [Social]
   gear: WH40KFootfallJanitorGear
 
+- type: wh40kNpcAnchor
+  id: FootfallJanitor
+  profile: FootfallBarJanitor
+
 - type: entity
   id: MobWH40KFootfallBarJanitor
   parent: MobWH40KFootfallChatSceneBase
@@ -416,15 +420,55 @@
   description: wh40k-footfall-bar-barjanitor-desc
   suffix: WH40K, Footfall, Bar scene, Seated
   components:
-  - type: Wh40kAmbientNpc
-    profile: FootfallBarJanitor
+  - type: HumanoidAppearance
+    initial: WH40KFootfallGarrenKellAppearance
+  - type: Wh40kNpcIdentity
+    anchor: FootfallJanitor
   - type: Wh40kNpcScene
     pose: Seated
   - type: DialogueInteractable
+    persistMemory: true
+    persistentMemoryKey: footfall_garren_kell_story
+    baseDialogue: WH40KFootfallGarrenKell
     dialogues:
-    - chat: wh40k-footfall-bar-barjanitor-chat
-      speaker: npc
-      cooldown: 5
+    - dialogue: WH40KAct1GarrenQ3TurnIn
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kAct1JanitorQ3
+    - dialogue: WH40KAct1GarrenQ3Active
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1JanitorQ3
+    - dialogue: WH40KAct1GarrenQ2TurnIn
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kAct1JanitorQ2
+    - dialogue: WH40KAct1GarrenQ2Active
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1JanitorQ2
+    - dialogue: WH40KAct1GarrenQ1TurnIn
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kAct1JanitorQ1
+    - dialogue: WH40KAct1GarrenQ1Active
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1JanitorQ1
+    - dialogue: WH40KAct1GarrenIntro
+      conditions:
+      - type: Flag
+        flag: wh40k_act1_garren_intro_done
+        value: false
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+        value: false
+      - type: GlobalFlag
+        flag: wh40k_story_access_Janitor
+        value: true
+    interactionRange: 3
+    maxDialogueRange: 4
+    requireLineOfSight: true
   - type: Loadout
     prototypes: [WH40KFootfallJanitorGear]
 
@@ -435,7 +479,9 @@
   description: wh40k-footfall-bar-marker-desc
   suffix: WH40K, Footfall, Mapping, Bar scene, Seated
   components:
-  - type: Wh40kAmbientNpcSpawn
+  - type: Wh40kNpcAnchor
+    anchor: FootfallJanitor
+  - type: Wh40kNpcSpawn
     prototype: MobWH40KFootfallBarJanitor
 
 - type: wh40kNpcProfile
@@ -459,6 +505,8 @@
   components:
   - type: Wh40kAmbientNpc
     profile: FootfallDiningCorridorResident
+  - type: Wh40kQuestAnchor
+    id: FootfallCargoRecipient4
   - type: Wh40kNpcScene
     pose: Seated
   - type: DialogueInteractable

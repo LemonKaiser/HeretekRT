@@ -2,6 +2,8 @@ using Robust.Shared.Localization;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 using Content.Shared.Access;
+using Content.Shared._WH40K.CharacterCreation;
+using Content.Shared._WH40K.Quests;
 
 namespace Content.Shared._WH40K.Dialogue;
 
@@ -273,6 +275,18 @@ public sealed partial class DialogueChoiceOptionPrototype
 [DataDefinition]
 public sealed partial class DialogueActionPrototype
 {
+    [DataField("quest")]
+    public ProtoId<Wh40kQuestPrototype>? Quest;
+
+    [DataField("outcome")]
+    public string? Outcome;
+
+    [DataField("stage")]
+    public string? Stage;
+
+    [DataField("pacifyCombat")]
+    public bool PacifyCombat;
+
     [DataField("type", required: true)]
     public DialogueActionType Type;
 
@@ -349,6 +363,21 @@ public sealed partial class DialogueActionPrototype
 
     [DataField("hideChat")]
     public bool HideChat;
+
+    [DataField("sceneId")]
+    public string? SceneId;
+
+    [DataField("objective")]
+    public string? Objective;
+
+    [DataField("stampName")]
+    public string? StampName;
+
+    [DataField("stampColor")]
+    public string? StampColor;
+
+    [DataField("stampState")]
+    public string? StampState;
 }
 
 /// <summary>
@@ -423,6 +452,18 @@ public sealed partial class DialogueLocArgumentPrototype
 [DataDefinition]
 public sealed partial class DialogueConditionPrototype
 {
+    [DataField("quest")]
+    public ProtoId<Wh40kQuestPrototype>? Quest;
+
+    [DataField("outcome")]
+    public string? Outcome;
+
+    [DataField("stage")]
+    public string? Stage;
+
+    [DataField("characteristic")]
+    public Wh40kCharacteristic? Characteristic;
+
     [DataField("type", required: true)]
     public DialogueConditionType Type;
 
@@ -496,7 +537,8 @@ public enum DialogueLocArgumentType : byte
     Counter,
     BankBalance,
     ParticipantName,
-    PrototypeName
+    PrototypeName,
+    QuestCooldownRemaining
 }
 
 public enum DialogueStepType : byte
@@ -533,6 +575,21 @@ public enum DialogueActionType : byte
     AddAccess,
     RemoveAccess,
     OpenMerchant,
+    AcceptQuest,
+    TurnInQuest,
+    SetQuestOutcome,
+    EngageQuestCombat,
+    RunPrivateScene,
+    AddPersistentAccess,
+    GrantStoryQuest,
+    CompleteStorySpeedrun,
+    CompleteStoryQuest,
+    RestartQuest,
+    GiveStoryPaper,
+    ReduceDebtPercent,
+    HandInQuestCrafted,
+    CreditQuestObjective,
+    CompleteStoryFinale,
 }
 
 public enum DialogueConditionType : byte
@@ -545,6 +602,15 @@ public enum DialogueConditionType : byte
     StoreAvailable,
     ItemCountAtLeast,
     BankBalanceAtLeast,
+    QuestAvailable,
+    QuestReadyToTurnIn,
+    QuestActive,
+    QuestStage,
+    QuestOutcome,
+    CharacteristicAtLeast,
+    CharacteristicAtMost,
+    GlobalFlag,
+    QuestOnCooldown,
 }
 
 /// <summary>

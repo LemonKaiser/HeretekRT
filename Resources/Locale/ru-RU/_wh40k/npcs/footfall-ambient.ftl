@@ -6,7 +6,7 @@ wh40k-footfall-ambient-marisveyraworker-line-4 = Нужен контракт? Э
 wh40k-footfall-ambient-hestvarnworker-line-1 = Проверьте этикетку, прежде чем поднимать. Спина ещё скажет спасибо.
 wh40k-footfall-ambient-hestvarnworker-line-2 = На ящике с рудой опять написали: хрупкое.
 wh40k-footfall-ambient-hestvarnworker-line-3 = От графика отстаём, зато груз на месте.
-wh40k-footfall-ambient-hestvarnworker-line-4 = За припасами? Хест за стойкой.
+wh40k-footfall-ambient-hestvarnworker-line-4 = За припасами? Хрес за стойкой.
 
 wh40k-footfall-ambient-avelinequillworker-line-1 = Тихая карта — хорошая карта. Обычно.
 wh40k-footfall-ambient-avelinequillworker-line-2 = Всегда прокладываю запасной маршрут. Так спокойнее спится.

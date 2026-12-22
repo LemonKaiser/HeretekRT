@@ -6,7 +6,7 @@ wh40k-footfall-ambient-marisveyraworker-line-4 = Need a contract? Maris handles 
 wh40k-footfall-ambient-hestvarnworker-line-1 = Check the label before you lift it. Your back will thank you.
 wh40k-footfall-ambient-hestvarnworker-line-2 = Someone has written fragile on an ore crate again.
 wh40k-footfall-ambient-hestvarnworker-line-3 = We are behind schedule, but the cargo is still here.
-wh40k-footfall-ambient-hestvarnworker-line-4 = Buying supplies? Hest is at the counter.
+wh40k-footfall-ambient-hestvarnworker-line-4 = Buying supplies? Khres is at the counter.
 
 wh40k-footfall-ambient-avelinequillworker-line-1 = A quiet chart is a good chart. Usually.
 wh40k-footfall-ambient-avelinequillworker-line-2 = I keep a second route plotted. It helps me sleep.

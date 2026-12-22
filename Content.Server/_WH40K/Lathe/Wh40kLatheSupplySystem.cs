@@ -4,6 +4,7 @@ using Content.Server.Materials;
 using Content.Server.Storage.Components;
 using Content.Server.Storage.EntitySystems;
 using Content.Shared._WH40K.Lathe;
+using Content.Shared._WH40K.Quests;
 using Content.Shared.Database;
 using Content.Shared.Interaction;
 using Content.Shared.Lathe;
@@ -21,6 +22,7 @@ public sealed partial class Wh40kLatheSupplySystem : EntitySystem
     [Dependency] private EntityStorageSystem _entityStorage = default!;
     [Dependency] private LatheSystem _lathe = default!;
     [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private Wh40kQuestItemSystem _questItems = default!;
 
     public override void Initialize()
     {
@@ -34,6 +36,7 @@ public sealed partial class Wh40kLatheSupplySystem : EntitySystem
     private void OnInteractUsing(Entity<Wh40kFabricationSiloClientComponent> ent, ref InteractUsingEvent args)
     {
         if (args.Handled ||
+            _questItems.ContainsQuestItem(args.Used) ||
             HasComp<ToolComponent>(args.Used) ||
             !TryComp<LatheComponent>(ent, out var lathe) ||
             !TryComp<EntityStorageComponent>(ent, out var storage) ||

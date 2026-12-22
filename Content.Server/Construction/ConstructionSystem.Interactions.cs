@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared._WH40K.Quests;
 using Content.Server.Administration.Logs;
 using Content.Server.Construction.Components;
 using Content.Server.Temperature.Components;
@@ -25,6 +26,7 @@ namespace Content.Server.Construction
     public sealed partial class ConstructionSystem
     {
         [Dependency] private IAdminLogManager _adminLogger = default!;
+        [Dependency] private Wh40kQuestItemSystem _questItems = default!;
 #if EXCEPTION_TOLERANCE
         [Dependency] private IRuntimeLog _runtimeLog = default!;
 #endif
@@ -53,11 +55,11 @@ namespace Content.Server.Construction
         /// <returns>The result of this interaction with the entity.</returns>
         private HandleResult HandleEvent(EntityUid uid, object ev, bool validation, ConstructionComponent? construction = null)
         {
-            if (HasComp<NoDeconstructComponent>(uid))
+            if (HasComp<NoDeconstructComponent>(uid) || _questItems.ContainsQuestItem(uid))
                 return HandleResult.False;
 
             if (ev is InteractUsingEvent interaction &&
-                _koronusSafety.ShouldBlockGridModification(interaction.User, uid))
+                (_questItems.ContainsQuestItem(interaction.Used) || _koronusSafety.ShouldBlockGridModification(interaction.User, uid)))
             {
                 return HandleResult.False;
             }

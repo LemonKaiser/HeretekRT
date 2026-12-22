@@ -23,6 +23,12 @@ public sealed partial class Act1PrologueControlLockComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public bool BlockMovement;
+
+    /// <summary>
+    /// Prevents the player from standing up manually during the cryo awakening sequence until the server lifts it.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool ForceLying;
 }
 
 /// <summary>

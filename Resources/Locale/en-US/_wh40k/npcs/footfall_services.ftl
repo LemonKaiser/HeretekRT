@@ -55,5 +55,5 @@ wh40k-service-dorianbale-farewell = Keep it secured. I would rather sell you sup
 wh40k-service-dorianbale-barter = Protection costs less than a proper funeral. That is my whole advertising campaign and my answer about discounts.
 wh40k-service-fizzo-title = Fizzo’s counter
 wh40k-service-fizzo-intro = A drink and a quiet minute? I can manage both.
-wh40k-service-hestvarn-title = Varn's warehouse supplies
+wh40k-service-hestvarn-title = Van's warehouse supplies
 wh40k-service-hestvarn-intro = Appraise, label, pack and carry. Everything for honest bookkeeping, even when the cargo insists it wandered in by accident.

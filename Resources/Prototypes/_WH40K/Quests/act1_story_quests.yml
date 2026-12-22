@@ -1,0 +1,1421 @@
+- type: wh40kQuest
+  id: Wh40kAct1MeetMarisVeyra
+  category: Travel
+  location: wh40k-quest-location-footfall-administration
+  title: wh40k-quest-act1-meet-maris-title
+  summary: wh40k-quest-act1-meet-maris-summary
+  issuer: FootfallCryoPriest
+  allowAbandon: false
+  autoComplete: true
+  autoTrack: true
+  stages:
+  - id: talk-to-maris
+    objectives:
+    - id: meet-maris
+      type: TalkTo
+      target: FootfallMarisVeyra
+      guidance: Exact
+      text: wh40k-quest-act1-meet-maris-goal
+  rewards:
+  - id: experience
+    type: Experience
+    amount: 15
+
+- type: wh40kQuest
+  id: Wh40kAct1MeetJanitor
+  version: 1
+  title: wh40k-quest-act1-meet-janitor-title
+  summary: wh40k-quest-act1-meet-janitor-summary
+  category: Travel
+  location: wh40k-quest-act1-meet-janitor-location
+  issuer: FootfallMarisVeyra
+  allowAbandon: false
+  autoComplete: true
+  autoTrack: true
+  turnIn:
+    receivers: [ FootfallJanitor ]
+    receiverText: wh40k-quest-act1-meet-janitor-receiver
+    guidance: Exact
+  stages:
+  - id: talk-to-janitor
+    objectives:
+    - id: talk
+      type: TalkTo
+      text: wh40k-quest-act1-meet-janitor-obj-talk
+      target: FootfallJanitor
+      guidance: Exact
+  rewards:
+  - id: xp
+    type: Experience
+    amount: 15
+
+
+- type: wh40kQuest
+  id: Wh40kAct1JanitorQ1
+  version: 1
+  title: wh40k-quest-act1-janitor-q1-title
+  summary: wh40k-quest-act1-janitor-q1-summary
+  category: Search
+  location: wh40k-quest-act1-janitor-q1-location
+  issuer: FootfallJanitor
+  allowAbandon: false
+  autoComplete: false
+  autoTrack: false
+  turnIn:
+    receivers: [ FootfallJanitor ]
+    receiverText: wh40k-quest-act1-janitor-receiver
+    guidance: Exact
+  stages:
+  - id: clean-bar-trash
+    objectives:
+    - id: trash
+      type: Interact
+      target: JanitorQ1Trash
+      count: 10
+      durationSeconds: 1.0
+      requiredLoan: trash-bag
+      guidance: None
+      text: wh40k-quest-act1-janitor-q1-obj-trash
+    spawns:
+    - id: q1-trash
+      target: JanitorQ1Trash
+      prototype: Wh40kQuestTrashChips
+      prototypes:
+      - Wh40kQuestTrashChips
+      - Wh40kQuestTrashChocolate
+      - Wh40kQuestTrashEnergy
+      - Wh40kQuestTrashBoritos
+      - Wh40kQuestTrashCandy
+      anchorGroup: FootfallJanitorQ1Trash
+      count: 15
+      visibility: OwnerOnly
+      serverEntity: false
+      outline: Always
+    loans:
+    - id: trash-bag
+      prototype: Wh40kQuestLoanTrashBag
+      use: Interact
+      allowStorage: true
+  rewards:
+  - id: xp
+    type: Experience
+    amount: 35
+
+- type: wh40kQuest
+  id: Wh40kAct1JanitorQ2
+  version: 1
+  title: wh40k-quest-act1-janitor-q2-title
+  summary: wh40k-quest-act1-janitor-q2-summary
+  category: Search
+  location: wh40k-quest-act1-janitor-q2-location
+  issuer: FootfallJanitor
+  allowAbandon: false
+  autoComplete: false
+  autoTrack: false
+  turnIn:
+    receivers: [ FootfallJanitor ]
+    receiverText: wh40k-quest-act1-janitor-receiver
+    guidance: Exact
+  stages:
+  - id: clean-sec-graffiti
+    objectives:
+    - id: graffiti
+      type: Interact
+      target: JanitorQ2Graffiti
+      count: 8
+      durationSeconds: 1.5
+      requiredLoan: cleaner
+      guidance: None
+      text: wh40k-quest-act1-janitor-q2-obj-graffiti
+    spawns:
+    - id: q2-graffiti
+      target: JanitorQ2Graffiti
+      prototype: Wh40kQuestGraffitiBlasto
+      prototypes:
+      - Wh40kQuestGraffitiBlasto
+      - Wh40kQuestGraffitiClandestine
+      - Wh40kQuestGraffitiCyber
+      - Wh40kQuestGraffitiDiablo
+      - Wh40kQuestGraffitiGib
+      anchorGroup: FootfallJanitorQ2Graffiti
+      count: 13
+      visibility: OwnerOnly
+      serverEntity: false
+      outline: Always
+    loans:
+    - id: cleaner
+      prototype: Wh40kQuestLoanGraffitiCleaner
+      use: Interact
+      allowStorage: true
+  rewards:
+  - id: xp
+    type: Experience
+    amount: 55
+
+- type: wh40kQuest
+  id: Wh40kAct1JanitorQ3
+  version: 1
+  title: wh40k-quest-act1-janitor-q3-title
+  summary: wh40k-quest-act1-janitor-q3-summary
+  category: Search
+  location: wh40k-quest-act1-janitor-q3-location
+  issuer: FootfallJanitor
+  allowAbandon: false
+  autoComplete: false
+  autoTrack: false
+  turnIn:
+    receivers: [ FootfallJanitor ]
+    receiverText: wh40k-quest-act1-janitor-receiver
+    guidance: Exact
+  stages:
+  - id: station-sweep
+    objectives:
+    - id: workshop-trash
+      type: Interact
+      target: JanitorQ3Trash
+      count: 10
+      durationSeconds: 1.0
+      requiredLoan: trash-bag
+      guidance: None
+      text: wh40k-quest-act1-janitor-q3-obj-trash
+    - id: market-graffiti
+      type: Interact
+      target: JanitorQ3Graffiti
+      count: 8
+      durationSeconds: 1.5
+      requiredLoan: cleaner
+      guidance: None
+      text: wh40k-quest-act1-janitor-q3-obj-graffiti
+    - id: pipe-puddles
+      type: Mop
+      target: JanitorQ3Puddle
+      count: 6
+      guidance: None
+      text: wh40k-quest-act1-janitor-q3-obj-puddles
+    spawns:
+    - id: q3-trash
+      target: JanitorQ3Trash
+      prototype: Wh40kQuestTrashChips
+      prototypes:
+      - Wh40kQuestTrashChips
+      - Wh40kQuestTrashChocolate
+      - Wh40kQuestTrashEnergy
+      - Wh40kQuestTrashBoritos
+      - Wh40kQuestTrashCandy
+      anchorGroup: FootfallJanitorQ3WorkshopTrash
+      count: 15
+      visibility: OwnerOnly
+      serverEntity: false
+      outline: Always
+    - id: q3-graffiti
+      target: JanitorQ3Graffiti
+      prototype: Wh40kQuestGraffitiBlasto
+      prototypes:
+      - Wh40kQuestGraffitiBlasto
+      - Wh40kQuestGraffitiClandestine
+      - Wh40kQuestGraffitiCyber
+      - Wh40kQuestGraffitiDiablo
+      - Wh40kQuestGraffitiGib
+      anchorGroup: FootfallJanitorQ3MarketGraffiti
+      count: 13
+      visibility: OwnerOnly
+      serverEntity: false
+      outline: Always
+    - id: q3-puddles
+      target: JanitorQ3Puddle
+      prototype: Wh40kQuestPipePuddle
+      anchorGroup: FootfallJanitorQ3PipePuddles
+      count: 11
+      visibility: OwnerOnly
+      serverEntity: true
+      outline: Hover
+    loans:
+    - id: trash-bag
+      prototype: Wh40kQuestLoanTrashBag
+      use: Interact
+      allowStorage: true
+    - id: cleaner
+      prototype: Wh40kQuestLoanGraffitiCleaner
+      use: Interact
+      allowStorage: true
+    - id: mop
+      prototype: Wh40kQuestLoanMop
+      use: Mop
+      target: JanitorQ3Puddle
+      allowStorage: true
+  rewards:
+  - id: xp
+    type: Experience
+    amount: 90
+
+- type: wh40kQuest
+  id: Wh40kAct1ReportJanitorToMaris
+  version: 1
+  title: wh40k-quest-act1-report-janitor-title
+  summary: wh40k-quest-act1-report-janitor-summary
+  category: Travel
+  location: wh40k-quest-location-footfall-administration
+  issuer: FootfallJanitor
+  allowAbandon: false
+  autoComplete: false
+  autoTrack: true
+  turnIn:
+    receivers: [ FootfallMarisVeyra ]
+    receiverText: wh40k-quest-act1-report-janitor-receiver
+    guidance: Exact
+  stages:
+  - id: report-to-maris
+    objectives:
+    - id: talk-maris
+      type: TalkTo
+      target: FootfallMarisVeyra
+      guidance: Exact
+      text: wh40k-quest-act1-report-janitor-obj-talk
+  rewards:
+  - id: xp
+    type: Experience
+    amount: 15
+
+
+
+- type: wh40kQuest
+  id: Wh40kAct1MeetCargo
+  version: 1
+  title: wh40k-quest-act1-meet-cargo-title
+  summary: wh40k-quest-act1-meet-cargo-summary
+  category: Travel
+  location: wh40k-quest-act1-meet-cargo-location
+  issuer: FootfallMarisVeyra
+  allowAbandon: false
+  autoComplete: true
+  autoTrack: true
+  turnIn:
+    receivers: [ FootfallHestVarn ]
+    receiverText: wh40k-quest-act1-meet-cargo-receiver
+    guidance: Exact
+  stages:
+  - id: talk-to-khres
+    objectives:
+    - id: talk
+      type: TalkTo
+      target: FootfallHestVarn
+      guidance: Exact
+      text: wh40k-quest-act1-meet-cargo-obj-talk
+  rewards:
+  - id: xp
+    type: Experience
+    amount: 15
+
+
+- type: wh40kQuest
+  id: Wh40kAct1CargoQ1
+  version: 1
+  title: wh40k-quest-act1-cargo-q1-title
+  summary: wh40k-quest-act1-cargo-q1-summary
+  category: Delivery
+  location: wh40k-quest-act1-cargo-q1-location
+  issuer: FootfallHestVarn
+  allowAbandon: false
+  autoComplete: false
+  autoTrack: true
+  multiTargetGuidance: true
+  turnIn:
+    receivers: [ FootfallHestVarn ]
+    receiverText: wh40k-quest-act1-cargo-receiver
+    guidance: Exact
+  stages:
+  - id: deliver-parcels
+    objectives:
+    - id: parcel-1
+      type: Interact
+      target: FootfallQuarantineOfficer
+      count: 1
+      requiredLoan: parcel-1
+      guidance: Exact
+      text: wh40k-quest-act1-cargo-q1-obj-1
+    - id: parcel-2
+      type: Interact
+      target: FootfallCargoRecipient2
+      count: 1
+      requiredLoan: parcel-2
+      guidance: Exact
+      text: wh40k-quest-act1-cargo-q1-obj-2
+    - id: parcel-3
+      type: Interact
+      target: FootfallCargoRecipient3
+      count: 1
+      requiredLoan: parcel-3
+      guidance: Exact
+      text: wh40k-quest-act1-cargo-q1-obj-3
+    - id: parcel-4
+      type: Interact
+      target: FootfallCargoRecipient4
+      count: 1
+      requiredLoan: parcel-4
+      guidance: Exact
+      text: wh40k-quest-act1-cargo-q1-obj-4
+    - id: parcel-5
+      type: Interact
+      target: FootfallCargoRecipient5
+      count: 1
+      requiredLoan: parcel-5
+      guidance: Exact
+      text: wh40k-quest-act1-cargo-q1-obj-5
+    - id: parcel-6
+      type: Interact
+      target: FootfallCargoRecipient6
+      count: 1
+      requiredLoan: parcel-6
+      guidance: Exact
+      text: wh40k-quest-act1-cargo-q1-obj-6
+    loans:
+    - id: parcel-1
+      prototype: Wh40kQuestParcel1
+      use: DeliverParcel
+      target: FootfallQuarantineOfficer
+      allowStorage: true
+      stickerNameFormat: wh40k-story-cargo-parcel-sticker-name
+      deliveryThanks: wh40k-act1-cargo-q1-thanks-1
+    - id: parcel-2
+      prototype: Wh40kQuestParcel2
+      use: DeliverParcel
+      target: FootfallCargoRecipient2
+      allowStorage: true
+      stickerNameFormat: wh40k-story-cargo-parcel-sticker-name
+      deliveryThanks: wh40k-act1-cargo-q1-thanks-2
+    - id: parcel-3
+      prototype: Wh40kQuestParcel3
+      use: DeliverParcel
+      target: FootfallCargoRecipient3
+      allowStorage: true
+      stickerNameFormat: wh40k-story-cargo-parcel-sticker-name
+      deliveryThanks: wh40k-act1-cargo-q1-thanks-3
+    - id: parcel-4
+      prototype: Wh40kQuestParcel4
+      use: DeliverParcel
+      target: FootfallCargoRecipient4
+      allowStorage: true
+      stickerNameFormat: wh40k-story-cargo-parcel-sticker-name
+      deliveryThanks: wh40k-act1-cargo-q1-thanks-4
+    - id: parcel-5
+      prototype: Wh40kQuestParcel5
+      use: DeliverParcel
+      target: FootfallCargoRecipient5
+      allowStorage: true
+      stickerNameFormat: wh40k-story-cargo-parcel-sticker-name
+      deliveryThanks: wh40k-act1-cargo-q1-thanks-5
+    - id: parcel-6
+      prototype: Wh40kQuestParcel6
+      use: DeliverParcel
+      target: FootfallCargoRecipient6
+      allowStorage: true
+      stickerNameFormat: wh40k-story-cargo-parcel-sticker-name
+      deliveryThanks: wh40k-act1-cargo-q1-thanks-6
+  rewards:
+  - id: xp
+    type: Experience
+    amount: 50
+
+- type: wh40kQuest
+  id: Wh40kAct1CargoQ2
+  version: 1
+  title: wh40k-quest-act1-cargo-q2-title
+  summary: wh40k-quest-act1-cargo-q2-summary
+  category: Delivery
+  location: wh40k-quest-act1-cargo-q2-location
+  issuer: FootfallHestVarn
+  allowAbandon: false
+  autoComplete: false
+  autoTrack: true
+  turnIn:
+    receivers: [ FootfallHestVarn ]
+    receiverText: wh40k-quest-act1-cargo-receiver
+    guidance: Exact
+  stages:
+  - id: haul-crates
+    objectives:
+    - id: crates
+      type: HaulToPallet
+      target: CargoQ2Crates
+      count: 3
+      guidance: Exact
+      text: wh40k-quest-act1-cargo-q2-obj-crates
+    spawns:
+    - id: q2-crates
+      target: CargoQ2Crates
+      prototype: Wh40kQuestCargoCrateEngineering
+      prototypes:
+      - Wh40kQuestCargoCrateEngineering
+      - Wh40kQuestCargoCrateSecurity
+      - Wh40kQuestCargoCrateMedical
+      anchorGroup: FootfallCargoQ2Crates
+      count: 3
+      visibility: OwnerOnly
+      serverEntity: true
+      outline: Hover
+  rewards:
+  - id: xp
+    type: Experience
+    amount: 65
+
+- type: wh40kQuest
+  id: Wh40kAct1CargoQ3
+  version: 1
+  title: wh40k-quest-act1-cargo-q3-title
+  summary: wh40k-quest-act1-cargo-q3-summary
+  category: Delivery
+  location: wh40k-quest-act1-cargo-q3-location
+  issuer: FootfallHestVarn
+  allowAbandon: false
+  autoComplete: false
+  autoTrack: true
+  turnIn:
+    receivers: [ FootfallHestVarn ]
+    receiverText: wh40k-quest-act1-cargo-receiver
+    guidance: Exact
+  stages:
+  - id: deliver-fizzo
+    objectives:
+    - id: fizzo-box
+      type: Interact
+      target: FootfallFizzo
+      offGridWaypoint: FootfallAvelineQuill
+      count: 1
+      requiredLoan: fizzo-games
+      guidance: Exact
+      text: wh40k-quest-act1-cargo-q3-obj-fizzo
+    loans:
+    - id: fizzo-games
+      prototype: Wh40kQuestFizzoGameBox
+      use: DeliverParcel
+      target: FootfallFizzo
+      allowStorage: true
+      deliveryDialogue: WH40KFizzoCargoDelivery
+  rewards:
+  - id: xp
+    type: Experience
+    amount: 85
+
+- type: wh40kQuest
+  id: Wh40kAct1ReportCargoToMaris
+  version: 1
+  title: wh40k-quest-act1-report-cargo-title
+  summary: wh40k-quest-act1-report-cargo-summary
+  category: Travel
+  location: wh40k-quest-location-footfall-administration
+  issuer: FootfallHestVarn
+  allowAbandon: false
+  autoComplete: false
+  autoTrack: true
+  turnIn:
+    receivers: [ FootfallMarisVeyra ]
+    receiverText: wh40k-quest-act1-report-cargo-receiver
+    guidance: Exact
+  stages:
+  - id: report-to-maris
+    objectives:
+    - id: talk-maris
+      type: TalkTo
+      target: FootfallMarisVeyra
+      guidance: Exact
+      text: wh40k-quest-act1-report-cargo-obj-talk
+  rewards:
+  - id: xp
+    type: Experience
+    amount: 15
+
+
+# ===== Part 5: Sera Holt (Medbay) =====
+
+- type: wh40kQuest
+  id: Wh40kAct1MeetMedical
+  version: 1
+  title: wh40k-quest-act1-meet-med-title
+  summary: wh40k-quest-act1-meet-med-summary
+  category: Travel
+  location: wh40k-quest-act1-meet-med-location
+  issuer: FootfallMarisVeyra
+  allowAbandon: false
+  autoComplete: true
+  autoTrack: true
+  turnIn:
+    receivers: [ FootfallSeraHolt ]
+    receiverText: wh40k-quest-act1-med-receiver
+    guidance: Exact
+  stages:
+  - id: talk-to-sera
+    objectives:
+    - id: talk
+      type: TalkTo
+      target: FootfallSeraHolt
+      guidance: Exact
+      text: wh40k-quest-act1-meet-med-obj-talk
+  rewards:
+  - id: xp
+    type: Experience
+    amount: 15
+
+
+- type: wh40kQuest
+  id: Wh40kAct1MedQ1
+  version: 1
+  title: wh40k-quest-act1-med-q1-title
+  summary: wh40k-quest-act1-med-q1-summary
+  category: General
+  location: wh40k-quest-act1-meet-med-location
+  issuer: FootfallSeraHolt
+  allowAbandon: false
+  autoComplete: false
+  autoTrack: true
+  turnIn:
+    receivers: [ FootfallSeraHolt ]
+    receiverText: wh40k-quest-act1-med-receiver
+    guidance: Exact
+  stages:
+  - id: triage-patients
+    objectives:
+    - id: heal-patients
+      type: Heal
+      target: MedQ1Patients
+      count: 4
+      guidance: Area
+      text: wh40k-quest-act1-med-q1-obj-patients
+    spawns:
+    - id: q1-patients
+      target: MedQ1Patients
+      prototype: MobWH40KStoryPatientBrute
+      prototypes:
+      - MobWH40KStoryPatientBrute
+      - MobWH40KStoryPatientBurn
+      - MobWH40KStoryPatientPoison
+      - MobWH40KStoryPatientCombo
+      anchorGroup: FootfallMedQ1Beds
+      count: 4
+      visibility: OwnerOnly
+      serverEntity: true
+      outline: Hover
+      hideRealPrototype: MedicalBed
+      companionFurniture: Wh40kQuestMedicalBed
+    loans:
+    - id: analyzer
+      prototype: Wh40kQuestLoanHealthAnalyzer
+      use: Utility
+      allowStorage: true
+    - id: triage-kit
+      prototype: Wh40kQuestLoanTriageMedkit
+      use: Utility
+      allowStorage: true
+  rewards:
+  - id: xp
+    type: Experience
+    amount: 65
+
+- type: wh40kQuest
+  id: Wh40kAct1MedQ2
+  version: 1
+  title: wh40k-quest-act1-med-q2-title
+  summary: wh40k-quest-act1-med-q2-summary
+  category: General
+  location: wh40k-quest-act1-meet-med-location
+  issuer: FootfallSeraHolt
+  allowAbandon: false
+  autoComplete: false
+  autoTrack: true
+  timer:
+    durationSeconds: 300
+    disconnectTimeoutSeconds: 180
+    until: ObjectivesComplete
+  timeout:
+    outcome: timed-out
+    retryAfterSeconds: 0
+  turnIn:
+    receivers: [ FootfallSeraHolt ]
+    receiverText: wh40k-quest-act1-med-receiver
+    guidance: Exact
+  stages:
+  - id: replace-lungs
+    objectives:
+    - id: surgery
+      type: Surgery
+      target: MedQ2Patient
+      count: 1
+      guidance: Exact
+      text: wh40k-quest-act1-med-q2-obj-surgery
+    spawns:
+    - id: q2-patient
+      target: MedQ2Patient
+      prototype: MobWH40KStorySurgeryPatient
+      anchorGroup: FootfallMedQ2OperatingTable
+      count: 1
+      visibility: OwnerOnly
+      serverEntity: true
+      outline: Hover
+      hideRealPrototype: OperatingTable
+      companionFurniture: Wh40kQuestOperatingTable
+    loans:
+    - id: surgery-kit
+      prototype: Wh40kQuestLoanSurgeryKit
+      use: Utility
+      allowStorage: true
+  rewards:
+  - id: xp
+    type: Experience
+    amount: 95
+
+- type: wh40kQuest
+  id: Wh40kAct1MedQ3
+  version: 1
+  title: wh40k-quest-act1-med-q3-title
+  summary: wh40k-quest-act1-med-q3-summary
+  category: Delivery
+  location: wh40k-quest-act1-meet-med-location
+  issuer: FootfallSeraHolt
+  allowAbandon: false
+  autoComplete: false
+  autoTrack: true
+  turnIn:
+    receivers: [ FootfallSeraHolt ]
+    receiverText: wh40k-quest-act1-med-receiver
+    guidance: Exact
+  stages:
+  - id: synth-dermaline
+    objectives:
+    - id: dermaline
+      type: DeliverReagent
+      target: MedQ3Dispenser
+      reagent: Dermaline
+      reagentAmount: 30
+      count: 1
+      guidance: Area
+      text: wh40k-quest-act1-med-q3-obj-dermaline
+    spawns:
+    - id: q3-dispenser
+      target: MedQ3Dispenser
+      prototype: Wh40kQuestChemDispenser
+      anchorGroup: FootfallMedQ3ChemDispenser
+      count: 1
+      visibility: OwnerOnly
+      serverEntity: true
+      outline: Hover
+      hideRealPrototype: ChemDispenser
+    loans:
+    - id: beaker-1
+      prototype: Wh40kQuestLoanBeaker
+      use: Utility
+      allowStorage: true
+    - id: beaker-2
+      prototype: Wh40kQuestLoanBeaker
+      use: Utility
+      allowStorage: true
+  rewards:
+  - id: xp
+    type: Experience
+    amount: 80
+
+- type: wh40kQuest
+  id: Wh40kAct1ReportMedicalToMaris
+  version: 1
+  title: wh40k-quest-act1-report-med-title
+  summary: wh40k-quest-act1-report-med-summary
+  category: Travel
+  location: wh40k-quest-location-footfall-administration
+  issuer: FootfallSeraHolt
+  allowAbandon: false
+  autoComplete: false
+  autoTrack: true
+  turnIn:
+    receivers: [ FootfallMarisVeyra ]
+    receiverText: wh40k-quest-act1-report-med-receiver
+    guidance: Exact
+  stages:
+  - id: report-to-maris
+    objectives:
+    - id: talk-maris
+      type: TalkTo
+      target: FootfallMarisVeyra
+      guidance: Exact
+      text: wh40k-quest-act1-report-med-obj-talk
+  rewards:
+  - id: xp
+    type: Experience
+    amount: 15
+
+
+# ===== Part 6: Omicron-7 Khepra (Engineering) =====
+
+- type: wh40kQuest
+  id: Wh40kAct1MeetEngineering
+  version: 1
+  title: wh40k-quest-act1-meet-eng-title
+  summary: wh40k-quest-act1-meet-eng-summary
+  category: Travel
+  location: wh40k-quest-act1-meet-eng-location
+  issuer: FootfallMarisVeyra
+  allowAbandon: false
+  autoComplete: true
+  autoTrack: true
+  turnIn:
+    receivers: [ FootfallOmicronKhepra ]
+    receiverText: wh40k-quest-act1-eng-receiver
+    guidance: Exact
+  stages:
+  - id: talk-to-khepra
+    objectives:
+    - id: talk
+      type: TalkTo
+      target: FootfallOmicronKhepra
+      guidance: Exact
+      text: wh40k-quest-act1-meet-eng-obj-talk
+  rewards:
+  - id: xp
+    type: Experience
+    amount: 15
+
+
+- type: wh40kQuest
+  id: Wh40kAct1EngQ1
+  version: 1
+  title: wh40k-quest-act1-eng-q1-title
+  summary: wh40k-quest-act1-eng-q1-summary
+  category: Delivery
+  location: wh40k-quest-act1-meet-eng-location
+  issuer: FootfallOmicronKhepra
+  allowAbandon: false
+  autoComplete: false
+  autoTrack: true
+  turnIn:
+    receivers: [ FootfallOmicronKhepra ]
+    receiverText: wh40k-quest-act1-eng-receiver
+    guidance: Exact
+  stages:
+  - id: craft-batch
+    objectives:
+    - id: airtank
+      type: CraftDeliver
+      target: FootfallOmicronKhepra
+      prototype: AirTank
+      count: 8
+      guidance: Area
+      text: wh40k-quest-act1-eng-q1-obj-airtank
+    - id: toolbox
+      type: CraftDeliver
+      target: FootfallOmicronKhepra
+      acceptedPrototypes:
+      - ToolboxEmergency
+      - ToolboxMechanical
+      count: 2
+      guidance: Area
+      text: wh40k-quest-act1-eng-q1-obj-toolbox
+    - id: wrench
+      type: CraftDeliver
+      target: FootfallOmicronKhepra
+      prototype: Wrench
+      count: 2
+      guidance: Area
+      text: wh40k-quest-act1-eng-q1-obj-wrench
+    - id: crowbar
+      type: CraftDeliver
+      target: FootfallOmicronKhepra
+      prototype: CrowbarGreen
+      count: 2
+      guidance: Area
+      text: wh40k-quest-act1-eng-q1-obj-crowbar
+    - id: screwdriver
+      type: CraftDeliver
+      target: FootfallOmicronKhepra
+      prototype: Screwdriver
+      count: 2
+      guidance: Area
+      text: wh40k-quest-act1-eng-q1-obj-screwdriver
+    - id: ledtube
+      type: CraftDeliver
+      target: FootfallOmicronKhepra
+      prototype: LedLightTube
+      count: 2
+      guidance: Area
+      text: wh40k-quest-act1-eng-q1-obj-ledtube
+    spawns:
+    - id: q1-techfab
+      supportSpawn: true
+      target: EngQ1TechFab
+      prototype: Wh40kQuestEngineeringTechFab
+      anchorGroup: FootfallEngQ1TechFab
+      count: 1
+      visibility: OwnerOnly
+      serverEntity: true
+      outline: Hover
+      hideRealPrototype: EngineeringTechFab
+    loans:
+    - id: steel-1
+      prototype: Wh40kQuestSteelStack
+      use: Utility
+      allowStorage: true
+      oneShot: true
+    - id: steel-2
+      prototype: Wh40kQuestSteelStack
+      use: Utility
+      allowStorage: true
+      oneShot: true
+    - id: glass-1
+      prototype: Wh40kQuestGlassStack
+      use: Utility
+      allowStorage: true
+      oneShot: true
+    - id: plastic-1
+      prototype: Wh40kQuestPlasticStack
+      use: Utility
+      allowStorage: true
+      oneShot: true
+  rewards:
+  - id: xp
+    type: Experience
+    amount: 80
+
+- type: wh40kQuest
+  id: Wh40kAct1EngQ2
+  version: 1
+  title: wh40k-quest-act1-eng-q2-title
+  summary: wh40k-quest-act1-eng-q2-summary
+  category: General
+  location: wh40k-quest-act1-eng-q2-location
+  issuer: FootfallOmicronKhepra
+  allowAbandon: false
+  autoComplete: false
+  autoTrack: true
+  turnIn:
+    receivers: [ FootfallOmicronKhepra ]
+    receiverText: wh40k-quest-act1-eng-receiver
+    guidance: Exact
+  stages:
+  - id: replace-lights
+    objectives:
+    - id: lights
+      type: Interact
+      target: EngQ2Lights
+      count: 5
+      durationSeconds: 1.5
+      requiredLoan: light-replacer
+      guidance: Exact
+      text: wh40k-quest-act1-eng-q2-obj-lights
+    spawns:
+    - id: q2-lights
+      target: EngQ2Lights
+      prototype: Wh40kQuestBrokenLight
+      anchorGroup: FootfallEngQ2KasbLights
+      count: 5
+      visibility: OwnerOnly
+      serverEntity: true
+      outline: Hover
+      hideRealPrototypes:
+      - AlwaysPoweredWallLight
+      - AlwaysPoweredlightOrange
+    loans:
+    - id: light-replacer
+      prototype: Wh40kQuestLoanLightReplacer
+      use: Interact
+      allowStorage: true
+  rewards:
+  - id: xp
+    type: Experience
+    amount: 75
+
+- type: wh40kQuest
+  id: Wh40kAct1EngQ3
+  version: 1
+  title: wh40k-quest-act1-eng-q3-title
+  summary: wh40k-quest-act1-eng-q3-summary
+  category: General
+  location: wh40k-quest-act1-meet-eng-location
+  issuer: FootfallOmicronKhepra
+  allowAbandon: false
+  autoComplete: false
+  autoTrack: true
+  turnIn:
+    receivers: [ FootfallOmicronKhepra ]
+    receiverText: wh40k-quest-act1-eng-receiver
+    guidance: Exact
+  stages:
+  - id: repair-conduits
+    objectives:
+    - id: conduits
+      type: RepairConduit
+      target: EngQ3Conduits
+      count: 5
+      guidance: Exact
+      text: wh40k-quest-act1-eng-q3-obj-conduits
+    spawns:
+    - id: q3-conduits
+      target: EngQ3Conduits
+      prototype: Wh40kQuestFaultyConduit
+      anchorGroup: FootfallEngQ3Conduits
+      count: 5
+      visibility: OwnerOnly
+      serverEntity: true
+      outline: Hover
+    loans:
+    - id: engi-belt
+      prototype: Wh40kQuestLoanEngiBelt
+      use: Utility
+      allowStorage: true
+  rewards:
+  - id: xp
+    type: Experience
+    amount: 95
+
+- type: wh40kQuest
+  id: Wh40kAct1ReportEngineeringToMaris
+  version: 1
+  title: wh40k-quest-act1-report-eng-title
+  summary: wh40k-quest-act1-report-eng-summary
+  category: Travel
+  location: wh40k-quest-location-footfall-administration
+  issuer: FootfallOmicronKhepra
+  allowAbandon: false
+  autoComplete: false
+  autoTrack: true
+  turnIn:
+    receivers: [ FootfallMarisVeyra ]
+    receiverText: wh40k-quest-act1-report-eng-receiver
+    guidance: Exact
+  stages:
+  - id: report-to-maris
+    objectives:
+    - id: talk-maris
+      type: TalkTo
+      target: FootfallMarisVeyra
+      guidance: Exact
+      text: wh40k-quest-act1-report-eng-obj-talk
+  rewards:
+  - id: xp
+    type: Experience
+    amount: 15
+
+# ===== Part 7: Murochka Hawkins (Security) =====
+- type: wh40kQuest
+  id: Wh40kAct1MeetSecurity
+  version: 1
+  title: wh40k-quest-act1-meet-sec-title
+  summary: wh40k-quest-act1-meet-sec-summary
+  category: Travel
+  location: wh40k-quest-act1-meet-sec-location
+  issuer: FootfallMarisVeyra
+  allowAbandon: false
+  autoComplete: true
+  autoTrack: true
+  turnIn:
+    receivers: [ FootfallLucanRho ]
+    receiverText: wh40k-quest-act1-meet-sec-receiver
+    guidance: Exact
+  stages:
+  - id: talk-to-murochka
+    objectives:
+    - id: talk
+      type: TalkTo
+      target: FootfallLucanRho
+      guidance: Exact
+      text: wh40k-quest-act1-meet-sec-obj-talk
+  rewards:
+  - id: xp
+    type: Experience
+    amount: 15
+
+- type: wh40kQuest
+  id: Wh40kAct1SecQ1
+  version: 1
+  title: wh40k-quest-act1-sec-q1-title
+  summary: wh40k-quest-act1-sec-q1-summary
+  category: General
+  location: wh40k-quest-act1-sec-q1-location
+  issuer: FootfallLucanRho
+  allowAbandon: false
+  autoComplete: false
+  autoTrack: true
+  turnIn:
+    receivers: [ FootfallLucanRho ]
+    receiverText: wh40k-quest-act1-sec-receiver
+    guidance: Exact
+  stages:
+  - id: brief-detective
+    objectives:
+    - id: talk-detective-intro
+      type: TalkTo
+      target: FootfallArbitesDetective
+      guidance: Exact
+      text: wh40k-quest-act1-sec-q1-obj-brief
+  - id: interrogate-krane
+    objectives:
+    - id: interrogate
+      type: StoryObjective
+      target: FootfallArbitesDetainee
+      guidance: Exact
+      text: wh40k-quest-act1-sec-q1-obj-quiz
+  - id: debrief-detective
+    objectives:
+    - id: talk-detective-done
+      type: TalkTo
+      target: FootfallArbitesDetective
+      guidance: Exact
+      text: wh40k-quest-act1-sec-q1-obj-debrief
+  rewards:
+  - id: xp
+    type: Experience
+    amount: 80
+
+- type: wh40kQuest
+  id: Wh40kAct1SecQ2
+  version: 1
+  title: wh40k-quest-act1-sec-q2-title
+  summary: wh40k-quest-act1-sec-q2-summary
+  category: Inspection
+  location: wh40k-quest-act1-sec-q2-location
+  issuer: FootfallLucanRho
+  allowAbandon: false
+  autoComplete: false
+  autoTrack: true
+  turnIn:
+    receivers: [ FootfallLucanRho ]
+    receiverText: wh40k-quest-act1-sec-receiver
+    guidance: Exact
+  stages:
+  - id: scan-clues
+    objectives:
+    - id: clues
+      type: ForensicScan
+      target: SecQ2Clues
+      count: 3
+      guidance: Area
+      text: wh40k-quest-act1-sec-q2-obj-clues
+    spawns:
+    - id: q2-clues
+      target: SecQ2Clues
+      prototype: Wh40kQuestClueCasing
+      prototypes:
+      - Wh40kQuestClueCasing
+      - Wh40kQuestClueCrate
+      - Wh40kQuestClueGlass
+      anchorGroup: FootfallSecQ2Clues
+      count: 3
+      visibility: OwnerOnly
+      serverEntity: true
+      outline: Hover
+    loans:
+    - id: forensic-scanner
+      prototype: Wh40kQuestLoanForensicScanner
+      use: Utility
+      allowStorage: true
+  rewards:
+  - id: xp
+    type: Experience
+    amount: 75
+
+- type: wh40kQuest
+  id: Wh40kAct1SecQ3
+  version: 1
+  title: wh40k-quest-act1-sec-q3-title
+  summary: wh40k-quest-act1-sec-q3-summary
+  category: Combat
+  location: wh40k-quest-act1-sec-q3-location
+  issuer: FootfallLucanRho
+  allowAbandon: false
+  autoComplete: false
+  autoTrack: true
+  turnIn:
+    receivers: [ FootfallLucanRho ]
+    receiverText: wh40k-quest-act1-sec-receiver
+    guidance: Exact
+  stages:
+  - id: capture-bandits
+    objectives:
+    - id: capture
+      type: Capture
+      target: SecQ3Bandits
+      captureDestination: FootfallSecQ3Dropoff
+      count: 3
+      guidance: Exact
+      text: wh40k-quest-act1-sec-q3-obj-capture
+    spawns:
+    - id: q3-bandits
+      target: SecQ3Bandits
+      prototype: MobWH40KStoryBanditRenni
+      prototypes:
+      - MobWH40KStoryBanditRenni
+      - MobWH40KStoryBanditLeader
+      - MobWH40KStoryBanditDex
+      anchorGroup: FootfallSecQ3Bandits
+      count: 3
+      visibility: OwnerOnly
+      serverEntity: true
+    loans:
+    - id: cuffs-1
+      prototype: Wh40kQuestStoryCuffs
+      use: Cuff
+      target: SecQ3Bandits
+      allowStorage: true
+    - id: cuffs-2
+      prototype: Wh40kQuestStoryCuffs
+      use: Cuff
+      target: SecQ3Bandits
+      allowStorage: true
+    - id: cuffs-3
+      prototype: Wh40kQuestStoryCuffs
+      use: Cuff
+      target: SecQ3Bandits
+      allowStorage: true
+  rewards:
+  - id: xp
+    type: Experience
+    amount: 110
+
+- type: wh40kQuest
+  id: Wh40kAct1ReportSecurityToMaris
+  version: 1
+  title: wh40k-quest-act1-report-sec-title
+  summary: wh40k-quest-act1-report-sec-summary
+  category: Travel
+  location: wh40k-quest-location-footfall-administration
+  issuer: FootfallLucanRho
+  allowAbandon: false
+  autoComplete: false
+  autoTrack: true
+  turnIn:
+    receivers: [ FootfallMarisVeyra ]
+    receiverText: wh40k-quest-act1-report-sec-receiver
+    guidance: Exact
+  stages:
+  - id: report-to-maris
+    objectives:
+    - id: talk-maris
+      type: TalkTo
+      target: FootfallMarisVeyra
+      guidance: Exact
+      text: wh40k-quest-act1-report-sec-obj-talk
+  rewards:
+  - id: xp
+    type: Experience
+    amount: 15
+
+# ===== Part 8: Daily Assignments (24h Cooldown) =====
+
+- type: wh40kQuest
+  id: Wh40kDailyJanitorCleanup
+  version: 1
+  title: wh40k-quest-daily-janitor-title
+  summary: wh40k-quest-daily-janitor-summary
+  category: Cleanup
+  location: wh40k-quest-act1-janitor-q1-location
+  issuer: FootfallJanitor
+  repeat: Daily
+  allowAbandon: true
+  retryAfterAbandon: true
+  autoComplete: false
+  autoTrack: false
+  turnIn:
+    receivers: [ FootfallJanitor ]
+    receiverText: wh40k-quest-act1-janitor-receiver
+    guidance: Exact
+  stages:
+  - id: daily-clean-trash
+    objectives:
+    - id: trash
+      type: Interact
+      target: DailyJanitorTrash
+      count: 12
+      minCount: 12
+      maxCount: 15
+      durationSeconds: 1.0
+      requiredLoan: trash-bag
+      guidance: None
+      text: wh40k-quest-daily-janitor-obj-trash
+    spawns:
+    - id: daily-trash
+      target: DailyJanitorTrash
+      prototype: Wh40kQuestTrashChips
+      prototypes:
+      - Wh40kQuestTrashChips
+      - Wh40kQuestTrashChocolate
+      - Wh40kQuestTrashEnergy
+      - Wh40kQuestTrashBoritos
+      - Wh40kQuestTrashCandy
+      anchorGroup: FootfallJanitorQ1Trash
+      count: 15
+      visibility: OwnerOnly
+      serverEntity: false
+      outline: Always
+    loans:
+    - id: trash-bag
+      prototype: Wh40kQuestLoanTrashBag
+      use: Interact
+      allowStorage: true
+  rewards:
+  - id: cash
+    type: Currency
+    amount: 1800
+  - id: xp
+    type: Experience
+    amount: 50
+
+- type: wh40kQuest
+  id: Wh40kDailyCargoSales
+  version: 1
+  title: wh40k-quest-daily-cargo-title
+  summary: wh40k-quest-daily-cargo-summary
+  category: Delivery
+  location: wh40k-quest-act1-meet-cargo-location
+  issuer: FootfallHestVarn
+  repeat: Daily
+  allowAbandon: true
+  retryAfterAbandon: true
+  autoComplete: false
+  autoTrack: false
+  turnIn:
+    receivers: [ FootfallHestVarn ]
+    receiverText: wh40k-quest-act1-cargo-receiver
+    guidance: Exact
+  stages:
+  - id: daily-sell-cargo
+    objectives:
+    - id: sales
+      type: SellCargoValue
+      count: 10000
+      minCount: 8000
+      maxCount: 15000
+      countStep: 1000
+      guidance: None
+      text: wh40k-quest-daily-cargo-obj-sales
+  rewards:
+  - id: cash
+    type: Currency
+    amount: 2500
+  - id: xp
+    type: Experience
+    amount: 60
+
+- type: wh40kQuest
+  id: Wh40kDailyMedbayHealing
+  version: 1
+  title: wh40k-quest-daily-med-title
+  summary: wh40k-quest-daily-med-summary
+  category: General
+  location: wh40k-quest-act1-meet-med-location
+  issuer: FootfallSeraHolt
+  repeat: Daily
+  allowAbandon: true
+  retryAfterAbandon: true
+  autoComplete: false
+  autoTrack: false
+  turnIn:
+    receivers: [ FootfallSeraHolt ]
+    receiverText: wh40k-quest-act1-med-receiver
+    guidance: Exact
+  stages:
+  - id: daily-heal
+    objectives:
+    - id: heal
+      type: HealDamageTotal
+      count: 500
+      minCount: 400
+      maxCount: 600
+      countStep: 50
+      guidance: None
+      text: wh40k-quest-daily-med-obj-heal
+  rewards:
+  - id: cash
+    type: Currency
+    amount: 2200
+  - id: xp
+    type: Experience
+    amount: 60
+
+- type: wh40kQuest
+  id: Wh40kDailyEngTechFab
+  version: 1
+  title: wh40k-quest-daily-eng-title
+  summary: wh40k-quest-daily-eng-summary
+  category: Delivery
+  location: wh40k-quest-act1-meet-eng-location
+  issuer: FootfallOmicronKhepra
+  repeat: Daily
+  allowAbandon: true
+  retryAfterAbandon: true
+  autoComplete: false
+  autoTrack: false
+  turnIn:
+    receivers: [ FootfallOmicronKhepra ]
+    receiverText: wh40k-quest-act1-eng-receiver
+    guidance: Exact
+  stages:
+  - id: daily-order
+    objectives:
+    - id: order
+      type: DeliverDynamicItems
+      dynamicPickCount: 2
+      dynamicPool:
+      - prototype: AirTank
+        text: wh40k-quest-daily-eng-item-airtank
+        minCount: 2
+        maxCount: 4
+      - prototype: ToolboxMechanical
+        text: wh40k-quest-daily-eng-item-toolbox
+        minCount: 1
+        maxCount: 2
+      - prototype: Wrench
+        text: wh40k-quest-daily-eng-item-wrench
+        minCount: 1
+        maxCount: 2
+      - prototype: CrowbarGreen
+        text: wh40k-quest-daily-eng-item-crowbar
+        minCount: 1
+        maxCount: 2
+      - prototype: Screwdriver
+        text: wh40k-quest-daily-eng-item-screwdriver
+        minCount: 1
+        maxCount: 2
+      - prototype: LedLightTube
+        text: wh40k-quest-daily-eng-item-ledtube
+        minCount: 2
+        maxCount: 4
+      guidance: None
+      text: wh40k-quest-daily-eng-title
+  rewards:
+  - id: cash
+    type: Currency
+    amount: 2500
+  - id: xp
+    type: Experience
+    amount: 65
+
+- type: wh40kQuest
+  id: Wh40kDailySecurityHunt
+  version: 1
+  title: wh40k-quest-daily-sec-title
+  summary: wh40k-quest-daily-sec-summary
+  category: Combat
+  location: wh40k-quest-act1-meet-sec-location
+  issuer: FootfallLucanRho
+  repeat: Daily
+  allowAbandon: true
+  retryAfterAbandon: true
+  autoComplete: false
+  autoTrack: false
+  turnIn:
+    receivers: [ FootfallLucanRho ]
+    receiverText: wh40k-quest-act1-sec-receiver
+    guidance: Exact
+  stages:
+  - id: daily-hunt
+    objectives:
+    - id: hunt
+      type: DefeatHostileMonsters
+      count: 7
+      minCount: 5
+      maxCount: 10
+      countStep: 1
+      guidance: None
+      text: wh40k-quest-daily-sec-obj-hunt
+  rewards:
+  - id: cash
+    type: Currency
+    amount: 3000
+  - id: xp
+    type: Experience
+    amount: 75

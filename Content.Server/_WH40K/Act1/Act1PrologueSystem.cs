@@ -100,6 +100,7 @@ public sealed partial class Act1PrologueSystem : EntitySystem
     public override void Shutdown()
     {
         DeleteSharedActMap();
+        DeleteSharedCryoMap();
         _pendingIntroPresentations.Clear();
         base.Shutdown();
     }
@@ -113,7 +114,8 @@ public sealed partial class Act1PrologueSystem : EntitySystem
         var query = EntityQueryEnumerator<Act1PrologueComponent, Act1PrologueInstanceComponent>();
         while (query.MoveNext(out var mob, out var prologue, out var runtime))
         {
-            if (HasCompletedAct1(runtime.UserId) && prologue.Phase != Act1ProloguePhase.Transition)
+            if (!runtime.IsDebugCryoOnly && HasCompletedAct1(runtime.UserId) &&
+                prologue.Phase is not (Act1ProloguePhase.Transition or Act1ProloguePhase.CryoAwakening))
             {
                 if (_players.TryGetSessionById(runtime.UserId, out var completedSession))
                 {
@@ -161,6 +163,10 @@ public sealed partial class Act1PrologueSystem : EntitySystem
 
                 case Act1ProloguePhase.Transition:
                     TryFinishTransition(session, mob, runtime);
+                    break;
+
+                case Act1ProloguePhase.CryoAwakening:
+                    UpdateCryoAwakening(session, mob, prologue, runtime);
                     break;
             }
         }
@@ -217,7 +223,7 @@ public sealed partial class Act1PrologueSystem : EntitySystem
         if (!shouldStartNormally)
             return;
 
-        if (!TryStartPrologue(ev.Player, ev.Profile, joinGame: false, out var reason))
+        if (!TryStartPrologue(ev.Player, ev.Profile, joinGame: false, out var reason, requestedJob: ev.JobId))
         {
             Log.Error($"Could not start Act I for {ev.Player.UserId}: {reason}");
             return;
@@ -260,7 +266,8 @@ public sealed partial class Act1PrologueSystem : EntitySystem
         ICommonSession session,
         HumanoidCharacterProfile profile,
         bool joinGame,
-        out string reason)
+        out string reason,
+        string? requestedJob = null)
     {
         if (HasCompletedAct1(session.UserId) || !ShouldStartNormally(session.UserId))
         {
@@ -305,7 +312,7 @@ public sealed partial class Act1PrologueSystem : EntitySystem
             _playTime.PlayerRolesChanged(session);
         }
 
-        var postPrologueJob = ResolvePostPrologueJob(profile);
+        var postPrologueJob = ResolvePostPrologueJob(profile, requestedJob);
         _mind.TransferTo(mind.Value, mob);
         _roles.MindAddJobRole(mind.Value, silent: true, jobPrototype: RogueTraderJob);
         StartInstance(session, mob, instance, profile, postPrologueJob);
@@ -322,8 +329,16 @@ public sealed partial class Act1PrologueSystem : EntitySystem
     private bool HasCompletedAct1(NetUserId userId) =>
         _progress.Get(userId).ActStage == Wh40kActStage.Act1Completed;
 
-    private string ResolvePostPrologueJob(HumanoidCharacterProfile profile)
+    private string ResolvePostPrologueJob(HumanoidCharacterProfile profile, string? requestedJob = null)
     {
+        if (!string.IsNullOrEmpty(requestedJob) &&
+            requestedJob != RogueTraderJob &&
+            _prototypes.TryIndex<JobPrototype>(requestedJob, out var requestedProto) &&
+            requestedProto.JobEntity == null)
+        {
+            return requestedJob;
+        }
+
         foreach (var (job, priority) in profile.JobPriorities.OrderByDescending(pair => pair.Value))
         {
             if (priority == JobPriority.Never ||
@@ -624,7 +639,23 @@ public sealed partial class Act1PrologueSystem : EntitySystem
         EntityUid mob,
         Act1PrologueInstanceComponent runtime)
     {
-        if (_timing.CurTime < runtime.PhaseEndsAt || runtime.CompletionTask is { IsCompleted: false })
+        if (_timing.CurTime < runtime.PhaseEndsAt)
+            return;
+
+        if (runtime.CompletionTask == null)
+        {
+            if (TryComp<Act1PrologueComponent>(mob, out var prologue) &&
+                TryBeginCryoAwakening(session, mob, prologue, runtime))
+            {
+                return;
+            }
+
+            Log.Error($"Act I cryo awakening failed to start for {runtime.UserId}; falling back to direct Footfall arrival.");
+            runtime.CompletionTask = _progress.CompleteAct1Async(runtime.UserId);
+            return;
+        }
+
+        if (!runtime.CompletionTask.IsCompleted)
             return;
 
         if (runtime.CompletionTask is { IsFaulted: true } or { IsCanceled: true })
@@ -642,7 +673,9 @@ public sealed partial class Act1PrologueSystem : EntitySystem
     {
         SetPhase(mob, prologue, Act1ProloguePhase.Transition);
         runtime.PhaseEndsAt = _timing.CurTime + Act1ProloguePresentationTiming.ShatterToBlackDuration;
-        runtime.CompletionTask = _progress.CompleteAct1Async(runtime.UserId);
+        var isHeretic = runtime.PostPrologueProfile != null &&
+                        _factionJobs.TryGetHereticArrival(runtime.UserId, out _, out _);
+        runtime.CompletionTask = isHeretic ? _progress.CompleteAct1Async(runtime.UserId) : null;
         RaiseNetworkEvent(new Act1ProloguePresentationEvent(Act1ProloguePresentationCue.ShatterToBlack), session.Channel);
     }
 
@@ -650,7 +683,10 @@ public sealed partial class Act1PrologueSystem : EntitySystem
         ICommonSession session,
         EntityUid mob,
         Act1PrologueInstanceComponent instance,
-        bool sendFadeFromBlack)
+        bool sendFadeFromBlack,
+        bool sendQuickFadeFromBlack = false,
+        bool grantMeetMarisQuest = false,
+        bool deferReveal = false)
     {
         EntityUid? station = null;
         EntityCoordinates destination;
@@ -677,8 +713,13 @@ public sealed partial class Act1PrologueSystem : EntitySystem
             RemComp<Act1ProloguePersonalLightComponent>(mob);
         }
 
+        _controlLock.SetForceLying(mob, false);
+        _rotationVisuals.ResetHorizontalAngle(mob);
+        _standing.Stand(mob, force: true);
         ClearActInventory(mob);
         _transform.SetCoordinates(mob, Transform(mob), destination);
+        if (station == null)
+            _rotate.TryFaceAngle(mob, Angle.FromDegrees(90));
         if (instance.PostPrologueProfile is { } profile)
         {
             _stationSpawning.SpawnPlayerMob(
@@ -696,22 +737,37 @@ public sealed partial class Act1PrologueSystem : EntitySystem
             if (_mind.GetMind(session.UserId) is { } mind)
                 _roles.MindAddJobRole(mind, silent: true, jobPrototype: job);
 
-            RemComp<Act1PrologueControlLockComponent>(mob);
             _traits.ApplyTraits(mob, profile, job, PlayerSpawnLoadoutMode.Default);
         }
         else
         {
             Log.Error($"Act I profile is missing for {session.UserId}; equipping fallback gear.");
             EquipWandererGear(mob);
-            RemComp<Act1PrologueControlLockComponent>(mob);
         }
+
+        EntityManager.System<Content.Server._WH40K.Story.Wh40kStoryAccessSystem>()
+            .ApplySavedAccessesToMob(session.UserId, mob);
+
+        if (deferReveal)
+        {
+            CleanupCryoRoomGrid(instance);
+            instance.RevealGrantsMeetMarisQuest = grantMeetMarisQuest && station == null;
+            return true;
+        }
+
+        RemComp<Act1PrologueControlLockComponent>(mob);
 
         // Reveal the destination only after the existing body has been moved and
         // its final role equipment/profile have been applied successfully. If a
         // spawn step fails, the client must remain covered while the transition
         // can be retried instead of exposing a half-finished character.
-        if (sendFadeFromBlack)
+        if (sendQuickFadeFromBlack)
+            RaiseNetworkEvent(new Act1ProloguePresentationEvent(Act1ProloguePresentationCue.QuickFadeFromBlack), session.Channel);
+        else if (sendFadeFromBlack)
             RaiseNetworkEvent(new Act1ProloguePresentationEvent(Act1ProloguePresentationCue.FadeFromBlack), session.Channel);
+
+        if (grantMeetMarisQuest && station == null)
+            _ = _quests.GrantSystemQuestAsync(session.UserId, MeetMarisQuestId);
 
         RemComp<Act1PrologueComponent>(mob);
         RemComp<Act1PrologueInstanceComponent>(mob);
@@ -890,6 +946,12 @@ public sealed partial class Act1PrologueSystem : EntitySystem
         _pendingIntroPresentations.Remove(ent.Comp.UserId);
         if (ent.Comp.CorridorGrid != EntityUid.Invalid && Exists(ent.Comp.CorridorGrid))
             QueueDel(ent.Comp.CorridorGrid);
+        if (ent.Comp.CryoPropClothes != EntityUid.Invalid && Exists(ent.Comp.CryoPropClothes))
+            QueueDel(ent.Comp.CryoPropClothes);
+        if ((ent.Comp.DebugStashedGear.Count > 0 || ent.Comp.DebugStashedHands.Count > 0) && !TerminatingOrDeleted(ent.Owner))
+            RestoreDebugGear(ent.Owner, ent.Comp);
+        if (ent.Comp.CryoGrid != EntityUid.Invalid && Exists(ent.Comp.CryoGrid))
+            QueueDel(ent.Comp.CryoGrid);
     }
 
     private void SendPendingIntroPresentations()
@@ -963,8 +1025,10 @@ public sealed partial class Act1PrologueSystem : EntitySystem
     private void OnRoundRestart(RoundRestartCleanupEvent ev)
     {
         DeleteSharedActMap();
+        DeleteSharedCryoMap();
         _pendingIntroPresentations.Clear();
         _nextCorridorSlot = 0;
+        _nextCryoSlot = 0;
     }
 
     private void DeleteSharedActMap()

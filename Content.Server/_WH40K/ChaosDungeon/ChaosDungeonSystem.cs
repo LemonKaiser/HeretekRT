@@ -227,6 +227,14 @@ public sealed partial class ChaosDungeonSystem : EntitySystem
         {
             if (instance.Comp.Boss != ev.Target || instance.Comp.State != ChaosDungeonInstanceState.Active)
                 continue;
+            if (instance.Comp.QuestBattle is { } battle)
+            {
+                var participants = instance.Comp.Participants.Where(pair => instance.Comp.ArenaMembers.Contains(pair.Value)).ToArray();
+                var living = participants.Where(pair => !TerminatingOrDeleted(pair.Value) &&
+                    HasComp<MobStateComponent>(pair.Value) && !_mobState.IsDead(pair.Value)).Select(pair => pair.Key).ToHashSet();
+                RaiseLocalEvent(new Content.Server._WH40K.Quests.Wh40kQuestBattleWonEvent(battle,
+                    participants.Select(pair => pair.Key).ToArray(), living));
+            }
             CompleteArena(instance);
             break;
         }

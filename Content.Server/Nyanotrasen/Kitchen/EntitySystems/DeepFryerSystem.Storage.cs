@@ -18,12 +18,16 @@ public sealed partial class DeepFryerSystem
     {
         // Keep this consistent with the checks in TryInsertItem.
         return HasComp<ItemComponent>(item) &&
+               !_questItems.ContainsQuestItem(item) &&
                !HasComp<StorageComponent>(item) &&
                component.Storage.ContainedEntities.Count < component.StorageMaxEntities;
     }
 
     private bool TryInsertItem(EntityUid uid, DeepFryerComponent component, EntityUid user, EntityUid item)
     {
+        if (_questItems.ContainsQuestItem(item))
+            return false;
+
         if (!HasComp<ItemComponent>(item))
         {
             _popupSystem.PopupEntity(

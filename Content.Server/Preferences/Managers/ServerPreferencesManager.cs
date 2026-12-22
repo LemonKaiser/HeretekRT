@@ -281,6 +281,7 @@ namespace Content.Server.Preferences.Managers
                 .WithSpeechStyle(submitted.SpeechStyle)
                 .WithSpawnPriorityPreference(submitted.SpawnPriority)
                 .WithTraitPreferences(submitted.TraitPreferences)
+                .WithBankBalance(HumanoidCharacterProfile.DefaultBalance)
                 .WithWh40kCharacterBuild(build);
             status = Wh40kOnboardingCompletionStatus.Success;
             return true;

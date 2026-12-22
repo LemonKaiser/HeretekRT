@@ -28,6 +28,9 @@ public sealed partial class KoronusSafetyPuddleSystem : EntitySystem
 
     private void OnPuddleStartup(EntityUid uid, PuddleComponent component, ComponentStartup args)
     {
+        if (component.Isolated)
+            return;
+
         if (_safety.HasRule(uid, KoronusSafetyRule.PuddleAutoCleanup))
             EnsureComp<KoronusSafetyPuddleCleanupComponent>(uid).CleanupAt = _timing.CurTime + CleanupDelay;
     }
@@ -42,7 +45,7 @@ public sealed partial class KoronusSafetyPuddleSystem : EntitySystem
             args.Solution.Volume <= 0)
             return;
 
-        if (!_safety.HasRule(uid, KoronusSafetyRule.PuddleAutoCleanup))
+        if (puddle.Isolated || !_safety.HasRule(uid, KoronusSafetyRule.PuddleAutoCleanup))
         {
             RemCompDeferred<KoronusSafetyPuddleCleanupComponent>(uid);
             return;
@@ -57,7 +60,7 @@ public sealed partial class KoronusSafetyPuddleSystem : EntitySystem
         var puddles = EntityQueryEnumerator<KoronusSafetyPuddleCleanupComponent, PuddleComponent>();
         while (puddles.MoveNext(out var uid, out var cleanup, out var puddle))
         {
-            if (!_safety.HasRule(uid, KoronusSafetyRule.PuddleAutoCleanup))
+            if (puddle.Isolated || !_safety.HasRule(uid, KoronusSafetyRule.PuddleAutoCleanup))
             {
                 RemCompDeferred<KoronusSafetyPuddleCleanupComponent>(uid);
                 continue;

@@ -2,6 +2,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server._NF.Shipyard.Systems;
+using Content.Server._WH40K.Administration;
 using Content.Server._WH40K.OperationalDomain;
 using Content.Server.Database;
 using Content.Server.Power.Components;
@@ -48,6 +49,7 @@ public sealed partial class ShuttleStorageSystem : EntitySystem
     [Dependency] private ShuttleSystem _shuttles = default!;
     [Dependency] private MapSystem _maps = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private Wh40kPlayerResetSystem _playerReset = default!;
 
     private readonly Dictionary<NetUserId, View> _views = new();
     private readonly Dictionary<NetUserId, TimeSpan> _cooldowns = new();

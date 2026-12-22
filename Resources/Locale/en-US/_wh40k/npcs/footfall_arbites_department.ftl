@@ -22,9 +22,9 @@ ent-MobWH40KFootfallArbitesDetective = { wh40k-footfall-arbites-detective-name }
 ent-MarkerWH40KFootfallArbitesDetective = { wh40k-footfall-arbites-detective-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
 
-wh40k-footfall-arbites-detainee-name = Detained porter
-wh40k-footfall-arbites-detainee-desc = Sits handcuffed, carefully avoiding the manifest.
-wh40k-footfall-arbites-detainee-marker = Detained porter spawn
+wh40k-footfall-arbites-detainee-name = Viktor Krane
+wh40k-footfall-arbites-detainee-desc = A handcuffed dockworker carefully avoiding the case file and pretending he has never heard of the dock thefts.
+wh40k-footfall-arbites-detainee-marker = Viktor Krane spawn
 wh40k-footfall-arbites-detainee-line-1 = I did not steal the crate. I escorted it. It seemed very determined to reach the exit.
 wh40k-footfall-arbites-detainee-line-2 = The job came with a pass. Turns out the work was real and the pass was an artistic interpretation.
 wh40k-footfall-arbites-detainee-line-3 = I explained the fingerprints: the crate was slippery. If I had not held on, it might have escaped as well.

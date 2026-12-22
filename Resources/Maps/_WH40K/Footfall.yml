@@ -5,7 +5,7 @@ meta:
   forkId: ebengrad
   forkVersion: f30af204a77f6cac48cb469a887790f283a95352
   time: 10/26/2026 09:43:55
-  entityCount: 25488
+  entityCount: 25584
 maps:
 - 1
 grids:
@@ -15044,7 +15044,7 @@ entities:
     - type: AccessReader
       access:
       - - Chemistry
-- proto: AirlockChiefMedicalOfficerLocked
+- proto: AirlockMedicalLocked
   entities:
   - uid: 186
     components:
@@ -15053,7 +15053,7 @@ entities:
       parent: 2
     - type: AccessReader
       access:
-      - - ChiefMedicalOfficer
+      - - Medical
 - proto: AirlockCommandGlass
   entities:
   - uid: 187
@@ -15119,6 +15119,24 @@ entities:
     components:
     - type: Transform
       pos: -5.5,5.5
+      parent: 2
+    - type: AccessReader
+      access:
+      - - Engineering
+  - uid: 246
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: 2.5,5.5
+      parent: 2
+    - type: AccessReader
+      access:
+      - - Engineering
+  - uid: 248
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: 2.5,3.5
       parent: 2
     - type: AccessReader
       access:
@@ -15405,31 +15423,11 @@ entities:
       - - Service
 - proto: AirlockFrontierCommandEngineeringLocked
   entities:
-  - uid: 246
-    components:
-    - type: Transform
-      rot: -1.5707963267948966 rad
-      pos: 2.5,5.5
-      parent: 2
   - uid: 247
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: -13.5,3.5
-      parent: 2
-  - uid: 248
-    components:
-    - type: Transform
-      rot: -1.5707963267948966 rad
-      pos: 2.5,3.5
-      parent: 2
-- proto: AirlockHeadOfSecurityLocked
-  entities:
-  - uid: 249
-    components:
-    - type: Transform
-      rot: -1.5707963267948966 rad
-      pos: 65.5,32.5
       parent: 2
 - proto: AirlockHeavyPDV
   entities:
@@ -18047,6 +18045,12 @@ entities:
       parent: 2
 - proto: AirlockSecurityLocked
   entities:
+  - uid: 249
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: 65.5,32.5
+      parent: 2
   - uid: 715
     components:
     - type: Transform
@@ -120580,7 +120584,7 @@ entities:
   - uid: 19119
     components:
     - type: Transform
-      pos: 16.5,-17.5
+      pos: 26.5,2.5
       parent: 2
 - proto: MarkerWH40KFootfallAdministrationDispatchClerk
   entities:
@@ -120832,14 +120836,6 @@ entities:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 13.5,-53.5
-      parent: 2
-- proto: MarkerWH40KFootfallBurnPatient
-  entities:
-  - uid: 19152
-    components:
-    - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: -3.5,-12.5
       parent: 2
 - proto: MarkerWH40KFootfallCargoDispatchWorker
   entities:
@@ -124485,13 +124481,6 @@ entities:
     components:
     - type: Transform
       pos: 27.5,-2.5
-      parent: 2
-    - type: Fixtures
-      fixtures: {}
-  - uid: 19582
-    components:
-    - type: Transform
-      pos: 26.5,2.5
       parent: 2
     - type: Fixtures
       fixtures: {}
@@ -158120,4 +158109,767 @@ entities:
     - type: Transform
       pos: 7.188237,-20.291098
       parent: 2
+- proto: LockerWH40KFootfallCryoWardrobe
+  entities:
+  - uid: 25489
+    components:
+    - type: Transform
+      pos: 29.5,3.5
+      parent: 2
+- proto: MarkerWH40KStoryQuestAnchor
+  entities:
+  - uid: 25490
+    components:
+    - type: Transform
+      pos: -48.5,-6.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ1Trash_01
+      group: FootfallJanitorQ1Trash
+  - uid: 25491
+    components:
+    - type: Transform
+      pos: -44.5,-6.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ1Trash_02
+      group: FootfallJanitorQ1Trash
+  - uid: 25492
+    components:
+    - type: Transform
+      pos: -40.5,-6.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ1Trash_03
+      group: FootfallJanitorQ1Trash
+  - uid: 25493
+    components:
+    - type: Transform
+      pos: -36.5,-6.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ1Trash_04
+      group: FootfallJanitorQ1Trash
+  - uid: 25494
+    components:
+    - type: Transform
+      pos: -48.5,-11.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ1Trash_05
+      group: FootfallJanitorQ1Trash
+  - uid: 25495
+    components:
+    - type: Transform
+      pos: -46.5,-14.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ1Trash_06
+      group: FootfallJanitorQ1Trash
+  - uid: 25496
+    components:
+    - type: Transform
+      pos: -42.5,-18.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ1Trash_07
+      group: FootfallJanitorQ1Trash
+  - uid: 25497
+    components:
+    - type: Transform
+      pos: -42.5,-11.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ1Trash_08
+      group: FootfallJanitorQ1Trash
+  - uid: 25498
+    components:
+    - type: Transform
+      pos: -35.5,-11.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ1Trash_09
+      group: FootfallJanitorQ1Trash
+  - uid: 25499
+    components:
+    - type: Transform
+      pos: -41.5,-15.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ1Trash_10
+      group: FootfallJanitorQ1Trash
+  - uid: 25500
+    components:
+    - type: Transform
+      pos: -38.5,-18.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ1Trash_11
+      group: FootfallJanitorQ1Trash
+  - uid: 25501
+    components:
+    - type: Transform
+      pos: -36.5,-22.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ1Trash_12
+      group: FootfallJanitorQ1Trash
+  - uid: 25502
+    components:
+    - type: Transform
+      pos: -32.5,-22.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ1Trash_13
+      group: FootfallJanitorQ1Trash
+  - uid: 25503
+    components:
+    - type: Transform
+      pos: -36.5,-25.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ1Trash_14
+      group: FootfallJanitorQ1Trash
+  - uid: 25504
+    components:
+    - type: Transform
+      pos: -32.5,-26.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ1Trash_15
+      group: FootfallJanitorQ1Trash
+  - uid: 25505
+    components:
+    - type: Transform
+      pos: 51.5,41.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ2Graffiti_01
+      group: FootfallJanitorQ2Graffiti
+  - uid: 25506
+    components:
+    - type: Transform
+      pos: 56.5,42.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ2Graffiti_02
+      group: FootfallJanitorQ2Graffiti
+  - uid: 25507
+    components:
+    - type: Transform
+      pos: 61.5,41.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ2Graffiti_03
+      group: FootfallJanitorQ2Graffiti
+  - uid: 25508
+    components:
+    - type: Transform
+      pos: 66.5,42.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ2Graffiti_04
+      group: FootfallJanitorQ2Graffiti
+  - uid: 25509
+    components:
+    - type: Transform
+      pos: 71.5,41.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ2Graffiti_05
+      group: FootfallJanitorQ2Graffiti
+  - uid: 25510
+    components:
+    - type: Transform
+      pos: 42.5,36.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ2Graffiti_06
+      group: FootfallJanitorQ2Graffiti
+  - uid: 25511
+    components:
+    - type: Transform
+      pos: 43.5,32.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ2Graffiti_07
+      group: FootfallJanitorQ2Graffiti
+  - uid: 25512
+    components:
+    - type: Transform
+      pos: 42.5,27.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ2Graffiti_08
+      group: FootfallJanitorQ2Graffiti
+  - uid: 25513
+    components:
+    - type: Transform
+      pos: 43.5,19.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ2Graffiti_09
+      group: FootfallJanitorQ2Graffiti
+  - uid: 25514
+    components:
+    - type: Transform
+      pos: 47.5,19.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ2Graffiti_10
+      group: FootfallJanitorQ2Graffiti
+  - uid: 25515
+    components:
+    - type: Transform
+      pos: 42.5,30.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ2Graffiti_11
+      group: FootfallJanitorQ2Graffiti
+  - uid: 25516
+    components:
+    - type: Transform
+      pos: 64.5,41.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ2Graffiti_12
+      group: FootfallJanitorQ2Graffiti
+  - uid: 25517
+    components:
+    - type: Transform
+      pos: 52.5,12.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ2Graffiti_13
+      group: FootfallJanitorQ2Graffiti
+  - uid: 25518
+    components:
+    - type: Transform
+      pos: 4.5,36.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3WorkshopTrash_01
+      group: FootfallJanitorQ3WorkshopTrash
+  - uid: 25519
+    components:
+    - type: Transform
+      pos: 8.5,36.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3WorkshopTrash_02
+      group: FootfallJanitorQ3WorkshopTrash
+  - uid: 25520
+    components:
+    - type: Transform
+      pos: 2.5,34.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3WorkshopTrash_03
+      group: FootfallJanitorQ3WorkshopTrash
+  - uid: 25521
+    components:
+    - type: Transform
+      pos: 5.5,34.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3WorkshopTrash_04
+      group: FootfallJanitorQ3WorkshopTrash
+  - uid: 25522
+    components:
+    - type: Transform
+      pos: 9.5,34.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3WorkshopTrash_05
+      group: FootfallJanitorQ3WorkshopTrash
+  - uid: 25523
+    components:
+    - type: Transform
+      pos: 4.5,32.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3WorkshopTrash_06
+      group: FootfallJanitorQ3WorkshopTrash
+  - uid: 25524
+    components:
+    - type: Transform
+      pos: 7.5,32.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3WorkshopTrash_07
+      group: FootfallJanitorQ3WorkshopTrash
+  - uid: 25525
+    components:
+    - type: Transform
+      pos: 16.5,36.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3WorkshopTrash_08
+      group: FootfallJanitorQ3WorkshopTrash
+  - uid: 25526
+    components:
+    - type: Transform
+      pos: 18.5,36.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3WorkshopTrash_09
+      group: FootfallJanitorQ3WorkshopTrash
+  - uid: 25527
+    components:
+    - type: Transform
+      pos: 13.5,34.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3WorkshopTrash_10
+      group: FootfallJanitorQ3WorkshopTrash
+  - uid: 25528
+    components:
+    - type: Transform
+      pos: 16.5,33.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3WorkshopTrash_11
+      group: FootfallJanitorQ3WorkshopTrash
+  - uid: 25529
+    components:
+    - type: Transform
+      pos: 19.5,33.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3WorkshopTrash_12
+      group: FootfallJanitorQ3WorkshopTrash
+  - uid: 25530
+    components:
+    - type: Transform
+      pos: 16.5,30.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3WorkshopTrash_13
+      group: FootfallJanitorQ3WorkshopTrash
+  - uid: 25531
+    components:
+    - type: Transform
+      pos: 15.5,26.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3WorkshopTrash_14
+      group: FootfallJanitorQ3WorkshopTrash
+  - uid: 25532
+    components:
+    - type: Transform
+      pos: 18.5,26.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3WorkshopTrash_15
+      group: FootfallJanitorQ3WorkshopTrash
+  - uid: 25533
+    components:
+    - type: Transform
+      pos: 7.5,-50.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3MarketGraffiti_01
+      group: FootfallJanitorQ3MarketGraffiti
+  - uid: 25534
+    components:
+    - type: Transform
+      pos: 11.5,-51.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3MarketGraffiti_02
+      group: FootfallJanitorQ3MarketGraffiti
+  - uid: 25535
+    components:
+    - type: Transform
+      pos: 14.5,-50.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3MarketGraffiti_03
+      group: FootfallJanitorQ3MarketGraffiti
+  - uid: 25536
+    components:
+    - type: Transform
+      pos: 9.5,-53.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3MarketGraffiti_04
+      group: FootfallJanitorQ3MarketGraffiti
+  - uid: 25537
+    components:
+    - type: Transform
+      pos: 19.5,-51.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3MarketGraffiti_05
+      group: FootfallJanitorQ3MarketGraffiti
+  - uid: 25538
+    components:
+    - type: Transform
+      pos: 19.5,-54.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3MarketGraffiti_06
+      group: FootfallJanitorQ3MarketGraffiti
+  - uid: 25539
+    components:
+    - type: Transform
+      pos: 24.5,-51.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3MarketGraffiti_07
+      group: FootfallJanitorQ3MarketGraffiti
+  - uid: 25540
+    components:
+    - type: Transform
+      pos: 29.5,-50.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3MarketGraffiti_08
+      group: FootfallJanitorQ3MarketGraffiti
+  - uid: 25541
+    components:
+    - type: Transform
+      pos: 34.5,-51.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3MarketGraffiti_09
+      group: FootfallJanitorQ3MarketGraffiti
+  - uid: 25542
+    components:
+    - type: Transform
+      pos: 39.5,-50.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3MarketGraffiti_10
+      group: FootfallJanitorQ3MarketGraffiti
+  - uid: 25543
+    components:
+    - type: Transform
+      pos: 27.5,-54.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3MarketGraffiti_11
+      group: FootfallJanitorQ3MarketGraffiti
+  - uid: 25544
+    components:
+    - type: Transform
+      pos: 35.5,-54.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3MarketGraffiti_12
+      group: FootfallJanitorQ3MarketGraffiti
+  - uid: 25545
+    components:
+    - type: Transform
+      pos: 43.5,-53.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3MarketGraffiti_13
+      group: FootfallJanitorQ3MarketGraffiti
+  - uid: 25546
+    components:
+    - type: Transform
+      pos: 11.5,-21.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3PipePuddles_01
+      group: FootfallJanitorQ3PipePuddles
+  - uid: 25547
+    components:
+    - type: Transform
+      pos: 14.5,-21.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3PipePuddles_02
+      group: FootfallJanitorQ3PipePuddles
+  - uid: 25548
+    components:
+    - type: Transform
+      pos: 16.5,-21.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3PipePuddles_03
+      group: FootfallJanitorQ3PipePuddles
+  - uid: 25549
+    components:
+    - type: Transform
+      pos: 20.5,-21.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3PipePuddles_04
+      group: FootfallJanitorQ3PipePuddles
+  - uid: 25550
+    components:
+    - type: Transform
+      pos: 24.5,-21.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3PipePuddles_05
+      group: FootfallJanitorQ3PipePuddles
+  - uid: 25551
+    components:
+    - type: Transform
+      pos: 27.5,-21.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3PipePuddles_06
+      group: FootfallJanitorQ3PipePuddles
+  - uid: 25552
+    components:
+    - type: Transform
+      pos: 11.5,-24.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3PipePuddles_07
+      group: FootfallJanitorQ3PipePuddles
+  - uid: 25553
+    components:
+    - type: Transform
+      pos: 11.5,-26.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3PipePuddles_08
+      group: FootfallJanitorQ3PipePuddles
+  - uid: 25554
+    components:
+    - type: Transform
+      pos: 25.5,-22.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3PipePuddles_09
+      group: FootfallJanitorQ3PipePuddles
+  - uid: 25555
+    components:
+    - type: Transform
+      pos: 27.5,-24.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3PipePuddles_10
+      group: FootfallJanitorQ3PipePuddles
+  - uid: 25556
+    components:
+    - type: Transform
+      pos: 24.5,-26.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallJanitorQ3PipePuddles_11
+      group: FootfallJanitorQ3PipePuddles
+  - uid: 25557
+    components:
+    - type: Transform
+      pos: 75.5,-23.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallCargoQ2Crates_01
+      group: FootfallCargoQ2Crates
+  - uid: 25558
+    components:
+    - type: Transform
+      pos: 75.5,-24.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallCargoQ2Crates_02
+      group: FootfallCargoQ2Crates
+  - uid: 25559
+    components:
+    - type: Transform
+      pos: 78.5,-22.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallCargoQ2Crates_03
+      group: FootfallCargoQ2Crates
+  - uid: 25560
+    components:
+    - type: Transform
+      pos: -14.5,-6.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallMedQ1Beds_01
+      group: FootfallMedQ1Beds
+  - uid: 25561
+    components:
+    - type: Transform
+      pos: -12.5,-6.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallMedQ1Beds_02
+      group: FootfallMedQ1Beds
+  - uid: 25562
+    components:
+    - type: Transform
+      pos: -12.5,-4.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallMedQ1Beds_03
+      group: FootfallMedQ1Beds
+  - uid: 25563
+    components:
+    - type: Transform
+      pos: -14.5,-4.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallMedQ1Beds_04
+      group: FootfallMedQ1Beds
+  - uid: 25564
+    components:
+    - type: Transform
+      pos: -3.5,-12.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallMedQ2OperatingTable_01
+      group: FootfallMedQ2OperatingTable
+  - uid: 25565
+    components:
+    - type: Transform
+      pos: 4.5,-6.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallMedQ3ChemDispenser_01
+      group: FootfallMedQ3ChemDispenser
+  - uid: 25566
+    components:
+    - type: Transform
+      pos: -2.5,4.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallEngQ1TechFab_01
+      group: FootfallEngQ1TechFab
+  - uid: 25567
+    components:
+    - type: Transform
+      pos: -42.5,-38.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallEngQ2KasbLights_01
+      group: FootfallEngQ2KasbLights
+  - uid: 25568
+    components:
+    - type: Transform
+      pos: -32.5,-38.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallEngQ2KasbLights_02
+      group: FootfallEngQ2KasbLights
+  - uid: 25569
+    components:
+    - type: Transform
+      pos: -40.5,-44.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallEngQ2KasbLights_03
+      group: FootfallEngQ2KasbLights
+  - uid: 25570
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: -37.5,-47.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallEngQ2KasbLights_04
+      group: FootfallEngQ2KasbLights
+  - uid: 25571
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -42.5,-53.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallEngQ2KasbLights_05
+      group: FootfallEngQ2KasbLights
+  - uid: 25572
+    components:
+    - type: Transform
+      pos: -0.5,4.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallEngQ3Conduits_01
+      group: FootfallEngQ3Conduits
+  - uid: 25573
+    components:
+    - type: Transform
+      pos: -1.5,3.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallEngQ3Conduits_02
+      group: FootfallEngQ3Conduits
+  - uid: 25574
+    components:
+    - type: Transform
+      pos: 4.5,4.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallEngQ3Conduits_03
+      group: FootfallEngQ3Conduits
+  - uid: 25575
+    components:
+    - type: Transform
+      pos: 5.5,3.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallEngQ3Conduits_04
+      group: FootfallEngQ3Conduits
+  - uid: 25576
+    components:
+    - type: Transform
+      pos: 9.5,5.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallEngQ3Conduits_05
+      group: FootfallEngQ3Conduits
+  - uid: 25577
+    components:
+    - type: Transform
+      pos: -27.5,-18.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallSecQ2ClueBar
+      group: FootfallSecQ2Clues
+  - uid: 25578
+    components:
+    - type: Transform
+      pos: 10.5,-51.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallSecQ2ClueMarket
+      group: FootfallSecQ2Clues
+  - uid: 25579
+    components:
+    - type: Transform
+      pos: 28.5,3.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallSecQ2ClueDocks
+      group: FootfallSecQ2Clues
+  - uid: 25580
+    components:
+    - type: Transform
+      pos: -7.5,15.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallSecQ3Bandit1
+      group: FootfallSecQ3Bandits
+  - uid: 25581
+    components:
+    - type: Transform
+      pos: -6.5,15.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallSecQ3Bandit2
+      group: FootfallSecQ3Bandits
+  - uid: 25582
+    components:
+    - type: Transform
+      pos: -5.5,15.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallSecQ3Bandit3
+      group: FootfallSecQ3Bandits
+  - uid: 25583
+    components:
+    - type: Transform
+      pos: 60.5,15.5
+      parent: 2
+    - type: Wh40kQuestAnchor
+      id: FootfallSecQ3Dropoff
+      radius: 5.5
 ...

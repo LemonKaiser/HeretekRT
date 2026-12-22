@@ -1,0 +1,1356 @@
+- type: entity
+  id: MobWH40KStoryPrivateMaris
+  parent: MobHuman
+  name: wh40k-footfall-npc-marisveyra-name
+  description: wh40k-footfall-npc-marisveyra-desc
+  suffix: WH40K, Story, Private cutscene
+  categories: [HideSpawnMenu]
+  save: false
+  components:
+  - type: HumanoidAppearance
+    initial: WH40KFootfallMarisVeyraAppearance
+  - type: Loadout
+    prototypes: [WH40KFootfallAdministrationGear]
+  - type: Godmode
+  - type: ActiveNPC
+  - type: Visibility
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.2
+    baseSprintSpeed: 2.2
+    acceleration: 8
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.35
+        density: 185
+        restitution: 0.0
+        mask:
+        - Impassable
+        layer: []
+
+- type: entity
+  parent: BaseShipVoucher
+  id: Wh40kStoryStarterShipVoucher
+  name: wh40k-story-voucher-eagle-name
+  description: wh40k-story-voucher-eagle-desc
+  suffix: WH40K, Story, Personal
+  components:
+  - type: Sprite
+    layers:
+    - state: blue
+    - state: voucherstationguard
+  - type: Item
+    heldPrefix: blue
+  - type: ShipyardVoucher
+    redemptionsLeft: 1
+    destroyOnEmpty: true
+    canBeUnassigned: false
+    vessels:
+    - EagleWh40k
+
+- type: entity
+  id: MarkerWH40KStoryQuestAnchor
+  parent: MarkerBase
+  name: wh40k-story-quest-anchor-name
+  description: wh40k-story-quest-anchor-desc
+  suffix: WH40K, Story, Quest anchor
+  categories: [HideSpawnMenu]
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+  - type: Wh40kQuestAnchor
+    id: StoryQuestAnchor
+
+- type: entity
+  id: Wh40kQuestLoanTrashBag
+  parent: BaseItem
+  name: wh40k-story-janitor-trashbag-name
+  description: wh40k-story-janitor-trashbag-desc
+  suffix: WH40K, Story, Quest loan
+  save: false
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Janitorial/trashbag.rsi
+    state: icon-0
+  - type: Item
+    size: Small
+    sprite: Objects/Specific/Janitorial/trashbag.rsi
+  - type: NoPersistentInventory
+
+- type: entity
+  id: Wh40kQuestLoanGraffitiCleaner
+  parent: BaseItem
+  name: wh40k-story-janitor-cleaner-name
+  description: wh40k-story-janitor-cleaner-desc
+  suffix: WH40K, Story, Quest loan
+  save: false
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Janitorial/janitorial.rsi
+    state: cleaner
+  - type: Item
+    size: Small
+    sprite: Objects/Specific/Janitorial/janitorial.rsi
+  - type: NoPersistentInventory
+
+- type: entity
+  id: Wh40kQuestLoanMop
+  parent: BaseItem
+  name: wh40k-story-janitor-mop-name
+  description: wh40k-story-janitor-mop-desc
+  suffix: WH40K, Story, Quest loan
+  save: false
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Janitorial/mop.rsi
+    state: mop
+  - type: Item
+    size: Small
+    sprite: Objects/Specific/Janitorial/mop.rsi
+  - type: Absorbent
+  - type: SolutionContainerManager
+    solutions:
+      absorbed:
+        maxVol: 500
+        reagents:
+        - ReagentId: Water
+          Quantity: 100
+  - type: NoPersistentInventory
+
+- type: entity
+  id: Wh40kQuestTrashBase
+  abstract: true
+  save: false
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: NoPersistentInventory
+
+- type: entity
+  id: Wh40kQuestTrashChips
+  parent: Wh40kQuestTrashBase
+  name: wh40k-story-janitor-trash-chips-name
+  description: wh40k-story-janitor-trash-desc
+  suffix: WH40K, Story, Cleanup
+  components:
+  - type: Sprite
+    sprite: Objects/Consumable/Food/snacks.rsi
+    state: chips-trash
+
+- type: entity
+  id: Wh40kQuestTrashChocolate
+  parent: Wh40kQuestTrashBase
+  name: wh40k-story-janitor-trash-chocolate-name
+  description: wh40k-story-janitor-trash-desc
+  suffix: WH40K, Story, Cleanup
+  components:
+  - type: Sprite
+    sprite: Objects/Consumable/Food/snacks.rsi
+    state: chocolatebar-trash
+
+- type: entity
+  id: Wh40kQuestTrashEnergy
+  parent: Wh40kQuestTrashBase
+  name: wh40k-story-janitor-trash-energy-name
+  description: wh40k-story-janitor-trash-desc
+  suffix: WH40K, Story, Cleanup
+  components:
+  - type: Sprite
+    sprite: Objects/Consumable/Food/snacks.rsi
+    state: energybar-trash
+
+- type: entity
+  id: Wh40kQuestTrashBoritos
+  parent: Wh40kQuestTrashBase
+  name: wh40k-story-janitor-trash-boritos-name
+  description: wh40k-story-janitor-trash-desc
+  suffix: WH40K, Story, Cleanup
+  components:
+  - type: Sprite
+    sprite: Objects/Consumable/Food/snacks.rsi
+    state: boritos-trash
+
+- type: entity
+  id: Wh40kQuestTrashCandy
+  parent: Wh40kQuestTrashBase
+  name: wh40k-story-janitor-trash-candy-name
+  description: wh40k-story-janitor-trash-desc
+  suffix: WH40K, Story, Cleanup
+  components:
+  - type: Sprite
+    sprite: Objects/Consumable/Food/snacks.rsi
+    state: cnds-trash
+
+- type: entity
+  id: Wh40kQuestGraffitiBase
+  abstract: true
+  save: false
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Transform
+    anchored: true
+    noRot: true
+
+- type: entity
+  id: Wh40kQuestGraffitiBlasto
+  parent: Wh40kQuestGraffitiBase
+  name: wh40k-story-janitor-graffiti-name
+  description: wh40k-story-janitor-graffiti-desc
+  suffix: WH40K, Story, Cleanup
+  components:
+  - type: Sprite
+    sprite: Effects/crayondecals.rsi
+    state: Blasto
+    drawdepth: FloorTiles
+    color: "#c94c4c"
+
+- type: entity
+  id: Wh40kQuestGraffitiClandestine
+  parent: Wh40kQuestGraffitiBase
+  name: wh40k-story-janitor-graffiti-name
+  description: wh40k-story-janitor-graffiti-desc
+  suffix: WH40K, Story, Cleanup
+  components:
+  - type: Sprite
+    sprite: Effects/crayondecals.rsi
+    state: Clandestine
+    drawdepth: FloorTiles
+    color: "#5f8a5f"
+
+- type: entity
+  id: Wh40kQuestGraffitiCyber
+  parent: Wh40kQuestGraffitiBase
+  name: wh40k-story-janitor-graffiti-name
+  description: wh40k-story-janitor-graffiti-desc
+  suffix: WH40K, Story, Cleanup
+  components:
+  - type: Sprite
+    sprite: Effects/crayondecals.rsi
+    state: Cyber
+    drawdepth: FloorTiles
+    color: "#5f7ea8"
+
+- type: entity
+  id: Wh40kQuestGraffitiDiablo
+  parent: Wh40kQuestGraffitiBase
+  name: wh40k-story-janitor-graffiti-name
+  description: wh40k-story-janitor-graffiti-desc
+  suffix: WH40K, Story, Cleanup
+  components:
+  - type: Sprite
+    sprite: Effects/crayondecals.rsi
+    state: Diablo
+    drawdepth: FloorTiles
+    color: "#a86b3a"
+
+- type: entity
+  id: Wh40kQuestGraffitiGib
+  parent: Wh40kQuestGraffitiBase
+  name: wh40k-story-janitor-graffiti-name
+  description: wh40k-story-janitor-graffiti-desc
+  suffix: WH40K, Story, Cleanup
+  components:
+  - type: Sprite
+    sprite: Effects/crayondecals.rsi
+    state: Gib
+    drawdepth: FloorTiles
+    color: "#8f5f8f"
+
+- type: entity
+  id: Wh40kQuestPipePuddle
+  name: wh40k-story-janitor-puddle-name
+  description: wh40k-story-janitor-puddle-desc
+  suffix: WH40K, Story, Cleanup
+  save: false
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Sprite
+    sprite: Fluids/puddle.rsi
+    state: splat0
+    drawdepth: Puddles
+    color: "#4a5c4b"
+  - type: Appearance
+  - type: SolutionContainerManager
+    solutions:
+      puddle:
+        maxVol: 20
+        reagents:
+        - ReagentId: Slime
+          Quantity: 10
+  - type: Puddle
+    isolated: true
+
+- type: entity
+  id: Wh40kQuestJanitorReferencePaper
+  parent: PaperOffice
+  name: wh40k-story-janitor-paper-name
+  description: wh40k-story-janitor-paper-desc
+  suffix: WH40K, Story, RP Paper
+  save: false
+  components:
+  - type: NoPersistentInventory
+
+
+- type: entity
+  id: MobWH40KStoryPrivateFizzo
+  parent: MobQueenChrysalisImperium
+  name: wh40k-footfall-npc-fizzo-name
+  description: wh40k-footfall-npc-fizzo-desc
+  suffix: WH40K, Story, Private cutscene
+  categories: [HideSpawnMenu]
+  save: false
+  components:
+  - type: NpcFactionMember
+    factions:
+    - Passive
+  - type: HTN
+    rootTask:
+      task: WH40KMerchantIdleCompound
+    blackboard:
+      MinimumIdleTime: !type:Single
+        30
+      MaximumIdleTime: !type:Single
+        30
+  - type: Godmode
+  - type: Visibility
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.35
+        density: 185
+        restitution: 0.0
+        mask:
+        - Impassable
+        layer: []
+
+- type: entity
+  id: Wh40kQuestParcelBase
+  parent: BaseItem
+  abstract: true
+  save: false
+  components:
+  - type: Item
+    size: Tiny
+  - type: NoPersistentInventory
+
+- type: entity
+  id: Wh40kQuestParcel1
+  parent: Wh40kQuestParcelBase
+  name: wh40k-story-cargo-parcel-1-name
+  description: wh40k-story-cargo-parcel-desc
+  suffix: WH40K, Story, Cargo parcel
+  components:
+  - type: Sprite
+    sprite: Objects/Storage/boxes.rsi
+    state: beaker
+
+- type: entity
+  id: Wh40kQuestParcel2
+  parent: Wh40kQuestParcelBase
+  name: wh40k-story-cargo-parcel-2-name
+  description: wh40k-story-cargo-parcel-desc
+  suffix: WH40K, Story, Cargo parcel
+  components:
+  - type: Sprite
+    sprite: Objects/Storage/boxes.rsi
+    state: disk
+
+- type: entity
+  id: Wh40kQuestParcel3
+  parent: Wh40kQuestParcelBase
+  name: wh40k-story-cargo-parcel-3-name
+  description: wh40k-story-cargo-parcel-desc
+  suffix: WH40K, Story, Cargo parcel
+  components:
+  - type: Sprite
+    sprite: Objects/Storage/boxes.rsi
+    state: box_hug
+
+- type: entity
+  id: Wh40kQuestParcel4
+  parent: Wh40kQuestParcelBase
+  name: wh40k-story-cargo-parcel-4-name
+  description: wh40k-story-cargo-parcel-desc
+  suffix: WH40K, Story, Cargo parcel
+  components:
+  - type: Sprite
+    sprite: Objects/Storage/boxes.rsi
+    state: bottle
+
+- type: entity
+  id: Wh40kQuestParcel5
+  parent: Wh40kQuestParcelBase
+  name: wh40k-story-cargo-parcel-5-name
+  description: wh40k-story-cargo-parcel-desc
+  suffix: WH40K, Story, Cargo parcel
+  components:
+  - type: Sprite
+    sprite: Objects/Storage/boxes.rsi
+    state: circuit
+
+- type: entity
+  id: Wh40kQuestParcel6
+  parent: Wh40kQuestParcelBase
+  name: wh40k-story-cargo-parcel-6-name
+  description: wh40k-story-cargo-parcel-desc
+  suffix: WH40K, Story, Cargo parcel
+  components:
+  - type: Sprite
+    sprite: Objects/Storage/boxes.rsi
+    state: flare
+
+- type: entity
+  id: Wh40kQuestCargoCrateBase
+  abstract: true
+  save: false
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Transform
+    anchored: false
+    noRot: true
+  - type: Physics
+    bodyType: Dynamic
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.4"
+        density: 100
+        mask:
+        - Impassable
+        layer: []
+  - type: Pullable
+  - type: NoPersistentInventory
+
+- type: entity
+  id: Wh40kQuestCargoCrateEngineering
+  parent: Wh40kQuestCargoCrateBase
+  name: wh40k-story-cargo-crate-eng-name
+  description: wh40k-story-cargo-crate-desc
+  suffix: WH40K, Story, Cargo crate
+  components:
+  - type: Sprite
+    sprite: Structures/Storage/Crates/engineering.rsi
+    state: icon
+
+- type: entity
+  id: Wh40kQuestCargoCrateSecurity
+  parent: Wh40kQuestCargoCrateBase
+  name: wh40k-story-cargo-crate-sec-name
+  description: wh40k-story-cargo-crate-desc
+  suffix: WH40K, Story, Cargo crate
+  components:
+  - type: Sprite
+    sprite: Structures/Storage/Crates/sec_gear.rsi
+    state: icon
+
+- type: entity
+  id: Wh40kQuestCargoCrateMedical
+  parent: Wh40kQuestCargoCrateBase
+  name: wh40k-story-cargo-crate-med-name
+  description: wh40k-story-cargo-crate-desc
+  suffix: WH40K, Story, Cargo crate
+  components:
+  - type: Sprite
+    sprite: Structures/Storage/Crates/medical.rsi
+    state: icon
+
+- type: entity
+  id: Wh40kQuestFizzoGameBox
+  parent: BaseItem
+  name: wh40k-story-cargo-fizzo-box-name
+  description: wh40k-story-cargo-fizzo-box-desc
+  suffix: WH40K, Story, Cargo parcel
+  save: false
+  components:
+  - type: Sprite
+    sprite: Objects/Fun/Tabletop/chessboard.rsi
+    state: chessboard
+  - type: Item
+    size: Small
+  - type: NoPersistentInventory
+
+- type: entity
+  id: Wh40kQuestCargoReferencePaper
+  parent: PaperOffice
+  name: wh40k-story-cargo-paper-name
+  description: wh40k-story-cargo-paper-desc
+  suffix: WH40K, Story, RP Paper
+  save: false
+  components:
+  - type: NoPersistentInventory
+
+# ===== Part 5: Sera Holt (Medbay) =====
+
+- type: entity
+  id: Wh40kQuestMedicalBed
+  name: wh40k-story-med-bed-name
+  description: wh40k-story-med-bed-desc
+  suffix: WH40K, Story, Medical
+  save: false
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.05"
+        density: 190
+        mask:
+        - TableMask
+        layer: []
+  - type: Sprite
+    sprite: Structures/Furniture/furniture.rsi
+    state: bed-MED
+    noRot: true
+  - type: Strap
+    position: Down
+    rotation: -90
+  - type: Godmode
+  - type: Visibility
+  - type: NoPersistentInventory
+
+- type: entity
+  id: Wh40kQuestOperatingTable
+  name: wh40k-story-med-optable-name
+  description: wh40k-story-med-optable-desc
+  suffix: WH40K, Story, Medical
+  save: false
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.05"
+        density: 190
+        mask:
+        - TableMask
+        layer: []
+  - type: Sprite
+    sprite: Structures/Furniture/Tables/optable.rsi
+    state: operating_table
+    noRot: true
+  - type: Strap
+    position: Down
+    rotation: -90
+  - type: OperatingTable
+  - type: Godmode
+  - type: Visibility
+  - type: NoPersistentInventory
+
+- type: reagentDispenserInventory
+  id: Wh40kQuestChemInventory
+  inventory:
+  - JugSilicon
+  - JugCarbon
+  - JugOxygen
+  - JugPhosphorus
+
+- type: entity
+  id: Wh40kQuestChemDispenser
+  parent: ChemDispenser
+  name: wh40k-story-med-chemdispenser-name
+  description: wh40k-story-med-chemdispenser-desc
+  suffix: WH40K, Story, Medical
+  save: false
+  components:
+  - type: Godmode
+  - type: ApcPowerReceiver
+    needsPower: false
+  - type: Visibility
+  - type: NoPersistentInventory
+  - type: ReagentDispenser
+    storageWhitelist:
+      tags:
+      - ChemDispensable
+    pack: Wh40kQuestChemInventory
+    canAutoLabel: true
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.4"
+        density: 190
+        mask:
+        - Impassable
+        layer: []
+
+# Private patients must not join the station's suit sensor network.
+- type: startingGear
+  id: WH40KStoryTriagePatientGear
+  equipment:
+    outerClothing: ClothingOuterHospitalGown
+    shoes: ClothingShoesColorBlack
+
+- type: entity
+  id: MobWH40KStoryPatientBase
+  parent: MobHuman
+  abstract: true
+  save: false
+  components:
+  - type: Visibility
+  - type: NoPersistentInventory
+  - type: Bloodstream
+    bleedPuddleThreshold: 10000
+    bleedReductionAmount: 0
+  - type: Loadout
+    prototypes: [WH40KStoryTriagePatientGear]
+
+- type: entity
+  id: MobWH40KStoryPatientBrute
+  parent: MobWH40KStoryPatientBase
+  name: wh40k-story-med-patient-brute-name
+  description: wh40k-story-med-patient-brute-desc
+  suffix: WH40K, Story, Medical
+  components:
+  - type: Wh40kQuestPatient
+    initialDamage:
+      types:
+        Piercing: 35
+        Slash: 20
+    initialBleeding: 2.0
+
+- type: entity
+  id: MobWH40KStoryPatientBurn
+  parent: MobWH40KStoryPatientBase
+  name: wh40k-story-med-patient-burn-name
+  description: wh40k-story-med-patient-burn-desc
+  suffix: WH40K, Story, Medical
+  components:
+  - type: Wh40kQuestPatient
+    initialDamage:
+      types:
+        Heat: 45
+        Shock: 10
+
+- type: entity
+  id: MobWH40KStoryPatientPoison
+  parent: MobWH40KStoryPatientBase
+  name: wh40k-story-med-patient-poison-name
+  description: wh40k-story-med-patient-poison-desc
+  suffix: WH40K, Story, Medical
+  components:
+  - type: Wh40kQuestPatient
+    initialDamage:
+      types:
+        Poison: 35
+        Asphyxiation: 20
+
+- type: entity
+  id: MobWH40KStoryPatientCombo
+  parent: MobWH40KStoryPatientBase
+  name: wh40k-story-med-patient-combo-name
+  description: wh40k-story-med-patient-combo-desc
+  suffix: WH40K, Story, Medical
+  components:
+  - type: Wh40kQuestPatient
+    initialDamage:
+      types:
+        Blunt: 25
+        Heat: 25
+    initialBleeding: 1.5
+
+- type: entity
+  id: Wh40kQuestMedipenDylovene
+  parent: ChemicalMedipen
+  name: wh40k-story-med-pen-dylovene-name
+  description: wh40k-story-med-pen-dylovene-desc
+  suffix: WH40K, Story, Medical
+  save: false
+  components:
+  - type: NoPersistentInventory
+  - type: SolutionContainerManager
+    solutions:
+      pen:
+        maxVol: 15
+        reagents:
+        - ReagentId: Dylovene
+          Quantity: 15
+
+- type: entity
+  id: Wh40kQuestMedipenDexalin
+  parent: ChemicalMedipen
+  name: wh40k-story-med-pen-dexalin-name
+  description: wh40k-story-med-pen-dexalin-desc
+  suffix: WH40K, Story, Medical
+  save: false
+  components:
+  - type: NoPersistentInventory
+  - type: SolutionContainerManager
+    solutions:
+      pen:
+        maxVol: 15
+        reagents:
+        - ReagentId: Dexalin
+          Quantity: 15
+
+- type: entity
+  id: Wh40kQuestLoanHealthAnalyzer
+  parent: HandheldHealthAnalyzer
+  name: wh40k-story-med-analyzer-name
+  description: wh40k-story-med-analyzer-desc
+  suffix: WH40K, Story, Medical
+  save: false
+  components:
+  - type: NoPersistentInventory
+
+- type: entity
+  id: Wh40kQuestLoanTriageMedkit
+  parent: Medkit
+  name: wh40k-story-med-triage-kit-name
+  description: wh40k-story-med-triage-kit-desc
+  suffix: WH40K, Story, Medical
+  save: false
+  components:
+  - type: NoPersistentInventory
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,5,3
+  - type: StorageFill
+    contents:
+    - id: Gauze
+      amount: 2
+    - id: Brutepack
+      amount: 2
+    - id: Ointment
+      amount: 2
+    - id: EmergencyMedipen
+      amount: 2
+    - id: Wh40kQuestMedipenDylovene
+      amount: 2
+    - id: Wh40kQuestMedipenDexalin
+      amount: 2
+
+- type: entity
+  id: Wh40kQuestBurnedLungs
+  parent: OrganHumanLungs
+  name: wh40k-story-med-burned-lungs-name
+  description: wh40k-story-med-burned-lungs-desc
+  suffix: WH40K, Story, Medical
+  save: false
+  components:
+  - type: Sprite
+    sprite: Mobs/Species/Human/organs.rsi
+    layers:
+    - state: lung-l
+      color: "#4a332a"
+    - state: lung-r
+      color: "#4a332a"
+  - type: NoPersistentInventory
+
+- type: entity
+  id: Wh40kQuestHealthyLungs
+  parent: OrganHumanLungs
+  name: wh40k-story-med-healthy-lungs-name
+  description: wh40k-story-med-healthy-lungs-desc
+  suffix: WH40K, Story, Medical
+  save: false
+  components:
+  - type: NoPersistentInventory
+
+- type: body
+  id: HumanBurnedLungs
+  name: "human"
+  root: torso
+  slots:
+    head:
+      part: HeadHuman
+      connections:
+      - torso
+      organs:
+        brain: OrganHumanBrain
+        eyes: OrganHumanEyes
+    torso:
+      part: TorsoHuman
+      connections:
+      - right arm
+      - left arm
+      - right leg
+      - left leg
+      - head
+      organs:
+        heart: OrganHumanHeart
+        lungs: Wh40kQuestBurnedLungs
+        stomach: OrganHumanStomach
+        liver: OrganHumanLiver
+        kidneys: OrganHumanKidneys
+    right arm:
+      part: RightArmHuman
+      connections:
+      - right hand
+    left arm:
+      part: LeftArmHuman
+      connections:
+      - left hand
+    right hand:
+      part: RightHandHuman
+    left hand:
+      part: LeftHandHuman
+    right leg:
+      part: RightLegHuman
+      connections:
+      - right foot
+    left leg:
+      part: LeftLegHuman
+      connections:
+      - left foot
+    right foot:
+      part: RightFootHuman
+    left foot:
+      part: LeftFootHuman
+
+- type: entity
+  id: MobWH40KStorySurgeryPatient
+  parent: MobHuman
+  name: wh40k-story-med-surgery-patient-name
+  description: wh40k-story-med-surgery-patient-desc
+  suffix: WH40K, Story, Medical
+  save: false
+  components:
+  - type: Visibility
+  - type: NoPersistentInventory
+  - type: Body
+    prototype: HumanBurnedLungs
+    requiredLegs: 2
+  - type: Wh40kQuestSurgeryPatient
+    burnedLungsPrototype: Wh40kQuestBurnedLungs
+    healthyLungsPrototype: Wh40kQuestHealthyLungs
+    assistantAnchor: FootfallOperatingSurgeon
+  - type: Loadout
+    prototypes: [WH40KFootfallPatientIdentityGear]
+
+- type: entity
+  id: Wh40kQuestLoanSurgeryKit
+  parent: Medkit
+  name: wh40k-story-med-surgery-kit-name
+  description: wh40k-story-med-surgery-kit-desc
+  suffix: WH40K, Story, Medical
+  save: false
+  components:
+  - type: NoPersistentInventory
+  - type: Storage
+    maxItemSize: Huge
+    grid:
+    - 0,0,5,3
+  - type: StorageFill
+    contents:
+    - id: Scalpel
+    - id: Retractor
+    - id: Hemostat
+    - id: SawElectric
+    - id: Cautery
+    - id: BoneGel
+    - id: Wh40kQuestHealthyLungs
+
+- type: entity
+  id: Wh40kQuestLoanBeaker
+  parent: LargeBeaker
+  name: wh40k-story-med-beaker-name
+  description: wh40k-story-med-beaker-desc
+  suffix: WH40K, Story, Medical
+  save: false
+  components:
+  - type: NoPersistentInventory
+
+- type: entity
+  id: Wh40kQuestChemRecipePaper
+  parent: PaperOffice
+  name: wh40k-story-med-recipe-paper-name
+  description: wh40k-story-med-recipe-paper-desc
+  suffix: WH40K, Story, RP Paper
+  save: false
+  components:
+  - type: NoPersistentInventory
+
+- type: entity
+  id: Wh40kQuestMedicalReferencePaper
+  parent: PaperOffice
+  name: wh40k-story-med-paper-name
+  description: wh40k-story-med-paper-desc
+  suffix: WH40K, Story, RP Paper
+  save: false
+  components:
+  - type: NoPersistentInventory
+
+# ===== Part 6: Omicron-7 Khepra (Engineering) =====
+
+- type: latheRecipePack
+  id: Wh40kQuestEngQ1Pack
+  recipes:
+  - AirTank
+  - ToolboxEmergencyNF
+  - ToolboxMechanicalNF
+  - Wrench
+  - CrowbarGreen
+  - Screwdriver
+  - LedLightTube
+
+- type: entity
+  id: Wh40kQuestEngineeringTechFab
+  parent: EngineeringTechFab
+  name: wh40k-story-eng-techfab-name
+  description: wh40k-story-eng-techfab-desc
+  suffix: WH40K, Story, Engineering
+  save: false
+  components:
+  - type: NpcFactionMember
+    factions:
+    - Passive
+  - type: HTN
+    rootTask:
+      task: WH40KMerchantIdleCompound
+    blackboard:
+      MinimumIdleTime: !type:Single
+        30
+      MaximumIdleTime: !type:Single
+        30
+  - type: Godmode
+  - type: Visibility
+  - type: NoPersistentInventory
+  - type: Wh40kQuestLatheMarker
+  - type: MaterialStorage
+    canEjectStoredMaterials: false
+    storageLimit: 20000
+    whitelist:
+      tags:
+        - Sheet
+        - RawMaterial
+        - Ingot
+  - type: ApcPowerReceiver
+    needsPower: false
+  - type: Lathe
+    idleState: icon
+    runningState: icon
+    timeMultiplier: 0.35
+    staticPacks:
+    - Wh40kQuestEngQ1Pack
+    dynamicPacks: []
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.4"
+        density: 190
+        mask:
+        - Impassable
+        layer: []
+
+- type: entity
+  id: Wh40kQuestSteelStack
+  parent: SheetSteel
+  name: wh40k-story-eng-steel-name
+  description: wh40k-story-eng-steel-desc
+  suffix: WH40K, Story, Engineering
+  save: false
+  components:
+  - type: NoPersistentInventory
+  - type: Stack
+    stackType: Steel
+    count: 30
+
+- type: entity
+  id: Wh40kQuestGlassStack
+  parent: SheetGlass
+  name: wh40k-story-eng-glass-name
+  description: wh40k-story-eng-glass-desc
+  suffix: WH40K, Story, Engineering
+  save: false
+  components:
+  - type: NoPersistentInventory
+  - type: Stack
+    stackType: Glass
+    count: 5
+
+- type: entity
+  id: Wh40kQuestPlasticStack
+  parent: SheetPlastic
+  name: wh40k-story-eng-plastic-name
+  description: wh40k-story-eng-plastic-desc
+  suffix: WH40K, Story, Engineering
+  save: false
+  components:
+  - type: NoPersistentInventory
+  - type: Stack
+    stackType: Plastic
+    count: 5
+
+- type: entity
+  id: Wh40kQuestBrokenLight
+  name: wh40k-story-eng-broken-light-name
+  description: wh40k-story-eng-broken-light-desc
+  suffix: WH40K, Story, Engineering
+  save: false
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Transform
+    anchored: true
+  - type: WallMount
+    arc: 210
+  - type: Sprite
+    sprite: Structures/Wallmounts/Lighting/light_tube.rsi
+    state: broken
+    offset: 0, 1
+    drawdepth: WallMountedItems
+  - type: PointLight
+    color: "#ff3322"
+    energy: 0.4
+    radius: 2.0
+    offset: "0, 0.495"
+  - type: Godmode
+  - type: Visibility
+  - type: NoPersistentInventory
+
+- type: entity
+  id: Wh40kQuestLoanLightReplacer
+  parent: BaseItem
+  name: wh40k-story-eng-light-replacer-name
+  description: wh40k-story-eng-light-replacer-desc
+  suffix: WH40K, Story, Engineering
+  save: false
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Janitorial/light_replacer.rsi
+    state: icon
+  - type: Item
+    size: Small
+    sprite: Objects/Specific/Janitorial/light_replacer.rsi
+  - type: NoPersistentInventory
+
+- type: entity
+  id: Wh40kQuestFaultyConduit
+  name: wh40k-story-eng-conduit-name
+  description: wh40k-story-eng-conduit-desc
+  suffix: WH40K, Story, Engineering
+  save: false
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.4"
+        density: 190
+        mask:
+        - TableMask
+        layer: []
+  - type: Sprite
+    sprite: Structures/Power/substation.rsi
+    noRot: true
+    layers:
+    - state: substation
+    - state: dead
+      shader: unshaded
+  - type: PointLight
+    color: "#ff5522"
+    energy: 1.2
+    radius: 3.0
+  - type: Wh40kQuestFaultyConduit
+  - type: Godmode
+  - type: Visibility
+  - type: NoPersistentInventory
+
+- type: entity
+  id: Wh40kQuestLoanEngiBelt
+  parent: ClothingBeltUtility
+  name: wh40k-story-eng-belt-name
+  description: wh40k-story-eng-belt-desc
+  suffix: WH40K, Story, Engineering
+  save: false
+  components:
+  - type: NoPersistentInventory
+  - type: StorageFill
+    contents:
+    - id: Screwdriver
+    - id: Wirecutter
+    - id: Multitool
+    - id: Wrench
+    - id: CrowbarYellow
+    - id: Welder
+
+- type: entity
+  id: Wh40kQuestEngineeringReferencePaper
+  parent: PaperOffice
+  name: wh40k-story-eng-paper-name
+  description: wh40k-story-eng-paper-desc
+  suffix: WH40K, Story, RP Paper
+  save: false
+  components:
+  - type: NoPersistentInventory
+
+# ===== Part 7: Murochka Hawkins (Security) =====
+
+- type: entity
+  id: Wh40kQuestLoanForensicScanner
+  parent: BaseItem
+  name: wh40k-story-sec-scanner-name
+  description: wh40k-story-sec-scanner-desc
+  suffix: WH40K, Story, Security
+  save: false
+  components:
+  - type: Sprite
+    sprite: _NF/Objects/Devices/forensic_scanner.rsi
+    state: forensicnew
+  - type: Item
+    size: Small
+    storedRotation: 90
+  - type: ActivatableUI
+    key: enum.ForensicScannerUiKey.Key
+    inHandsOnly: true
+    requireActiveHand: false
+  - type: UserInterface
+    interfaces:
+      enum.ForensicScannerUiKey.Key:
+        type: ForensicScannerBoundUserInterface
+  - type: ForensicScanner
+  - type: NoPersistentInventory
+
+- type: entity
+  id: Wh40kQuestClueCasing
+  name: wh40k-story-sec-clue-casing-name
+  description: wh40k-story-sec-clue-casing-desc
+  suffix: WH40K, Story, Security
+  save: false
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Ammunition/Casings/ammo_casing.rsi
+    state: base-spent
+  - type: Forensics
+    fingerprints:
+    - "GROGG-VANCE-THUMB-77A"
+    fibers:
+    - "GREASY-CANVAS-SLEEVE"
+    residues:
+    - "CHEAP-BLACKPOWDER"
+  - type: Godmode
+  - type: Visibility
+  - type: NoPersistentInventory
+
+- type: entity
+  id: Wh40kQuestClueGlass
+  name: wh40k-story-sec-clue-glass-name
+  description: wh40k-story-sec-clue-glass-desc
+  suffix: WH40K, Story, Security
+  save: false
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Sprite
+    sprite: Objects/Consumable/Drinks/amasecglass.rsi
+    state: icon_empty
+  - type: Forensics
+    fingerprints:
+    - "RENNI-SHIV-INDEX-41C"
+    dnas:
+    - "RENNI-SHIV-DNA-41C"
+    residues:
+    - "STALE-AMASEC"
+  - type: Godmode
+  - type: Visibility
+  - type: NoPersistentInventory
+
+- type: entity
+  id: Wh40kQuestClueCrate
+  name: wh40k-story-sec-clue-crate-name
+  description: wh40k-story-sec-clue-crate-desc
+  suffix: WH40K, Story, Security
+  save: false
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Sprite
+    sprite: Structures/Storage/Crates/cage.rsi
+    state: open
+  - type: Forensics
+    fingerprints:
+    - "DEX-COLT-PALM-92E"
+    fibers:
+    - "RUSTY-CABLE-GLOVE"
+    residues:
+    - "CARGO-SEAL-WAX"
+  - type: Godmode
+  - type: Visibility
+  - type: NoPersistentInventory
+
+# Private encounters should not register suit sensors on the station network.
+- type: entity
+  id: Wh40kStoryBanditLeaderUniform
+  parent: UnsensoredClothingUniformBase
+  categories: [HideSpawnMenu]
+  components:
+  - type: Sprite
+    sprite: _WH40K/Clothing/Uniforms/Jumpsuit/voidsman.rsi
+  - type: Clothing
+    sprite: _WH40K/Clothing/Uniforms/Jumpsuit/voidsman.rsi
+
+- type: entity
+  id: Wh40kStoryBanditVest
+  parent: UnsensoredClothingUniformBase
+  categories: [HideSpawnMenu]
+  components:
+  - type: Sprite
+    sprite: _WH40K/Clothing/Uniforms/Jumpsuit/citizen_uniform2.rsi
+  - type: Clothing
+    sprite: _WH40K/Clothing/Uniforms/Jumpsuit/citizen_uniform2.rsi
+
+- type: startingGear
+  id: WH40KStoryBanditLeaderGear
+  equipment:
+    jumpsuit: Wh40kStoryBanditLeaderUniform
+    outerClothing: ClothingOuterCoatImperialCitizen
+    shoes: ClothingShoesAnkleBoots
+    gloves: ClothingHandsGlovesCombatVoidsman
+    belt: ClothingBeltStorageWaistbag
+
+- type: startingGear
+  id: WH40KStoryBanditGruntGear
+  equipment:
+    jumpsuit: Wh40kStoryBanditVest
+    outerClothing: ClothingOuterWorkSuitImperialCitizen
+    shoes: ClothingShoesImperialPilgrim
+    gloves: ClothingHandsGlovesColorBlack
+
+- type: entity
+  id: MobWH40KStoryBanditBase
+  parent: MobHuman
+  abstract: true
+  save: false
+  components:
+  - type: Wh40kQuestPrivateCombat
+    startNeutral: true
+    meleeOnly: true
+    failAndHealOnPlayerCrit: true
+    allowSafeZone: true
+    convoyGroup: true
+  - type: NpcFactionMember
+    factions: []
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      40: Critical
+      150: Dead
+  - type: MeleeWeapon
+    damage:
+      types:
+        Blunt: 5
+  - type: HTN
+    rootTask:
+      task: Wh40kQuestRangeBrawlerCombat
+  - type: Visibility
+  - type: NoPersistentInventory
+
+- type: entity
+  id: MobWH40KStoryBanditLeader
+  parent: MobWH40KStoryBanditBase
+  name: wh40k-story-sec-bandit-leader-name
+  description: wh40k-story-sec-bandit-leader-desc
+  suffix: WH40K, Story, Security
+  components:
+  - type: Loadout
+    prototypes: [WH40KStoryBanditLeaderGear]
+  - type: DialogueInteractable
+    dialogue: WH40KAct1BanditLeaderTalk
+    interactionRange: 3.5
+    maxDialogueRange: 4.5
+    requireLineOfSight: false
+
+- type: entity
+  id: MobWH40KStoryBanditRenni
+  parent: MobWH40KStoryBanditBase
+  name: wh40k-story-sec-bandit-renni-name
+  description: wh40k-story-sec-bandit-renni-desc
+  suffix: WH40K, Story, Security
+  components:
+  - type: Loadout
+    prototypes: [WH40KStoryBanditGruntGear]
+
+- type: entity
+  id: MobWH40KStoryBanditDex
+  parent: MobWH40KStoryBanditBase
+  name: wh40k-story-sec-bandit-dex-name
+  description: wh40k-story-sec-bandit-dex-desc
+  suffix: WH40K, Story, Security
+  components:
+  - type: Loadout
+    prototypes: [WH40KStoryBanditGruntGear]
+
+- type: entity
+  id: Wh40kQuestStoryCuffs
+  parent: BaseItem
+  name: wh40k-story-sec-cuffs-name
+  description: wh40k-story-sec-cuffs-desc
+  suffix: WH40K, Story, Security
+  save: false
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/handcuffs.rsi
+    state: handcuff
+  - type: Item
+    size: Small
+  - type: Handcuff
+    cuffedRSI: Objects/Misc/handcuffs.rsi
+    bodyIconState: body-overlay
+  - type: UseDelay
+    delay: 3
+  - type: NoPersistentInventory
+
+- type: entity
+  id: Wh40kQuestSecurityReferencePaper
+  parent: PaperOffice
+  name: wh40k-story-sec-paper-name
+  description: wh40k-story-sec-paper-desc
+  suffix: WH40K, Story, RP Paper
+  save: false
+  components:
+  - type: NoPersistentInventory

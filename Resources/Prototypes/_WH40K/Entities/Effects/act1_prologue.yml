@@ -77,3 +77,55 @@
     energy: 0.45
     softness: 1
     castShadows: false
+
+- type: entity
+  id: MobWH40KAct1CryoPriest
+  parent: MobHuman
+  name: wh40k-footfall-hab-cryopriest-name
+  description: wh40k-footfall-hab-cryopriest-desc
+  suffix: WH40K, Act I, Cutscene
+  save: false
+  components:
+  - type: HumanoidAppearance
+    initial: WH40KFootfallCryoPriestAppearance
+  - type: Loadout
+    prototypes: [WH40KFootfallCryoPriestGear]
+  - type: Godmode
+  - type: ActiveNPC
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.2
+    baseSprintSpeed: 2.2
+    acceleration: 8
+
+- type: entity
+  id: ClothingUniformJumpsuitWH40KStasisRobe
+  parent: ClothingUniformJumpsuitMonasticRobeLight
+  name: stasis robe
+  description: A plain pale garment of the stasis sanctuary worn by sleepers upon waking from long slumber.
+  suffix: WH40K, Act I
+  save: false
+  components:
+  - type: NoPersistentInventory
+
+- type: entity
+  id: LightWH40KAct1WarmSmallLight
+  parent: BaseStructureIndestructible
+  name: warm wall light
+  description: A small warm lamp lighting the stasis sanctuary.
+  suffix: WH40K, Act I, Always powered
+  components:
+  - type: Transform
+    anchored: true
+  - type: WallMount
+    arc: 210
+  - type: Sprite
+    sprite: Structures/Wallmounts/Lighting/light_small.rsi
+    state: base
+    drawdepth: WallMountedItems
+  - type: PointLight
+    enabled: true
+    offset: "0, 0.495"
+    radius: 6
+    energy: 1
+    softness: 3
+    color: "#FF8A0C"

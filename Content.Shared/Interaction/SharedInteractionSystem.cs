@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Shared._NF.LoggingExtensions;
+using Content.Shared._WH40K.Quests;
 using Content.Shared._WH40K.SectorMap;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Administration.Logs;
@@ -1000,6 +1001,9 @@ namespace Content.Shared.Interaction
             if (checkDeletion && (IsDeleted(user) || IsDeleted(used) || IsDeleted(target)))
                 return false;
 
+            if (HasComp<Wh40kQuestItemComponent>(target))
+                return true;
+
             if (target is { } infrastructure && _infrastructure.IsReadOnly(infrastructure))
                 return true;
 
@@ -1224,7 +1228,7 @@ namespace Content.Shared.Interaction
             bool checkCanInteract = true,
             bool checkUseDelay = true)
         {
-            if (IsDeleted(user) || IsDeleted(used))
+            if (IsDeleted(user) || IsDeleted(used) || HasComp<Wh40kQuestItemComponent>(used))
                 return false;
 
             _delayQuery.TryComp(used, out var delayComponent);

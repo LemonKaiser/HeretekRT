@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared._WH40K.Quests;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
 using Content.Shared.Item;
@@ -19,6 +20,7 @@ public sealed partial class DumpableSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedDoAfterSystem _doAfterSystem = default!;
     [Dependency] private SharedTransformSystem _transformSystem = default!;
+    [Dependency] private Wh40kQuestItemSystem _questItems = default!;
 
     private EntityQuery<ItemComponent> _itemQuery;
 
@@ -30,6 +32,11 @@ public sealed partial class DumpableSystem : EntitySystem
         SubscribeLocalEvent<DumpableComponent, GetVerbsEvent<AlternativeVerb>>(AddDumpVerb);
         SubscribeLocalEvent<DumpableComponent, GetVerbsEvent<UtilityVerb>>(AddUtilityVerbs);
         SubscribeLocalEvent<DumpableComponent, DumpableDoAfterEvent>(OnDoAfter);
+    }
+
+    private bool HasDumpableItems(StorageComponent storage)
+    {
+        return storage.Container.ContainedEntities.Any(entity => !_questItems.ContainsQuestItem(entity));
     }
 
     private void OnAfterInteract(EntityUid uid, DumpableComponent component, AfterInteractEvent args)
@@ -45,7 +52,7 @@ public sealed partial class DumpableSystem : EntitySystem
         if (!TryComp<StorageComponent>(uid, out var storage))
             return;
 
-        if (!storage.Container.ContainedEntities.Any())
+        if (!HasDumpableItems(storage))
             return;
 
         StartDoAfter(uid, target, args.User, component);
@@ -57,7 +64,7 @@ public sealed partial class DumpableSystem : EntitySystem
         if (!args.CanAccess || !args.CanInteract)
             return;
 
-        if (!TryComp<StorageComponent>(uid, out var storage) || !storage.Container.ContainedEntities.Any())
+        if (!TryComp<StorageComponent>(uid, out var storage) || !HasDumpableItems(storage))
             return;
 
         AlternativeVerb verb = new()
@@ -77,7 +84,7 @@ public sealed partial class DumpableSystem : EntitySystem
         if (!args.CanAccess || !args.CanInteract)
             return;
 
-        if (!TryComp<StorageComponent>(uid, out var storage) || !storage.Container.ContainedEntities.Any())
+        if (!TryComp<StorageComponent>(uid, out var storage) || !HasDumpableItems(storage))
             return;
 
         var evt = new GetDumpableVerbEvent(args.User, null);
@@ -104,9 +111,15 @@ public sealed partial class DumpableSystem : EntitySystem
             return;
 
         var delay = 0f;
+        var hasItems = false;
 
         foreach (var entity in storage.Container.ContainedEntities)
         {
+            if (_questItems.ContainsQuestItem(entity))
+                continue;
+
+            hasItems = true;
+
             if (!_itemQuery.TryGetComponent(entity, out var itemComp) ||
                 !_prototypeManager.TryIndex(itemComp.Size, out var itemSize))
             {
@@ -115,6 +128,9 @@ public sealed partial class DumpableSystem : EntitySystem
 
             delay += itemSize.Weight;
         }
+
+        if (!hasItems)
+            return;
 
         delay *= (float) dumpable.DelayPerItem.TotalSeconds * dumpable.Multiplier;
 
@@ -130,7 +146,9 @@ public sealed partial class DumpableSystem : EntitySystem
         if (args.Handled || args.Cancelled || !TryComp<StorageComponent>(uid, out var storage) || storage.Container.ContainedEntities.Count == 0 || args.Args.Target is not { } target)
             return;
 
-        var dumpQueue = new Queue<EntityUid>(storage.Container.ContainedEntities);
+        var dumpQueue = new Queue<EntityUid>(storage.Container.ContainedEntities.Where(entity => !_questItems.ContainsQuestItem(entity)));
+        if (dumpQueue.Count == 0)
+            return;
 
         var evt = new DumpEvent(dumpQueue, args.Args.User, false, false);
         RaiseLocalEvent(target, ref evt);

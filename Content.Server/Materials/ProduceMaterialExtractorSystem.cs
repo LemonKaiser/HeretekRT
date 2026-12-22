@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Server.Botany.Components;
 using Content.Server.Materials.Components;
 using Content.Server.Power.EntitySystems;
+using Content.Shared._WH40K.Quests;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
@@ -17,6 +18,7 @@ public sealed partial class ProduceMaterialExtractorSystem : EntitySystem
     [Dependency] private MaterialStorageSystem _materialStorage = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private Wh40kQuestItemSystem _questItems = default!;
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -41,6 +43,9 @@ public sealed partial class ProduceMaterialExtractorSystem : EntitySystem
     // Ronstation PR#323: The old function, crammed into a boolean function to register whether we should play the audio/set the handled args
     private bool TryExtractFromProduce(Entity<ProduceMaterialExtractorComponent> ent, EntityUid used, EntityUid user)
     {
+        if (_questItems.ContainsQuestItem(used))
+            return false;
+
         if (!TryComp<ProduceComponent>(used, out var produce))
             return false;
 

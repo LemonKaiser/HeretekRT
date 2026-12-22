@@ -1,0 +1,123 @@
+- type: wh40kDialogue
+  id: Wh40kQuestRangeDialogue
+  interactionMode: Personal
+  scene:
+    resumeMode: Restart
+  steps:
+  - speaker: npc
+    type: choice
+    text: wh40k-quest-range-greeting
+    choices:
+    - text: wh40k-quest-range-relay-title
+      conditions:
+      - type: QuestAvailable
+        quest: Wh40kFootfallRelayCheck
+      actions:
+      - type: AcceptQuest
+        quest: Wh40kFootfallRelayCheck
+    - text: wh40k-quest-range-interference-offer
+      conditions:
+      - type: QuestAvailable
+        quest: Wh40kFootfallInterference
+      actions:
+      - type: AcceptQuest
+        quest: Wh40kFootfallInterference
+    - text: wh40k-quest-range-sentries-offer
+      conditions:
+      - type: QuestAvailable
+        quest: Wh40kFootfallDroneContainment
+      actions:
+      - type: AcceptQuest
+        quest: Wh40kFootfallDroneContainment
+    - text: wh40k-quest-range-cleanup-title
+      conditions:
+      - type: QuestAvailable
+        quest: Wh40kFootfallCleanup
+      actions:
+      - type: AcceptQuest
+        quest: Wh40kFootfallCleanup
+    - text: wh40k-quest-range-brawlers-title
+      conditions:
+      - type: QuestAvailable
+        quest: Wh40kFootfallBrawlerCapture
+      actions:
+      - type: AcceptQuest
+        quest: Wh40kFootfallBrawlerCapture
+    - text: wh40k-quest-range-patient-title
+      conditions:
+      - type: QuestAvailable
+        quest: Wh40kFootfallPatientTreatment
+      actions:
+      - type: AcceptQuest
+        quest: Wh40kFootfallPatientTreatment
+    - text: wh40k-quest-range-supply-title
+      conditions:
+      - type: QuestAvailable
+        quest: Wh40kFootfallWaterDelivery
+      actions:
+      - type: AcceptQuest
+        quest: Wh40kFootfallWaterDelivery
+    - text: wh40k-quest-range-weekly-title
+      conditions:
+      - type: QuestAvailable
+        quest: Wh40kWeeklyChaosDungeonBoss
+      actions:
+      - type: AcceptQuest
+        quest: Wh40kWeeklyChaosDungeonBoss
+    - text: wh40k-quest-range-relay-submit
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kFootfallRelayCheck
+      actions:
+      - type: TurnInQuest
+        quest: Wh40kFootfallRelayCheck
+    - text: wh40k-quest-range-interference-submit
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kFootfallInterference
+      actions:
+      - type: TurnInQuest
+        quest: Wh40kFootfallInterference
+    - text: wh40k-quest-range-sentries-submit
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kFootfallDroneContainment
+      actions:
+      - type: TurnInQuest
+        quest: Wh40kFootfallDroneContainment
+    - text: wh40k-quest-range-cleanup-submit
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kFootfallCleanup
+      actions:
+      - type: TurnInQuest
+        quest: Wh40kFootfallCleanup
+    - text: wh40k-quest-range-supply-submit
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kFootfallWaterDelivery
+      actions:
+      - type: TurnInQuest
+        quest: Wh40kFootfallWaterDelivery
+      failureResponseSteps:
+      - speaker: npc
+        text: wh40k-quest-range-supply-failed
+    - text: wh40k-quest-range-weekly-submit
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kWeeklyChaosDungeonBoss
+      actions:
+      - type: TurnInQuest
+        quest: Wh40kWeeklyChaosDungeonBoss
+    - text: wh40k-quest-range-brawlers-submit
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kFootfallBrawlerCapture
+      actions:
+      - type: TurnInQuest
+        quest: Wh40kFootfallBrawlerCapture
+    - text: wh40k-quest-range-weekly-info
+      responseSteps:
+      - speaker: npc
+        text: wh40k-quest-range-weekly-brief
+    - text: wh40k-quest-test-leave

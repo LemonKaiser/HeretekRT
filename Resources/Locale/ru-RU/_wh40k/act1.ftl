@@ -67,3 +67,27 @@ heretek-act1-fracture-004 = Когда разлом сомкнётся, сдел
 ent-WH40KAct1Echo = временное эхо
 ent-WH40KAct1Vision = возможное воплощение
 ent-WH40KAct1VisionManifestation = воплощение видения
+
+heretek-act1-cryo-declan-01 = Хвала Императору, нижняя капсула оттаяла. Тише, не вскакивай сразу.
+heretek-act1-cryo-declan-02 = Ты на Футфоле, в стазисной. Я отец Деклан. Отдышись немного.
+heretek-act1-cryo-declan-03 = Твоя капсула стояла закрытой не один месяц. Я уж думал, таймер давно сбился.
+heretek-act1-cryo-declan-04 = Если в голове звенит, не пугайся. Снаружи Футфол, крайний порт перед всем Коронусом.
+heretek-act1-cryo-declan-05 = Сюда привозят многих. Выживших с рейсов, наёмников и тех, кого проще было убрать в лёд.
+heretek-act1-cryo-declan-06 = В моих списках тебя нет, так что сначала отметься в администрации. Там сидит Марис Вейра.
+heretek-act1-cryo-declan-07 = Ноги уже чувствуешь? Давай, поднимайся потихоньку, пора приходить в себя.
+heretek-act1-cryo-declan-08 = Стой, голышом к Марис лучше не идти. Подожди тут, сейчас достану тебе одежду.
+heretek-act1-cryo-declan-09 = Вот, держи. Свитер, брюки и всё на первое время. Одевайся и иди к Марис.
+
+ent-MobWH40KAct1CryoPriest = { wh40k-footfall-hab-cryopriest-name }
+    .desc = { wh40k-footfall-hab-cryopriest-desc }
+ent-ClothingUniformJumpsuitWH40KStasisRobe = стазисная роба
+    .desc = Простая светлая роба обители стазиса, в которой пробудившихся встречают после долгого сна.
+ent-LightWH40KAct1WarmSmallLight = настенный светильник
+    .desc = Небольшой тёплый светильник обители стазиса.
+ent-LockerWH40KFootfallCryoWardrobe = шкафчик обители стазиса
+    .desc = Крепкий имперский шкафчик с простой дорожной одеждой для недавно пробудившихся путников.
+ent-LockerWH40KAct1CryoWardrobe = шкафчик обители стазиса
+    .desc = Крепкий имперский шкафчик с простой дорожной одеждой для недавно пробудившихся путников.
+ent-MarkerWH40KAct1CryoPlayer = Акт I: точка пробуждения игрока
+ent-MarkerWH40KAct1CryoPriest = Акт I: пост отца Деклана
+ent-MarkerWH40KAct1CryoLocker = Акт I: шкафчик стазиса

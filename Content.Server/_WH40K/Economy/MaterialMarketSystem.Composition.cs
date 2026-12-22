@@ -5,6 +5,7 @@ using Content.Server.Cargo.Components;
 using Content.Server.Cargo.Systems;
 using Content.Shared._NF.Trade;
 using Content.Shared._WH40K.Merchant;
+using Content.Shared._WH40K.Quests;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Construction.Prototypes;
 using Content.Shared.Construction.Steps;
@@ -25,6 +26,7 @@ public sealed partial class MaterialMarketSystem
     [Dependency] private SharedContainerSystem _containers = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedSolutionContainerSystem _solutions = default!;
+    [Dependency] private Wh40kQuestItemSystem _questItems = default!;
     private readonly Dictionary<string, Dictionary<string, double>?> _composition = new();
     private readonly Dictionary<string, List<LatheRecipePrototype>> _latheRecipes = new();
     private readonly Dictionary<string, double> _specialGoods = new();
@@ -233,6 +235,9 @@ public sealed partial class MaterialMarketSystem
                 quote.SpecialPrices[entity] = price;
         foreach (var root in roots)
         {
+            if (_questItems.ContainsQuestItem(root))
+                continue;
+
             quote.Roots.Add(root);
             Visit(root);
         }
@@ -250,7 +255,7 @@ public sealed partial class MaterialMarketSystem
 
         void Visit(EntityUid entity)
         {
-            if (!Exists(entity) || HasComp<ContainedSolutionComponent>(entity) || !quote.Seen.Add(entity))
+            if (!Exists(entity) || _questItems.ContainsQuestItem(entity) || HasComp<ContainedSolutionComponent>(entity) || !quote.Seen.Add(entity))
                 return;
             var blacklisted = HasComp<CargoSellBlacklistComponent>(entity);
             var fraction = fractions == null ? 1 : Math.Clamp(fractions.GetValueOrDefault(entity), 0, 1);
