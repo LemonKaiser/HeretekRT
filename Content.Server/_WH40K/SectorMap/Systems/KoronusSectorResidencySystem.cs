@@ -21,6 +21,7 @@ public sealed partial class KoronusSectorResidencySystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private MapSystem _maps = default!;
     [Dependency] private KoronusSectorRuleSystem _sector = default!;
+    [Dependency] private KoronusPlanetarySystem _planetary = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
 
     private TimeSpan _nextUpdate;
@@ -67,6 +68,8 @@ public sealed partial class KoronusSectorResidencySystem : EntitySystem
                            _planetaryTransitMaps.Contains(map.MapId) ||
                            system.UnpauseOnAdminGhost && _adminGhostMaps.Contains(map.MapId);
             UpdateSystem(runtime, map.MapId, system, occupied);
+            if (occupied)
+                _planetary.QueueVisitedSystemSurfaces(system);
         }
 
         var surfaces = AllEntityQuery<KoronusPlanetSurfaceMapComponent, MapComponent>();

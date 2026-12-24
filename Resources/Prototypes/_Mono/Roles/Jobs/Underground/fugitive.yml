@@ -3,13 +3,8 @@
   name: job-name-fugitive
   description: job-description-fugitive
   playTimeTracker: JobFugitive
-  requirements:
  # - !type:OverallPlaytimeRequirement
   #  time: 10800 # 3 hours # mono
-  - !type:TraitsRequirement # already a heretic by default
-    inverted: true
-    traits:
-    - Heretic
   startingGear: FugitiveGear
   icon: JobIconFugitive
   supervisors: job-supervisors-nobody

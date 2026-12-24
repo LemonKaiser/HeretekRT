@@ -5,10 +5,10 @@
   components:
   - type: InstantAction
     icon:
-      sprite: Interface/Alerts/internals.rsi
-      state: internal2
+      sprite: Interface/Actions/actions_mecha.rsi
+      state: mech_internals_off
     iconOn:
-      sprite: Interface/Alerts/internals.rsi
-      state: internal1
+      sprite: Interface/Actions/actions_mecha.rsi
+      state: mech_internals_on
     event: !type:ToggleActionEvent
     useDelay: 1

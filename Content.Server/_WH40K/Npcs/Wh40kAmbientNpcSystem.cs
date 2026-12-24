@@ -18,12 +18,16 @@ using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
+using Stopwatch = System.Diagnostics.Stopwatch;
 
 namespace Content.Server._WH40K.Npcs;
 
 /// <summary>Reuses advertisement scheduling, ordinary speech, human naming and hub protection.</summary>
 public sealed partial class Wh40kAmbientNpcSystem : EntitySystem
 {
+    private const int RoundStartSpawnsPerTick = 6;
+    private static readonly TimeSpan RoundStartSpawnBudget = TimeSpan.FromMilliseconds(2);
+
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -37,6 +41,7 @@ public sealed partial class Wh40kAmbientNpcSystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private GameTicker _ticker = default!;
     private readonly Dictionary<string, TimeSpan> _departmentSpeech = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Queue<EntityUid> _roundStartSpawns = new();
     private TimeSpan _globalSpeech;
 
     public override void Initialize()
@@ -51,18 +56,75 @@ public sealed partial class Wh40kAmbientNpcSystem : EntitySystem
 
     private void OnSpawn(EntityUid uid, Wh40kAmbientNpcSpawnComponent source, MapInitEvent args)
     {
-        if (source.Body is {} body && !TerminatingOrDeleted(body)) return;
-        if (!_config.GetCVar(CCVars.Wh40kAmbientNpcsEnabled) ||
+        if (!_config.GetCVar(CCVars.Wh40kAmbientNpcsEnabled))
+            return;
+
+        if (_ticker.RunLevel == GameRunLevel.PreRoundLobby && Transform(uid).MapID == _ticker.DefaultMap)
+        {
+            _roundStartSpawns.Enqueue(uid);
+            return;
+        }
+
+        if (CountActiveAmbientNpcs() < Math.Clamp(_config.GetCVar(CCVars.Wh40kAmbientNpcLimit), 0, 200))
+            TrySpawnAmbientNpc(uid, source);
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        if (_roundStartSpawns.Count == 0)
+            return;
+
+        if (!_config.GetCVar(CCVars.Wh40kAmbientNpcsEnabled))
+        {
+            _roundStartSpawns.Clear();
+            return;
+        }
+
+        var started = Stopwatch.GetTimestamp();
+        var limit = Math.Clamp(_config.GetCVar(CCVars.Wh40kAmbientNpcLimit), 0, 200);
+        var count = CountActiveAmbientNpcs();
+        for (var i = 0; i < RoundStartSpawnsPerTick && _roundStartSpawns.TryDequeue(out var uid); i++)
+        {
+            if (count < limit &&
+                !TerminatingOrDeleted(uid) &&
+                TryComp(uid, out Wh40kAmbientNpcSpawnComponent? source) &&
+                TrySpawnAmbientNpc(uid, source) is { } body &&
+                !Paused(body))
+            {
+                count++;
+            }
+
+            if (Stopwatch.GetElapsedTime(started) >= RoundStartSpawnBudget)
+                break;
+        }
+    }
+
+    private EntityUid? TrySpawnAmbientNpc(EntityUid uid, Wh40kAmbientNpcSpawnComponent source)
+    {
+        if ((source.Body is { } body && !TerminatingOrDeleted(body)) ||
             !_prototypes.TryIndex(source.Prototype, out var proto) ||
             !proto.TryComp<Wh40kAmbientNpcComponent>(out var ambient, EntityManager.ComponentFactory) ||
-            !_prototypes.TryIndex(ambient.Profile, out var profile) || profile.Kind == Wh40kNpcKind.Special ||
-            profile.RequiresUniqueAnchor || Disabled(profile.Department)) return;
-        var count = 0;
-        var query = EntityQueryEnumerator<Wh40kAmbientNpcComponent>();
-        while (query.MoveNext(out _, out _)) count++;
-        if (count >= Math.Clamp(_config.GetCVar(CCVars.Wh40kAmbientNpcLimit), 0, 200)) return;
+            !_prototypes.TryIndex(ambient.Profile, out var profile) ||
+            profile.Kind == Wh40kNpcKind.Special || profile.RequiresUniqueAnchor || Disabled(profile.Department))
+        {
+            return null;
+        }
+
         var xform = Transform(uid);
         source.Body = SpawnAttachedTo(source.Prototype, xform.Coordinates, rotation: xform.LocalRotation);
+        return source.Body;
+    }
+
+    private int CountActiveAmbientNpcs()
+    {
+        var count = 0;
+        var query = EntityQueryEnumerator<Wh40kAmbientNpcComponent>();
+        while (query.MoveNext(out _, out _))
+            count++;
+
+        return count;
     }
 
     private void OnSourceShutdown(EntityUid uid, Wh40kAmbientNpcSpawnComponent source, ComponentShutdown args)
@@ -75,6 +137,7 @@ public sealed partial class Wh40kAmbientNpcSystem : EntitySystem
 
     private void OnRestart(RoundRestartCleanupEvent args)
     {
+        _roundStartSpawns.Clear();
         _departmentSpeech.Clear();
         _globalSpeech = TimeSpan.Zero;
     }

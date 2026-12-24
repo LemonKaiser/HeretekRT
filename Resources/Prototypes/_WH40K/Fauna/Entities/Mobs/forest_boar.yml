@@ -1,3 +1,24 @@
+- type: soundCollection
+  id: Wh40kForestBoarIdle
+  files:
+  - /Audio/_WH40K/Fauna/ForestBoar/idle1.ogg
+  - /Audio/_WH40K/Fauna/ForestBoar/idle2.ogg
+  - /Audio/_WH40K/Fauna/ForestBoar/idle3.ogg
+  - /Audio/_WH40K/Fauna/ForestBoar/idle4.ogg
+
+- type: soundCollection
+  id: Wh40kForestBoarDeath
+  files:
+  - /Audio/_WH40K/Fauna/ForestBoar/death1.ogg
+  - /Audio/_WH40K/Fauna/ForestBoar/death2.ogg
+  - /Audio/_WH40K/Fauna/ForestBoar/death3.ogg
+
+- type: emoteSounds
+  id: Wh40kForestBoar
+  sounds:
+    DefaultDeathgasp:
+      collection: Wh40kForestBoarDeath
+
 - type: entity
   id: MobWh40kForestBoar
   parent: [BaseSimpleMob, MobCombat, MobBloodstream, MobFlammable]
@@ -7,6 +28,20 @@
   components:
   - type: Body
     prototype: Animal
+  - type: SpamEmitSound
+    minInterval: 35
+    maxInterval: 65
+    sound:
+      collection: Wh40kForestBoarIdle
+      params:
+        volume: -6
+  - type: SoundWhileAlive
+  - type: Deathgasp
+    needsCritical: false
+  - type: Vocal
+    screamAction: null
+    sounds:
+      Unsexed: Wh40kForestBoar
   - type: Sprite
     drawdepth: Mobs
     sprite: _WH40K/Fauna/Mobs/forest_boar.rsi
@@ -49,7 +84,7 @@
     attackRate: 0.75
     animation: WeaponArcBite
     soundHit:
-      path: /Audio/Effects/bite.ogg
+      path: /Audio/_WH40K/Fauna/ForestBoar/jump.ogg
     damage:
       types:
         Piercing: 12
@@ -63,14 +98,9 @@
     staminaDamage: 100
     playersOnly: true
     windupSound:
-      path: /Audio/Animals/pig_oink.ogg
-      params:
-        pitch: 0.78
-        variation: 0.05
+      path: /Audio/_WH40K/Fauna/ForestBoar/attack.ogg
     impactSound:
-      path: /Audio/Weapons/smash.ogg
-      params:
-        pitch: 0.88
+      path: /Audio/_WH40K/Fauna/ForestBoar/jump.ogg
   - type: Butcherable
     spawned:
     - id: Wh40kBoarHoof

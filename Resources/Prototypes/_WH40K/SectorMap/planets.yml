@@ -49,7 +49,7 @@
   # Leave 50 tiles of playable terrain beyond every edge of the authored base grids.
   authoredGridMargin: 50
   sceneryBuffer: 25
-  preloadOnRoundStart: true
+  preloadOnRoundStart: false
   pauseWhenEmpty: true
   # The surface itself has no space backdrop. land/noise is reserved for the atmospheric transit map.
   parallax: Blank
@@ -120,7 +120,7 @@
   safetyProfile: KoronusPlanetCombat
   authoredGridMargin: 50
   sceneryBuffer: 25
-  preloadOnRoundStart: true
+  preloadOnRoundStart: false
   pauseWhenEmpty: true
   parallax: Blank
   orbitalLaunchDistance: 500
@@ -185,7 +185,7 @@
   safetyProfile: KoronusPlanetCombat
   authoredGridMargin: 50
   sceneryBuffer: 25
-  preloadOnRoundStart: true
+  preloadOnRoundStart: false
   pauseWhenEmpty: true
   parallax: Blank
   orbitalLaunchDistance: 500
@@ -250,7 +250,7 @@
   safetyProfile: KoronusPlanetCombat
   authoredGridMargin: 50
   sceneryBuffer: 25
-  preloadOnRoundStart: true
+  preloadOnRoundStart: false
   pauseWhenEmpty: true
   parallax: Blank
   orbitalLaunchDistance: 500
@@ -318,7 +318,7 @@
   safetyProfile: KoronusPlanetCombat
   authoredGridMargin: 50
   sceneryBuffer: 25
-  preloadOnRoundStart: true
+  preloadOnRoundStart: false
   pauseWhenEmpty: true
   parallax: Blank
   orbitalLaunchDistance: 500
@@ -384,7 +384,7 @@
   safetyProfile: KoronusPlanetCombat
   authoredGridMargin: 50
   sceneryBuffer: 25
-  preloadOnRoundStart: true
+  preloadOnRoundStart: false
   pauseWhenEmpty: true
   parallax: Blank
   orbitalLaunchDistance: 500
@@ -439,7 +439,7 @@
   safetyProfile: KoronusPlanetCombat
   authoredGridMargin: 50
   sceneryBuffer: 25
-  preloadOnRoundStart: true
+  preloadOnRoundStart: false
   pauseWhenEmpty: true
   parallax: Blank
   orbitalLaunchDistance: 500
@@ -503,7 +503,7 @@
   safetyProfile: KoronusPlanetCombat
   authoredGridMargin: 50
   sceneryBuffer: 25
-  preloadOnRoundStart: true
+  preloadOnRoundStart: false
   pauseWhenEmpty: true
   parallax: Blank
   orbitalLaunchDistance: 500

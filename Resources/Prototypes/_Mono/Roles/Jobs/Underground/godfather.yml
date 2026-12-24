@@ -9,18 +9,10 @@
   - !type:RoleTimeRequirement
     role: JobFugitive
     time: 18000 # 5 hours
-  - !type:TraitsRequirement # already a heretic by default
-    inverted: true
-    traits:
-    - Heretic
   alternateRequirementSets:
     longerPlaytimeLessFugitive:
     - !type:OverallPlaytimeRequirement
       time: 216000 # 60 hours
-    - !type:TraitsRequirement # already a heretic by default
-      inverted: true
-      traits:
-      - Heretic
   whitelisted: true # I am NOT trusting regular players to not just use this role to frag out.
   startingGear: GodfatherGear
   icon: JobIconGodfather

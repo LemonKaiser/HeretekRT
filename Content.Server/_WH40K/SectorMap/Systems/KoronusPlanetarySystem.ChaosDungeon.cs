@@ -22,9 +22,24 @@ public sealed partial class KoronusPlanetarySystem
     public bool TryGetChaosDungeonPadCoordinates(out MapCoordinates coordinates)
     {
         coordinates = default;
-        if (!TryGetSurfaceMap(AivoriusBurningSurfaceId.Id, out var mapId) ||
-            !TryGetSurfaceRuntime(mapId, out _, out var runtime) ||
-            !_prototypes.TryIndex<KoronusCelestialBodyPrototype>(ChaosDungeonSystem.BodyId, out var body) ||
+        if (!_prototypes.TryIndex<KoronusCelestialBodyPrototype>(ChaosDungeonSystem.BodyId, out var body))
+            return false;
+
+        if (!TryGetSurfaceMap(AivoriusBurningSurfaceId.Id, out var mapId))
+        {
+            if (!TryGetSectorRule(out var rule) ||
+                !_sector.TryGetSystemPrototype(body.System, out var system) || system.Sector != rule.Comp.Sector ||
+                !_prototypes.TryIndex(AivoriusBurningSurfaceId, out var surface))
+            {
+                return false;
+            }
+
+            LoadSurface(rule, system, surface);
+            if (!TryGetSurfaceMap(AivoriusBurningSurfaceId.Id, out mapId))
+                return false;
+        }
+
+        if (!TryGetSurfaceRuntime(mapId, out _, out var runtime) ||
             !TryGetLandingSite(runtime, body, ChaosDungeonSystem.DungeonLandingSiteId, out var site, idIsReservationKey: false))
             return false;
 

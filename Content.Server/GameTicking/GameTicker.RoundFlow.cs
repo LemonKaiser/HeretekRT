@@ -233,12 +233,7 @@ namespace Content.Server.GameTicking
                 return g;
             }
 
-            if (!_loader.TryLoadMap(ev.GameMap.MapPath,
-                    out var map,
-                    out var grids,
-                    ev.Options,
-                    ev.Offset,
-                    ev.Rotation))
+            if (!TryLoadPreparedRoundMap(ev, out var map, out var grids))
             {
                 throw new Exception($"Failed to load game map {ev.GameMap.ID}");
             }

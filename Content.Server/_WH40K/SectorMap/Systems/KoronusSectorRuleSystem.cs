@@ -32,6 +32,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using Robust.Shared.Timing;
 
 namespace Content.Server._WH40K.SectorMap.Systems;
 
@@ -42,6 +43,7 @@ public sealed partial class KoronusSectorRuleSystem : GameRuleSystem<KoronusSect
 {
     private const int AngularPlacementAttempts = 360;
     private const float ObjectPlacementPadding = 300f;
+    private static readonly TimeSpan MapPreloadInterval = TimeSpan.FromMilliseconds(250);
 
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private MapSystem _maps = default!;
@@ -60,11 +62,22 @@ public sealed partial class KoronusSectorRuleSystem : GameRuleSystem<KoronusSect
     [Dependency] private KoronusActivityDirectorSystem _activities = default!;
     [Dependency] private KoronusWarpEncounterSystem _warp = default!;
     [Dependency] private RoundEndSystem _roundEnd = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private readonly Dictionary<string, HashSet<string>> _warpAdjacency = new();
     private readonly List<KoronusRoutePrototype> _sectorRoutes = new();
     private readonly Queue<(EntityUid Rule, KoronusSystemPrototype System)> _systemPreloadQueue = new();
     private EntityUid? _pendingPostPreloadRule;
+    private TimeSpan _nextMapPreload;
+
+    internal bool CanPreloadMap =>
+        _timing.TickRemainder < _timing.TickPeriod && _timing.RealTime >= _nextMapPreload;
+
+    internal void DelayMapPreload()
+    {
+        // Catch-up ticks can run in the same frame, so give the game loop real time between loads.
+        _nextMapPreload = _timing.RealTime + MapPreloadInterval;
+    }
 
     public override void Initialize()
     {
@@ -112,19 +125,7 @@ public sealed partial class KoronusSectorRuleSystem : GameRuleSystem<KoronusSect
         if (!TryGetSectorRule(out var rule))
             return false;
 
-        if (rule.Comp.SystemMaps.TryGetValue(systemId, out mapId))
-            return true;
-
-        if (_systemPreloadQueue.Count > 0 &&
-            TryGetSystemPrototype(systemId, out var system) &&
-            system.Enabled &&
-            system.Sector == rule.Comp.Sector)
-        {
-            LoadSystem(rule, system);
-            return rule.Comp.SystemMaps.TryGetValue(systemId, out mapId);
-        }
-
-        return false;
+        return rule.Comp.SystemMaps.TryGetValue(systemId, out mapId) && _maps.MapExists(mapId);
     }
 
     public bool HasSector(string sectorId)
@@ -399,10 +400,15 @@ public sealed partial class KoronusSectorRuleSystem : GameRuleSystem<KoronusSect
         {
             _pendingPostPreloadRule = rule.Owner;
         }
+
+        DelayMapPreload();
     }
 
     private void ProcessSystemPreloadQueue()
     {
+        if (!CanPreloadMap)
+            return;
+
         while (_systemPreloadQueue.TryDequeue(out var entry))
         {
             if (TerminatingOrDeleted(entry.Rule) ||
@@ -413,6 +419,7 @@ public sealed partial class KoronusSectorRuleSystem : GameRuleSystem<KoronusSect
                 continue;
 
             LoadSystem((entry.Rule, ruleComp), entry.System);
+            DelayMapPreload();
             return;
         }
 
@@ -462,19 +469,31 @@ public sealed partial class KoronusSectorRuleSystem : GameRuleSystem<KoronusSect
         Entity<MapGridComponent>? grid = null;
         if (system.InitialGridPath != null)
         {
-            if (!_mapLoader.TryLoadGrid(mapId, system.InitialGridPath.Value, out var loadedGrid, options))
+            // Some facilities are authored with a map root and loose entities around the grid.
+            var loadOptions = new MapLoadOptions { MergeMap = mapId, DeserializationOptions = options };
+            if (!_mapLoader.TryLoadGeneric(system.InitialGridPath.Value, out var loaded, loadOptions) ||
+                loaded.Grids.Count != 1)
             {
+                if (loaded != null)
+                    _mapLoader.Delete(loaded);
                 QueueDel(mapUid);
                 Log.Error($"Failed to load Koronus system {system.ID} from {system.InitialGridPath}.");
                 return;
             }
 
-            grid = loadedGrid;
+            grid = loaded.Grids.Single();
             if (system.InitialGridSpawnDistance > 0f)
             {
                 var halfDiagonal = GetGridHalfDiagonal(grid.Value.Comp);
                 var position = GetSafeInitialGridSpawnPosition(system, halfDiagonal);
+                var offset = position - Transform(grid.Value.Owner).LocalPosition;
                 _transform.SetCoordinates(grid.Value.Owner, new EntityCoordinates(mapUid, position));
+
+                foreach (var uid in loaded.Entities)
+                {
+                    if (uid != grid.Value.Owner && TryComp(uid, out TransformComponent? xform) && xform.ParentUid == mapUid)
+                        _transform.SetLocalPosition(uid, xform.LocalPosition + offset, xform);
+                }
             }
 
             ConfigureInitialGrid(grid.Value.Owner, system);
@@ -885,6 +904,8 @@ public sealed partial class KoronusSectorRuleSystem : GameRuleSystem<KoronusSect
     {
         _systemPreloadQueue.Clear();
         _pendingPostPreloadRule = null;
+        _nextMapPreload = default;
+        PrepareStartMap();
 
         if (!TryGetSectorRule(out var rule))
             return;

@@ -91,7 +91,7 @@
   safetyProfile: KoronusPlanetCombat
   authoredGridMargin: 50
   sceneryBuffer: 25
-  preloadOnRoundStart: true
+  preloadOnRoundStart: false
   pauseWhenEmpty: true
   parallax: Blank
   orbitalLaunchDistance: 500
@@ -354,7 +354,7 @@
   safetyProfile: KoronusPlanetCombat
   authoredGridMargin: 50
   sceneryBuffer: 25
-  preloadOnRoundStart: true
+  preloadOnRoundStart: false
   pauseWhenEmpty: true
   parallax: Blank
   orbitalLaunchDistance: 500

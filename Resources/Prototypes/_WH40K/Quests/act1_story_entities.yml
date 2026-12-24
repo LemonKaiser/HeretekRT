@@ -133,6 +133,9 @@
   abstract: true
   save: false
   components:
+  - type: PhysicalComposition
+    materialComposition:
+      Steel: 10
   - type: NoPersistentInventory
 
 - type: entity
