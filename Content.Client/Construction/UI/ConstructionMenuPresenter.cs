@@ -28,9 +28,10 @@ namespace Content.Client.Construction.UI
         [Dependency] private EntityManager _entManager = default!;
         [Dependency] private IEntitySystemManager _systemManager = default!;
         [Dependency] private IPrototypeManager _prototypeManager = default!;
-        [Dependency] private IPlacementManager _placementManager = default!;
         [Dependency] private IUserInterfaceManager _uiManager = default!;
         [Dependency] private IPlayerManager _playerManager = default!;
+
+        private PlacementSystem _placementManager => _entManager.System<PlacementSystem>();
 
         private readonly IConstructionMenuView _constructionView;
         private readonly EntityWhitelistSystem _whitelistSystem;
@@ -97,7 +98,8 @@ namespace Content.Client.Construction.UI
             _systemManager.SystemLoaded += OnSystemLoaded;
             _systemManager.SystemUnloaded += OnSystemUnloaded;
 
-            _placementManager.PlacementChanged += OnPlacementChanged;
+            if (_systemManager.TryGetEntitySystem<PlacementSystem>(out var placementSystem))
+                placementSystem.PlacementChanged += OnPlacementChanged;
 
             _constructionView.OnClose += () => _uiManager.GetActiveUIWidget<GameTopMenuBar>().CraftingButton.Pressed = false;
             _constructionView.ClearAllGhosts += (_, _) => _constructionSystem?.ClearAllGhosts();
@@ -133,7 +135,8 @@ namespace Content.Client.Construction.UI
             _systemManager.SystemLoaded -= OnSystemLoaded;
             _systemManager.SystemUnloaded -= OnSystemUnloaded;
 
-            _placementManager.PlacementChanged -= OnPlacementChanged;
+            if (_systemManager.TryGetEntitySystem<PlacementSystem>(out var placementSystem))
+                placementSystem.PlacementChanged -= OnPlacementChanged;
         }
 
         private void OnPlacementChanged(object? sender, EventArgs e)
@@ -443,12 +446,18 @@ namespace Content.Client.Construction.UI
 
         private void OnSystemLoaded(object? sender, SystemChangedArgs args)
         {
-            if (args.System is ConstructionSystem system) SystemBindingChanged(system);
+            if (args.System is ConstructionSystem system)
+                SystemBindingChanged(system);
+            else if (args.System is PlacementSystem placementSystem)
+                placementSystem.PlacementChanged += OnPlacementChanged;
         }
 
         private void OnSystemUnloaded(object? sender, SystemChangedArgs args)
         {
-            if (args.System is ConstructionSystem) SystemBindingChanged(null);
+            if (args.System is ConstructionSystem)
+                SystemBindingChanged(null);
+            else if (args.System is PlacementSystem placementSystem)
+                placementSystem.PlacementChanged -= OnPlacementChanged;
         }
 
         private void OnViewFavoriteRecipe()

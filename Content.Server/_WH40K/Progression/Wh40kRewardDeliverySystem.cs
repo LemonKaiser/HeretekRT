@@ -542,6 +542,12 @@ public sealed partial class Wh40kRewardDeliverySystem : EntitySystem
             args.Cancel();
     }
 
+    private void Cancel(EntityUid uid, Wh40kRewardDeliveryClaimComponent component, ContainerAttemptEventBase args)
+    {
+        if (!_internalPlacement.Contains(uid))
+            args.Cancel();
+    }
+
     private void CancelInteraction(
         Entity<Wh40kRewardDeliveryClaimComponent> entity,
         ref InteractionAttemptEvent args)

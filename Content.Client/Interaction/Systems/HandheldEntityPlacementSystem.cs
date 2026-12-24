@@ -19,7 +19,7 @@ namespace Content.Client.Interaction.Systems;
 public sealed partial class HandheldEntityPlacementSystem : EntitySystem
 {
     [Dependency] private HandsSystem _hands = default!;
-    [Dependency] private IPlacementManager _placement = default!;
+    [Dependency] private PlacementSystem _placement = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -297,7 +297,7 @@ public sealed partial class HandheldEntityPlacementSystem : EntitySystem
             return true;
         }
 
-        public override void StartHijack(PlacementManager manager)
+        public override void StartHijack(PlacementSystem manager)
         {
             base.StartHijack(manager);
 

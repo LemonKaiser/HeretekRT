@@ -1234,6 +1234,11 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
         args.Cancel();
     }
 
+    private static void Cancel(EntityUid uid, PersistentInventoryOperationComponent component, ContainerAttemptEventBase args)
+    {
+        args.Cancel();
+    }
+
     private void CancelInteraction(
         Entity<PersistentInventoryOperationComponent> entity,
         ref InteractionAttemptEvent args)

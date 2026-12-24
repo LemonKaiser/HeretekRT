@@ -103,6 +103,12 @@ public sealed partial class MerchantSystem
             ev.Cancel();
     }
 
+    private void GuardTitle(EntityUid uid, MerchantItemTokenComponent component, ContainerAttemptEventBase args)
+    {
+        if (!component.Verified && !_placingTitles.Contains(uid))
+            args.Cancel();
+    }
+
     private void GuardInteraction(EntityUid uid, MerchantItemTokenComponent comp, InteractionAttemptEvent ev)
     {
         if (!comp.Verified && !_placingTitles.Contains(uid))

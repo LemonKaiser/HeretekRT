@@ -20,7 +20,7 @@ public sealed partial class WallPaintPlacementSystem : EntitySystem
 {
     [Dependency] private IEyeManager _eye = default!;
     [Dependency] private IInputManager _input = default!;
-    [Dependency] private IPlacementManager _placement = default!;
+    [Dependency] private PlacementSystem _placement = default!;
     [Dependency] private InputSystem _inputSystem = default!;
     [Dependency] private DecalPlacementSystem _decals = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -207,21 +207,21 @@ public sealed partial class WallPaintPlacementSystem : EntitySystem
             _mirrored = mirrored;
         }
 
-        public static PlacementSnapshot? From(IPlacementManager placement)
+        public static PlacementSnapshot? From(PlacementSystem placement)
         {
             if (!placement.IsActive && !placement.Eraser)
                 return null;
 
             return new PlacementSnapshot(
                 Clone(placement.CurrentPermission),
-                placement is PlacementManager manager ? manager.Hijack : null,
+                placement.Hijack,
                 placement.Eraser,
                 placement.Replacement,
                 placement.Direction,
                 placement.Mirrored);
         }
 
-        public bool Restore(IPlacementManager placement)
+        public bool Restore(PlacementSystem placement)
         {
             if (_permission != null)
                 placement.BeginPlacing(_permission, _hijack);

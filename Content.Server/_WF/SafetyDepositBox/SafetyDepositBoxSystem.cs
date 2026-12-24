@@ -461,7 +461,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
             args.Cancelled = true;
     }
 
-    private void OnDepositingBoxContainerAttempt(EntityUid uid, SafetyDepositBoxComponent component, CancellableEntityEventArgs args)
+    private void OnDepositingBoxContainerAttempt(EntityUid uid, SafetyDepositBoxComponent component, ContainerAttemptEventBase args)
     {
         if (_depositingBoxes.Contains(uid))
             args.Cancel();

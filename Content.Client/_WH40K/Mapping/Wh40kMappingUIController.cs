@@ -27,9 +27,8 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client._WH40K.Mapping;
 
-public sealed partial class Wh40kMappingUIController : UIController, IOnStateChanged<GameplayState>
+public sealed partial class Wh40kMappingUIController : UIController, IOnStateChanged<GameplayState>, IOnSystemChanged<PlacementSystem>
 {
-    [Dependency] private IPlacementManager _placement = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private ILocalizationManager _localization = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
@@ -38,6 +37,7 @@ public sealed partial class Wh40kMappingUIController : UIController, IOnStateCha
     [Dependency] private IClientAdminManager _admin = default!;
     [Dependency] private IInputManager _input = default!;
     [Dependency] private IComponentFactory _componentFactory = default!;
+    [UISystemDependency] private readonly PlacementSystem _placement = default!;
     [UISystemDependency] private readonly SandboxSystem _sandbox = default!;
     [UISystemDependency] private readonly SpriteSystem _sprites = default!;
     [UISystemDependency] private readonly AppearanceSystem _appearance = default!;
@@ -71,20 +71,33 @@ public sealed partial class Wh40kMappingUIController : UIController, IOnStateCha
 
     public override void Initialize()
     {
-        _placement.PlacementChanged += OnPlacementChanged;
-        _placement.DirectionChanged += (_, _) => UpdateOptions(_owner);
-        _placement.MirroredChanged += (_, _) => UpdateOptions(_owner);
         _prototypes.PrototypesReloaded += OnPrototypesReloaded;
         _cfg.OnValueChanged(CVars.EntitiesCategoryFilter, _ => Reload(_entities));
     }
+
+    public void OnSystemLoaded(PlacementSystem system)
+    {
+        system.PlacementChanged += OnPlacementChanged;
+        system.DirectionChanged += OnPlacementOptionsChanged;
+        system.MirroredChanged += OnPlacementOptionsChanged;
+    }
+
+    public void OnSystemUnloaded(PlacementSystem system)
+    {
+        system.PlacementChanged -= OnPlacementChanged;
+        system.DirectionChanged -= OnPlacementOptionsChanged;
+        system.MirroredChanged -= OnPlacementOptionsChanged;
+    }
+
+    private void OnPlacementOptionsChanged(object? sender, EventArgs args) => UpdateOptions(_owner);
 
     public void OnStateEntered(GameplayState state)
     {
         CommandBinds.Builder
             .BindBefore(EngineKeyFunctions.EditorPlaceObject, new PointerInputCmdHandler(OnWorldClick, outsidePrediction: true),
-                typeof(PlacementManager), typeof(DecalPlacementSystem))
+                typeof(PlacementSystem), typeof(DecalPlacementSystem))
             .BindBefore(EngineKeyFunctions.EditorCancelPlace, new PointerInputCmdHandler(CancelPick, outsidePrediction: true),
-                typeof(PlacementManager), typeof(DecalPlacementSystem))
+                typeof(PlacementSystem), typeof(DecalPlacementSystem))
             .Register<Wh40kMappingUIController>();
     }
 
@@ -107,7 +120,7 @@ public sealed partial class Wh40kMappingUIController : UIController, IOnStateCha
         _tileWindow = null;
     }
 
-    private bool Allowed => _admin.CanAdminPlace() || _sandbox is { SandboxAllowed: true };
+    private bool Allowed => _placement != null && (_admin.CanAdminPlace() || _sandbox is { SandboxAllowed: true });
 
     private void Toggle(ref Window? store, bool tile)
     {
@@ -144,8 +157,8 @@ public sealed partial class Wh40kMappingUIController : UIController, IOnStateCha
         window.Brush.OnItemSelected += args =>
         {
             window.Brush.SelectId(args.Id);
-            if (_owner == window && _placement is PlacementManager placement)
-                placement.PlacementType = PlacementManager.PlacementTypes.None;
+            if (_owner == window)
+                _placement.PlacementType = PlacementSystem.PlacementTypes.None;
             UpdateOptions(window);
         };
         window.Catalog.Options.AddChild(window.Brush);
@@ -168,7 +181,7 @@ public sealed partial class Wh40kMappingUIController : UIController, IOnStateCha
         window.Catalog.EntryDeselected += () =>
         {
             if (_owner == window)
-                _placement.Clear();
+                _placement?.Clear();
         };
         window.Pick.OnToggled += args =>
         {
@@ -176,7 +189,7 @@ public sealed partial class Wh40kMappingUIController : UIController, IOnStateCha
             window.Pick.Pressed = _picking == window;
         };
         window.Erase.OnToggled += args => SetErase(window, args.Pressed);
-        window.Rotate.OnPressed += _ => ((PlacementManager) _placement).Rotate();
+        window.Rotate.OnPressed += _ => _placement.Rotate();
         window.Mirror.OnToggled += args => _placement.Mirrored = args.Pressed;
         window.Replace.OnToggled += args => _placement.Replacement = args.Pressed;
         window.Mode.OnItemSelected += args =>
@@ -190,7 +203,7 @@ public sealed partial class Wh40kMappingUIController : UIController, IOnStateCha
             if (_picking == window)
                 SetPick(null);
             if (_owner == window)
-                _placement.Clear();
+                _placement?.Clear();
             window.Catalog.ClearSelection();
         };
         Reload(window);
@@ -268,14 +281,14 @@ public sealed partial class Wh40kMappingUIController : UIController, IOnStateCha
             var mode = _placement.AllModeNames[window.Mode.SelectedId];
             info = new PlacementInformation
             {
-                PlacementOption = mode == IPlacementManager.DefaultModeName ? entity.PlacementMode : mode,
+                PlacementOption = mode == PlacementSystem.DefaultModeName ? entity.PlacementMode : mode,
                 EntityType = entity.ID, Range = 2,
             };
         }
         DrivePlacement(window, () =>
         {
             _placement.BeginPlacing(info);
-            if (!window.IsTile && _placement is PlacementManager { CurrentPlacementOverlayEntity: { } uid } &&
+            if (!window.IsTile && _placement.CurrentPlacementOverlayEntity is { } uid &&
                 EntityManager.TryGetComponent(uid, out SpriteComponent? sprite))
             {
                 _appearance.OnChangeData(uid, sprite);
@@ -314,7 +327,7 @@ public sealed partial class Wh40kMappingUIController : UIController, IOnStateCha
     {
         var previous = _owner;
         _owner = null;
-        if (_placement.IsActive)
+        if (_placement is { IsActive: true })
             _placement.Clear();
         previous?.Catalog.ClearSelection();
         UpdateOptions(previous);
@@ -327,7 +340,7 @@ public sealed partial class Wh40kMappingUIController : UIController, IOnStateCha
         if (!pressed)
         {
             if (_owner == window)
-                _placement.Clear();
+                _placement?.Clear();
             return;
         }
         window.Catalog.ClearSelection();
@@ -353,7 +366,7 @@ public sealed partial class Wh40kMappingUIController : UIController, IOnStateCha
 
     private void UpdateOptions(Window? window)
     {
-        if (window == null || window.Disposed)
+        if (window == null || window.Disposed || _placement == null)
             return;
         var own = _owner == window;
         var tile = own && _placement.CurrentPermission is { IsTile: true } info ? _tiles[info.TileType] : null;
@@ -390,7 +403,7 @@ public sealed partial class Wh40kMappingUIController : UIController, IOnStateCha
             _input.Contexts.SetActiveContext("editor");
             UpdateOptions(next);
         }
-        else if (!_placement.IsActive)
+        else if (_placement is { IsActive: false })
         {
             EntityManager.System<InputSystem>().SetEntityContextActive();
         }
@@ -426,15 +439,15 @@ public sealed partial class Wh40kMappingUIController : UIController, IOnStateCha
             }
             return true;
         }
-        if (_owner == null || _owner.Brush.SelectedId == 0 || _placement is not PlacementManager
-            { IsActive: true, Eraser: false, PlacementType: PlacementManager.PlacementTypes.None, CurrentMode: { } mode } placement)
+        if (_owner == null || _owner.Brush.SelectedId == 0 || _placement is not
+            { IsActive: true, Eraser: false, PlacementType: PlacementSystem.PlacementTypes.None, CurrentMode: { } mode } placement)
             return false;
         var line = _owner.Brush.SelectedId == 1;
         if ((line && !mode.HasLineMode) || (!line && !mode.HasGridMode))
             return false;
         mode.AlignPlacementMode(_input.MouseScreenPosition);
         placement.StartPoint = mode.MouseCoords;
-        placement.PlacementType = line ? PlacementManager.PlacementTypes.Line : PlacementManager.PlacementTypes.Grid;
+        placement.PlacementType = line ? PlacementSystem.PlacementTypes.Line : PlacementSystem.PlacementTypes.Grid;
         return true;
     }
 }

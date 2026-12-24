@@ -68,6 +68,12 @@ public sealed partial class Wh40kQuestSystem
             args.Cancel();
     }
 
+    private static void CancelLockedLoan(EntityUid uid, Wh40kQuestLoanComponent component, ContainerAttemptEventBase args)
+    {
+        if (!component.Definition.AllowStorage)
+            args.Cancel();
+    }
+
     private void OnLoanInsert(EntityUid uid, Wh40kQuestLoanComponent component, ContainerGettingInsertedAttemptEvent args)
     {
         if (args.Container.Owner == component.Borrower)

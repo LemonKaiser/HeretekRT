@@ -46,7 +46,7 @@ namespace Content.Client.Construction
         }
 
         /// <inheritdoc />
-        public override void StartHijack(PlacementManager manager)
+        public override void StartHijack(PlacementSystem manager)
         {
             base.StartHijack(manager);
             var spriteSystem = IoCManager.Resolve<IEntityManager>().System<SpriteSystem>();
