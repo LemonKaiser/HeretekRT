@@ -183,8 +183,8 @@
   - type: InstantAction
     checkCanInteract: false
     checkConsciousness: false
-    icon: Interface/Ashen/Slots/hand_r_no_letter.png
-    iconOn: Interface/fist.svg.192dpi.png
+    icon: Interface/Actions/harmOff.png
+    iconOn: Interface/Actions/harm.png
     event: !type:ToggleCombatActionEvent
     priority: -100
 
