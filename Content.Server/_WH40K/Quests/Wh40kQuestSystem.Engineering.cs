@@ -1,12 +1,16 @@
 using System.Linq;
+using Content.Server.Light.EntitySystems;
+using Content.Shared.Light.Components;
 using Content.Server._WH40K.Story;
 using Content.Server.Lathe;
+using Content.Server.Particles;
 using Content.Shared._WH40K.PersistentInventory;
 using Content.Shared._WH40K.Quests;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Content.Shared.Tools.Components;
 using Content.Shared.Tools.Systems;
+using Robust.Server.GameObjects;
 using Robust.Shared.Containers;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
@@ -15,14 +19,33 @@ namespace Content.Server._WH40K.Quests;
 
 public sealed partial class Wh40kQuestSystem
 {
+    [Dependency] private LightReplacerSystem _questLightReplacer = default!;
+    [Dependency] private PoweredLightSystem _questPoweredLight = default!;
+    [Dependency] private SharedAppearanceSystem _questAppearance = default!;
+    [Dependency] private SharedPointLightSystem _questLighting = default!;
+    [Dependency] private ParticleSpawnSystem _questParticles = default!;
     [Dependency] private SharedToolSystem _questTools = default!;
     [Dependency] private SharedPopupSystem _questPopup = default!;
+
+    private bool TryRepairQuestLight(EntityUid replacer, EntityUid target, EntityUid actor)
+    {
+        var oldBulb = _questPoweredLight.GetBulb(target);
+        if (TryComp<LightBulbComponent>(oldBulb, out var bulb) && bulb.State == LightBulbState.Normal)
+            return true;
+
+        if (!_questLightReplacer.TryReplaceBulb(replacer, target, actor))
+            return false;
+
+        if (oldBulb is { } broken)
+            QueueDel(broken);
+        return true;
+    }
 
     private void InitializeEngineering()
     {
         SubscribeLocalEvent<Wh40kQuestSpawnedComponent, LatheEntityProducedEvent>(OnQuestLatheProduced);
-        SubscribeLocalEvent<Wh40kQuestFaultyConduitComponent, InteractHandEvent>(OnFaultyConduitInteractHand);
-        SubscribeLocalEvent<Wh40kQuestFaultyConduitComponent, InteractUsingEvent>(OnFaultyConduitInteractUsing);
+        SubscribeLocalEvent<Wh40kQuestFaultyConduitComponent, InteractHandEvent>(OnFaultyConduitInteractHand, before: BeforePoweredLight);
+        SubscribeLocalEvent<Wh40kQuestFaultyConduitComponent, InteractUsingEvent>(OnFaultyConduitInteractUsing, before: BeforePoweredLight);
         SubscribeLocalEvent<Wh40kQuestFaultyConduitComponent, Wh40kQuestConduitStepDoAfterEvent>(OnFaultyConduitDoAfter);
     }
 
@@ -316,14 +339,17 @@ public sealed partial class Wh40kQuestSystem
 
         args.Handled = true;
         comp.Stage++;
+        _questAppearance.SetData(uid, Wh40kQuestConduitVisuals.RepairStage, comp.Stage);
+        if (TryComp<PointLightComponent>(uid, out var light))
+            _questLighting.SetColor(uid, comp.Stage == 3 ? Color.LimeGreen : Color.Orange, light);
+        if (comp.Stage >= 2 && _players.TryGetSessionById(spawned.User, out var operatorSession))
+            _questParticles.Spawn(_transform.GetMapCoordinates(uid), "HrtPrinterSparksBurst", recipient: operatorSession);
+
         var popupKey = $"wh40k-act1-conduit-step-{Math.Clamp(comp.Stage, 1, 3)}";
-        _questPopup.PopupEntity(Loc.GetString(popupKey), uid, args.User);
+        _questPopup.PopupEntity(_questCulture.GetPlayerString(args.User, popupKey), uid, args.User);
 
         if (comp.Stage < 3)
             return;
-
-        if (_players.TryGetSessionById(spawned.User, out var session))
-            _audio.PlayGlobal("/Audio/Effects/Cargo/ping.ogg", session);
 
         if (TryGetItemObjective(uid, spawned, Wh40kQuestObjectiveType.RepairConduit, out var slot, out var goal))
         {

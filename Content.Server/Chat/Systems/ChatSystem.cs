@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using Content.Server._Forge.Barks;
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.Chat.Managers;
@@ -68,6 +69,7 @@ public sealed partial class ChatSystem : SharedChatSystem
     [Dependency] private OperationalDomainSystem _operationalDomains = default!;
     [Dependency] private MobStateSystem _mobStateSystem = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private BarkSystem _barks = default!;
     [Dependency] private ReplacementAccentSystem _wordreplacement = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
     [Dependency] private ExamineSystemShared _examineSystem = default!;
@@ -795,7 +797,10 @@ public sealed partial class ChatSystem : SharedChatSystem
         }
 
         var replayWrap = WrapWhisperMessage(source, "chat-manager-entity-whisper-wrap-message", name, message, language);
-        _replay.RecordServerMessage(new ChatMessage(ChatChannel.Whisper, message, replayWrap, GetNetEntity(source), null, MessageRangeHideChatForReplay(range)));
+        _replay.RecordServerMessage(new ChatMessage(ChatChannel.Whisper, message, replayWrap, GetNetEntity(source), null, MessageRangeHideChatForReplay(range))
+        {
+            SpeechBubbleBark = _barks.GetSpeechBubbleVoice(ChatChannel.Whisper, source),
+        });
         // Einstein Engines - Languages end
 
         var ev = new EntitySpokeEvent(source, message, channel, true, language); // Einstein Engines - Languages
@@ -1083,7 +1088,10 @@ public sealed partial class ChatSystem : SharedChatSystem
             // Einstein Engines - Language end
         }
 
-        _replay.RecordServerMessage(new ChatMessage(channel, message, wrappedMessage, GetNetEntity(source), null, MessageRangeHideChatForReplay(range)));
+        _replay.RecordServerMessage(new ChatMessage(channel, message, wrappedMessage, GetNetEntity(source), null, MessageRangeHideChatForReplay(range))
+        {
+            SpeechBubbleBark = _barks.GetSpeechBubbleVoice(channel, source),
+        });
     }
 
     /// <summary>

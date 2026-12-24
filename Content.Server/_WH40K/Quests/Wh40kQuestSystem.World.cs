@@ -5,8 +5,13 @@ using Content.Server._WH40K.Activities;
 using Content.Server._WH40K.Dialogue;
 using Content.Server._WH40K.Npcs;
 using Content.Server._WH40K.Story;
+using Content.Server.Atmos.Piping.Unary.Components;
 using Content.Server.Cargo.Components;
+using Content.Server.Fluids.Components;
+using Content.Server.Fluids.EntitySystems;
 using Content.Server.KillTracking;
+using Content.Server.Light.Components;
+using Content.Server.Light.EntitySystems;
 using Content.Shared._WH40K.Npcs;
 using Content.Shared._WH40K.PersistentInventory;
 using Content.Shared._WH40K.Quests;
@@ -15,14 +20,20 @@ using Content.Shared.Buckle;
 using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.DoAfter;
 using Content.Shared.FixedPoint;
+using Content.Shared.Fluids.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Item;
+using Content.Shared.Light.Components;
+using Content.Shared.Maps;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
+using Content.Shared.Physics;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Maths;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -32,6 +43,7 @@ namespace Content.Server._WH40K.Quests;
 public sealed partial class Wh40kQuestSystem
 {
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private Wh40kQuestRouteSystem _routes = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
@@ -39,10 +51,13 @@ public sealed partial class Wh40kQuestSystem
     [Dependency] private ActivityContentAudit _contentAudit = default!;
     [Dependency] private Wh40kNpcAnchorSystem _npcAnchors = default!;
     [Dependency] private SharedBuckleSystem _questBuckle = default!;
+    [Dependency] private TurfSystem _questTurf = default!;
+    [Dependency] private SpraySystem _questSpray = default!;
 
     private readonly Dictionary<(NetUserId User, Guid Attempt), QuestScene> _scenes = new();
     private readonly Dictionary<Guid, QuestWork> _work = new();
     private Guid _worldEpoch = Guid.NewGuid();
+    private static readonly Type[] BeforePoweredLight = [typeof(PoweredLightSystem)];
 
     private void InitializeWorld()
     {
@@ -52,8 +67,9 @@ public sealed partial class Wh40kQuestSystem
         InitializeEngineering();
         InitializeSecurity();
         InitializeDaily();
-        SubscribeLocalEvent<Wh40kQuestAnchorComponent, InteractHandEvent>(OnAnchorInteract);
-        SubscribeLocalEvent<Wh40kQuestSpawnedComponent, InteractHandEvent>(OnSpawnInteract);
+        SubscribeLocalEvent<Wh40kQuestAnchorComponent, InteractHandEvent>(OnAnchorInteract, before: BeforePoweredLight);
+        SubscribeLocalEvent<Wh40kQuestSpawnedComponent, InteractHandEvent>(OnSpawnInteract, before: BeforePoweredLight);
+        SubscribeLocalEvent<Wh40kQuestSpawnedComponent, InteractUsingEvent>(OnQuestFixtureInteractUsing, before: BeforePoweredLight);
         SubscribeLocalEvent<Wh40kQuestWorkEvent>(OnWorkFinished);
         SubscribeLocalEvent<KillReportedEvent>(OnKill);
         SubscribeLocalEvent<DialogueStartedEvent>(OnDialogueStarted);
@@ -182,7 +198,23 @@ public sealed partial class Wh40kQuestSystem
         }
 
         var tracked = state.Attempts.Find(value => value.Id == account.Tracked && value.IsOpen);
-        var guidances = tracked == null ? new List<Wh40kQuestGuidanceView>() : GetGuidances(actor, user, tracked);
+        EntityUid? routeTarget = null;
+        var preferred = account.Route is { View: not null } current && current.Attempt == tracked?.Id &&
+            current.Grid == Transform(actor).GridUid ? current.Target : null;
+        List<Wh40kQuestGuidanceView> guidances = tracked == null ? [] : GetGuidances(actor, user, tracked, preferred, out routeTarget);
+        if (account.UseRoute && tracked != null && guidances.Count == 1 && TryQuest(tracked.QuestId, out var trackedQuest) &&
+            UsesRoute(trackedQuest, tracked.Status) && TryGetEntity(guidances[0].Coordinates.NetEntity, out var parent) && parent is { } targetParent)
+        {
+            var target = guidances[0].Coordinates;
+            var route = _routes.Update(actor, tracked.Id, new EntityCoordinates(targetParent, target.Position), ref account.Route, routeTarget);
+            if (route != null)
+                guidances[0] = guidances[0] with { Route = route };
+        }
+        else
+        {
+            Wh40kQuestRouteSystem.Reset(ref account.Route);
+        }
+
         var guidance = guidances.Count > 0 ? guidances[0] : null;
         var guidanceChanged = guidance == null ? account.LastGuidance != null : !guidance.Matches(account.LastGuidance);
         var guidancesChanged = guidances.Count != account.LastGuidances.Count ||
@@ -195,6 +227,9 @@ public sealed partial class Wh40kQuestSystem
             RaiseNetworkEvent(new Wh40kQuestTargetViewEvent(guidance, personal, guidances), session);
         }
     }
+
+    internal static bool UsesRoute(Wh40kQuestPrototype quest, Wh40kQuestStatus status) =>
+        status != Wh40kQuestStatus.Active || !quest.MultiTargetGuidance;
 
     private QuestSlot? FindPalletDelivery(ICommonSession session, QuestScene scene, Wh40kQuestStage stage)
     {
@@ -240,8 +275,10 @@ public sealed partial class Wh40kQuestSystem
         return null;
     }
 
-    private List<Wh40kQuestGuidanceView> GetGuidances(EntityUid actor, NetUserId user, Wh40kQuestAttempt attempt)
+    private List<Wh40kQuestGuidanceView> GetGuidances(EntityUid actor, NetUserId user, Wh40kQuestAttempt attempt,
+        EntityUid? preferred, out EntityUid? routeTarget)
     {
+        routeTarget = null;
         if (!TryStage(attempt, out var quest, out var stage))
             return [];
 
@@ -274,6 +311,7 @@ public sealed partial class Wh40kQuestSystem
                 {
                     if (FindClosestSellPallet(origin) is { } palletUid)
                     {
+                        routeTarget = palletUid;
                         var px = Transform(palletUid);
                         var worldPos = _transform.GetWorldPosition(px);
                         return [new Wh40kQuestGuidanceView(attempt.Id, GetNetCoordinates(px.Coordinates),
@@ -282,19 +320,17 @@ public sealed partial class Wh40kQuestSystem
                     }
                 }
 
-                if (!string.IsNullOrWhiteSpace(goal.OffGridWaypoint) && goal.Target is { } role &&
-                    goal.Guidance != Wh40kQuestGuidance.None && attempt.Progress.GetValueOrDefault(goal.Id) < EffectiveCount(attempt, goal))
+                if (goal.OffGridWaypoint is { } waypoint && actorGrid != null &&
+                    goal.Guidance != Wh40kQuestGuidance.None && attempt.Progress.GetValueOrDefault(goal.Id) < EffectiveCount(attempt, goal) &&
+                    FindAnchor(waypoint, actor) is { } boardingAnchor && Transform(boardingAnchor).GridUid == actorGrid)
                 {
-                    var key = new ProtoId<Wh40kNpcAnchorPrototype>(role);
-                    var sameGrid = _npcAnchors.TryGetBody(key, out var body) && Transform(body).GridUid == actorGrid ||
-                                   _npcAnchors.TryGetAnchor(key, out var anc) && Transform(anc).GridUid == actorGrid;
-                    if (!sameGrid && BuildSingleObjectiveGuidance(actor, user, attempt, goal, goal.OffGridWaypoint) is { } wp)
-                        return [wp];
+                    routeTarget = boardingAnchor;
+                    return [BuildTargetGuidance(attempt, boardingAnchor, goal.Guidance)];
                 }
             }
         }
 
-        return GetGuidance(actor, user, attempt) is { } single ? [single] : [];
+        return GetGuidance(actor, user, attempt, preferred, out routeTarget) is { } single ? [single] : [];
     }
 
     private EntityUid? FindClosestSellPallet(MapCoordinates origin)
@@ -327,31 +363,27 @@ public sealed partial class Wh40kQuestSystem
                          _npcAnchors.TryGetBody(key, out var body) && Transform(body).MapID == origin.MapId
                 ? body
                 : npcAnchor;
-            var xform = Transform(target);
-            var pos = _transform.GetWorldPosition(xform);
-            var markers = goal.Guidance == Wh40kQuestGuidance.Exact
-                ? new List<Wh40kQuestGuidanceMarker> { new(GetNetEntity(target), null) }
-                : new List<Wh40kQuestGuidanceMarker>();
-            return new Wh40kQuestGuidanceView(attempt.Id, GetNetCoordinates(xform.Coordinates), markers,
-                new MapCoordinates(pos, xform.MapID));
+            return BuildTargetGuidance(attempt, target, goal.Guidance);
         }
 
         if (FindAnchor(role, actor) is { } anchor && Transform(anchor).MapID == origin.MapId)
-        {
-            var xform = Transform(anchor);
-            var pos = _transform.GetWorldPosition(xform);
-            var markers = goal.Guidance == Wh40kQuestGuidance.Exact
-                ? new List<Wh40kQuestGuidanceMarker> { new(GetNetEntity(anchor), null) }
-                : new List<Wh40kQuestGuidanceMarker>();
-            return new Wh40kQuestGuidanceView(attempt.Id, GetNetCoordinates(xform.Coordinates), markers,
-                new MapCoordinates(pos, xform.MapID));
-        }
+            return BuildTargetGuidance(attempt, anchor, goal.Guidance);
 
         return null;
     }
 
-    private Wh40kQuestGuidanceView? GetGuidance(EntityUid actor, NetUserId user, Wh40kQuestAttempt attempt)
+    private Wh40kQuestGuidanceView BuildTargetGuidance(Wh40kQuestAttempt attempt, EntityUid target, Wh40kQuestGuidance guidance)
     {
+        var transform = Transform(target);
+        List<Wh40kQuestGuidanceMarker> markers = guidance == Wh40kQuestGuidance.Exact ? [new(GetNetEntity(target), null)] : [];
+        return new Wh40kQuestGuidanceView(attempt.Id, GetNetCoordinates(transform.Coordinates), markers,
+            new MapCoordinates(_transform.GetWorldPosition(transform), transform.MapID));
+    }
+
+    private Wh40kQuestGuidanceView? GetGuidance(EntityUid actor, NetUserId user, Wh40kQuestAttempt attempt,
+        EntityUid? preferred, out EntityUid? routeTarget)
+    {
+        routeTarget = null;
         if (!TryStage(attempt, out var quest, out var stage))
             return null;
 
@@ -359,6 +391,7 @@ public sealed partial class Wh40kQuestSystem
         var roles = new Dictionary<string, Wh40kQuestGuidance>(StringComparer.Ordinal);
         var markers = new List<Wh40kQuestGuidanceMarker>();
         NetCoordinates? closest = null;
+        EntityUid? closestEntity = null;
         MapCoordinates? closestMap = null;
         var closestDistance = float.PositiveInfinity;
 
@@ -368,10 +401,11 @@ public sealed partial class Wh40kQuestSystem
                 return;
 
             var worldPosition = _transform.GetWorldPosition(xform);
-            var distance = (worldPosition - origin.Position).LengthSquared();
+            var distance = target == preferred ? -1f : (worldPosition - origin.Position).LengthSquared();
             if (distance < closestDistance)
             {
                 closest = GetNetCoordinates(xform.Coordinates);
+                closestEntity = target;
                 closestMap = new MapCoordinates(worldPosition, xform.MapID);
                 closestDistance = distance;
             }
@@ -475,6 +509,7 @@ public sealed partial class Wh40kQuestSystem
             }
         }
 
+        routeTarget = closestEntity;
         return closest is { } coordinates ? new Wh40kQuestGuidanceView(attempt.Id, coordinates, markers, closestMap) : null;
     }
 
@@ -487,7 +522,8 @@ public sealed partial class Wh40kQuestSystem
 
         var scene = Scene(user, id, stage.Id);
         var anchors = new Dictionary<string, string>(attempt.Anchors);
-        var spawnPlans = new List<(Wh40kQuestSpawn Spawn, string Key, EntityUid Anchor)>();
+        var spawnPlans = new List<(Wh40kQuestSpawn Spawn, string Key, EntityUid Anchor, TileRef? Floor)>();
+        var occupied = scene.Slots.Values.Where(slot => slot.Floor.HasValue).Select(slot => slot.Floor!.Value).ToHashSet();
         foreach (var spawn in stage.Spawns)
         {
             if (!spawn.SupportSpawn && stage.Objectives.Any(goal => goal.Target == spawn.Target && attempt.Progress.GetValueOrDefault(goal.Id) >= EffectiveCount(attempt, goal)))
@@ -505,13 +541,22 @@ public sealed partial class Wh40kQuestSystem
                 var used = scene.Slots.Values.Select(value => value.Anchor).Concat(spawnPlans.Select(value => value.Anchor));
                 var eligible = candidates.Where(candidate => !used.Contains(candidate) &&
                     CanUseSpawnAnchor(spawn, candidate, hostile));
-                var anchor = eligible.OrderByDescending(candidate =>
-                    Comp<Wh40kQuestAnchorComponent>(candidate).Id == anchors.GetValueOrDefault(key)).FirstOrDefault();
-                if (anchor == default)
-                    return false;
+                foreach (var anchor in eligible.OrderByDescending(candidate =>
+                             Comp<Wh40kQuestAnchorComponent>(candidate).Id == anchors.GetValueOrDefault(key)))
+                {
+                    var floor = spawn.ScatterOnFloor ? FindClearQuestFloor(anchor, occupied) : null;
+                    if (spawn.ScatterOnFloor && floor == null)
+                        continue;
 
-                anchors[key] = Comp<Wh40kQuestAnchorComponent>(anchor).Id;
-                spawnPlans.Add((spawn, key, anchor));
+                    anchors[key] = Comp<Wh40kQuestAnchorComponent>(anchor).Id;
+                    spawnPlans.Add((spawn, key, anchor, floor));
+                    if (floor is { } reserved)
+                        occupied.Add(reserved);
+                    break;
+                }
+
+                if (spawnPlans.Count == 0 || spawnPlans[^1].Key != key)
+                    return false;
             }
         }
 
@@ -528,7 +573,7 @@ public sealed partial class Wh40kQuestSystem
                 !_scenes.TryGetValue((user, id), out var mScene) || mScene != scene)
                 return false;
 
-            foreach (var (spawn, key, anchor) in spawnPlans)
+            foreach (var (spawn, key, anchor, floor) in spawnPlans)
             {
                 var hostile = IsCombatSpawn(stage, spawn);
                 if (TerminatingOrDeleted(anchor) || Transform(anchor).MapID != Transform(mActor).MapID ||
@@ -543,11 +588,14 @@ public sealed partial class Wh40kQuestSystem
                     spawn.Outline)
                 {
                     OwnerUser = user,
+                    Floor = floor,
                 };
                 if (spawn.Visibility == Wh40kQuestVisibility.Shared || spawn.ServerEntity)
                 {
-                    var anchorCoords = Transform(anchor).Coordinates;
+                    var anchorCoords = floor is { } tile ? _questTurf.GetTileCenter(tile) : Transform(anchor).Coordinates;
                     var anchorRot = Transform(anchor).LocalRotation;
+                    if (floor != null)
+                        anchorRot += Angle.FromDegrees(_questRandom.NextFloat(-180f, 180f));
                     EntityUid? hiddenEntity = null;
                     if (spawn.HideRealPrototype is { } hideProto)
                         hiddenEntity = FindRealEntityNear(anchorCoords, hideProto.Id, 0.65f);
@@ -643,6 +691,8 @@ public sealed partial class Wh40kQuestSystem
                     }
                     if (HasComp<ItemComponent>(entity))
                         EnsureComp<Wh40kQuestItemComponent>(entity);
+                    if (stage.Objectives.Any(goal => goal.Target == spawn.Target && goal.Type == Wh40kQuestObjectiveType.CollectTrash))
+                        EnsureComp<Wh40kQuestCollectableTrashComponent>(entity);
                     EnsureComp<NoPersistentInventoryComponent>(entity);
                     if (hostile || patient != null)
                         EntityManager.System<KillTrackingSystem>().TrackDeath(entity);
@@ -664,6 +714,49 @@ public sealed partial class Wh40kQuestSystem
         return true;
     }
 
+    private TileRef? FindClearQuestFloor(EntityUid anchor, HashSet<TileRef> occupied)
+    {
+        var transform = Transform(anchor);
+        if (transform.GridUid is not { } grid || !TryComp<MapGridComponent>(grid, out var map) ||
+            !_maps.TryGetTileRef(grid, map, transform.Coordinates, out var origin))
+            return null;
+
+        for (var radius = 0; radius <= 2; radius++)
+        {
+            for (var x = -radius; x <= radius; x++)
+            {
+                for (var y = -radius; y <= radius; y++)
+                {
+                    if (Math.Max(Math.Abs(x), Math.Abs(y)) != radius ||
+                        !_maps.TryGetTileRef(grid, map, origin.GridIndices + new Vector2i(x, y), out var tile) ||
+                        tile.Tile.IsEmpty || _questTurf.IsSpace(tile) || occupied.Contains(tile) ||
+                        _questTurf.IsTileBlocked(tile, CollisionGroup.MobMask) || HasQuestFloorFixture(grid, map, tile))
+                        continue;
+
+                    return tile;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private bool HasQuestFloorFixture(EntityUid grid, MapGridComponent map, TileRef tile)
+    {
+        // Vents and drains occupy the floor sprite even though they don't block movement.
+        var fixtures = _maps.GetAnchoredEntities(grid, map, tile.GridIndices);
+        while (fixtures.MoveNext(out var fixture))
+        {
+            if (HasComp<GasVentPumpComponent>(fixture.Value) ||
+                HasComp<GasVentScrubberComponent>(fixture.Value) ||
+                HasComp<GasPassiveVentComponent>(fixture.Value) ||
+                HasComp<DrainComponent>(fixture.Value))
+                return true;
+        }
+
+        return false;
+    }
+
     private void OnAnchorInteract(EntityUid uid, Wh40kQuestAnchorComponent anchor, InteractHandEvent args)
     {
         if (!args.Handled && TryBeginInteraction(args.User, anchor.Id, uid, null))
@@ -673,7 +766,13 @@ public sealed partial class Wh40kQuestSystem
     private void OnSpawnInteract(EntityUid uid, Wh40kQuestSpawnedComponent spawned, InteractHandEvent args)
     {
         if (!args.Handled && TrySlot(spawned.User, spawned.Attempt, spawned.Slot, out var slot) &&
-            slot.Entity == uid && TryBeginInteraction(args.User, slot.Target, uid, slot))
+            slot.Entity == uid && (TryBeginInteraction(args.User, slot.Target, uid, slot) || HasComp<PoweredLightComponent>(uid)))
+            args.Handled = true;
+    }
+
+    private void OnQuestFixtureInteractUsing(EntityUid uid, Wh40kQuestSpawnedComponent spawned, InteractUsingEvent args)
+    {
+        if (HasComp<PoweredLightComponent>(uid))
             args.Handled = true;
     }
 
@@ -701,7 +800,7 @@ public sealed partial class Wh40kQuestSystem
         if (!_players.TryGetSessionByEntity(actor, out var session) || !TryActor(session.UserId, out _, out var body) || body != actor ||
             !_accounts.TryGetValue(session.UserId, out var account) || account.State == null ||
             (target ?? slot?.Anchor) is not { } entity || !_interaction.InRangeUnobstructed(actor, entity, range: 2f) ||
-            _work.Values.Any(value => value.Actor == actor))
+            slot?.PendingObjective != null || _work.Values.Any(value => value.Actor == actor))
             return false;
 
         foreach (var attempt in account.State.Attempts)
@@ -731,6 +830,8 @@ public sealed partial class Wh40kQuestSystem
             if (attempt.Credits.Contains(key))
                 continue;
 
+            if (goal.RequiredLoan is { } loanId)
+                tool = scene.Loans.GetValueOrDefault(loanId);
             var work = new QuestWork(session.UserId, actor, attempt.Id, stage.Id, goal.Id, key, slot?.Id, target);
             if (goal.DurationSeconds <= 0)
             {
@@ -741,7 +842,7 @@ public sealed partial class Wh40kQuestSystem
             var workId = Guid.NewGuid();
             _work.Add(workId, work);
             if (_doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, actor, goal.DurationSeconds,
-                new Wh40kQuestWorkEvent { WorkId = workId }, null, target) { Broadcast = true, BreakOnMove = true, BreakOnDamage = true, NeedHand = true }))
+                new Wh40kQuestWorkEvent { WorkId = workId }, tool, target) { Broadcast = true, BreakOnMove = true, BreakOnDamage = true, NeedHand = true }))
                 return true;
 
             _work.Remove(workId);
@@ -759,7 +860,7 @@ public sealed partial class Wh40kQuestSystem
     {
         return RunAsync(work.User, async account =>
         {
-            if (!TryActor(work.User, out _, out var body) || body != work.Actor ||
+            if (!TryActor(work.User, out var session, out var body) || body != work.Actor ||
                 !_scenes.TryGetValue((work.User, work.Attempt), out var scene) || scene.Stage != work.Stage)
                 return false;
 
@@ -775,15 +876,38 @@ public sealed partial class Wh40kQuestSystem
             var goal = attempt != null && TryStage(attempt, out _, out var stage)
                 ? stage.Objectives.Find(value => value.Id == work.Objective)
                 : null;
-            if (attempt == null || goal == null || !CanUseLoan(body, scene, goal.RequiredLoan) ||
-                !await CreditAsync(work.User, account, attempt, goal, work.Credit))
+            if (attempt == null || goal == null || !CanUseLoan(body, scene, goal.RequiredLoan))
                 return false;
+            var interactionCoordinates = Transform(entity).Coordinates;
+            var repairedLight = false;
+            if (goal.RequiredLoan is { } loan && scene.Loans.TryGetValue(loan, out var tool))
+            {
+                if (TryComp<SprayComponent>(tool, out var spray))
+                {
+                    if (!_questSpray.TrySprayOnSurface((tool, spray), body, _transform.GetMapCoordinates(entity), session))
+                        return false;
+                    if (slot != null)
+                        slot.PendingObjective = goal.Id;
+                }
+                if (HasComp<LightReplacerComponent>(tool))
+                {
+                    if (!TryRepairQuestLight(tool, entity, body))
+                        return false;
+                    repairedLight = true;
+                    if (slot != null)
+                        slot.PendingObjective = goal.Id;
+                }
+            }
+            if (!await CreditAsync(work.User, account, attempt, goal, work.Credit))
+                return false;
+            if (goal.InteractionSound is { } sound && !TerminatingOrDeleted(body))
+                _audio.PlayStatic(sound, body, interactionCoordinates);
 
             if (slot != null)
             {
                 var hadHidden = slot.HiddenRealEntity != null;
                 RemoveSlot(scene, slot);
-                if (hadHidden && TryActor(work.User, out var fxSession, out _))
+                if (hadHidden && !repairedLight && TryActor(work.User, out var fxSession, out _))
                     _audio.PlayGlobal("/Audio/Effects/Cargo/ping.ogg", fxSession);
                 if (account.State.Attempts.Find(value => value.Id == work.Attempt && value.Status == Wh40kQuestStatus.Active) is { } updated &&
                     updated.Progress.GetValueOrDefault(goal.Id) >= EffectiveCount(updated, goal))
@@ -1107,6 +1231,11 @@ public sealed partial class Wh40kQuestSystem
         }
         if (slot.Entity is not { } entity || TerminatingOrDeleted(entity))
             return;
+        if (slot.Collected)
+        {
+            scene.CollectedTrash.Add(entity);
+            return;
+        }
         if (TryComp<Wh40kQuestSpawnedComponent>(entity, out var ownership) && ownership.Slot == slot.Id)
         {
             if (HasComp<Wh40kQuestPrivateCombatComponent>(entity))
@@ -1120,13 +1249,24 @@ public sealed partial class Wh40kQuestSystem
     private void ClearWorld(NetUserId? user = null, Guid? attempt = null, ICommonSession? suspendedSession = null,
         bool keepAttemptLoans = false)
     {
+        if (user is { } routeOwner)
+        {
+            if (_accounts.TryGetValue(routeOwner, out var account) && (attempt == null || account.Route?.Attempt == attempt))
+                Wh40kQuestRouteSystem.Reset(ref account.Route);
+        }
+        else
+        {
+            foreach (var account in _accounts.Values)
+                Wh40kQuestRouteSystem.Reset(ref account.Route);
+        }
+
         foreach (var (key, scene) in _scenes.ToArray())
         {
             if (user != null && key.User != user || attempt != null && key.Attempt != attempt)
                 continue;
             foreach (var slot in scene.Slots.Values.ToArray())
             {
-                if (suspendedSession != null && slot.Visibility == Wh40kQuestVisibility.OwnerOnly &&
+                if (suspendedSession != null && !slot.Collected && slot.Visibility == Wh40kQuestVisibility.OwnerOnly &&
                     slot.Entity is { } entity && !HasComp<Wh40kQuestPrivateCombatComponent>(entity))
                 {
                     SetPrivateForceSend(entity, suspendedSession, false);
@@ -1135,6 +1275,13 @@ public sealed partial class Wh40kQuestSystem
 
                 RemoveSlot(scene, slot);
             }
+            foreach (var trash in scene.CollectedTrash)
+            {
+                if (_players.TryGetSessionById(key.User, out var trashSession) && !TerminatingOrDeleted(trash))
+                    SetPrivateForceSend(trash, trashSession, false);
+                QueueDel(trash);
+            }
+            scene.CollectedTrash.Clear();
             foreach (var (id, loan) in scene.Loans.ToArray())
             {
                 if (keepAttemptLoans && TryComp<Wh40kQuestLoanComponent>(loan, out var component) && component.AttemptWide)
@@ -1184,6 +1331,7 @@ public sealed partial class Wh40kQuestSystem
         public readonly Dictionary<string, QuestSlot> Slots = new(StringComparer.Ordinal);
         public readonly Dictionary<string, EntityUid> Loans = new(StringComparer.Ordinal);
         public readonly HashSet<string> IssuedOneShotLoans = new(StringComparer.Ordinal);
+        public readonly HashSet<EntityUid> CollectedTrash = new();
     }
 
     private sealed record QuestSlot(Guid Id, string Key, string Target, EntityUid Anchor, string Prototype,
@@ -1194,6 +1342,8 @@ public sealed partial class Wh40kQuestSystem
         public EntityUid? HiddenRealEntity;
         public NetUserId? OwnerUser;
         public string? PendingObjective;
+        public TileRef? Floor;
+        public bool Collected;
     }
 
     private sealed record QuestWork(NetUserId User, EntityUid Actor, Guid Attempt, string Stage, string Objective,

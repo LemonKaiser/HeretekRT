@@ -4,7 +4,7 @@
   name: dock test commander
   description: Issues and receives assignments on the quest test deck.
   suffix: WH40K, Quest test deck
-  save: true
+  save: false
   components:
   - type: Wh40kQuestAnchor
     id: FootfallDockCommander
@@ -20,6 +20,24 @@
   components:
   - type: Wh40kQuestAnchor
     id: FootfallDockDeputy
+
+- type: entity
+  id: SpawnMobWh40kQuestRangeCommander
+  parent: MarkerBase
+  name: wh40k-quest-range-commander-spawner
+  suffix: WH40K, Quest test deck, Mapping
+  components:
+  - type: ConditionalSpawner
+    prototypes: [MobHumanWh40kQuestRangeCommander]
+
+- type: entity
+  id: SpawnMobWh40kQuestRangeDeputy
+  parent: MarkerBase
+  name: wh40k-quest-range-deputy-spawner
+  suffix: WH40K, Quest test deck, Mapping
+  components:
+  - type: ConditionalSpawner
+    prototypes: [MobHumanWh40kQuestRangeDeputy]
 
 - type: entity
   id: Wh40kQuestRangeRelay

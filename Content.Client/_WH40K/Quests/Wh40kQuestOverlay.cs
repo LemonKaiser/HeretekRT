@@ -156,13 +156,14 @@ internal sealed partial class Wh40kQuestOverlay : Overlay
         var centre = _eye.WorldToScreen(actorPosition);
         foreach (var guidance in guidances)
         {
-            if (FindVisibleTip(args, guidance, actorPosition, npcMarkers) is { } tip)
+            var followingRoute = _quests.TryRoutePosition(actor, guidance, out var target);
+            if (!followingRoute && FindVisibleTip(args, guidance, actorPosition, npcMarkers) is { } tip)
             {
                 DrawArrow(args.ScreenHandle, tip, Vector2.UnitY);
                 continue;
             }
 
-            if (!_quests.TryGuidancePosition(guidance, out var target) || target.MapId != args.MapId)
+            if ((!followingRoute && !_quests.TryGuidancePosition(guidance, out target)) || target.MapId != args.MapId)
                 continue;
 
             var direction = _eye.WorldToScreen(target.Position) - centre;

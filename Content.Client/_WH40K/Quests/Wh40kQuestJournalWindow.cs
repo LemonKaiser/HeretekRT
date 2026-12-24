@@ -25,6 +25,7 @@ internal sealed partial class Wh40kQuestJournalWindow : DefaultWindow
     private readonly ScrollContainer _detailScroll = new() { HScrollEnabled = false, HorizontalExpand = true, VerticalExpand = true };
     private readonly Button _activeTab = new();
     private readonly Button _archiveTab = new();
+    private readonly Button _guidanceMode = new();
     private readonly BoxContainer _entries = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 5 };
     private readonly BoxContainer _details = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 6 };
     private readonly BoxContainer _footer = new() { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 8 };
@@ -40,6 +41,7 @@ internal sealed partial class Wh40kQuestJournalWindow : DefaultWindow
 
     public event Action<Guid>? TrackPressed;
     public event Action<Guid>? AbandonPressed;
+    public event Action? RouteModePressed;
 
     public Wh40kQuestJournalWindow(
         Wh40kQuestClientView view,
@@ -55,6 +57,9 @@ internal sealed partial class Wh40kQuestJournalWindow : DefaultWindow
         _archiveTab.OnPressed += _ => ShowArchive(true);
         tabs.AddChild(_activeTab);
         tabs.AddChild(_archiveTab);
+        tabs.AddChild(new Control { HorizontalExpand = true });
+        _guidanceMode.OnPressed += _ => RouteModePressed?.Invoke();
+        tabs.AddChild(_guidanceMode);
 
         _listScroll.AddChild(_entries);
         _detailScroll.AddChild(_details);
@@ -102,6 +107,9 @@ internal sealed partial class Wh40kQuestJournalWindow : DefaultWindow
         _archiveTab.Text = $"{_loc.GetString("wh40k-quest-archive-tab")} ({archiveCount})";
         _activeTab.Disabled = !_archive;
         _archiveTab.Disabled = _archive;
+        _guidanceMode.Text = _loc.GetString(_view.UseRoute
+            ? "wh40k-quest-guidance-route"
+            : "wh40k-quest-guidance-direct");
         _entries.RemoveAllChildren();
         var selected = visible.FirstOrDefault(entry => entry.Attempt == _selected)
             ?? visible.FirstOrDefault(entry => entry.Attempt == _view.Tracked)

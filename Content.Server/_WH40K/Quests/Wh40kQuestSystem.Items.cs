@@ -1,5 +1,7 @@
 using System.Linq;
 using System.Threading.Tasks;
+using Content.Server.Fluids.Components;
+using Content.Server.Light.Components;
 using Content.Server.Stack;
 using Content.Shared._WH40K.Npcs;
 using Content.Shared._WH40K.PersistentInventory;
@@ -56,7 +58,7 @@ public sealed partial class Wh40kQuestSystem
 
     private static void CancelNonUtilityLoan(EntityUid uid, Wh40kQuestLoanComponent component, UseAttemptEvent args)
     {
-        if (component.Definition.Use != Wh40kQuestLoanUse.Utility)
+        if (component.Definition.Use is not (Wh40kQuestLoanUse.Utility or Wh40kQuestLoanUse.CollectTrash))
             args.Cancel();
     }
 
@@ -182,7 +184,8 @@ public sealed partial class Wh40kQuestSystem
 
         var item = Spawn(loan.Prototype, MapCoordinates.Nullspace);
         if (!HasComp<ItemComponent>(item) ||
-            loan.Use is not (Wh40kQuestLoanUse.Utility or Wh40kQuestLoanUse.Mop) &&
+            loan.Use is not (Wh40kQuestLoanUse.Utility or Wh40kQuestLoanUse.Mop or Wh40kQuestLoanUse.CollectTrash) &&
+            !HasComp<LightReplacerComponent>(item) && !HasComp<SprayComponent>(item) &&
             (HasComp<StackComponent>(item) || HasComp<ContainerManagerComponent>(item)))
         {
             Del(item);
@@ -240,7 +243,7 @@ public sealed partial class Wh40kQuestSystem
         scene.Loans.Add(loan.Id, item);
         if (loan.OneShot)
             scene.IssuedOneShotLoans.Add(loan.Id);
-        if (loan.Use == Wh40kQuestLoanUse.Utility)
+        if (loan.Use == Wh40kQuestLoanUse.Utility || HasComp<LightReplacerComponent>(item))
             MarkUtilityChildren(item, user, attempt, session);
         SetPrivateForceSend(item, session, true);
     }

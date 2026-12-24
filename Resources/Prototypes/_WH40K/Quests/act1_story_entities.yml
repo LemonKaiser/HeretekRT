@@ -66,18 +66,16 @@
 
 - type: entity
   id: Wh40kQuestLoanTrashBag
-  parent: BaseItem
+  parent: TrashBag
   name: wh40k-story-janitor-trashbag-name
   description: wh40k-story-janitor-trashbag-desc
   suffix: WH40K, Story, Quest loan
   save: false
   components:
-  - type: Sprite
-    sprite: Objects/Specific/Janitorial/trashbag.rsi
-    state: icon-0
-  - type: Item
-    size: Small
-    sprite: Objects/Specific/Janitorial/trashbag.rsi
+  - type: Storage
+    whitelist:
+      tags: []
+      components: [Wh40kQuestCollectableTrash]
   - type: NoPersistentInventory
 
 - type: entity
@@ -94,42 +92,47 @@
   - type: Item
     size: Small
     sprite: Objects/Specific/Janitorial/janitorial.rsi
+  - type: Spray
+    transferAmount: 10
+    sprayVelocity: 2
+    spraySound: /Audio/Effects/spray2.ogg
+  - type: UseDelay
+  - type: SolutionItemStatus
+    solution: spray
+  - type: SolutionContainerManager
+    solutions:
+      spray:
+        maxVol: 100
+        reagents:
+        - ReagentId: SpaceCleaner
+          Quantity: 100
   - type: NoPersistentInventory
 
 - type: entity
   id: Wh40kQuestLoanMop
-  parent: BaseItem
+  parent: MopItem
   name: wh40k-story-janitor-mop-name
   description: wh40k-story-janitor-mop-desc
   suffix: WH40K, Story, Quest loan
   save: false
   components:
-  - type: Sprite
-    sprite: Objects/Specific/Janitorial/mop.rsi
-    state: mop
   - type: Item
     size: Small
-    sprite: Objects/Specific/Janitorial/mop.rsi
-  - type: Absorbent
   - type: SolutionContainerManager
     solutions:
       absorbed:
-        maxVol: 500
+        maxVol: 150
         reagents:
         - ReagentId: Water
-          Quantity: 100
+          Quantity: 150
   - type: NoPersistentInventory
 
 - type: entity
   id: Wh40kQuestTrashBase
+  parent: FoodPacketTrash
   abstract: true
   save: false
   components:
-  - type: Clickable
-  - type: InteractionOutline
-  - type: Transform
-    anchored: true
-    noRot: true
   - type: NoPersistentInventory
 
 - type: entity
@@ -196,7 +199,6 @@
   - type: InteractionOutline
   - type: Transform
     anchored: true
-    noRot: true
 
 - type: entity
   id: Wh40kQuestGraffitiBlasto
@@ -611,7 +613,7 @@
   id: WH40KStoryTriagePatientGear
   equipment:
     outerClothing: ClothingOuterHospitalGown
-    shoes: ClothingShoesColorBlack
+    shoes: ClothingShoesSlippers
 
 - type: entity
   id: MobWH40KStoryPatientBase
@@ -666,6 +668,7 @@
       types:
         Poison: 35
         Asphyxiation: 20
+    treatmentInjectors: [Wh40kQuestMedipenDylovene, Wh40kQuestMedipenDexalin]
 
 - type: entity
   id: MobWH40KStoryPatientCombo
@@ -744,9 +747,7 @@
       amount: 2
     - id: Brutepack
       amount: 2
-    - id: Ointment
-      amount: 2
-    - id: EmergencyMedipen
+    - id: RegenerativeMesh
       amount: 2
     - id: Wh40kQuestMedipenDylovene
       amount: 2
@@ -861,7 +862,7 @@
   components:
   - type: NoPersistentInventory
   - type: Storage
-    maxItemSize: Huge
+    maxItemSize: Normal
     grid:
     - 0,0,5,3
   - type: StorageFill
@@ -1022,32 +1023,51 @@
     arc: 210
   - type: Sprite
     sprite: Structures/Wallmounts/Lighting/light_tube.rsi
-    state: broken
     offset: 0, 1
     drawdepth: WallMountedItems
+    layers:
+    - state: broken
+      map: ["enum.PoweredLightLayers.Base"]
+    - state: glow
+      shader: unshaded
+      visible: false
+      map: ["enum.PoweredLightLayers.Glow"]
   - type: PointLight
-    color: "#ff3322"
-    energy: 0.4
-    radius: 2.0
+    enabled: false
     offset: "0, 0.495"
+  - type: ApcPowerReceiver
+    needsPower: false
+  - type: PoweredLight
+    bulb: Tube
+    hasLampOnSpawn: LightTubeBroken
+    ignoreGhostsBoo: true
+  - type: Appearance
+  - type: PoweredLightVisuals
+    blinkingSound: /Audio/Machines/light_tube_on.ogg
+    spriteStateMap:
+      empty: empty
+      off: base
+      on: base
+      broken: broken
+      burned: burned
   - type: Godmode
   - type: Visibility
   - type: NoPersistentInventory
 
 - type: entity
   id: Wh40kQuestLoanLightReplacer
-  parent: BaseItem
+  parent: LightReplacer
   name: wh40k-story-eng-light-replacer-name
   description: wh40k-story-eng-light-replacer-desc
   suffix: WH40K, Story, Engineering
   save: false
   components:
-  - type: Sprite
-    sprite: Objects/Specific/Janitorial/light_replacer.rsi
-    state: icon
+  - type: LightReplacer
+    contents:
+    - id: LightTube
+      amount: 5
   - type: Item
     size: Small
-    sprite: Objects/Specific/Janitorial/light_replacer.rsi
   - type: NoPersistentInventory
 
 - type: entity
@@ -1081,6 +1101,15 @@
     - state: substation
     - state: dead
       shader: unshaded
+      map: [repair-indicator]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.Wh40kQuestConduitVisuals.RepairStage:
+        repair-indicator:
+          1: { state: dead, color: "#b77953" }
+          2: { state: charging, color: "#ffcb79" }
+          3: { state: full, color: "#aaf5ad" }
   - type: PointLight
     color: "#ff5522"
     energy: 1.2

@@ -17,6 +17,7 @@ using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
 using System.Numerics;
 using Robust.Shared.Map;
+using Robust.Shared.Player;
 
 namespace Content.Server.Fluids.EntitySystems;
 
@@ -168,22 +169,43 @@ public sealed partial class SpraySystem : EntitySystem
         _audio.PlayPvs(entity.Comp.SpraySound, entity, entity.Comp.SpraySound.Params.WithVariation(0.125f));
 
         if (sprayed)
-        {
-            // The nozzle is not exposed by SprayComponent; use the authoritative user's map point plus the known
-            // shot direction as the closest visual source, only after a vapor entity was actually started.
-            var sprayOrigin = userMapPos.Offset(diffNorm * 0.35f);
-            _particles.Spawn(
-                sprayOrigin,
-                "HrtChemicalPuff",
-                parameters: new ParticleSpawnParameters(
-                    Color: solution.GetColor(_proto),
-                    EmitAngle: diffAngle,
-                    Intensity: 0.55f),
-                rateLimitSource: entity.Owner,
-                cooldown: TimeSpan.FromMilliseconds(200));
-        }
+            PlaySprayParticles(entity, userMapPos, diffNorm, solution.GetColor(_proto));
 
         if (useDelay != null)
             _useDelay.TryResetDelay((entity, useDelay));
+    }
+
+    /// <summary>Sprays a private target without applying chemical reactions to the shared tile.</summary>
+    public bool TrySprayOnSurface(Entity<SprayComponent> entity, EntityUid user, MapCoordinates target, ICommonSession recipient)
+    {
+        var origin = _transform.GetMapCoordinates(user);
+        if (origin.MapId != target.MapId ||
+            !_solutionContainer.TryGetSolution(entity.Owner, SprayComponent.SolutionName, out var solutionEntity, out var solution) ||
+            solution.Volume < entity.Comp.TransferAmount)
+            return false;
+
+        var direction = target.Position - origin.Position;
+        if (direction.LengthSquared() < 0.001f)
+            direction = _transform.GetWorldRotation(user).ToVec();
+        else
+            direction = Vector2.Normalize(direction);
+
+        var color = solution.GetColor(_proto);
+        _solutionContainer.SplitSolution(solutionEntity.Value, entity.Comp.TransferAmount);
+        _audio.PlayStatic(entity.Comp.SpraySound, user, Transform(user).Coordinates, entity.Comp.SpraySound.Params.WithVariation(0.125f));
+        PlaySprayParticles(entity, origin, direction, color, recipient);
+        return true;
+    }
+
+    private void PlaySprayParticles(EntityUid spray, MapCoordinates userPosition, Vector2 direction, Color color,
+        ICommonSession? recipient = null)
+    {
+        _particles.Spawn(
+            userPosition.Offset(direction * 0.35f),
+            "HrtChemicalPuff",
+            parameters: new ParticleSpawnParameters(Color: color, EmitAngle: direction.ToAngle(), Intensity: 0.55f),
+            rateLimitSource: spray,
+            cooldown: TimeSpan.FromMilliseconds(200),
+            recipient: recipient);
     }
 }

@@ -34,10 +34,24 @@ public static class ExpressiveBarkPlanner
         if (string.IsNullOrWhiteSpace(message) || soundVariantCount <= 0)
             return [];
 
+        return CreatePlan(UnicodeTextElements.Enumerate(message), playbackSpeed, basePitch, expression, soundVariantCount, seed);
+    }
+
+    public static BarkSoundEventData[] CreatePlan(
+        IEnumerable<string> elements,
+        float playbackSpeed,
+        float basePitch,
+        float expression,
+        int soundVariantCount,
+        int seed)
+    {
+        if (soundVariantCount <= 0)
+            return [];
+
         var speed = TextRevealTiming.ClampSpeedMultiplier(playbackSpeed);
         var pitch = ClampFinite(basePitch, MinimumPitch, MaximumPitch, 1f);
         var expressionAmount = ClampFinite(expression, 0f, 2f, 1f);
-        var symbols = CollectSymbols(message, speed);
+        var symbols = CollectSymbols(elements, speed);
         if (symbols.Count == 0)
             return [];
 
@@ -63,14 +77,14 @@ public static class ExpressiveBarkPlanner
         return result;
     }
 
-    private static List<BarkSymbol> CollectSymbols(string message, float speed)
+    private static List<BarkSymbol> CollectSymbols(IEnumerable<string> source, float speed)
     {
         var result = new List<BarkSymbol>();
         var offset = 0f;
         var isInsideWord = false;
         var elements = new List<string>(TextRevealTiming.MaxWorldTextElements);
 
-        using var enumerator = UnicodeTextElements.Enumerate(message).GetEnumerator();
+        using var enumerator = source.GetEnumerator();
         while (elements.Count < TextRevealTiming.MaxWorldTextElements && enumerator.MoveNext())
         {
             elements.Add(enumerator.Current);

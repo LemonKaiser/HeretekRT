@@ -64,6 +64,8 @@
   - type: Transform
     anchored: true
     noRot: true
+  - type: Physics
+    bodyType: Static
   - type: Lock
     locked: true
     unlockOnClick: false
@@ -78,6 +80,8 @@
   - type: Transform
     anchored: true
     noRot: true
+  - type: Physics
+    bodyType: Static
   - type: Sprite
     noRot: true
     sprite: _WH40K/Structures/Storage/closet.rsi

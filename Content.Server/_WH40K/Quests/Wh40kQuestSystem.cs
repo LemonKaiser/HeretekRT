@@ -80,6 +80,8 @@ public sealed partial class Wh40kQuestSystem : EntitySystem
     public override void Shutdown()
     {
         _players.PlayerStatusChanged -= OnPlayerStatusChanged;
+        foreach (var account in _accounts.Values)
+            Wh40kQuestRouteSystem.Reset(ref account.Route);
         base.Shutdown();
     }
 
@@ -896,9 +898,17 @@ public sealed partial class Wh40kQuestSystem : EntitySystem
 
         if (!_accounts.TryGetValue(user, out var account) || account.State == null)
         {
-            _ = RunAsync(user, _ => Task.FromResult(true));
+            _ = RunAsync(user, loaded =>
+            {
+                if (args.UseRoute is { } useRoute)
+                    loaded.UseRoute = useRoute;
+                return Task.FromResult(true);
+            });
             return;
         }
+
+        if (args.UseRoute is { } route)
+            account.UseRoute = route;
 
         if (args.SetTracked)
         {
@@ -1255,6 +1265,8 @@ public sealed partial class Wh40kQuestSystem : EntitySystem
         public long JournalRevision = -1;
         public Guid? Tracked;
         public bool UserClearedTracking;
+        public bool UseRoute = true;
+        public Wh40kQuestRouteSystem.RouteState? Route;
         public Wh40kQuestGuidanceView? LastGuidance;
         public List<Wh40kQuestGuidanceView> LastGuidances = new();
         public List<Wh40kQuestTargetView> LastPersonal = new();

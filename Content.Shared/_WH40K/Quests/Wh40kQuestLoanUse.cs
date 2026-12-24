@@ -20,6 +20,7 @@ public enum Wh40kQuestLoanUse
     Mop,
     DeliverParcel,
     Utility,
+    CollectTrash,
 }
 
 [ByRefEvent]

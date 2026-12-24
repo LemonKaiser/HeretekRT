@@ -7,6 +7,11 @@ public sealed partial class Wh40kQuestItemComponent : Component
 {
 }
 
+[RegisterComponent, NetworkedComponent]
+public sealed partial class Wh40kQuestCollectableTrashComponent : Component
+{
+}
+
 public sealed partial class Wh40kQuestItemSystem : EntitySystem
 {
     public bool ContainsQuestItem(EntityUid uid)

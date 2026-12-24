@@ -40,3 +40,6 @@
           components:
           - HitscanBatteryAmmoProvider
           - ProjectileBatteryAmmoProvider
+        blacklist:
+          tags:
+          - WH40KDisposableAmmoCell

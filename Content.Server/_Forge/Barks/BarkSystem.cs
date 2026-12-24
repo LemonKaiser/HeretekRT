@@ -1,6 +1,12 @@
+using Content.Server._WH40K.Dialogue.Components;
+using Content.Server._WH40K.Npcs;
 using Content.Server.Chat.Systems;
+using Content.Server.NPC.HTN;
 using Content.Shared._Forge.Barks;
+using Content.Shared._WH40K.Npcs;
 using Content.Shared.CCVar;
+using Content.Shared.Chat;
+using Content.Shared.NPC;
 using Robust.Shared.Configuration;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -13,6 +19,8 @@ namespace Content.Server._Forge.Barks;
 /// </summary>
 public sealed partial class BarkSystem : EntitySystem
 {
+    private static readonly ProtoId<BarkPrototype> DefaultNpcVoice = "BarksAceAttorneyTalk4";
+
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private IRobustRandom _random = default!;
@@ -30,6 +38,7 @@ public sealed partial class BarkSystem : EntitySystem
     private void OnEntitySpoke(EntityUid uid, SpeechSynthesisComponent component, EntitySpokeEvent args)
     {
         if (!_enabled ||
+            IsNpcSpeaker(uid) ||
             component.VoicePrototypeId is not { } voice ||
             !_prototype.TryIndex(voice, out var bark) ||
             bark.SoundFiles.Count == 0)
@@ -57,6 +66,23 @@ public sealed partial class BarkSystem : EntitySystem
 
         RaiseNetworkEvent(barkEvent, Filter.Pvs(uid));
     }
+
+    internal SpeechBubbleBarkProfile? GetSpeechBubbleVoice(ChatChannel channel, EntityUid speaker)
+    {
+        if (channel is not (ChatChannel.Local or ChatChannel.Whisper) || !IsNpcSpeaker(speaker))
+            return null;
+
+        if (TryComp<SpeechSynthesisComponent>(speaker, out var speech) && speech.VoicePrototypeId is { } voice)
+            return new SpeechBubbleBarkProfile(voice, speech.PlaybackSpeed, speech.Pitch, speech.Expression);
+
+        return new SpeechBubbleBarkProfile(DefaultNpcVoice);
+    }
+
+    private bool IsNpcSpeaker(EntityUid uid)
+        => !HasComp<ActorComponent>(uid) && (HasComp<DialogueInteractableComponent>(uid) ||
+            HasComp<Wh40kNpcIdentityComponent>(uid) || HasComp<Wh40kNpcProtectionComponent>(uid) ||
+            HasComp<Wh40kAmbientNpcComponent>(uid) || HasComp<ActiveNPCComponent>(uid) ||
+            HasComp<HTNComponent>(uid));
 
     private void OnRequestPreviewBark(RequestPreviewBarkEvent ev, EntitySessionEventArgs args)
     {

@@ -1,6 +1,7 @@
 using Content.Shared._WH40K.Quests;
 using Content.Shared.Damage;
 using Robust.Shared.Network;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._WH40K.Quests;
 
@@ -50,6 +51,7 @@ public sealed partial class Wh40kQuestPatientComponent : Component
 {
     [DataField(required: true)] public DamageSpecifier InitialDamage = default!;
     [DataField] public float InitialBleeding;
+    [DataField] public List<EntProtoId> TreatmentInjectors = [];
     public bool Initialized;
     public bool Treated;
 }

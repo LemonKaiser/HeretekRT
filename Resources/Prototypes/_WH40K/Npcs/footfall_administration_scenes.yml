@@ -140,8 +140,6 @@
   components:
   - type: Wh40kAmbientNpc
     profile: FootfallAdministrationSmokingClerk
-  - type: Wh40kQuestAnchor
-    id: FootfallCargoRecipient2
   - type: Wh40kNpcScene
     pose: Standing
     smoking: true
@@ -289,6 +287,8 @@
   components:
   - type: Wh40kAmbientNpc
     profile: FootfallPublicResidentSeatedOne
+  - type: Wh40kQuestAnchor
+    id: FootfallCargoRecipient2
   - type: Wh40kNpcScene
     pose: Seated
   - type: Loadout

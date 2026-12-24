@@ -96,7 +96,7 @@
 - type: entity
   id: Wh40kOracleEyes
   parent: BaseItem
-  name: oracle eyes
+  name: leaper eyes
   description: A cluster of eyes harvested from a Catachan leaper.
   components:
   - type: Sprite

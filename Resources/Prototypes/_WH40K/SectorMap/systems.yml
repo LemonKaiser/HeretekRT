@@ -318,6 +318,9 @@
   spaceDescription: koronus-space-frost-description
   displayName: koronus-system-palatinum-stellios-name
   uiPosition: 0.604, 0.817
+  initialGridPath: /Maps/_WH40K/CasusFiedi.yml
+  initialGridSpawnDistance: 5200
+  initialGridDisplayName: koronus-grid-casus-fiedi-name
   spaceMode: Planetary
   enabled: true
   boundaryRadius: 24000

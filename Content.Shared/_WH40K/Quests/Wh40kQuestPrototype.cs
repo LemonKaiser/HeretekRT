@@ -1,4 +1,5 @@
 using Content.Shared._WH40K.Dialogue;
+using Robust.Shared.Audio;
 using Robust.Shared.Localization;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
@@ -82,6 +83,7 @@ public sealed partial class Wh40kQuestObjective
     [DataField(required: true)] public LocId Text;
     [DataField] public string? Target;
     [DataField] public string? CaptureDestination;
+    /// <summary>A quest anchor to show while the player is on the anchor's grid.</summary>
     [DataField] public string? OffGridWaypoint;
     [DataField] public EntProtoId? Prototype;
     [DataField] public List<EntProtoId> AcceptedPrototypes = new();
@@ -96,6 +98,7 @@ public sealed partial class Wh40kQuestObjective
     [DataField] public string? Reagent;
     [DataField] public int ReagentAmount = 30;
     [DataField] public float DurationSeconds;
+    [DataField] public SoundSpecifier? InteractionSound;
     [DataField] public Wh40kQuestGuidance Guidance;
     [DataField] public Wh40kQuestCredit Credit;
 }
@@ -116,6 +119,7 @@ public sealed partial class Wh40kQuestSpawn
     [DataField] public int DynamicPickCount;
     [DataField] public Wh40kQuestVisibility Visibility;
     [DataField] public bool ServerEntity;
+    [DataField] public bool ScatterOnFloor;
     [DataField] public EntProtoId? HideRealPrototype;
     [DataField] public List<EntProtoId> HideRealPrototypes = new();
     [DataField] public bool SupportSpawn;
@@ -160,7 +164,7 @@ public enum Wh40kQuestRepeat : byte { Once, Weekly, Daily }
 public enum Wh40kQuestTimerUntil : byte { ObjectivesComplete, TurnIn }
 public enum Wh40kQuestFailureType : byte { TargetLost }
 public enum Wh40kQuestVisibility : byte { Shared, OwnerOnly }
-public enum Wh40kQuestObjectiveType : byte { Interact, ReachArea, Defeat, Deliver, DungeonBossDefeated, Dispose, Mop, Capture, Heal, TalkTo, HaulToPallet, Surgery, DeliverReagent, CraftDeliver, RepairConduit, StoryObjective, ForensicScan, SellCargoValue, HealDamageTotal, DefeatHostileMonsters, DeliverDynamicItems }
+public enum Wh40kQuestObjectiveType : byte { Interact, ReachArea, Defeat, Deliver, DungeonBossDefeated, Dispose, Mop, Capture, Heal, TalkTo, HaulToPallet, Surgery, DeliverReagent, CraftDeliver, RepairConduit, StoryObjective, ForensicScan, SellCargoValue, HealDamageTotal, DefeatHostileMonsters, DeliverDynamicItems, CollectTrash }
 public enum Wh40kQuestCredit : byte { OwnerKillOrAssist, PartyParticipants }
 [Serializable, NetSerializable]
 public enum Wh40kQuestRewardType : byte { Experience, Item, Currency }

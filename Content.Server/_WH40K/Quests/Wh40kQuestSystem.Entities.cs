@@ -4,9 +4,11 @@ using System.Threading.Tasks;
 using Content.Server.Disposal.Unit;
 using Content.Server.Fluids.EntitySystems;
 using Content.Server.Forensics;
+using Content.Server.Light.Components;
 using Content.Server.Storage.Components;
 using Content.Shared._WH40K.PersistentInventory;
 using Content.Shared._WH40K.Quests;
+using Content.Shared.Fluids;
 using Content.Shared.Disposal.Components;
 using Content.Shared.Disposal.Unit.Events;
 using Content.Shared.DragDrop;
@@ -39,6 +41,11 @@ public sealed partial class Wh40kQuestSystem
     private void InitializeQuestItems()
     {
         SubscribeLocalEvent<Wh40kQuestSpawnedComponent, GettingPickedUpAttemptEvent>(OnQuestPickup);
+        SubscribeLocalEvent<Wh40kQuestSpawnedComponent, ContainerGettingInsertedAttemptEvent>(OnQuestTrashGettingInserted);
+        SubscribeLocalEvent<Wh40kQuestLoanComponent, ContainerIsInsertingAttemptEvent>(OnQuestBagInsert);
+        SubscribeLocalEvent<Wh40kQuestLoanComponent, ContainerIsRemovingAttemptEvent>(OnQuestBagRemove);
+        SubscribeLocalEvent<Wh40kQuestLoanComponent, EntInsertedIntoContainerMessage>(OnQuestBagInserted);
+        SubscribeLocalEvent<Wh40kQuestLoanComponent, SprayAttemptEvent>(OnQuestSprayAttempt);
         SubscribeLocalEvent<Wh40kQuestUtilityItemComponent, GettingPickedUpAttemptEvent>(OnUtilityItemPickup);
         SubscribeLocalEvent<Wh40kQuestSpawnedComponent, GettingInteractedWithAttemptEvent>(OnQuestInteraction);
         SubscribeLocalEvent<Wh40kQuestSpawnedComponent, GettingAttackedAttemptEvent>(OnQuestAttacked);
@@ -156,6 +163,58 @@ public sealed partial class Wh40kQuestSystem
             args.Cancel();
     }
 
+    private void OnQuestTrashGettingInserted(EntityUid uid, Wh40kQuestSpawnedComponent spawned,
+        ContainerGettingInsertedAttemptEvent args)
+    {
+        if (TryGetItemObjective(uid, spawned, Wh40kQuestObjectiveType.CollectTrash, out _, out _) &&
+            (!TryActor(spawned.User, out _, out var actor) || args.Container.Owner != actor) &&
+            (!TryComp<Wh40kQuestLoanComponent>(args.Container.Owner, out var bag) ||
+             !CanBagTrash(args.Container.Owner, bag, uid, out _, out _)))
+            args.Cancel();
+    }
+
+    private bool CanBagTrash(EntityUid bagUid, Wh40kQuestLoanComponent bag, EntityUid trash,
+        [NotNullWhen(true)] out QuestSlot? slot, [NotNullWhen(true)] out Wh40kQuestObjective? objective)
+    {
+        slot = null;
+        objective = null;
+        return bag.Definition.Use == Wh40kQuestLoanUse.CollectTrash &&
+            TryComp<Wh40kQuestSpawnedComponent>(trash, out var spawned) && spawned.Private &&
+            spawned.User == bag.User && spawned.Attempt == bag.Attempt && IsQuestOwner(bag.Borrower, spawned) &&
+            TryGetItemObjective(trash, spawned, Wh40kQuestObjectiveType.CollectTrash, out slot, out objective) &&
+            objective.RequiredLoan == bag.Definition.Id &&
+            _scenes.TryGetValue((bag.User, bag.Attempt), out var scene) &&
+            scene.Loans.GetValueOrDefault(bag.Definition.Id) == bagUid &&
+            IsOwnedByBorrower(bagUid, bag.Borrower) && _interaction.InRangeUnobstructed(bag.Borrower, trash);
+    }
+
+    private void OnQuestBagInsert(EntityUid uid, Wh40kQuestLoanComponent bag, ContainerIsInsertingAttemptEvent args)
+    {
+        if (bag.Definition.Use == Wh40kQuestLoanUse.CollectTrash &&
+            !CanBagTrash(uid, bag, args.EntityUid, out _, out _))
+            args.Cancel();
+    }
+
+    private static void OnQuestBagRemove(EntityUid uid, Wh40kQuestLoanComponent bag, ContainerIsRemovingAttemptEvent args)
+    {
+        if (bag.Definition.Use == Wh40kQuestLoanUse.CollectTrash)
+            args.Cancel();
+    }
+
+    private void OnQuestBagInserted(EntityUid uid, Wh40kQuestLoanComponent bag, ref EntInsertedIntoContainerMessage args)
+    {
+        if (bag.Definition.Use != Wh40kQuestLoanUse.CollectTrash ||
+            !TryComp<Wh40kQuestSpawnedComponent>(args.Entity, out var spawned) ||
+            !TryGetItemObjective(args.Entity, spawned, Wh40kQuestObjectiveType.CollectTrash, out var slot, out var objective))
+            return;
+
+        slot.PendingObjective = objective.Id;
+        slot.Collected = true;
+    }
+
+    private static void OnQuestSprayAttempt(EntityUid uid, Wh40kQuestLoanComponent loan, ref SprayAttemptEvent args)
+        => args.Cancelled = true;
+
     private void OnUtilityItemPickup(EntityUid uid, Wh40kQuestUtilityItemComponent component, GettingPickedUpAttemptEvent args)
     {
         if (!TryActor(component.User, out _, out var owner) || args.User != owner || EntityManager.IsQueuedForDeletion(uid))
@@ -244,7 +303,7 @@ public sealed partial class Wh40kQuestSystem
         {
             if (TryComp<Wh40kQuestLoanComponent>(uid, out var loan))
             {
-                if (loan.Definition.Use == Wh40kQuestLoanUse.Utility)
+                if (loan.Definition.Use is Wh40kQuestLoanUse.Utility or Wh40kQuestLoanUse.CollectTrash)
                     return;
 
                 if (loan.Definition.Use == Wh40kQuestLoanUse.DeliverParcel)
@@ -265,6 +324,9 @@ public sealed partial class Wh40kQuestSystem
                     args.Handled = !CanUseBoundLoan(uid, loan, args.User, target, loan.Definition.Use);
                     return;
                 }
+
+                if (HasComp<LightReplacerComponent>(uid))
+                    args.Handled = true;
 
                 if (loan.Borrower == args.User)
                 {
@@ -298,61 +360,44 @@ public sealed partial class Wh40kQuestSystem
 
     private void TryDeliverParcel(EntityUid actor, EntityUid item, Wh40kQuestLoanComponent loan, EntityUid target)
     {
-        if (!_players.TryGetSessionByEntity(actor, out var session) ||
-            !_accounts.TryGetValue(loan.User, out var account) || account.State == null ||
-            account.State.Attempts.Find(v => v.Id == loan.Attempt && v.Status == Wh40kQuestStatus.Active) is not { } attempt ||
-            IsExpired(attempt) || !TryStage(attempt, out _, out var stage) ||
-            !_scenes.TryGetValue((loan.User, loan.Attempt), out var scene) ||
-            scene.Loans.GetValueOrDefault(loan.Definition.Id) != item)
-            return;
-
-        var goal = stage.Objectives.FirstOrDefault(g =>
-            g.Type == Wh40kQuestObjectiveType.Interact &&
-            g.Target == loan.Definition.Target &&
-            g.RequiredLoan == loan.Definition.Id &&
-            attempt.Progress.GetValueOrDefault(g.Id) < g.Count);
-        if (goal == null)
-            return;
-
-        scene.Loans.Remove(loan.Definition.Id);
-        SetPrivateForceSend(item, session, false);
-        QueueDel(item);
-
-        if (loan.Definition.DeliveryThanks is { } thanks)
-        {
-            EntityManager.System<Content.Server._WH40K.Story.Wh40kStoryPrivateSceneSystem>()
-                .SendPrivateSpeech(session, target, Loc.GetString(thanks));
-        }
-
-        var key = $"{stage.Id}:{goal.Id}:parcel";
         var user = loan.User;
-        var attemptId = attempt.Id;
-        var stageId = stage.Id;
-        var goalId = goal.Id;
-        var deliveryDialogue = loan.Definition.DeliveryDialogue;
-        _ = RunAsync(user, async current =>
+        var attemptId = loan.Attempt;
+        var operation = RunAsync(user, async account =>
         {
-            var curAttempt = current.State!.Attempts.Find(v => v.Id == attemptId && v.Status == Wh40kQuestStatus.Active && v.StageId == stageId);
-            if (curAttempt == null || !TryStage(curAttempt, out _, out var curStage) ||
-                curStage.Objectives.Find(g => g.Id == goalId) is not { } curGoal)
+            if (!TryActor(user, out var session, out var body) || body != actor ||
+                !_hands.IsHolding(actor, item, out _) || TerminatingOrDeleted(target) ||
+                loan.Definition.Target is not { } role || !MatchesNpc(target, role) ||
+                !_interaction.InRangeUnobstructed(actor, target, range: 2.5f) ||
+                !_scenes.TryGetValue((user, attemptId), out var scene) ||
+                scene.Loans.GetValueOrDefault(loan.Definition.Id) != item ||
+                account.State!.Attempts.Find(value => value.Id == attemptId && value.Status == Wh40kQuestStatus.Active) is not { } attempt ||
+                !TryStage(attempt, out _, out var stage))
                 return false;
 
-            if (!await CreditAsync(user, current, curAttempt, curGoal, key))
+            var goal = stage.Objectives.Find(objective => objective.Type == Wh40kQuestObjectiveType.Interact &&
+                objective.Target == role && objective.RequiredLoan == loan.Definition.Id);
+            if (goal == null || !await CreditAsync(user, account, attempt, goal, $"{stage.Id}:{goal.Id}:parcel"))
                 return false;
 
-            if (TryActor(user, out var curSession, out var curActor))
+            if (scene.Loans.Remove(loan.Definition.Id) && !TerminatingOrDeleted(item))
             {
-                UpdateWorld(user, curSession, curActor, current);
-                UpdateNpcMarkers(user, curSession, curActor, current);
+                SetPrivateForceSend(item, session, false);
+                QueueDel(item);
             }
+            if (!TryActor(user, out session, out body) || body != actor || TerminatingOrDeleted(target))
+                return true;
+
+            _audio.PlayStatic("/Audio/Effects/thudswoosh.ogg", actor, Transform(target).Coordinates);
+            if (loan.Definition.DeliveryThanks is { } thanks)
+                EntityManager.System<Content.Server._WH40K.Story.Wh40kStoryPrivateSceneSystem>()
+                    .SendPrivateSpeech(session, target, _questCulture.GetPlayerString(actor, thanks));
+            if (loan.Definition.DeliveryDialogue is { } dialogue)
+                EntityManager.System<Content.Server._WH40K.Dialogue.DialogueSystem>()
+                    .TryStartScriptedDialogue(session, target, dialogue);
+            RequestWorldRefresh(user);
             return true;
         });
-
-        if (deliveryDialogue is { } dlg)
-        {
-            EntityManager.System<Content.Server._WH40K.Dialogue.DialogueSystem>()
-                .TryStartScriptedDialogue(session, target, dlg);
-        }
+        _operations.TrackWork(operation);
     }
 
     private bool CanMoveQuestItem(EntityUid uid, Wh40kQuestSpawnedComponent item, EntityUid user, EntityUid target)
@@ -409,16 +454,6 @@ public sealed partial class Wh40kQuestSystem
 
     private void OnQuestMopped(EntityUid uid, Wh40kQuestSpawnedComponent item, ref PuddleMoppedEvent args)
     {
-        if (args.Used.IsValid() &&
-            TryComp<Wh40kQuestLoanComponent>(args.Used, out var mopLoan) &&
-            mopLoan.Definition.Use == Wh40kQuestLoanUse.Mop &&
-            _solutions.TryGetSolution(args.Used, "absorbed", out var soln, out var sol))
-        {
-            sol.RemoveAllSolution();
-            sol.AddReagent("Water", sol.MaxVolume);
-            _solutions.UpdateChemicals(soln.Value);
-        }
-
         if (!IsQuestOwner(args.User, item) || _puddles.CurrentVolume(uid) > 0 ||
             !TryGetItemObjective(uid, item, Wh40kQuestObjectiveType.Mop, out var slot, out var objective))
             return;

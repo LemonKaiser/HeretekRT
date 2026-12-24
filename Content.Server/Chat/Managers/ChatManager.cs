@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Runtime.InteropServices;
+using Content.Server._Forge.Barks;
 using Content.Server.Administration;
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
@@ -402,7 +403,10 @@ internal sealed partial class ChatManager : IChatManager
             audioVolume,
             channel is ChatChannel.Local or ChatChannel.Radio
                 ? _entityManager.System<ChatRoleIconSystem>().ResolveSenderJobIcon(source)
-                : null);
+                : null)
+        {
+            SpeechBubbleBark = _entityManager.System<BarkSystem>().GetSpeechBubbleVoice(channel, source),
+        };
     }
 
     public void ChatMessageToOne(ChatChannel channel, string message, string wrappedMessage, EntityUid source, bool hideChat, INetChannel client, Color? colorOverride = null, bool recordReplay = false, string? audioPath = null, float audioVolume = 0, NetUserId? author = null, bool allowTranslation = false)

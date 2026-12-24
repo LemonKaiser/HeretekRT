@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._Forge.Barks;
 using Content.Client.Chat.Managers;
 using Content.Client.UserInterface.Controls;
 using Content.Client.UserInterface.Systems.Chat;
@@ -12,6 +13,7 @@ using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Configuration;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
@@ -23,8 +25,14 @@ namespace Content.Client.Chat.UI
         [Dependency] private IEyeManager _eyeManager = default!;
         [Dependency] private IEntityManager _entityManager = default!;
         [Dependency] private ChatEmojiCatalog _emojiCatalog = default!;
+        [Dependency] private IPrototypeManager _prototypes = default!;
         [Dependency] protected IConfigurationManager ConfigManager = default!;
         private readonly SharedTransformSystem _transformSystem;
+        private readonly SpeechBubbleBarkProfile? _barkProfile;
+        private readonly bool _isWhisper;
+        private BarkPrototype? _barkVoice;
+        private BarkSoundEventData[] _barkPlan = [];
+        private int _nextBark;
 
         public enum SpeechType : byte
         {
@@ -116,6 +124,8 @@ namespace Content.Client.Chat.UI
             IoCManager.InjectDependencies(this);
             _senderEntity = senderEntity;
             _transformSystem = _entityManager.System<SharedTransformSystem>();
+            _barkProfile = message.SpeechBubbleBark;
+            _isWhisper = message.Channel == ChatChannel.Whisper;
 
             // Use text clipping so new messages don't overlap old ones being pushed up.
             RectClipContent = true;
@@ -140,7 +150,8 @@ namespace Content.Client.Chat.UI
         {
             base.FrameUpdate(args);
 
-            UpdateTypewriter(_timing.RealTime - _createdTime);
+            var elapsed = _timing.RealTime - _createdTime;
+            UpdateTypewriter(elapsed);
 
             var timeLeft = (float)(_deathTime - _timing.RealTime).TotalSeconds;
             if (_entityManager.Deleted(_senderEntity) || timeLeft <= 0)
@@ -193,6 +204,8 @@ namespace Content.Client.Chat.UI
 
             var height = MathF.Ceiling(MathHelper.Clamp(lowerCenter.Y - screenPos.Y, 0, ContentSize.Y));
             SetHeight = height;
+
+            UpdateBarks(elapsed, screenPos, height);
         }
 
         /// <summary>
@@ -201,11 +214,26 @@ namespace Content.Client.Chat.UI
         protected void SetTypewriterContent(RichTextLabel label, FormattedMessage message)
         {
             _typewriterLabel = label;
+            var speed = GetTypewriterSpeed();
+            var animate = ShouldAnimateTypewriter();
             var typewriter = FormattedMessageTypewriter.Create(
                 message,
                 TextRevealTiming.MaxWorldTextElements,
                 TimeSpan.Zero,
-                GetTypewriterSpeed());
+                speed);
+
+            if (_barkProfile is { } profile && _prototypes.TryIndex(profile.Voice, out _barkVoice))
+            {
+                _barkPlan = ExpressiveBarkPlanner.CreatePlan(
+                    FormattedMessageTypewriter.EnumerateVisibleElements(message),
+                    speed,
+                    profile.Pitch,
+                    profile.Expression,
+                    _barkVoice.SoundFiles.Count,
+                    Random.Shared.Next());
+                if (!animate && _barkPlan.Length > 0)
+                    _barkPlan = [_barkPlan[0] with { Delay = 0f }];
+            }
 
             // Measure the styled label at its final content before replacing it with a
             // prefix. This gives the background and the whole bubble stack their final geometry
@@ -214,7 +242,7 @@ namespace Content.Client.Chat.UI
             label.SetMessage(typewriter.GetVisibleMessage(fullElementCount), tagsAllowed: null);
             _visibleTextElements = fullElementCount;
 
-            if (!ShouldAnimateTypewriter())
+            if (!animate)
             {
                 return;
             }
@@ -238,6 +266,7 @@ namespace Content.Client.Chat.UI
                 _visibleTextElements = _typewriter.RevealPlan.ElementCount;
                 _typewriterLabel.SetMessage(_typewriter.GetVisibleMessage(_visibleTextElements), tagsAllowed: null);
                 _typewriter = null;
+                _nextBark = _barkPlan.Length;
                 return;
             }
 
@@ -256,11 +285,30 @@ namespace Content.Client.Chat.UI
             => ConfigManager.GetCVar(CCVars.TypewriterTextEnabled) &&
                !ConfigManager.GetCVar(CCVars.ReducedMotion);
 
+        private void UpdateBarks(TimeSpan elapsed, Vector2 screenPosition, float height)
+        {
+            var seconds = (float) elapsed.TotalSeconds;
+            var previous = _nextBark;
+            while (_nextBark < _barkPlan.Length && _barkPlan[_nextBark].Delay <= seconds)
+                _nextBark++;
+
+            if (_nextBark == previous || _barkVoice == null || !VisibleInTree || Parent == null ||
+                !ConfigManager.GetCVar(CCVars.ChatSpeechBubbles) || height <= 0f ||
+                !(new UIBox2(screenPosition, screenPosition + new Vector2(ContentSize.X, height)))
+                    .Intersects(new UIBox2(Vector2.Zero, Parent.Size)))
+                return;
+
+            // Play only the latest beat if the frame revealed multiple at once.
+            var bark = _barkPlan[_nextBark - 1];
+            if (seconds - bark.Delay <= 0.12f)
+                _entityManager.System<BarkSystem>().PlaySpeechBubbleBark(_senderEntity, _barkVoice, bark, _isWhisper);
+        }
+
         private float GetTypewriterSpeed()
         {
-            var speakerSpeed = _entityManager.TryGetComponent<SpeechSynthesisComponent>(_senderEntity, out var speech)
+            var speakerSpeed = _barkProfile?.PlaybackSpeed ?? (_entityManager.TryGetComponent<SpeechSynthesisComponent>(_senderEntity, out var speech)
                 ? speech.PlaybackSpeed
-                : 1f;
+                : 1f);
             return TextRevealTiming.ClampSpeedMultiplier(
                 TextRevealTiming.ClampSpeedMultiplier(ConfigManager.GetCVar(CCVars.TypewriterTextSpeed)) *
                 TextRevealTiming.ClampSpeedMultiplier(speakerSpeed));

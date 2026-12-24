@@ -1,4 +1,5 @@
 using System.IO;
+using Content.Shared._Forge.Barks;
 using JetBrains.Annotations;
 using Lidgren.Network;
 using Robust.Shared.Network;
@@ -37,6 +38,9 @@ namespace Content.Shared.Chat
         public Color? MessageColorOverride;
         public string? AudioPath;
         public float AudioVolume;
+
+        /// <summary>Voice to play when this NPC's overhead speech bubble displays the line.</summary>
+        public SpeechBubbleBarkProfile? SpeechBubbleBark;
 
         /// <summary>
         ///     Job icon of the sender resolved when the message was created. This avoids relying on client-side

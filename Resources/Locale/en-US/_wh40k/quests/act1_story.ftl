@@ -96,13 +96,13 @@ wh40k-story-quest-anchor-desc = Hidden zone marker for a Footfall story assignme
 ent-MarkerWH40KStoryQuestAnchor = { wh40k-story-quest-anchor-name }
     .desc = { wh40k-story-quest-anchor-desc }
 
-wh40k-story-janitor-trashbag-name = bottomless janitor trash bag
-wh40k-story-janitor-trashbag-desc = Garren Kell's heavy-duty cleanup bag. Holds as many wrappers and cans as you can find, and goes back to him after the shift.
+wh40k-story-janitor-trashbag-name = Garren's trash bag
+wh40k-story-janitor-trashbag-desc = Use the bag on the assigned litter to collect it. Garren takes the bag back at the end of the job.
 ent-Wh40kQuestLoanTrashBag = { wh40k-story-janitor-trashbag-name }
     .desc = { wh40k-story-janitor-trashbag-desc }
 
 wh40k-story-janitor-cleaner-name = graffiti solvent bottle
-wh40k-story-janitor-cleaner-desc = Harsh station solvent from Garren's closet. Strips chalk and paint off deck plating without a trace.
+wh40k-story-janitor-cleaner-desc = Garren's spray bottle for the marked graffiti on the deck. Check the fill level before the next patch.
 ent-Wh40kQuestLoanGraffitiCleaner = { wh40k-story-janitor-cleaner-name }
     .desc = { wh40k-story-janitor-cleaner-desc }
 
@@ -155,7 +155,7 @@ wh40k-quest-act1-janitor-receiver = Garren Kell
 wh40k-quest-act1-janitor-q1-title = Deep Clean by the Bar
 wh40k-quest-act1-janitor-q1-summary = Garren Kell handed you a bottomless trash bag and asked you to pick up litter in the dorms, behind the bar kitchen, and in the dining hall. Collect 10 piles and report back.
 wh40k-quest-act1-janitor-q1-location = Footfall, dorms, bar, and dining hall
-wh40k-quest-act1-janitor-q1-obj-trash = Pick up litter in dorms, kitchen, and dining hall
+wh40k-quest-act1-janitor-q1-obj-trash = Bag the litter in the dorms, kitchen, and dining hall
 
 wh40k-quest-act1-janitor-q2-title = Vandals Outside Security
 wh40k-quest-act1-janitor-q2-summary = Local troublemakers tagged the corridors surrounding the Security department. Take Garren's solvent and scrub 8 graffiti tags in the outer corridors around Security.
@@ -165,7 +165,7 @@ wh40k-quest-act1-janitor-q2-obj-graffiti = Scrub graffiti in corridors outside S
 wh40k-quest-act1-janitor-q3-title = Full Deck Sweep
 wh40k-quest-act1-janitor-q3-summary = Garren's final test: pick up 10 piles of trash in the abandoned workshop, scrub 8 graffiti tags in the trade zone walkways, and mop 6 puddles from the burst pipe near arrivals.
 wh40k-quest-act1-janitor-q3-location = Footfall, workshop, market, and arrival pipes
-wh40k-quest-act1-janitor-q3-obj-trash = Clear trash in the abandoned workshop
+wh40k-quest-act1-janitor-q3-obj-trash = Bag the litter in the abandoned workshop
 wh40k-quest-act1-janitor-q3-obj-graffiti = Scrub graffiti in the trade zone
 wh40k-quest-act1-janitor-q3-obj-puddles = Mop puddles by the burst pipe
 
@@ -304,7 +304,7 @@ wh40k-quest-act1-cargo-q1-title = Urgent Parcel Run
 wh40k-quest-act1-cargo-q1-summary = Khres Van handed you six labeled parcels. Deliver each box to its named recipient across Footfall and return to Cargo.
 wh40k-quest-act1-cargo-q1-location = Footfall, public decks
 wh40k-quest-act1-cargo-q1-obj-1 = Deliver parcel to the quarantine officer
-wh40k-quest-act1-cargo-q1-obj-2 = Deliver parcel to the clerk by Administration
+wh40k-quest-act1-cargo-q1-obj-2 = Deliver the archive box to the resident with receipts in the Administration lobby
 wh40k-quest-act1-cargo-q1-obj-3 = Deliver parcel to the resident near Arrivals
 wh40k-quest-act1-cargo-q1-obj-4 = Deliver parcel to the guest in the dining corridor
 wh40k-quest-act1-cargo-q1-obj-5 = Deliver parcel to the shopper in the trade zone
@@ -460,7 +460,7 @@ ent-MobWH40KStoryPatientBrute = { wh40k-story-med-patient-brute-name }
     .desc = { wh40k-story-med-patient-brute-desc }
 
 wh40k-story-med-patient-burn-name = burned technician
-wh40k-story-med-patient-burn-desc = A technician suffering heavy thermal burns and electric shock. Needs burn ointment.
+wh40k-story-med-patient-burn-desc = A technician suffering heavy thermal burns and electric shock. Needs regenerative mesh.
 ent-MobWH40KStoryPatientBurn = { wh40k-story-med-patient-burn-name }
     .desc = { wh40k-story-med-patient-burn-desc }
 
@@ -490,7 +490,7 @@ ent-Wh40kQuestLoanHealthAnalyzer = { wh40k-story-med-analyzer-name }
     .desc = { wh40k-story-med-analyzer-desc }
 
 wh40k-story-med-triage-kit-name = duty triage medkit
-wh40k-story-med-triage-kit-desc = A stocked medical kit containing gauze, bruise packs, burn ointment, and emergency autoinjectors.
+wh40k-story-med-triage-kit-desc = A stocked medical kit containing gauze, bruise packs, regenerative mesh, and dylovene and dexalin autoinjectors.
 ent-Wh40kQuestLoanTriageMedkit = { wh40k-story-med-triage-kit-name }
     .desc = { wh40k-story-med-triage-kit-desc }
 
@@ -552,10 +552,10 @@ wh40k-quest-act1-report-med-summary = Doctor Sera Holt signed your medical evalu
 wh40k-quest-act1-report-med-receiver = Maris Veyra
 wh40k-quest-act1-report-med-obj-talk = Report back to Maris Veyra
 
-wh40k-act1-surgeon-hint-0 = Patient is on the table, clock is ticking! Open the surgery menu on them and run "Open Incision" on the torso: scalpel, then retractor, then hemostat.
+wh40k-act1-surgeon-hint-0 = The patient is on the table and the clock is ticking! Take the scalpel from the kit and click the patient to open the surgery menu. Select "Open Incision" on the torso: scalpel, then retractor, then hemostat.
 wh40k-act1-surgeon-hint-1 = Incision is open and clamped, good! Next run "Open Ribcage": use the electric bone saw, then the retractor.
-wh40k-act1-surgeon-hint-2 = Ribcage is open. Careful now! Select ONLY "Remove Lungs": saw, hemostat, then hemostat again as tweezers. Do not touch any other organ!
-wh40k-act1-surgeon-hint-3 = Scorched lungs are out, pulse is holding! Now run "Insert Lungs": bone saw, then the healthy donor lungs from your kit, then cautery.
+wh40k-act1-surgeon-hint-2 = The ribcage is open. Select "Remove Lungs" and use the hemostat to clamp the internal bleeders, then use it again to remove the lungs. Leave the other organs alone!
+wh40k-act1-surgeon-hint-3 = The scorched lungs are out and the pulse is holding! Select "Insert Lungs", hold the donor lungs from your kit to insert them, then use the cautery to secure them.
 wh40k-act1-surgeon-hint-4 = Donor lungs are seated! Finish up with "Close Incision": retractor to close the bones, bone gel, and cautery to seal the cut.
 
 wh40k-act1-maris-cargo-01 = Maris takes Khres Van's form from you, inspects the neat red Quartermaster seal, and reads through the lines with an amused smile.
@@ -582,7 +582,7 @@ wh40k-act1-sera-intro-03-r1 = "We will see soon enough. Good intentions never st
 wh40k-act1-sera-intro-03-c2 = I am no doctor, yet I will follow every instruction to the letter.
 wh40k-act1-sera-intro-03-r2 = "I respect honesty. Improvisation in a medbay kills faster than xenos ever could."
 wh40k-act1-sera-intro-04 = "We start with basics: triage. In the next ward, four beds hold casualties with different trauma profiles: punctures and bleeding, thermal burns, toxin poisoning, and mixed injuries."
-wh40k-act1-sera-intro-05 = "I am issuing you a health analyzer and a duty medkit stocked with extra supplies: gauze and bruise packs for brute wounds, burn ointment, dylovene autoinjectors for toxins, and dexalin for oxygen loss."
+wh40k-act1-sera-intro-05 = "I am issuing you a health analyzer and a duty medkit stocked with extra supplies: gauze and bruise packs for brute wounds, regenerative mesh, dylovene autoinjectors for toxins, and dexalin for oxygen loss."
 wh40k-act1-sera-intro-06 = "Scan each patient first so you know their exact injuries, heal all four back to full health, and report back here. Move."
 
 wh40k-act1-sera-q1-active-01 = Sera Holt keeps one eye on the vitals wall. "Those four patients in the ward are still waiting. Scan them with the analyzer and match the right treatment to each injury. Tell me immediately if you misplaced the kit."
@@ -1141,7 +1141,7 @@ wh40k-daily-cooldown-format = { $hours }h { $minutes }m
 
 wh40k-quest-daily-janitor-title = Daily: Deck Sweep
 wh40k-quest-daily-janitor-summary = Garren Kell needs a fresh round of litter cleared out of living quarters, the bar, and the canteen. Use the issued trash bag and report back to Garren for pay.
-wh40k-quest-daily-janitor-obj-trash = Collect trash in living quarters, the bar, and the canteen
+wh40k-quest-daily-janitor-obj-trash = Bag the litter in the living quarters, bar, and canteen
 
 wh40k-quest-daily-cargo-title = Daily: Cargo Sales Quota
 wh40k-quest-daily-cargo-summary = Khres Van posted a daily shipment quota. Sell legitimate goods through cargo sale pallets until you hit the target value, then return to Khres for payment.

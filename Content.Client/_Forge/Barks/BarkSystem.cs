@@ -13,7 +13,7 @@ using Robust.Shared.Utility;
 namespace Content.Client._Forge.Barks;
 
 /// <summary>
-///     Plays bark sounds received from the server.
+///     Plays speech and speech bubble barks.
 /// </summary>
 public sealed partial class BarkSystem : EntitySystem
 {
@@ -50,9 +50,7 @@ public sealed partial class BarkSystem : EntitySystem
             ev.Barks.Length == 0)
             return;
 
-        var parameters = AudioParams.Default
-            .WithVolume(GetVolume(ev.IsWhisper))
-            .WithMaxDistance(ev.IsWhisper ? WhisperMuffledRange : VoiceRange);
+        var parameters = GetSpeechParameters(ev.IsWhisper);
 
         // A new phrase from the same speaker supersedes any unheard tail of the old one.
         _pendingBarks.RemoveAll(bark => bark.Source == source.Value);
@@ -109,6 +107,22 @@ public sealed partial class BarkSystem : EntitySystem
         var specifier = new ResolvedPathSpecifier(ev.SoundPath);
         _audio.PlayGlobal(audio.AudioStream, specifier, AudioParams.Default.WithVolume(GetVolume(false)));
     }
+
+    internal void PlaySpeechBubbleBark(EntityUid source, BarkPrototype voice, BarkSoundEventData bark, bool isWhisper)
+    {
+        if (!_cfg.GetCVar(CCVars.BarksEnabled) || _cfg.GetCVar(CCVars.BarksVolume) <= 0f)
+            return;
+
+        var parameters = GetSpeechParameters(isWhisper)
+            .WithPitchScale(bark.PitchScale)
+            .AddVolume(bark.VolumeOffset);
+        PlayAtEntity(voice.SoundFiles[bark.SoundIndex], source, parameters);
+    }
+
+    private AudioParams GetSpeechParameters(bool isWhisper)
+        => AudioParams.Default
+            .WithVolume(GetVolume(isWhisper))
+            .WithMaxDistance(isWhisper ? WhisperMuffledRange : VoiceRange);
 
     private void PlayAtEntity(string soundPath, EntityUid source, AudioParams parameters)
     {

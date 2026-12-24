@@ -16,6 +16,7 @@ using Content.Shared.Interaction;
 using Robust.Shared.Network;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._WH40K.Quests;
 
@@ -31,7 +32,7 @@ public sealed partial class Wh40kQuestSystem
         SubscribeLocalEvent<Wh40kQuestPatientComponent, PreventCollideEvent>(OnPatientCollide);
         SubscribeLocalEvent<Wh40kQuestPatientComponent, GibbingAttemptEvent>(OnPrivateBodyGibAttempt);
         SubscribeLocalEvent<Wh40kQuestPatientComponent, SurgeryValidEvent>(OnPrivateBodySurgeryValid);
-        SubscribeLocalEvent<Wh40kQuestPatientComponent, InteractUsingEvent>(OnPatientInteractUsing);
+        SubscribeLocalEvent<Wh40kQuestPatientComponent, InteractUsingEvent>(OnPatientInteractUsing, before: BeforePoweredLight);
         SubscribeLocalEvent<Wh40kQuestSurgeryPatientComponent, BeforeDamageChangedEvent>(OnSurgeryPatientDamage);
         SubscribeLocalEvent<Wh40kQuestSurgeryPatientComponent, PreventCollideEvent>(OnSurgeryPatientCollide);
         SubscribeLocalEvent<Wh40kQuestSurgeryPatientComponent, GibbingAttemptEvent>(OnPrivateBodyGibAttempt);
@@ -100,6 +101,24 @@ public sealed partial class Wh40kQuestSystem
     {
         if (TryComp<Wh40kQuestSpawnedComponent>(uid, out var owner) && IsQuestOwner(args.User, owner))
             patient.Treated = true;
+    }
+
+    internal bool CanInjectQuestPatient(EntityUid actor, EntityUid injector, EntityUid target)
+    {
+        return TryComp<Wh40kQuestPatientComponent>(target, out var patient) &&
+            TryComp<Wh40kQuestSpawnedComponent>(target, out var owner) && owner.Private && IsQuestOwner(actor, owner) &&
+            TryComp<Wh40kQuestUtilityItemComponent>(injector, out var item) &&
+            item.User == owner.User && item.Attempt == owner.Attempt &&
+            MetaData(injector).EntityPrototype is { } prototype &&
+            patient.TreatmentInjectors.Contains(new EntProtoId(prototype.ID)) &&
+            _hands.IsHolding(actor, injector, out _) && _interaction.InRangeUnobstructed(actor, target);
+    }
+
+    internal bool CanOperateOnQuestPatient(EntityUid actor, Entity<Wh40kQuestSurgeryPatientComponent> patient)
+    {
+        return patient.Comp.Initialized &&
+            TryComp<Wh40kQuestSpawnedComponent>(patient.Owner, out var owner) && owner.Private && IsQuestOwner(actor, owner) &&
+            _interaction.InRangeUnobstructed(actor, patient.Owner);
     }
 
     private void OnPatientDamage(EntityUid uid, Wh40kQuestPatientComponent patient, ref BeforeDamageChangedEvent args)

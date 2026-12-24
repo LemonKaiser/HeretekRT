@@ -164,6 +164,7 @@ public sealed partial class PublicTransitSystem : EntitySystem
     private void OnShuttleArrival(EntityUid uid, TransitShuttleComponent comp, ref FTLCompletedEvent args)
     {
         comp.InTransit = false;
+        comp.LastArrivalCooldown = TryComp<FTLComponent>(uid, out var ftl) ? ftl.StateTime.Length : TimeSpan.Zero;
         var waitTime = TimeSpan.FromSeconds(_cfgManager.GetCVar(NFCCVars.PublicTransitWaitTime));
         comp.NextTransfer = _timing.CurTime + waitTime;
         SendTransitTimer(uid, comp, comp.NextStation, waitTime, docked: true);
@@ -239,6 +240,8 @@ public sealed partial class PublicTransitSystem : EntitySystem
             // Do not advance the route when a destination is unavailable. Retry after a short delay.
             comp.NextTransfer = curTime + TimeSpan.FromSeconds(5);
         }
+
+        UpdateArrivalScreens(curTime);
     }
 
     private bool TryStartTransitJump(

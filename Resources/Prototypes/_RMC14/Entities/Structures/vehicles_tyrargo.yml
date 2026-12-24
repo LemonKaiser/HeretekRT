@@ -1,5 +1,4 @@
 ## Tyrargo military & wrecked vehicle props
-# Kept non-colliding and anchored so hulls, turrets, barrels, and map blockers can be composed cleanly.
 
 - type: entity
   abstract: true
@@ -13,7 +12,6 @@
   - type: Physics
     bodyType: Static
     fixedRotation: false
-    canCollide: false
   - type: Clickable
   - type: InteractionOutline
 
@@ -24,19 +22,27 @@
   name: AD-71E VTOL
   description: A twin tilt-jet VTOL transport craft. This craft appears to be undergoing maintenance and is not ready to fly.
   components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.92,-1.7,0.92,1.7"
+        density: 190
+        layer:
+        - MachineLayer
   - type: Sprite
     sprite: _RMC14/Structures/Tyrargo_Vehicles/tyrargo_vtol.rsi
     state: vtol
 
 - type: entity
-  parent: RMCPropTyrargoVehicleBase
+  parent: RMCPropTyrargoVehicleVTOL
   id: RMCPropTyrargoVehicleVTOLCrashed
   suffix: Crashed
   name: AD-71E VTOL
   description: A twin tilt-jet VTOL transport craft. This craft appears to have crash landed and is inoperable.
   components:
   - type: Sprite
-    sprite: _RMC14/Structures/Tyrargo_Vehicles/tyrargo_vtol.rsi
     state: vtol_damaged
 
 # F-44 Aerospace fighter
@@ -47,6 +53,22 @@
   name: F-44 Aerospace fighter
   description: A high tech silver-coated F-44 aerospace fighter used in deep recon missions. This jet was left in the middle of a repair cycle and is inoperable.
   components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.85,-3.3,0.85,3.2"
+        density: 190
+        layer:
+        - MachineLayer
+      wings:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-3.4,-0.25,3.4,1.35"
+        density: 190
+        layer:
+        - MachineLayer
   - type: Sprite
     sprite: _RMC14/Structures/Tyrargo_Vehicles/tyrargo_evac.rsi
     state: evac_black
@@ -54,23 +76,16 @@
   - type: Physics
     bodyType: Static
     fixedRotation: true
-    canCollide: false
 
 - type: entity
-  parent: RMCPropTyrargoVehicleBase
+  parent: RMCPropTyrargoVehicleEvacBlack
   id: RMCPropTyrargoVehicleEvacGreen
   name: F-44 Aerospace fighter
   suffix: Green
   description: A state of the art F-44 aerospace fighter. This fighter has seen better days with extensive internal wiring damage and unfinished repairs to the bomb-bays.
   components:
   - type: Sprite
-    sprite: _RMC14/Structures/Tyrargo_Vehicles/tyrargo_evac.rsi
     state: evac_green
-    drawdepth: Mobs
-  - type: Physics
-    bodyType: Static
-    fixedRotation: true
-    canCollide: false
 
 # M887 Truck
 - type: entity
@@ -79,6 +94,15 @@
   name: M887 Truck
   description: A compact box-type cargo truck designed for transporting goods and equipment. This truck appears to be non-functional.
   components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.68,-1.38,0.68,1.36"
+        density: 190
+        layer:
+        - MachineLayer
   - type: Sprite
     sprite: _RMC14/Structures/Tyrargo_Vehicles/tyrargo_truck.rsi
     state: truck
@@ -116,6 +140,15 @@
   name: M577 Armored Personnel Carrier
   description: An M577 Armored Personnel Carrier with four heavy wheels. This one is no longer in working order, serving now as a roadblock.
   components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.15,-1.9,1.15,1.9"
+        density: 190
+        layer:
+        - MachineLayer
   - type: Sprite
     sprite: _RMC14/Structures/Tyrargo_Vehicles/tyrargo_apc.rsi
     state: apc
@@ -151,6 +184,15 @@
   name: BISON Automated Transport Vehicle
   description: A remote-controlled logistical supply vehicle intended to assist rear-line forces in moving supplies. This model is non-functional.
   components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.69,-1,0.69,0.97"
+        density: 190
+        layer:
+        - MachineLayer
   - type: Sprite
     sprite: _RMC14/Structures/Tyrargo_Vehicles/tyrargo_bison.rsi
     state: bison
@@ -186,6 +228,15 @@
   name: M34 Marshal IFV
   description: A heavy armored infantry fighting vehicle built for expeditionary combat. This hull has been knocked out of commission.
   components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.92,-1.9,0.92,1.9"
+        density: 190
+        layer:
+        - MachineLayer
   - type: Sprite
     sprite: _RMC14/Structures/Tyrargo_Vehicles/tyrargo_ifv.rsi
     state: ifv
@@ -205,6 +256,15 @@
   name: M255 Armored Half-Track
   description: A versatile armored half-track built to haul troops and heavy equipment. This one appears to be non-functional.
   components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.65,-1.24,0.65,1.11"
+        density: 190
+        layer:
+        - MachineLayer
   - type: Sprite
     sprite: _RMC14/Structures/Tyrargo_Vehicles/tyrargo_halftrack.rsi
     state: truck
@@ -240,6 +300,15 @@
   name: M540-B Armored Recon Carrier
   description: An M540-B Armored Recon Carrier. A lightly armored reconnaissance and intelligence vehicle. This one has been rendered inoperable.
   components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.77,-1.16,0.77,1.16"
+        density: 190
+        layer:
+        - MachineLayer
   - type: Sprite
     sprite: _RMC14/Structures/Tyrargo_Vehicles/tyrargo_humvee.rsi
     state: humvee
@@ -291,6 +360,15 @@
   name: M356 'Rattlesnake' 25mm autocannon
   description: A roof-mounted 25mm autocannon turret stripped from a recon carrier.
   components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.25,-0.2,0.25,0.6"
+        density: 190
+        layer:
+        - MachineLayer
   - type: Sprite
     sprite: _RMC14/Structures/Tyrargo_Vehicles/tyrargo_humvee.rsi
     state: humvee_gun
@@ -311,6 +389,15 @@
   suffix: Destroyed
   description: A giant piece of armor with a big gun, it knew what it had to do, and it served its duty.
   components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.31,-1.85,1.31,1.85"
+        density: 190
+        layer:
+        - MachineLayer
   - type: Sprite
     sprite: _RMC14/Structures/Tyrargo_Vehicles/tyrargo_tank.rsi
     state: tank_broken
@@ -321,6 +408,15 @@
   name: M34A2 Longstreet Light Tank turret
   description: The burned-out turret of a destroyed light tank.
   components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.64,-0.5,0.64,0.55"
+        density: 190
+        layer:
+        - MachineLayer
   - type: Sprite
     sprite: _RMC14/Structures/Tyrargo_Vehicles/tyrargo_tank.rsi
     state: turret_broken
@@ -332,6 +428,15 @@
   suffix: Destroyed
   description: The ruined secondary grenade launcher assembly from a destroyed light tank.
   components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.25,-0.12,0.12,0.32"
+        density: 190
+        layer:
+        - MachineLayer
   - type: Sprite
     sprite: _RMC14/Structures/Tyrargo_Vehicles/tyrargo_tank.rsi
     state: glauncher_broken
@@ -343,6 +448,15 @@
   suffix: Destroyed
   description: The shattered main cannon barrel of a destroyed light tank.
   components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.2,-0.68,0.17,0.55"
+        density: 190
+        layer:
+        - MachineLayer
   - type: Sprite
     sprite: _RMC14/Structures/Tyrargo_Vehicles/tyrargo_tank.rsi
     state: ltb_broken

@@ -17,6 +17,9 @@
   id: MeltPowerCell
 
 - type: Tag
+  id: WH40KDisposableAmmoCell
+
+- type: Tag
   id: CartridgeFlameThrower
 
 - type: Tag

@@ -17,6 +17,7 @@
       target: FootfallOuterRelay
       guidance: Exact
       durationSeconds: 3
+      interactionSound: /Audio/Machines/twobeep.ogg
       text: wh40k-quest-range-relay-goal
   rewards:
   - id: experience
@@ -53,6 +54,7 @@
       target: DockEmitter
       requiredLoan: receiver
       durationSeconds: 4
+      interactionSound: /Audio/Machines/scan_finish.ogg
       text: wh40k-quest-range-interference-goal
   rewards:
   - id: experience

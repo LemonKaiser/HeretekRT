@@ -1,14 +1,17 @@
+using System.Numerics;
 using Content.Shared.NPC;
-using Robust.Shared.Map;
 using Robust.Shared.Utility;
 
 namespace Content.Server.NPC.Pathfinding;
 
 public sealed partial class PathfindingSystem
 {
+    private const int GuidanceNodeLimit = 4096;
+
     private PathResult UpdateAStarPath(AStarPathRequest request)
     {
-        if (request.Start.Equals(request.End))
+        var guidance = request.Guidance;
+        if (guidance == null && request.Start.Equals(request.End))
         {
             return PathResult.Path;
         }
@@ -24,7 +27,13 @@ public sealed partial class PathfindingSystem
         // First run
         if (!request.Started)
         {
+            var startNode = guidance == null ? GetPoly(request.Start) : GetPolyOnGrid(guidance.Grid, request.Start.Position);
+            if (startNode == null || guidance != null && !IsGuidancePassable(startNode, guidance.Doors))
+                return PathResult.NoPath;
+
             request.Frontier = new PriorityQueue<(float, PathPoly)>(PathPolyComparer);
+            request.Frontier.Add((0f, startNode));
+            request.CostSoFar[startNode] = 0f;
             request.Started = true;
         }
         // Re-validate nodes
@@ -53,17 +62,13 @@ public sealed partial class PathfindingSystem
         DebugTools.Assert(!request.Task.IsCompleted);
         request.Stopwatch.Restart();
 
-        var startNode = GetPoly(request.Start);
-        var endNode = GetPoly(request.End);
+        var endNode = guidance == null ? GetPoly(request.End) : null;
 
-        if (startNode == null || endNode == null)
+        if (guidance == null && endNode == null)
         {
             return PathResult.NoPath;
         }
 
-        currentNode = startNode;
-        request.Frontier.Add((0.0f, startNode));
-        request.CostSoFar[startNode] = 0.0f;
         var count = 0;
         var arrived = false;
 
@@ -81,9 +86,11 @@ public sealed partial class PathfindingSystem
 
             // Actual pathfinding here
             (_, currentNode) = request.Frontier.Take();
+            if (!currentNode.IsValid())
+                continue;
 
             // If we're inside the required distance OR we're at the end node.
-            if ((request.Distance > 0f &&
+            if (guidance != null ? guidance.Goals.Contains(currentNode) : (request.Distance > 0f &&
                 currentNode.Coordinates.TryDistance(EntityManager, request.End, out var distance) &&
                 distance <= request.Distance) ||
                 currentNode.Equals(endNode))
@@ -92,9 +99,15 @@ public sealed partial class PathfindingSystem
                 break;
             }
 
+            if (guidance != null && ++request.ExpandedNodes >= GuidanceNodeLimit)
+                return PathResult.NoPath;
+
             foreach (var neighbor in currentNode.Neighbors)
             {
-                var tileCost = GetTileCost(request, currentNode, neighbor);
+                if (guidance != null && (neighbor.GraphUid != guidance.Grid || !IsGuidancePassable(neighbor, guidance.Doors)))
+                    continue;
+
+                var tileCost = guidance == null ? GetTileCost(request, currentNode, neighbor) : OctileDistance(currentNode, neighbor);
 
                 if (tileCost.Equals(0f))
                 {
@@ -118,7 +131,9 @@ public sealed partial class PathfindingSystem
                 // The closer the fScore is to the actual distance then the better the pathfinder will be
                 // (i.e. somewhere between 1 and infinite)
                 // Can use hierarchical pathfinder or whatever to improve the heuristic but this is fine for now.
-                var hScore = OctileDistance(endNode, neighbor) * (1.0f + 1.0f / 1000.0f);
+                var hScore = guidance == null
+                    ? OctileDistance(endNode!, neighbor) * (1.0f + 1.0f / 1000.0f)
+                    : MathF.Max(0f, Vector2.Distance(request.End.Position, neighbor.Box.Center) - 1f);
                 var fScore = gScore + hScore;
                 request.Frontier.Add((fScore, neighbor));
             }
@@ -126,11 +141,10 @@ public sealed partial class PathfindingSystem
 
         if (!arrived)
         {
-            return PathResult.NoPath;
+            return guidance != null && request.Frontier.Count > 0 ? PathResult.Continuing : PathResult.NoPath;
         }
 
-        var route = ReconstructPath(request.CameFrom, currentNode);
-        var path = new Queue<EntityCoordinates>(route.Count);
+        var route = ReconstructPath(request.CameFrom, currentNode!);
 
         foreach (var node in route)
         {
@@ -140,7 +154,6 @@ public sealed partial class PathfindingSystem
                 return PathResult.NoPath;
             }
 
-            path.Enqueue(node.Coordinates);
         }
 
         DebugTools.Assert(route.Count > 0);

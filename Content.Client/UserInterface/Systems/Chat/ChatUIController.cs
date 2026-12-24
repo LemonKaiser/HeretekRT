@@ -723,9 +723,10 @@ public sealed partial class ChatUIController : UIController
                 ? SpeechBubble.GetRevealDuration(
                     msg.Message.Message,
                     _config.GetCVar(CCVars.TypewriterTextSpeed),
-                    EntityManager.TryGetComponent<SpeechSynthesisComponent>(entity, out var speech)
+                    msg.Message.SpeechBubbleBark?.PlaybackSpeed ??
+                    (EntityManager.TryGetComponent<SpeechSynthesisComponent>(entity, out var speech)
                         ? speech.PlaybackSpeed
-                        : 1f)
+                        : 1f))
                 : TimeSpan.Zero;
 
             queueData.TimeLeft += BubbleDelayBase + (float) revealDuration.TotalSeconds;

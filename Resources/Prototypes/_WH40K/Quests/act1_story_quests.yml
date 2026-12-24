@@ -69,10 +69,9 @@
   - id: clean-bar-trash
     objectives:
     - id: trash
-      type: Interact
+      type: CollectTrash
       target: JanitorQ1Trash
       count: 10
-      durationSeconds: 1.0
       requiredLoan: trash-bag
       guidance: None
       text: wh40k-quest-act1-janitor-q1-obj-trash
@@ -86,15 +85,19 @@
       - Wh40kQuestTrashEnergy
       - Wh40kQuestTrashBoritos
       - Wh40kQuestTrashCandy
+      - FoodPacketPopcornTrash
+      - FoodPacketPistachioTrash
+      - FoodPacketCupRamenTrash
       anchorGroup: FootfallJanitorQ1Trash
       count: 15
       visibility: OwnerOnly
-      serverEntity: false
-      outline: Always
+      serverEntity: true
+      scatterOnFloor: true
+      outline: Hover
     loans:
     - id: trash-bag
       prototype: Wh40kQuestLoanTrashBag
-      use: Interact
+      use: CollectTrash
       allowStorage: true
   rewards:
   - id: xp
@@ -140,8 +143,9 @@
       anchorGroup: FootfallJanitorQ2Graffiti
       count: 13
       visibility: OwnerOnly
-      serverEntity: false
-      outline: Always
+      serverEntity: true
+      scatterOnFloor: true
+      outline: Hover
     loans:
     - id: cleaner
       prototype: Wh40kQuestLoanGraffitiCleaner
@@ -171,10 +175,9 @@
   - id: station-sweep
     objectives:
     - id: workshop-trash
-      type: Interact
+      type: CollectTrash
       target: JanitorQ3Trash
       count: 10
-      durationSeconds: 1.0
       requiredLoan: trash-bag
       guidance: None
       text: wh40k-quest-act1-janitor-q3-obj-trash
@@ -202,11 +205,15 @@
       - Wh40kQuestTrashEnergy
       - Wh40kQuestTrashBoritos
       - Wh40kQuestTrashCandy
+      - FoodPacketPopcornTrash
+      - FoodPacketPistachioTrash
+      - FoodPacketCupRamenTrash
       anchorGroup: FootfallJanitorQ3WorkshopTrash
       count: 15
       visibility: OwnerOnly
-      serverEntity: false
-      outline: Always
+      serverEntity: true
+      scatterOnFloor: true
+      outline: Hover
     - id: q3-graffiti
       target: JanitorQ3Graffiti
       prototype: Wh40kQuestGraffitiBlasto
@@ -219,8 +226,9 @@
       anchorGroup: FootfallJanitorQ3MarketGraffiti
       count: 13
       visibility: OwnerOnly
-      serverEntity: false
-      outline: Always
+      serverEntity: true
+      scatterOnFloor: true
+      outline: Hover
     - id: q3-puddles
       target: JanitorQ3Puddle
       prototype: Wh40kQuestPipePuddle
@@ -232,7 +240,7 @@
     loans:
     - id: trash-bag
       prototype: Wh40kQuestLoanTrashBag
-      use: Interact
+      use: CollectTrash
       allowStorage: true
     - id: cleaner
       prototype: Wh40kQuestLoanGraffitiCleaner
@@ -479,7 +487,7 @@
     - id: fizzo-box
       type: Interact
       target: FootfallFizzo
-      offGridWaypoint: FootfallAvelineQuill
+      offGridWaypoint: FootfallTransitBoarding
       count: 1
       requiredLoan: fizzo-games
       guidance: Exact
@@ -1217,12 +1225,11 @@
   - id: daily-clean-trash
     objectives:
     - id: trash
-      type: Interact
+      type: CollectTrash
       target: DailyJanitorTrash
       count: 12
       minCount: 12
       maxCount: 15
-      durationSeconds: 1.0
       requiredLoan: trash-bag
       guidance: None
       text: wh40k-quest-daily-janitor-obj-trash
@@ -1236,15 +1243,19 @@
       - Wh40kQuestTrashEnergy
       - Wh40kQuestTrashBoritos
       - Wh40kQuestTrashCandy
+      - FoodPacketPopcornTrash
+      - FoodPacketPistachioTrash
+      - FoodPacketCupRamenTrash
       anchorGroup: FootfallJanitorQ1Trash
       count: 15
       visibility: OwnerOnly
-      serverEntity: false
-      outline: Always
+      serverEntity: true
+      scatterOnFloor: true
+      outline: Hover
     loans:
     - id: trash-bag
       prototype: Wh40kQuestLoanTrashBag
-      use: Interact
+      use: CollectTrash
       allowStorage: true
   rewards:
   - id: cash

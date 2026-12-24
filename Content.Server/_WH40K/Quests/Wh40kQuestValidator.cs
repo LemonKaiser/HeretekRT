@@ -1,7 +1,9 @@
 using System.Linq;
 using Content.Server._WH40K.Progression;
 using Content.Server.Body.Components;
+using Content.Server.Fluids.Components;
 using Content.Server.Forensics;
+using Content.Server.Light.Components;
 using Content.Server.Medical.Components;
 using Content.Shared._WH40K.Quests;
 using Content.Shared.Chemistry.Reagent;
@@ -12,6 +14,7 @@ using Content.Shared.Fluids.Components;
 using Content.Shared.Item;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Stacks;
+using Content.Shared.Storage;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 
@@ -72,6 +75,7 @@ internal static class Wh40kQuestValidator
                 spawn.CompanionFurniture is { } companion && !prototypes.HasIndex(companion) ||
                 string.IsNullOrWhiteSpace(spawn.AnchorGroup) || !spawn.SupportSpawn && stage.Objectives.Count(goal => goal.Target == spawn.Target) != 1 ||
                 spawn.Outline != Wh40kQuestOutline.None && spawn.Visibility != Wh40kQuestVisibility.OwnerOnly ||
+                spawn.ScatterOnFloor && !spawn.ServerEntity ||
                 spawn.ServerEntity && spawn.Outline == Wh40kQuestOutline.Always ||
                 spawn.Visibility == Wh40kQuestVisibility.OwnerOnly && !spawn.ServerEntity && stage.Objectives.Any(goal =>
                     goal.Target == spawn.Target && goal.Type != Wh40kQuestObjectiveType.Interact) ||
@@ -97,8 +101,10 @@ internal static class Wh40kQuestValidator
                     (goal.MinCount != null || goal.MaxCount != null) && (goal.MinCount is not { } minC || goal.MaxCount is not { } maxC || minC < 1 || maxC < minC) ||
                     !float.IsFinite(goal.DurationSeconds) || goal.DurationSeconds < 0 ||
                     string.IsNullOrWhiteSpace(goal.Text.Id) || goal.RequiredLoan is { } loan &&
-                    (goal.Type != Wh40kQuestObjectiveType.Interact || stage.Loans.All(value =>
-                        value.Id != loan || value.Use is not (Wh40kQuestLoanUse.Interact or Wh40kQuestLoanUse.DeliverParcel))))
+                    stage.Loans.All(value => value.Id != loan || (goal.Type, value.Use) is not
+                        ((Wh40kQuestObjectiveType.Interact, Wh40kQuestLoanUse.Interact) or
+                         (Wh40kQuestObjectiveType.Interact, Wh40kQuestLoanUse.DeliverParcel) or
+                         (Wh40kQuestObjectiveType.CollectTrash, Wh40kQuestLoanUse.CollectTrash))))
                     return $"invalid objective {stage.Id}/{goal.Id}";
 
                 var target = !string.IsNullOrWhiteSpace(goal.Target);
@@ -107,6 +113,10 @@ internal static class Wh40kQuestValidator
                 var valid = goal.Type switch
                 {
                     Wh40kQuestObjectiveType.Interact => target && (goal.MaxCount ?? goal.Count) <= (spawn?.Count ?? 1),
+                    Wh40kQuestObjectiveType.CollectTrash => spawn is { ServerEntity: true, Visibility: Wh40kQuestVisibility.OwnerOnly } &&
+                        goal.RequiredLoan != null && (goal.MaxCount ?? goal.Count) <= spawn.Count &&
+                        prototypes.Index(spawn.Prototype).TryGetComponent<ItemComponent>(out _, components) &&
+                        spawn.Prototypes.All(proto => prototypes.Index(proto).TryGetComponent<ItemComponent>(out _, components)),
                     Wh40kQuestObjectiveType.ReachArea => target && spawn == null && goal.Count == 1,
                     Wh40kQuestObjectiveType.TalkTo => target && spawn == null && goal.Count == 1,
                     Wh40kQuestObjectiveType.StoryObjective => target && spawn == null && goal.Count == 1,
@@ -175,7 +185,9 @@ internal static class Wh40kQuestValidator
         {
             if (!prototypes.TryIndex(loan.Prototype, out var item) ||
                 !item.TryGetComponent<ItemComponent>(out _, components) ||
-                loan.Use != Wh40kQuestLoanUse.Utility && (item.TryGetComponent<StackComponent>(out _, components) ||
+                loan.Use is not (Wh40kQuestLoanUse.Utility or Wh40kQuestLoanUse.CollectTrash) &&
+                    !item.TryGetComponent<LightReplacerComponent>(out _, components) &&
+                    !item.TryGetComponent<SprayComponent>(out _, components) && (item.TryGetComponent<StackComponent>(out _, components) ||
                     item.TryGetComponent<ContainerManagerComponent>(out _, components)) ||
                 loan.UseArea != null && string.IsNullOrWhiteSpace(loan.UseArea))
                 return false;
@@ -183,6 +195,9 @@ internal static class Wh40kQuestValidator
             return loan.Use switch
             {
                 Wh40kQuestLoanUse.Interact => (loan.UseArea != null || loan.AllowStorage) && goals.Any(goal => goal.RequiredLoan == loan.Id),
+                Wh40kQuestLoanUse.CollectTrash => loan.AllowStorage &&
+                    item.TryGetComponent<StorageComponent>(out _, components) && goals.Any(goal =>
+                        goal.Type == Wh40kQuestObjectiveType.CollectTrash && goal.RequiredLoan == loan.Id),
                 Wh40kQuestLoanUse.Cuff => item.TryGetComponent<HandcuffComponent>(out _, components) &&
                     !string.IsNullOrWhiteSpace(loan.Target) && goals.Any(goal =>
                         goal.Type == Wh40kQuestObjectiveType.Capture && goal.Target == loan.Target),

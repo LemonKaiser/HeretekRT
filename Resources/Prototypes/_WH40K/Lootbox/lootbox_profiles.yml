@@ -1,0 +1,388 @@
+# Loot profiles of the four lootbox tiers. The weights of the four categories decide what every
+# rolled slot becomes. The rarity luck multiplies the global item rarity weights once per step up to
+# Relic, the cap limits the best rarity the box can give. Equipment is deliberately less common and
+# less lucky than weapons.
+
+- type: wh40kLootboxProfile
+  id: Wh40kLootboxTier1
+  tier: 1
+  minRolls: 3
+  maxRolls: 5
+  weaponWeight: 15
+  gearWeight: 6
+  materialWeight: 34
+  junkWeight: 45
+  weaponMaxRarityTier: 3
+  weaponRarityLuck: 1
+  gearMaxRarityTier: 2
+  gearRarityLuck: 0.6
+  weapons:
+  - id: WeaponStubPistol
+    weight: 5
+  - id: WeaponStubRevolver
+    weight: 5
+  - id: WeaponStubSMG
+    weight: 3
+  - id: WeaponStubShotgun
+    weight: 3
+  gear:
+  - id: ClothingOuterArmorFlakVestLight
+    weight: 4
+  - id: ClothingOuterArmorFlakVest
+    weight: 3
+  - id: ClothingOuterArmorCatachanLight
+    weight: 3
+  - id: ClothingOuterArmorMunitorumVest
+    weight: 2
+  - id: ClothingHeadHelmetFlak
+    weight: 4
+  materials:
+  - id: SheetSteel
+    weight: 10
+    minAmount: 5
+    maxAmount: 15
+  - id: SheetGlass
+    weight: 8
+    minAmount: 5
+    maxAmount: 10
+  - id: PartRodMetal
+    weight: 6
+    minAmount: 4
+    maxAmount: 10
+  - id: SheetPlastic
+    weight: 4
+    minAmount: 3
+    maxAmount: 8
+  - id: MaterialWoodPlank
+    weight: 4
+    minAmount: 4
+    maxAmount: 8
+  - id: MaterialCloth
+    weight: 4
+    minAmount: 2
+    maxAmount: 5
+  junk:
+  - id: Wrench
+    weight: 4
+  - id: Crowbar
+    weight: 4
+  - id: Screwdriver
+    weight: 4
+  - id: Flare
+    weight: 4
+    minAmount: 1
+    maxAmount: 2
+  - id: Lighter
+    weight: 3
+  - id: Matchbox
+    weight: 3
+  - id: Gauze
+    weight: 4
+  - id: Brutepack
+    weight: 4
+  - id: FoodSnackChocolate
+    weight: 3
+  - id: DrinkBeerCan
+    weight: 3
+  - id: PowerCellSmall
+    weight: 3
+  - id: Binoculars
+    weight: 1
+
+- type: wh40kLootboxProfile
+  id: Wh40kLootboxTier2
+  tier: 2
+  minRolls: 4
+  maxRolls: 6
+  weaponWeight: 20
+  gearWeight: 9
+  materialWeight: 41
+  junkWeight: 30
+  weaponMaxRarityTier: 4
+  weaponRarityLuck: 2.5
+  gearMaxRarityTier: 3
+  gearRarityLuck: 1.5
+  weapons:
+  - id: WeaponStubPistol
+    weight: 2
+  - id: WeaponStubRevolver
+    weight: 3
+  - id: WeaponStubSMG2
+    weight: 4
+  - id: WeaponStubSMG3
+    weight: 4
+  - id: WeaponStubShotgun
+    weight: 3
+  - id: WeaponCombatShotgun
+    weight: 3
+  - id: WeaponStubRifle
+    weight: 4
+  - id: WeaponAutogunKalashnikov
+    weight: 3
+  - id: WeaponHeavyStubPistolAquila
+    weight: 2
+  gear:
+  - id: ClothingOuterArmorFlakVestMed
+    weight: 4
+  - id: ClothingOuterArmorCatachanMedium
+    weight: 3
+  - id: ClothingOuterArmorArbiteMinoris
+    weight: 3
+  - id: ClothingOuterArmorSkitariiLight
+    weight: 3
+  - id: ClothingHeadHelmetFlakAdv
+    weight: 4
+  - id: ClothingHeadHelmetArbiteMinoris
+    weight: 3
+  materials:
+  - id: SheetSteel
+    weight: 10
+    minAmount: 10
+    maxAmount: 25
+  - id: SheetGlass
+    weight: 8
+    minAmount: 10
+    maxAmount: 20
+  - id: SheetPlasteel
+    weight: 6
+    minAmount: 3
+    maxAmount: 8
+  - id: SheetRGlass
+    weight: 4
+    minAmount: 3
+    maxAmount: 8
+  - id: SheetPlastic
+    weight: 4
+    minAmount: 5
+    maxAmount: 12
+  - id: IngotSilver
+    weight: 3
+    minAmount: 1
+    maxAmount: 3
+  - id: MaterialDurathread
+    weight: 3
+    minAmount: 1
+    maxAmount: 3
+  junk:
+  - id: Welder
+    weight: 3
+  - id: Wirecutter
+    weight: 3
+  - id: Multitool
+    weight: 2
+  - id: FlashlightLantern
+    weight: 3
+  - id: Brutepack
+    weight: 4
+    minAmount: 1
+    maxAmount: 2
+  - id: Ointment
+    weight: 4
+  - id: Bloodpack
+    weight: 3
+  - id: PowerCellMedium
+    weight: 3
+  - id: RadioHandheld
+    weight: 2
+  - id: EmergencyOxygenTank
+    weight: 2
+  - id: CapacitorStockPart
+    weight: 2
+  - id: MicroManipulatorStockPart
+    weight: 2
+
+- type: wh40kLootboxProfile
+  id: Wh40kLootboxTier3
+  tier: 3
+  minRolls: 5
+  maxRolls: 7
+  weaponWeight: 25
+  gearWeight: 12
+  materialWeight: 44
+  junkWeight: 19
+  weaponMaxRarityTier: 5
+  weaponRarityLuck: 4
+  gearMaxRarityTier: 4
+  gearRarityLuck: 2.5
+  weapons:
+  - id: WeaponStubSMG3
+    weight: 3
+  - id: WeaponStubRifle
+    weight: 3
+  - id: WeaponAutogunKalashnikov
+    weight: 3
+  - id: WeaponCombatShotgun
+    weight: 3
+  - id: WeaponChsCombatShotgun
+    weight: 2
+  - id: WeaponHeavyStubPistolAquila
+    weight: 3
+  - id: WeaponStubMG
+    weight: 4
+  - id: WeaponStubLMG
+    weight: 3
+  - id: WeaponSniperLondoronMk2
+    weight: 3
+  gear:
+  - id: ClothingOuterArmorAdvancedFlakVest
+    weight: 4
+  - id: ClothingOuterArmorArbiteMedius
+    weight: 3
+  - id: ClothingOuterArmorSkitariiMedium
+    weight: 3
+  - id: ClothingOuterArmorMunitorumRig
+    weight: 3
+  - id: ClothingOuterArmorValhallanHeavy
+    weight: 2
+  - id: ClothingHeadHelmetArbiteMedius
+    weight: 3
+  - id: ClothingHeadHelmetFlakAdv
+    weight: 3
+  materials:
+  - id: SheetSteel
+    weight: 8
+    minAmount: 20
+    maxAmount: 40
+  - id: SheetPlasteel
+    weight: 8
+    minAmount: 8
+    maxAmount: 20
+  - id: SheetPGlass
+    weight: 4
+    minAmount: 5
+    maxAmount: 12
+  - id: IngotSilver
+    weight: 5
+    minAmount: 3
+    maxAmount: 6
+  - id: IngotGold
+    weight: 4
+    minAmount: 2
+    maxAmount: 5
+  - id: SheetPlasma
+    weight: 4
+    minAmount: 3
+    maxAmount: 8
+  - id: SheetUranium
+    weight: 3
+    minAmount: 2
+    maxAmount: 6
+  - id: MaterialDurathread
+    weight: 4
+    minAmount: 3
+    maxAmount: 6
+  junk:
+  - id: Multitool
+    weight: 3
+  - id: PowerCellHigh
+    weight: 3
+  - id: RadioHandheld
+    weight: 2
+  - id: HandHeldMassScanner
+    weight: 2
+  - id: ClothingBeltUtility
+    weight: 3
+  - id: Bloodpack
+    weight: 3
+    minAmount: 1
+    maxAmount: 2
+  - id: Brutepack
+    weight: 3
+    minAmount: 2
+    maxAmount: 3
+  - id: AdvancedCapacitorStockPart
+    weight: 2
+  - id: MatterBinStockPart
+    weight: 2
+  - id: MicroManipulatorStockPart
+    weight: 2
+
+- type: wh40kLootboxProfile
+  id: Wh40kLootboxTier4
+  tier: 4
+  minRolls: 6
+  maxRolls: 8
+  weaponWeight: 30
+  gearWeight: 15
+  materialWeight: 45
+  junkWeight: 10
+  weaponMaxRarityTier: 6
+  weaponRarityLuck: 6
+  gearMaxRarityTier: 5
+  gearRarityLuck: 3.5
+  weapons:
+  - id: WeaponStubMG
+    weight: 3
+  - id: WeaponStubLMG
+    weight: 3
+  - id: WeaponChsCombatShotgun
+    weight: 2
+  - id: WeaponHeavyStubPistolAquila
+    weight: 2
+  - id: WeaponAutogunKalashnikov
+    weight: 2
+  - id: WeaponSniperLondoronMk2
+    weight: 3
+  - id: WeaponSniperLondoronMk2Aquila
+    weight: 3
+  - id: WeaponSniperLondoronMk2Vengeance
+    weight: 3
+  gear:
+  - id: ClothingOuterArmorArbiteMajoris
+    weight: 3
+  - id: ClothingOuterArmorSkitariiHeavy
+    weight: 3
+  - id: ClothingOuterArmorValhallanHeavy
+    weight: 3
+  - id: ClothingOuterArmorFlakInquisition
+    weight: 2
+  - id: ClothingOuterArmorMunitorumRig
+    weight: 2
+  - id: ClothingHeadHelmetArbiteMajoris
+    weight: 3
+  - id: ClothingHeadHelmetFlakAdv
+    weight: 2
+  materials:
+  - id: SheetPlasteel
+    weight: 8
+    minAmount: 15
+    maxAmount: 30
+  - id: IngotGold
+    weight: 6
+    minAmount: 4
+    maxAmount: 10
+  - id: IngotSilver
+    weight: 6
+    minAmount: 5
+    maxAmount: 10
+  - id: SheetPlasma
+    weight: 6
+    minAmount: 6
+    maxAmount: 15
+  - id: SheetUranium
+    weight: 5
+    minAmount: 5
+    maxAmount: 12
+  - id: MaterialDiamond
+    weight: 3
+    minAmount: 1
+    maxAmount: 4
+  - id: MaterialDurathread
+    weight: 5
+    minAmount: 5
+    maxAmount: 10
+  junk:
+  - id: PowerCellHigh
+    weight: 3
+  - id: HandHeldMassScanner
+    weight: 2
+  - id: AdvancedCapacitorStockPart
+    weight: 3
+  - id: MatterBinStockPart
+    weight: 2
+  - id: MicroManipulatorStockPart
+    weight: 2
+  - id: Bloodpack
+    weight: 3
+    minAmount: 2
+    maxAmount: 3

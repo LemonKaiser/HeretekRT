@@ -71,14 +71,14 @@ entities:
     - type: GasTileOverlay
     - type: ImplicitRoof
     - type: ExplosionAirtightGrid
-- proto: MobHumanWh40kQuestRangeCommander
+- proto: SpawnMobWh40kQuestRangeCommander
   entities:
   - uid: 2
     components:
     - type: Transform
       pos: 2.5,2.5
       parent: 1
-- proto: MobHumanWh40kQuestRangeDeputy
+- proto: SpawnMobWh40kQuestRangeDeputy
   entities:
   - uid: 3
     components:

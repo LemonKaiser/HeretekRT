@@ -67,7 +67,8 @@ public sealed partial class ParticleSpawnSystem : EntitySystem
         ParticleSpawnParameters? parameters = null,
         EntityUid? attachedEntity = null,
         EntityUid? rateLimitSource = null,
-        TimeSpan cooldown = default)
+        TimeSpan cooldown = default,
+        ICommonSession? recipient = null)
     {
         if (coordinates.MapId == MapId.Nullspace || !_maps.MapExists(coordinates.MapId) || count <= 0 ||
             !_proto.Resolve(effect, out var prototype) ||
@@ -101,7 +102,7 @@ public sealed partial class ParticleSpawnSystem : EntitySystem
                 effect,
                 count,
                 normalized),
-            Filter.Pvs(entityCoordinates, entityMan: EntityManager));
+            recipient == null ? Filter.Pvs(entityCoordinates, entityMan: EntityManager) : Filter.SinglePlayer(recipient));
         return true;
     }
 

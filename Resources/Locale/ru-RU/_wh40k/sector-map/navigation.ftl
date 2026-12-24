@@ -91,3 +91,4 @@ koronus-body-footfall-dead-world-description = Безжизненный вулк
 
 koronus-body-footfall-asteroid-name = Алтарь-Темплум-Каликсис-Экс-17
 koronus-body-footfall-asteroid-description = Безвоздушный астероид с храмом Адептус Механикус и оборудованной посадочной площадкой.
+koronus-grid-casus-fiedi-name = Казус Фиеди

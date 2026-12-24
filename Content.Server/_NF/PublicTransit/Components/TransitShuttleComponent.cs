@@ -31,6 +31,8 @@ public sealed partial class TransitShuttleComponent : Component
     [DataField]
     public bool InTransit;
 
+    public TimeSpan LastArrivalCooldown;
+
     [DataField(customTypeSerializer:typeof(TimeOffsetSerializer))]
     public TimeSpan NextTransfer;
 }

@@ -1,6 +1,7 @@
 using Content.Server.Atmos.Rotting;
 using Content.Server.Body.Systems;
 using Content.Server.Chat.Systems;
+using Content.Server._WH40K.Quests;
 using Content.Shared.Body.Organ;
 using Content.Shared.Body.Part;
 using Content.Server.Popups;
@@ -47,6 +48,7 @@ public sealed partial class SurgerySystem : SharedSurgerySystem
         base.Initialize();
 
         SubscribeLocalEvent<SurgeryToolComponent, GetVerbsEvent<UtilityVerb>>(OnUtilityVerb);
+        SubscribeLocalEvent<SurgeryToolComponent, AfterInteractEvent>(OnSurgeryAfterInteract);
         SubscribeLocalEvent<SurgeryTargetComponent, SurgeryStepDamageEvent>(OnSurgeryStepDamage);
         // You might be wondering "why aren't we using StepEvent for these two?" reason being that StepEvent fires off regardless of success on the previous functions
         // so this would heal entities even if you had a used or incorrect organ.
@@ -120,6 +122,19 @@ public sealed partial class SurgerySystem : SharedSurgerySystem
 
         _ui.OpenUi(target, SurgeryUIKey.Key, user);
         RefreshUI(target);
+    }
+
+    private void OnSurgeryAfterInteract(Entity<SurgeryToolComponent> ent, ref AfterInteractEvent args)
+    {
+        if (args.Handled
+            || !args.CanReach
+            || args.Target is not { } target
+            || !HasComp<Wh40kQuestSurgeryPatientComponent>(target)
+            || !HasComp<SurgeryTargetComponent>(target))
+            return;
+
+        AttemptStartSurgery(ent, args.User, target);
+        args.Handled = true;
     }
 
     private void OnUtilityVerb(Entity<SurgeryToolComponent> ent, ref GetVerbsEvent<UtilityVerb> args)

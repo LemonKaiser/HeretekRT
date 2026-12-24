@@ -405,7 +405,7 @@ public sealed partial class PathfindingSystem
         // sw.Start();
         var points = chunk.Points;
         var gridOrigin = chunk.Origin * ChunkSize;
-        var tileEntities = new ValueList<EntityUid>();
+        var tileEntities = new ValueList<(EntityUid Entity, bool IsDoor)>();
         var chunkPolys = chunk.BufferPolygons;
         // A center point can miss thin fences and railings between adjacent samples.
         // Inset the cell slightly so merely touching its edge does not block a neighbouring cell.
@@ -419,6 +419,7 @@ public sealed partial class PathfindingSystem
         }
 
         var tilePolys = new ValueList<Box2i>(SubStep);
+        Span<EntityUid> doors = stackalloc EntityUid[SubStep * SubStep];
 
         // Need to get the relevant polygons in each tile.
         // If we wanted to create a larger navmesh we could triangulate these points but in our case we're just going
@@ -455,7 +456,7 @@ public sealed partial class PathfindingSystem
                         continue;
                     }
 
-                    tileEntities.Add(ent);
+                    tileEntities.Add((ent, _doorQuery.HasComponent(ent)));
                 }
 
                 for (var subX = 0; subX < SubStep; subX++)
@@ -472,8 +473,10 @@ public sealed partial class PathfindingSystem
                         var damage = 0f;
                         var flags = tileFlags;
                         var queriedCell = false;
+                        var door = EntityUid.Invalid;
+                        var blocksDoorway = false;
 
-                        foreach (var ent in tileEntities)
+                        foreach (var (ent, isDoor) in tileEntities)
                         {
                             if (!_fixturesQuery.TryGetComponent(ent, out var fixtures))
                                 continue;
@@ -484,6 +487,7 @@ public sealed partial class PathfindingSystem
                             {
                                 // Don't need to re-do it.
                                 if (!fixture.Hard ||
+                                    (blocksDoorway || !isDoor && !door.Valid) &&
                                     (collisionMask & fixture.CollisionMask) == fixture.CollisionMask &&
                                     (collisionLayer & fixture.CollisionLayer) == fixture.CollisionLayer)
                                 {
@@ -525,6 +529,13 @@ public sealed partial class PathfindingSystem
                                 collisionLayer |= fixture.CollisionLayer;
                                 collisionMask |= fixture.CollisionMask;
                                 colliding = true;
+                                if ((fixture.CollisionMask & PathfindingCollisionLayer) != 0 ||
+                                    (fixture.CollisionLayer & PathfindingCollisionMask) != 0)
+                                {
+                                    blocksDoorway |= !isDoor || door.Valid && door != ent;
+                                    if (isDoor)
+                                        door = ent;
+                                }
                             }
 
                             // If entity doesn't intersect this node (e.g. thindows) then ignore it.
@@ -536,7 +547,7 @@ public sealed partial class PathfindingSystem
                                 flags |= PathfindingBreadcrumbFlag.Access;
                             }
 
-                            if (_doorQuery.HasComponent(ent))
+                            if (isDoor)
                             {
                                 flags |= PathfindingBreadcrumbFlag.Door;
                             }
@@ -567,11 +578,13 @@ public sealed partial class PathfindingSystem
                         };
 
                         points[xOffset, yOffset] = crumb;
+                        doors[subX * SubStep + subY] = blocksDoorway ? EntityUid.Invalid : door;
                     }
                 }
 
                 // Now we got tile data and we can get the polys
                 var data = points[x * SubStep, y * SubStep].Data;
+                var spanDoor = doors[0];
                 var start = Vector2i.Zero;
 
                 for (var i = 0; i < SubStep * SubStep; i++)
@@ -584,6 +597,7 @@ public sealed partial class PathfindingSystem
 
                     // End point
                     if (iy == SubStep - 1 ||
+                        doors[i + 1] != spanDoor ||
                         !points[x * SubStep + nextX, y * SubStep + nextY].Data.Equals(data))
                     {
                         tilePolys.Add(new Box2i(start, new Vector2i(ix, iy)));
@@ -592,6 +606,7 @@ public sealed partial class PathfindingSystem
                         {
                             start = new Vector2i(nextX, nextY);
                             data = points[x * SubStep + nextX, y * SubStep + nextY].Data;
+                            spanDoor = doors[i + 1];
                         }
                     }
                 }
@@ -617,6 +632,7 @@ public sealed partial class PathfindingSystem
                             if (poly.Bottom == nextPoly.Bottom &&
                                 poly.Top == nextPoly.Top &&
                                 poly.Right + 1 == nextPoly.Left &&
+                                doors[poly.Left * SubStep + poly.Bottom] == doors[nextPoly.Left * SubStep + nextPoly.Bottom] &&
                                 data.Equals(nextData))
                             {
                                 tilePolys.RemoveAt(j);
@@ -640,7 +656,8 @@ public sealed partial class PathfindingSystem
                         (Vector2) (poly.TopRight + Vector2i.One) / SubStep + polyOffset);
                     var polyData = points[x * SubStep + poly.Left, y * SubStep + poly.Bottom].Data;
 
-                    tilePoly.Add(new PathPoly(grid, chunk.Origin, GetIndex(x, y), box, polyData)); // Mono - neighbors optional field, don't make it unless necessary
+                    tilePoly.Add(new PathPoly(grid, chunk.Origin, GetIndex(x, y), box, polyData,
+                        doors[poly.Left * SubStep + poly.Bottom]));
                 }
             }
         }

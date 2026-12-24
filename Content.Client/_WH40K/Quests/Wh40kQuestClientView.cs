@@ -15,6 +15,7 @@ internal sealed class Wh40kQuestClientView
     private IReadOnlyList<Wh40kQuestJournalEntry> _entries = [];
 
     public int Count => _entries.Count;
+    public bool UseRoute { get; set; } = true;
     public Guid? Tracked { get; private set; }
     public IReadOnlyList<Wh40kQuestGuidanceView> Guidances =>
         _targets.Count > 0 && _targets[0].Id == Tracked ? _targets : [];

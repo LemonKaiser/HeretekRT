@@ -20,7 +20,9 @@
           bounds: "-0.49,-0.49,0.49,0.49"
         density: 200
         mask:
-        - MobLayer
+        - MachineMask
+        layer:
+        - MachineLayer
   - type: Sprite
     sprite: _RMC14/Structures/communications_tower_alt.rsi
     offset: 0, 1

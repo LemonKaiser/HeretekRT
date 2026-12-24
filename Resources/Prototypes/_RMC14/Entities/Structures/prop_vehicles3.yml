@@ -745,9 +745,17 @@
   components:
   - type: Sprite
     sprite: _RMC14/Structures/Vehicles/digger.rsi
+    offset: 2, 1.75
     state: digger_orange
-  - type: Physics
-    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.2,-1.55,1.2,1.55"
+        density: 190
+        layer:
+        - MachineLayer
   - type: Clickable
   - type: InteractionOutline
 

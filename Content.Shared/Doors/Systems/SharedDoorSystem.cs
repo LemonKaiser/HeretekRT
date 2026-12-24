@@ -346,6 +346,19 @@ public abstract partial class SharedDoorSystem : EntitySystem
     #endregion
 
     #region Opening
+    /// <summary>Checks door access for navigation without initiating an interaction or logging an ID swipe.</summary>
+    public bool CanNavigateThrough(EntityUid uid, EntityUid user, DoorComponent door)
+    {
+        // Opening attempt handlers can produce warnings and log access. Read the
+        // restrictions directly and keep hazardous firelocks closed to navigation.
+        return (door.ClickOpen || door.BumpOpen && Tags.HasTag(user, DoorBumpTag)) &&
+            door.State != DoorState.Welded && (!TryComp<DoorBoltComponent>(uid, out var bolts) || !bolts.BoltsDown) &&
+            (!TryComp<AirlockComponent>(uid, out var airlock) || airlock.Powered) &&
+            (!TryComp<FirelockComponent>(uid, out var firelock) || firelock.Powered && !firelock.IsLocked) &&
+            HasAccess(uid, user, door, logAccess: false) &&
+            (!_shipAccess.RequiresDoorClearance(uid) || _shipAccess.HasDoorClearance(uid, user));
+    }
+
     public bool TryOpen(EntityUid uid, DoorComponent? door = null, EntityUid? user = null, bool predicted = false, bool quiet = false)
     {
         if (!Resolve(uid, ref door))

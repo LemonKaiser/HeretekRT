@@ -1,5 +1,4 @@
 ## Varadero props
-# They intentionally do not have collision so bases and barrels/turrets can be layered cleanly.
 
 # Railcannon
 - type: entity
@@ -15,7 +14,15 @@
   - type: Physics
     bodyType: Static
     fixedRotation: true
-    canCollide: false
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.65,-1.37,1.61,1.54"
+        density: 190
+        layer:
+        - MachineLayer
   - type: Sprite
     drawdepth: Mobs
     sprite: _RMC14/Structures/varadero_cannon.rsi
@@ -30,6 +37,15 @@
   description: The actual barrel of a large super heavy 200-inch cold launch railgun designed for protection of strategic points of interest from hostile orbital incursion. Operated via a fire-control system console deck nearby. Fires HIM-85 Multi-Stage Anti-Aerospace Missiles.
   suffix: Barrel
   components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.85,0.1,0.85,1.15"
+        density: 190
+        layer:
+        - MachineLayer
   - type: Sprite
     drawdepth: Mobs
     state: cannon1
@@ -47,7 +63,15 @@
   - type: Physics
     bodyType: Static
     fixedRotation: false
-    canCollide: false
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.55,-0.5,0.55,0.72"
+        density: 190
+        layer:
+        - MachineLayer
   - type: Sprite
     sprite: _RMC14/Structures/varadero_AA.rsi
   - type: Clickable
@@ -59,6 +83,15 @@
   name: M83 'Skysweeper' platform
   description: The base of a M83 'Skysweeper' AA gun. Its wiring has been completely fried.
   components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.86,-0.77,0.86,0.75"
+        density: 190
+        layer:
+        - MachineLayer
   - type: Sprite
     state: aa_base
 

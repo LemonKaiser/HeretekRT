@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Server._WH40K.BloodTrail;
 using Content.Server.Particles;
 using Content.Server.Popups;
+using Content.Shared._WH40K.Quests;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reagent; // Frontier
@@ -14,6 +15,7 @@ using Content.Shared.Weapons.Melee;
 using Robust.Server.Audio;
 using Robust.Server.GameObjects;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -99,7 +101,7 @@ public sealed partial class AbsorbentSystem : SharedAbsorbentSystem
         if (args.Handled)
             return;
 
-        Mop(uid, args.Target, uid, component);
+        Mop(args.User, args.Target, uid, component);
         args.Handled = true;
     }
 
@@ -110,7 +112,8 @@ public sealed partial class AbsorbentSystem : SharedAbsorbentSystem
 
         if (args.Target == null)
         {
-            if (TryMopBloodTrailFloor(args.User, args.Used, component, args.ClickLocation))
+            if (!HasComp<Wh40kQuestLoanMarkerComponent>(uid) &&
+                TryMopBloodTrailFloor(args.User, args.Used, component, args.ClickLocation))
                 args.Handled = true;
             return;
         }
@@ -149,7 +152,8 @@ public sealed partial class AbsorbentSystem : SharedAbsorbentSystem
 
     public void Mop(EntityUid user, EntityUid target, EntityUid used, AbsorbentComponent component)
     {
-        if (!_solutionContainerSystem.TryGetSolution(used, AbsorbentComponent.SolutionName, out var absorberSoln))
+        if (!Wh40kQuestLoanUseAttemptEvent.Check(EntityManager, used, user, target, Wh40kQuestLoanUse.Mop) ||
+            !_solutionContainerSystem.TryGetSolution(used, AbsorbentComponent.SolutionName, out var absorberSoln))
             return;
 
         if (TryComp<UseDelayComponent>(used, out var useDelay)
@@ -383,22 +387,21 @@ public sealed partial class AbsorbentSystem : SharedAbsorbentSystem
         if (useDelay != null)
             _useDelay.TryResetDelay((used, useDelay));
 
-        if (puddle.Isolated)
-        {
-            if (puddleSplit.Volume > FixedPoint2.Zero)
-            {
-                var mopped = new PuddleMoppedEvent(user, used);
-                RaiseLocalEvent(target, ref mopped);
-            }
-            return true;
-        }
-
         var userXform = Transform(user);
         var targetPos = _transform.GetWorldPosition(target);
         var localPos = Vector2.Transform(targetPos, _transform.GetInvWorldMatrix(userXform));
         localPos = userXform.LocalRotation.RotateVec(localPos);
 
         _melee.DoLunge(user, used, Angle.Zero, localPos, null, false);
+
+        if (puddle.Isolated && puddleSplit.Volume > FixedPoint2.Zero)
+        {
+            if (TryComp<ActorComponent>(user, out var actor))
+                _particles.Spawn(_transform.GetMapCoordinates(transform), "HrtWaterSplash", recipient: actor.PlayerSession);
+
+            var mopped = new PuddleMoppedEvent(user, used);
+            RaiseLocalEvent(target, ref mopped);
+        }
 
         return true;
     }

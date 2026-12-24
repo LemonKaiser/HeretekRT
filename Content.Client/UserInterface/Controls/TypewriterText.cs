@@ -372,7 +372,7 @@ public sealed class FormattedMessageTypewriter
         return result;
     }
 
-    private static IEnumerable<string> EnumerateVisibleElements(FormattedMessage message)
+    internal static IEnumerable<string> EnumerateVisibleElements(FormattedMessage message)
     {
         foreach (var node in message)
         {

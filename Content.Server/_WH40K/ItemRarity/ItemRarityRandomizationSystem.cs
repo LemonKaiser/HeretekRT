@@ -19,7 +19,7 @@ namespace Content.Server._WH40K.ItemRarity;
 
 /// <summary>
 /// Performs the one-time, server-authoritative rarity roll for profiled items.
-/// A profile caps the result but never changes the global rarity weights.
+/// The item profile caps the result, and lootboxes can also adjust the rarity weights.
 /// </summary>
 public sealed partial class ItemRarityRandomizationSystem : EntitySystem
 {
@@ -52,12 +52,12 @@ public sealed partial class ItemRarityRandomizationSystem : EntitySystem
     private void OnMapInit(Entity<ItemRarityRandomComponent> ent, ref MapInitEvent args)
     {
         if (ent.Comp.RandomizeOnDirectSpawn)
-            Roll(ent.Owner, ent.Comp);
+            Roll(ent.Owner, ent.Comp.MaxTier, ent.Comp);
     }
 
     private void OnRandomLootSpawned(Entity<ItemRarityRandomComponent> ent, ref RandomLootSpawnedEvent args)
     {
-        Roll(ent.Owner, ent.Comp);
+        Roll(ent.Owner, ent.Comp.MaxTier, ent.Comp);
     }
 
     private void OnRarityMapInit(Entity<ItemRarityComponent> ent, ref MapInitEvent args)
@@ -162,7 +162,19 @@ public sealed partial class ItemRarityRandomizationSystem : EntitySystem
         target.BaseMeleeDamage = new DamageSpecifier(source.BaseMeleeDamage);
     }
 
-    private void Roll(EntityUid uid, ItemRarityRandomComponent profile)
+    /// <summary>
+    /// Rolls a rarity for an item outside the random-loot events, capped at <paramref name="maxTier"/>.
+    /// A <paramref name="luck"/> above 1 favors higher tiers. A positive value below 1 favors lower tiers.
+    /// Returns true when the item ended up with a rolled rarity.
+    /// </summary>
+    public bool TryRollRarity(EntityUid uid, byte maxTier, float luck)
+    {
+        TryComp<ItemRarityRandomComponent>(uid, out var profile);
+        Roll(uid, maxTier, profile, luck);
+        return TryComp<ItemRarityComponent>(uid, out var rarity) && rarity.IsRolled;
+    }
+
+    private void Roll(EntityUid uid, byte maxTier, ItemRarityRandomComponent? profile, float luck = 1f)
     {
         if (TryComp<ItemRarityComponent>(uid, out var existing) && existing.IsRolled)
         {
@@ -170,7 +182,7 @@ public sealed partial class ItemRarityRandomizationSystem : EntitySystem
             return;
         }
 
-        var selected = SelectRarityForRoll(_random.NextFloat(), profile.MaxTier);
+        var selected = SelectRarityForRoll(_random.NextFloat(), maxTier, luck);
         if (selected is null)
             return;
 
@@ -201,7 +213,7 @@ public sealed partial class ItemRarityRandomizationSystem : EntitySystem
     /// Keeping this deterministic makes the extremely rare thresholds
     /// directly testable without depending on a particular random seed.
     /// </summary>
-    public ItemRarityPrototype? SelectRarityForRoll(float normalizedRoll, byte profileMaxTier)
+    public ItemRarityPrototype? SelectRarityForRoll(float normalizedRoll, byte profileMaxTier, float luck = 1f)
     {
         var maxTier = Math.Clamp(profileMaxTier, (byte) 1, (byte) 6);
         ItemRarityPrototype? highestAllowed = null;
@@ -215,7 +227,7 @@ public sealed partial class ItemRarityRandomizationSystem : EntitySystem
             if (!float.IsFinite(rarity.RandomWeight) || rarity.RandomWeight <= 0f)
                 continue;
 
-            totalWeight += rarity.RandomWeight;
+            totalWeight += GetRollWeight(rarity, luck);
             if (rarity.Tier <= maxTier)
                 highestAllowed = rarity;
         }
@@ -235,7 +247,7 @@ public sealed partial class ItemRarityRandomizationSystem : EntitySystem
             if (!float.IsFinite(rarity.RandomWeight) || rarity.RandomWeight <= 0f)
                 continue;
 
-            accumulated += rarity.RandomWeight;
+            accumulated += GetRollWeight(rarity, luck);
             if (roll <= accumulated)
             {
                 selected = rarity;
@@ -248,6 +260,18 @@ public sealed partial class ItemRarityRandomizationSystem : EntitySystem
             selected = highestAllowed;
 
         return selected;
+    }
+
+    /// <summary>
+    /// Scales a rarity weight by "luck" once per step above the first tier. Steps beyond Relic are not
+    /// scaled further, so the two rarest tiers stay genuinely rare even in the best containers.
+    /// </summary>
+    private static float GetRollWeight(ItemRarityPrototype rarity, float luck)
+    {
+        if (!float.IsFinite(luck) || luck <= 0f || luck == 1f)
+            return rarity.RandomWeight;
+
+        return rarity.RandomWeight * MathF.Pow(luck, Math.Min((int) rarity.Tier, 4) - 1);
     }
 
     /// <summary>

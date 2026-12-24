@@ -12,7 +12,15 @@
   - type: Physics
     bodyType: Static
     fixedRotation: false
-    canCollide: false
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.26,-0.39,0.26,0.39"
+        density: 190
+        layer:
+        - MachineLayer
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/mortar.rsi
     drawdepth: Effects

@@ -4,6 +4,7 @@ using Content.Server._WH40K.Progression;
 using Content.Server._WH40K.ClassProgression;
 using Content.Server._WH40K.Localizations;
 using Content.Server._WH40K.OperationalDomain;
+using Content.Server._WH40K.Quests;
 using Content.Server.Carrying;
 using Content.Server.Gatherable.Components;
 using Content.Server._WH40K.SectorMap.Components;
@@ -97,6 +98,7 @@ public sealed partial class KoronusSafetyPolicySystem : EntitySystem
 
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private Wh40kQuestSystem _quests = default!;
     [Dependency] private KoronusSectorRuleSystem _sector = default!;
     [Dependency] private ShuttleConsoleLockSystem _shipAccess = default!;
     [Dependency] private NpcFactionSystem _npcFaction = default!;
@@ -725,10 +727,11 @@ public sealed partial class KoronusSafetyPolicySystem : EntitySystem
         }
 
         // The normal damage gate can attribute attacks to players, but fire and thermal
-        // damage are often environmental and deliberately have no origin. Remove Heat
+        // damage are often environmental and deliberately have no origin. Remove positive Heat
         // directly so burning, atmospheric heat and delayed effects cannot bypass a
         // protected station through that missing attribution.
-        if (HasRule(uid, KoronusSafetyRule.FireAndHighTemperature) &&
+        if (args.Damage.DamageDict.GetValueOrDefault("Heat") > 0 &&
+            HasRule(uid, KoronusSafetyRule.FireAndHighTemperature) &&
             args.Damage.DamageDict.Remove("Heat") &&
             args.Damage.Empty)
         {
@@ -870,7 +873,8 @@ public sealed partial class KoronusSafetyPolicySystem : EntitySystem
 
     private void OnHyposprayAttempt(EntityUid uid, DamageableComponent component, TargetBeforeHyposprayInjectsEvent args)
     {
-        if (ShouldBlockHarmfulInteraction(args.EntityUsingHypospray, args.TargetGettingInjected))
+        if (ShouldBlockHarmfulInteraction(args.EntityUsingHypospray, args.TargetGettingInjected) &&
+            !_quests.CanInjectQuestPatient(args.EntityUsingHypospray, args.Hypospray, args.TargetGettingInjected))
             args.Cancel();
     }
 
@@ -888,8 +892,12 @@ public sealed partial class KoronusSafetyPolicySystem : EntitySystem
 
     private void OnSurgeryAttempt(EntityUid uid, SurgeryTargetComponent component, ref SurgeryAttemptEvent args)
     {
-        if (!args.Cancelled && ShouldBlockHarmfulInteraction(args.User, args.Target))
-            args.Cancelled = true;
+        if (args.Cancelled)
+            return;
+
+        args.Cancelled = TryComp<Wh40kQuestSurgeryPatientComponent>(uid, out var patient)
+            ? !_quests.CanOperateOnQuestPatient(args.User, (uid, patient))
+            : ShouldBlockHarmfulInteraction(args.User, uid);
     }
 
     private void OnAddImplantAttempt(EntityUid uid, DamageableComponent component, AddImplantAttemptEvent args)

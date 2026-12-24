@@ -1,3 +1,4 @@
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._Forge.Barks;
@@ -14,6 +15,13 @@ public readonly record struct BarkSoundEventData(
     int SoundIndex,
     float PitchScale,
     float VolumeOffset);
+
+[Serializable, NetSerializable]
+public readonly record struct SpeechBubbleBarkProfile(
+    ProtoId<BarkPrototype> Voice,
+    float PlaybackSpeed = 1f,
+    float Pitch = 1f,
+    float Expression = 1f);
 
 [Serializable, NetSerializable]
 public sealed class PlayBarkEvent(

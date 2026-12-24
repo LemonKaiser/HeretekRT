@@ -1001,7 +1001,9 @@ namespace Content.Shared.Interaction
             if (checkDeletion && (IsDeleted(user) || IsDeleted(used) || IsDeleted(target)))
                 return false;
 
-            if (HasComp<Wh40kQuestItemComponent>(target))
+            if (HasComp<Wh40kQuestItemComponent>(target) &&
+                !(HasComp<Wh40kQuestCollectableTrashComponent>(target) &&
+                  HasComp<Wh40kQuestLoanMarkerComponent>(used) && HasComp<StorageComponent>(used)))
                 return true;
 
             if (target is { } infrastructure && _infrastructure.IsReadOnly(infrastructure))

@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Numerics;
 using Robust.Shared.Map;
 using Robust.Shared.Serialization;
 
@@ -19,6 +20,9 @@ public enum Wh40kQuestGuidance : byte { None, Area, Exact }
 
 [Serializable, NetSerializable]
 public enum Wh40kQuestOutline : byte { None, Hover, Always }
+
+[Serializable, NetSerializable]
+public enum Wh40kQuestConduitVisuals : byte { RepairStage }
 
 [Serializable, NetSerializable]
 public enum Wh40kQuestCategory : byte
@@ -68,10 +72,11 @@ public sealed class Wh40kQuestJournalEvent(
 }
 
 [Serializable, NetSerializable]
-public sealed class Wh40kQuestViewRequestEvent(Guid? trackedAttempt, bool setTracked = false) : EntityEventArgs
+public sealed class Wh40kQuestViewRequestEvent(Guid? trackedAttempt, bool setTracked = false, bool? useRoute = null) : EntityEventArgs
 {
     public Guid? TrackedAttempt { get; } = trackedAttempt;
     public bool SetTracked { get; } = setTracked;
+    public bool? UseRoute { get; } = useRoute;
 }
 
 [Serializable, NetSerializable]
@@ -103,12 +108,16 @@ public sealed record Wh40kQuestGuidanceView(
     Guid Id,
     NetCoordinates Coordinates,
     List<Wh40kQuestGuidanceMarker> Markers,
-    MapCoordinates? MapPosition = null)
+    MapCoordinates? MapPosition = null,
+    Wh40kQuestRouteView? Route = null)
 {
     public bool Matches(Wh40kQuestGuidanceView? other) => other != null && Id == other.Id &&
         Coordinates.Equals(other.Coordinates) && Nullable.Equals(MapPosition, other.MapPosition) &&
-        Markers.SequenceEqual(other.Markers);
+        Markers.SequenceEqual(other.Markers) && Equals(Route, other.Route);
 }
+
+[Serializable, NetSerializable]
+public sealed record Wh40kQuestRouteView(NetEntity Grid, Vector2[] Points);
 
 [Serializable, NetSerializable]
 public readonly record struct Wh40kQuestGuidanceMarker(NetEntity? Entity, Guid? PersonalSlot);
