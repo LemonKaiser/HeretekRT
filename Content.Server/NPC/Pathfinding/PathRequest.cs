@@ -51,8 +51,6 @@ public abstract class PathRequest
 public sealed class AStarPathRequest : PathRequest
 {
     public EntityCoordinates End;
-    internal GuidancePathOptions? Guidance;
-    internal int ExpandedNodes;
 
     /// <summary>
     /// How close we need to be to the end node to be considered as arrived.
@@ -72,9 +70,6 @@ public sealed class AStarPathRequest : PathRequest
         End = end;
     }
 }
-
-// Created on the game thread. The pathfinding workers only read these sets.
-internal sealed record GuidancePathOptions(EntityUid Grid, HashSet<PathPoly> Goals, HashSet<EntityUid> Doors);
 
 public sealed class BFSPathRequest : PathRequest
 {

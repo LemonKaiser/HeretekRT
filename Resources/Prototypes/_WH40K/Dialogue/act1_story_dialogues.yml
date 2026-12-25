@@ -2385,11 +2385,23 @@
 - type: wh40kDialogue
   id: WH40KAct1BanditLeaderTalk
   interactionMode: Personal
-  repeatable: true
+  repeatable: false
   scene:
     allowCancel: false
     resumeMode: Restart
+  startActions:
+  - type: RunPrivateScene
+    sceneId: BanditLeaderApproach
   steps:
+  - id: bandit-approach
+    speaker: npc
+    text: wh40k-act1-bandit-approach-wait
+    autoAdvanceAfter: 8
+    sceneState:
+      showWindow: false
+      showActors: false
+      showDim: false
+    nextStep: b01
   - id: b01
     speaker: npc
     text: wh40k-act1-bandit-talk-01

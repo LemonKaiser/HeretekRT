@@ -145,12 +145,13 @@ public sealed partial class Wh40kQuestSystem
         (!TryComp<Wh40kQuestLoanComponent>(entity, out var loan) || loan.Borrower == actor) &&
         (!TryComp<Wh40kQuestUtilityItemComponent>(entity, out var util) || TryActor(util.User, out _, out var utilOwner) && utilOwner == actor);
 
-    public bool CanTalkToQuestTarget(EntityUid actor, EntityUid target)
+    public bool CanTalkToQuestTarget(EntityUid actor, EntityUid target, bool autoTrigger = false)
     {
         if (!CanAccessQuestEntity(target, actor))
             return false;
-        if (TryComp<Wh40kQuestPrivateCombatComponent>(target, out var combat) && combat.ShouldBeAwake)
-            return false;
+        if (TryComp<Wh40kQuestPrivateCombatComponent>(target, out var combat))
+            return !combat.ShouldBeAwake && (!autoTrigger || !combat.Surrendered) &&
+                   CanInteractWithPrivateCombat(target, actor);
         return true;
     }
 

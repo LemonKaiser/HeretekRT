@@ -355,15 +355,20 @@ public sealed partial class Wh40kWarpDoppelgangerSystem : EntitySystem
 
     private void ApplyClone(EntityUid uid, Wh40kWarpDoppelgangerComponent comp, EntityUid source, bool isRealPlayer)
     {
-        if (TerminatingOrDeleted(uid) || TerminatingOrDeleted(source))
+        if (TerminatingOrDeleted(uid) ||
+            TerminatingOrDeleted(source) ||
+            !TryComp<HumanoidAppearanceComponent>(uid, out var targetAppearance) ||
+            !TryComp<HumanoidAppearanceComponent>(source, out var sourceAppearance))
+        {
             return;
+        }
 
         comp.IsApplyingClone = true;
         try
         {
             PurgeAllEquipment(uid);
             RemComp<ScaleVisualsComponent>(uid);
-            _humanoid.CloneAppearance(source, uid);
+            _humanoid.CloneAppearance(source, uid, sourceAppearance, targetAppearance);
             CloneClothing(uid, comp, source);
             comp.ClonedSource = source;
             comp.ClonedFromPlayer = isRealPlayer;

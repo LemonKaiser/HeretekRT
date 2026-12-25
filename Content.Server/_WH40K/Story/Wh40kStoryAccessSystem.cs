@@ -374,7 +374,7 @@ public sealed partial class Wh40kStoryAccessSystem : EntitySystem
     }
 
     /// <summary>
-    /// Grants the one-time personal Eagle fighter voucher if it has never been issued to this account.
+    /// Grants the one-time personal Aquila shuttle voucher if it has never been issued to this account.
     /// Lost vouchers are never re-issued.
     /// </summary>
     public async Task<bool> TryGrantStarterShipVoucherAsync(NetUserId userId, EntityUid mob)
@@ -417,7 +417,7 @@ public sealed partial class Wh40kStoryAccessSystem : EntitySystem
     /// <summary>
     /// Executes the speedrun debt-skip ending when the player already cleared their bank debt (>= 0):
     /// grants all 7 persistent accesses, marks story completed, awards 1000 XP, and issues the personal
-    /// Eagle fighter voucher with no starting cash.
+    /// Aquila shuttle voucher with no starting cash.
     /// </summary>
     public async Task CompleteStorySpeedrunAsync(NetUserId userId, EntityUid mob)
     {
@@ -447,7 +447,7 @@ public sealed partial class Wh40kStoryAccessSystem : EntitySystem
     /// <summary>
     /// Executes the main storyline finale after completing all five department arcs:
     /// ensures all 7 persistent accesses, marks story completed, awards 500 XP, grants the one-time
-    /// 10,000 throne bonus, and issues the personal Eagle fighter voucher.
+    /// 10,000 throne bonus, and issues the personal Aquila shuttle voucher.
     /// </summary>
     public async Task CompleteStoryFinaleAsync(NetUserId userId, EntityUid mob)
     {

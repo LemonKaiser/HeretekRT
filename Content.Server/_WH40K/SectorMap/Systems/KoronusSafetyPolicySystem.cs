@@ -500,7 +500,8 @@ public sealed partial class KoronusSafetyPolicySystem : EntitySystem
     public bool ShouldBlockPlayerAgainstMob(EntityUid? source, EntityUid target)
     {
         if (!TryResolveResponsiblePlayer(source, out var player) ||
-            !IsNonHostileMobToPlayer(target, player))
+            !IsNonHostileMobToPlayer(target, player) ||
+            _quests.AllowsSafeZoneCombat(target, player))
             return false;
 
         return HasRule(player, KoronusSafetyRule.ProtectNonHostileMobs) ||
@@ -549,6 +550,7 @@ public sealed partial class KoronusSafetyPolicySystem : EntitySystem
     {
         return !IsPlayerCharacter(npc) &&
                IsPlayerCharacter(target) &&
+               !_quests.AllowsSafeZoneCombat(npc, target) &&
                (IsProtectedFromNpcCombat(target) || IsProtectedFromNpcCombat(npc));
     }
 
@@ -562,6 +564,7 @@ public sealed partial class KoronusSafetyPolicySystem : EntitySystem
         return IsPlayerCharacter(target) &&
                TryResolveResponsibleActor(source, out var actor) &&
                !IsPlayerCharacter(actor) && HasComp<MobStateComponent>(actor) &&
+               !_quests.AllowsSafeZoneCombat(actor, target) &&
                (IsProtectedFromNpcCombat(target) || IsProtectedFromNpcCombat(actor));
     }
 
@@ -575,6 +578,7 @@ public sealed partial class KoronusSafetyPolicySystem : EntitySystem
         return !IsPlayerCharacter(target) &&
                HasComp<MobStateComponent>(target) &&
                TryResolveResponsiblePlayer(source, out var player) &&
+               !_quests.AllowsSafeZoneCombat(target, player) &&
                (IsProtectedFromNpcCombat(player) || IsProtectedFromNpcCombat(target));
     }
 

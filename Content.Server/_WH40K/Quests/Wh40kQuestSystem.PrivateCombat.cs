@@ -62,6 +62,12 @@ public sealed partial class Wh40kQuestSystem
            (TryGetItemObjective(npc, owner, Wh40kQuestObjectiveType.Defeat, out _, out _) ||
             TryGetItemObjective(npc, owner, Wh40kQuestObjectiveType.Capture, out _, out _));
 
+    internal bool AllowsSafeZoneCombat(EntityUid npc, EntityUid? actor = null)
+        => TryComp<Wh40kQuestPrivateCombatComponent>(npc, out var combat) && combat.AllowSafeZone &&
+           TryComp<Wh40kQuestSpawnedComponent>(npc, out var owner) && owner.Private &&
+           TrySlot(owner.User, owner.Attempt, owner.Slot, out var slot) && slot.Entity == npc &&
+           (actor == null || IsQuestOwner(actor.Value, owner));
+
     private void PreparePrivateCombatTarget(EntityUid npc, EntityUid actor, bool pacified = false)
     {
         PreparePrivateBody(npc);

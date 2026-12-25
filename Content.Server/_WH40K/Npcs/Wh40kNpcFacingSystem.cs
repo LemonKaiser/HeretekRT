@@ -1,5 +1,6 @@
 using Content.Server.NPC.HTN;
 using Content.Server._WH40K.Dialogue.Components;
+using Content.Server._WH40K.Quests;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Standing;
@@ -42,6 +43,7 @@ public sealed partial class Wh40kNpcFacingSystem : EntitySystem
     {
         // Dialogue can also belong to a console or item; those are not conversational NPCs.
         if (HasComp<Wh40kNpcFacingComponent>(uid) || HasComp<ActorComponent>(uid) ||
+            HasComp<Wh40kQuestPrivateCombatComponent>(uid) ||
             !(HasComp<MerchantComponent>(uid) || HasComp<HTNComponent>(uid) || HasComp<Wh40kNpcProtectionComponent>(uid)))
             return;
 

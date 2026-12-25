@@ -43,7 +43,6 @@ namespace Content.Server._WH40K.Quests;
 public sealed partial class Wh40kQuestSystem
 {
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private Wh40kQuestRouteSystem _routes = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
@@ -198,22 +197,7 @@ public sealed partial class Wh40kQuestSystem
         }
 
         var tracked = state.Attempts.Find(value => value.Id == account.Tracked && value.IsOpen);
-        EntityUid? routeTarget = null;
-        var preferred = account.Route is { View: not null } current && current.Attempt == tracked?.Id &&
-            current.Grid == Transform(actor).GridUid ? current.Target : null;
-        List<Wh40kQuestGuidanceView> guidances = tracked == null ? [] : GetGuidances(actor, user, tracked, preferred, out routeTarget);
-        if (account.UseRoute && tracked != null && guidances.Count == 1 && TryQuest(tracked.QuestId, out var trackedQuest) &&
-            UsesRoute(trackedQuest, tracked.Status) && TryGetEntity(guidances[0].Coordinates.NetEntity, out var parent) && parent is { } targetParent)
-        {
-            var target = guidances[0].Coordinates;
-            var route = _routes.Update(actor, tracked.Id, new EntityCoordinates(targetParent, target.Position), ref account.Route, routeTarget);
-            if (route != null)
-                guidances[0] = guidances[0] with { Route = route };
-        }
-        else
-        {
-            Wh40kQuestRouteSystem.Reset(ref account.Route);
-        }
+        List<Wh40kQuestGuidanceView> guidances = tracked == null ? [] : GetGuidances(actor, user, tracked);
 
         var guidance = guidances.Count > 0 ? guidances[0] : null;
         var guidanceChanged = guidance == null ? account.LastGuidance != null : !guidance.Matches(account.LastGuidance);
@@ -227,9 +211,6 @@ public sealed partial class Wh40kQuestSystem
             RaiseNetworkEvent(new Wh40kQuestTargetViewEvent(guidance, personal, guidances), session);
         }
     }
-
-    internal static bool UsesRoute(Wh40kQuestPrototype quest, Wh40kQuestStatus status) =>
-        status != Wh40kQuestStatus.Active || !quest.MultiTargetGuidance;
 
     private QuestSlot? FindPalletDelivery(ICommonSession session, QuestScene scene, Wh40kQuestStage stage)
     {
@@ -275,10 +256,8 @@ public sealed partial class Wh40kQuestSystem
         return null;
     }
 
-    private List<Wh40kQuestGuidanceView> GetGuidances(EntityUid actor, NetUserId user, Wh40kQuestAttempt attempt,
-        EntityUid? preferred, out EntityUid? routeTarget)
+    private List<Wh40kQuestGuidanceView> GetGuidances(EntityUid actor, NetUserId user, Wh40kQuestAttempt attempt)
     {
-        routeTarget = null;
         if (!TryStage(attempt, out var quest, out var stage))
             return [];
 
@@ -311,7 +290,6 @@ public sealed partial class Wh40kQuestSystem
                 {
                     if (FindClosestSellPallet(origin) is { } palletUid)
                     {
-                        routeTarget = palletUid;
                         var px = Transform(palletUid);
                         var worldPos = _transform.GetWorldPosition(px);
                         return [new Wh40kQuestGuidanceView(attempt.Id, GetNetCoordinates(px.Coordinates),
@@ -324,13 +302,12 @@ public sealed partial class Wh40kQuestSystem
                     goal.Guidance != Wh40kQuestGuidance.None && attempt.Progress.GetValueOrDefault(goal.Id) < EffectiveCount(attempt, goal) &&
                     FindAnchor(waypoint, actor) is { } boardingAnchor && Transform(boardingAnchor).GridUid == actorGrid)
                 {
-                    routeTarget = boardingAnchor;
                     return [BuildTargetGuidance(attempt, boardingAnchor, goal.Guidance)];
                 }
             }
         }
 
-        return GetGuidance(actor, user, attempt, preferred, out routeTarget) is { } single ? [single] : [];
+        return GetGuidance(actor, user, attempt) is { } single ? [single] : [];
     }
 
     private EntityUid? FindClosestSellPallet(MapCoordinates origin)
@@ -380,10 +357,8 @@ public sealed partial class Wh40kQuestSystem
             new MapCoordinates(_transform.GetWorldPosition(transform), transform.MapID));
     }
 
-    private Wh40kQuestGuidanceView? GetGuidance(EntityUid actor, NetUserId user, Wh40kQuestAttempt attempt,
-        EntityUid? preferred, out EntityUid? routeTarget)
+    private Wh40kQuestGuidanceView? GetGuidance(EntityUid actor, NetUserId user, Wh40kQuestAttempt attempt)
     {
-        routeTarget = null;
         if (!TryStage(attempt, out var quest, out var stage))
             return null;
 
@@ -391,7 +366,6 @@ public sealed partial class Wh40kQuestSystem
         var roles = new Dictionary<string, Wh40kQuestGuidance>(StringComparer.Ordinal);
         var markers = new List<Wh40kQuestGuidanceMarker>();
         NetCoordinates? closest = null;
-        EntityUid? closestEntity = null;
         MapCoordinates? closestMap = null;
         var closestDistance = float.PositiveInfinity;
 
@@ -401,11 +375,10 @@ public sealed partial class Wh40kQuestSystem
                 return;
 
             var worldPosition = _transform.GetWorldPosition(xform);
-            var distance = target == preferred ? -1f : (worldPosition - origin.Position).LengthSquared();
+            var distance = (worldPosition - origin.Position).LengthSquared();
             if (distance < closestDistance)
             {
                 closest = GetNetCoordinates(xform.Coordinates);
-                closestEntity = target;
                 closestMap = new MapCoordinates(worldPosition, xform.MapID);
                 closestDistance = distance;
             }
@@ -509,7 +482,6 @@ public sealed partial class Wh40kQuestSystem
             }
         }
 
-        routeTarget = closestEntity;
         return closest is { } coordinates ? new Wh40kQuestGuidanceView(attempt.Id, coordinates, markers, closestMap) : null;
     }
 
@@ -1249,17 +1221,6 @@ public sealed partial class Wh40kQuestSystem
     private void ClearWorld(NetUserId? user = null, Guid? attempt = null, ICommonSession? suspendedSession = null,
         bool keepAttemptLoans = false)
     {
-        if (user is { } routeOwner)
-        {
-            if (_accounts.TryGetValue(routeOwner, out var account) && (attempt == null || account.Route?.Attempt == attempt))
-                Wh40kQuestRouteSystem.Reset(ref account.Route);
-        }
-        else
-        {
-            foreach (var account in _accounts.Values)
-                Wh40kQuestRouteSystem.Reset(ref account.Route);
-        }
-
         foreach (var (key, scene) in _scenes.ToArray())
         {
             if (user != null && key.User != user || attempt != null && key.Attempt != attempt)

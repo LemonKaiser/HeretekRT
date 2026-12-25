@@ -161,7 +161,7 @@ public sealed partial class Wh40kQuestSystem
             var groupSlots = scene.Slots.Values
                 .Where(s => s.Target == goal.Target && s.Entity is { } e && !TerminatingOrDeleted(e) &&
                     !_mobs.IsDead(e) &&
-                    TryComp<Wh40kQuestPrivateCombatComponent>(e, out var c) && c.ConvoyGroup)
+                    TryComp<Wh40kQuestPrivateCombatComponent>(e, out var c) && c.ConvoyGroup && c.Surrendered)
                 .ToList();
             if (groupSlots.Count == 0)
                 continue;

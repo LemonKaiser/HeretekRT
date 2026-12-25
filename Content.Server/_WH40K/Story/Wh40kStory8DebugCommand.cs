@@ -10,7 +10,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._WH40K.Story;
 
 /// <summary>
-/// Debug command for testing Part 8 (Maris Veyra finale, 100% debt wipe, Eagle voucher, and daily quests).
+/// Debug command for testing Part 8 (Maris Veyra finale, 100% debt wipe, Aquila voucher, and daily quests).
 /// </summary>
 [AdminCommand(AdminFlags.Debug)]
 public sealed partial class Wh40kStory8DebugCommand : IConsoleCommand

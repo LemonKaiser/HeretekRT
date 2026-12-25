@@ -417,20 +417,13 @@ namespace Content.Server.NPC.Pathfinding
         {
             var gridUid = _transform.GetGrid(coordinates);
 
-            if (gridUid is not { } grid || !TryComp(grid, out TransformComponent? xform))
+            if (!TryComp<GridPathfindingComponent>(gridUid, out var comp) ||
+                !TryComp(gridUid, out TransformComponent? xform))
             {
                 return null;
             }
 
             var localPos = Vector2.Transform(_transform.ToMapCoordinates(coordinates).Position, _transform.GetInvWorldMatrix(xform));
-            return GetPolyOnGrid(grid, localPos);
-        }
-
-        internal PathPoly? GetPolyOnGrid(EntityUid grid, Vector2 localPos)
-        {
-            if (!TryComp<GridPathfindingComponent>(grid, out var comp))
-                return null;
-
             var origin = GetOrigin(localPos);
 
             if (!TryGetChunk(origin, comp, out var chunk))
@@ -450,22 +443,6 @@ namespace Content.Server.NPC.Pathfinding
             }
 
             return null;
-        }
-
-        internal async Task<PathResultEvent> GetGuidancePath(EntityCoordinates start, EntityCoordinates end,
-            GuidancePathOptions guidance, CancellationToken token)
-        {
-            var request = new AStarPathRequest(start, end, PathFlags.None, 0f, PathfindingCollisionLayer,
-                PathfindingCollisionMask, token) { Guidance = guidance };
-            using var registration = token.Register(() => request.Tcs.TrySetCanceled(token));
-            return await GetPath(request);
-        }
-
-        internal static bool IsGuidancePassable(PathPoly poly, IReadOnlySet<EntityUid> doors)
-        {
-            return poly.IsValid() && (poly.Data.Flags & PathfindingBreadcrumbFlag.Space) == 0 &&
-                ((poly.Data.CollisionLayer & PathfindingCollisionMask) == 0 &&
-                    (poly.Data.CollisionMask & PathfindingCollisionLayer) == 0 || poly.Door.Valid && doors.Contains(poly.Door));
         }
 
         private PathRequest GetRequest(EntityUid entity, EntityCoordinates start, EntityCoordinates end, float range, CancellationToken cancelToken, PathFlags flags)

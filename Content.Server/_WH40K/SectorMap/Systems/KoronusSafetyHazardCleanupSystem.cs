@@ -1,5 +1,6 @@
 using Content.Server.Xenoarchaeology.XenoArtifacts;
 using Content.Server.NPC.HTN;
+using Content.Server._WH40K.Quests;
 using Content.Shared.NPC.Components;
 using Content.Shared.Mobs.Components;
 using Content.Shared.NPC.Systems;
@@ -23,6 +24,7 @@ public sealed partial class KoronusSafetyHazardCleanupSystem : EntitySystem
 
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private KoronusSafetyPolicySystem _safety = default!;
+    [Dependency] private Wh40kQuestSystem _quests = default!;
     [Dependency] private NpcFactionSystem _npcFaction = default!;
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -78,6 +80,7 @@ public sealed partial class KoronusSafetyHazardCleanupSystem : EntitySystem
                 !_safety.IsPlayerCharacter(uid) &&
                 _safety.HasRule(uid, KoronusSafetyRule.HostileNpcAutoCleanup) &&
                 _npcFaction.IsFactionHostile("NanoTrasen", factionEntity) &&
+                !_quests.AllowsSafeZoneCombat(uid) &&
                 !IsAllowedSurfaceWildlife(uid))
             {
                 QueueDel(uid);

@@ -171,7 +171,7 @@ public sealed partial class DialogueSystem : EntitySystem
         RecalculateAutoTriggerRange();
 
         if (component.AutoTrigger)
-            UpdateAutoTriggersForAllPlayers();
+            QueueAutoTriggerRefresh();
     }
 
     private void ValidatePersistentMemoryConfiguration(EntityUid uid, DialogueInteractableComponent component)
@@ -1719,7 +1719,7 @@ public sealed partial class DialogueSystem : EntitySystem
             || TerminatingOrDeleted(target)
             || IsDialogueParticipantIncapacitated(initiator)
             || IsDialogueParticipantIncapacitated(target)
-            || !EntityManager.System<Wh40kQuestSystem>().CanTalkToQuestTarget(initiator, target))
+            || !EntityManager.System<Wh40kQuestSystem>().CanTalkToQuestTarget(initiator, target, autoTrigger))
         {
             return false;
         }

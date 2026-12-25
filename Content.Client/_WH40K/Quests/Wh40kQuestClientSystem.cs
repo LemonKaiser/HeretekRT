@@ -1,11 +1,9 @@
-using System.Numerics;
 using Content.Shared.GameTicking;
 using Content.Shared._WH40K.Quests;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
-using Robust.Shared.Configuration;
 using Robust.Shared.Input;
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Map;
@@ -21,7 +19,6 @@ public sealed partial class Wh40kQuestClientSystem : EntitySystem
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private IConfigurationManager _config = default!;
 
     private Wh40kQuestClientView _view = new();
     private Wh40kQuestJournalWindow? _window;
@@ -29,9 +26,6 @@ public sealed partial class Wh40kQuestClientSystem : EntitySystem
     private Dictionary<Wh40kQuestCategory, OwnedTexture>? _glyphs;
     private Wh40kQuestOverlay? _overlay;
     private Wh40kQuestNpcMarkersEvent? _npcMarkers;
-    private Wh40kQuestRouteView? _activeRoute;
-    private Wh40kQuestRouteProgress _routeProgress;
-    private Guid _routeAttempt;
 
     internal List<Wh40kQuestTargetView> Personal { get; private set; } = new();
     internal IReadOnlyList<Wh40kQuestGuidanceView> Guidances => _view.Guidances;
@@ -39,7 +33,6 @@ public sealed partial class Wh40kQuestClientSystem : EntitySystem
 
     public override void Initialize()
     {
-        Subs.CVar(_config, Wh40kQuestCVars.UseRoute, OnRouteModeChanged, true);
         SubscribeNetworkEvent<Wh40kQuestJournalEvent>(OnJournal);
         SubscribeNetworkEvent<Wh40kQuestTargetViewEvent>(OnTargets);
         SubscribeNetworkEvent<Wh40kQuestNpcMarkersEvent>(args => _npcMarkers = args);
@@ -75,10 +68,9 @@ public sealed partial class Wh40kQuestClientSystem : EntitySystem
     {
         _window?.Close();
         _window = null;
-        _view = new() { UseRoute = _config.GetCVar(Wh40kQuestCVars.UseRoute) };
+        _view = new();
         Personal = [];
         _npcMarkers = null;
-        _activeRoute = null;
     }
 
     public void OpenJournal()
@@ -88,7 +80,6 @@ public sealed partial class Wh40kQuestClientSystem : EntitySystem
             _glyphs ??= Wh40kQuestGlyph.CreateAll(_clyde);
             _window = new Wh40kQuestJournalWindow(_view, _glyphs);
             _window.TrackPressed += ToggleTracking;
-            _window.RouteModePressed += ToggleRoute;
             _window.AbandonPressed += attempt => RaiseNetworkEvent(new Wh40kQuestAbandonEvent(attempt));
         }
 
@@ -115,47 +106,7 @@ public sealed partial class Wh40kQuestClientSystem : EntitySystem
         _view.ApplyTargets(args);
     }
 
-    private void RequestView() => RaiseNetworkEvent(new Wh40kQuestViewRequestEvent(null, useRoute: _view.UseRoute));
-
-    private void ToggleRoute()
-    {
-        _config.SetCVar(Wh40kQuestCVars.UseRoute, !_view.UseRoute);
-        _config.SaveToFile();
-    }
-
-    private void OnRouteModeChanged(bool useRoute)
-    {
-        _view.UseRoute = useRoute;
-        _activeRoute = null;
-        _window?.Refresh();
-        if (_player.LocalEntity != null)
-            RequestView();
-    }
-
-    internal bool TryRoutePosition(EntityUid actor, Wh40kQuestGuidanceView guidance, out MapCoordinates position)
-    {
-        position = default;
-        if (!_view.UseRoute || guidance.Route is not { } route || !TryGetEntity(route.Grid, out var grid) || grid is not { } gridUid ||
-            !TryComp(actor, out TransformComponent? actorTransform) || actorTransform.GridUid != gridUid ||
-            !TryComp(gridUid, out TransformComponent? gridTransform))
-            return false;
-
-        if (!ReferenceEquals(route, _activeRoute))
-        {
-            if (_routeAttempt != guidance.Id || _activeRoute?.Grid != route.Grid ||
-                !route.Points.AsSpan().SequenceEqual(_activeRoute.Points))
-                _routeProgress = default;
-            _activeRoute = route;
-            _routeAttempt = guidance.Id;
-        }
-
-        var local = Vector2.Transform(_transform.GetWorldPosition(actorTransform), _transform.GetInvWorldMatrix(gridTransform));
-        if (!_routeProgress.TryGetAim(route.Points, local, out var aim) || Vector2.DistanceSquared(local, aim) < 0.12f * 0.12f)
-            return false;
-
-        position = _transform.ToMapCoordinates(new EntityCoordinates(gridUid, aim));
-        return true;
-    }
+    private void RequestView() => RaiseNetworkEvent(new Wh40kQuestViewRequestEvent(null));
 
     internal IReadOnlyList<Wh40kQuestNpcMarker> GetNpcMarkers(EntityUid actor) =>
         _npcMarkers is { } view && view.Actor == GetNetEntity(actor) ? view.Markers : [];
@@ -223,8 +174,7 @@ public sealed partial class Wh40kQuestClientSystem : EntitySystem
     internal void ToggleTracking(Guid attempt)
     {
         _view.ToggleTracking(attempt);
-        _activeRoute = null;
-        RaiseNetworkEvent(new Wh40kQuestViewRequestEvent(_view.Tracked, setTracked: true, useRoute: _view.UseRoute));
+        RaiseNetworkEvent(new Wh40kQuestViewRequestEvent(_view.Tracked, setTracked: true));
         _window?.Refresh();
     }
 }

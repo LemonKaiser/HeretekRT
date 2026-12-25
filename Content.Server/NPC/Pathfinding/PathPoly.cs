@@ -20,9 +20,6 @@ public sealed class PathPoly : IEquatable<PathPoly>
     [ViewVariables]
     public PathfindingData Data;
 
-    // Set only when a single door accounts for all walking collisions in this polygon.
-    internal readonly EntityUid Door;
-
     [ViewVariables]
     private HashSet<PathPoly>? _neighbors; // Mono
 
@@ -31,14 +28,13 @@ public sealed class PathPoly : IEquatable<PathPoly>
 
     public bool HasNeighbors => _neighbors is { Count: > 0 }; // Mono
 
-    public PathPoly(EntityUid graphUid, Vector2i chunkOrigin, byte tileIndex, Box2 vertices, PathfindingData data, EntityUid door = default) // Mono - removed neighbors
+    public PathPoly(EntityUid graphUid, Vector2i chunkOrigin, byte tileIndex, Box2 vertices, PathfindingData data) // Mono - removed neighbors
     {
         GraphUid = graphUid;
         ChunkOrigin = chunkOrigin;
         TileIndex = tileIndex;
         Box = vertices;
         Data = data;
-        Door = door;
     }
 
     public bool IsValid()
@@ -56,7 +52,6 @@ public sealed class PathPoly : IEquatable<PathPoly>
         return GraphUid.Equals(other.GraphUid) &&
                ChunkOrigin.Equals(other.ChunkOrigin) &&
                TileIndex == other.TileIndex &&
-               Door == other.Door &&
                Data.IsEquivalent(other.Data) &&
                Box.Equals(other.Box);
     }
@@ -67,7 +62,6 @@ public sealed class PathPoly : IEquatable<PathPoly>
                GraphUid.Equals(other.GraphUid) &&
                ChunkOrigin.Equals(other.ChunkOrigin) &&
                TileIndex == other.TileIndex &&
-               Door == other.Door &&
                Data.Equals(other.Data) &&
                Box.Equals(other.Box);
     }
@@ -79,6 +73,6 @@ public sealed class PathPoly : IEquatable<PathPoly>
 
     public override int GetHashCode()
     {
-        return HashCode.Combine(GraphUid, ChunkOrigin, TileIndex, Box, Door);
+        return HashCode.Combine(GraphUid, ChunkOrigin, TileIndex, Box);
     }
 }

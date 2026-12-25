@@ -33,8 +33,8 @@
 - type: entity
   parent: BaseShipVoucher
   id: Wh40kStoryStarterShipVoucher
-  name: wh40k-story-voucher-eagle-name
-  description: wh40k-story-voucher-eagle-desc
+  name: wh40k-story-voucher-aquila-name
+  description: wh40k-story-voucher-aquila-desc
   suffix: WH40K, Story, Personal
   components:
   - type: Sprite
@@ -48,7 +48,7 @@
     destroyOnEmpty: true
     canBeUnassigned: false
     vessels:
-    - EagleWh40k
+    - Aquila
 
 - type: entity
   id: MarkerWH40KStoryQuestAnchor
@@ -1276,21 +1276,75 @@
   - type: Clothing
     sprite: _WH40K/Clothing/Uniforms/Jumpsuit/citizen_uniform2.rsi
 
+- type: humanoidProfile
+  id: WH40KStoryBanditLeaderAppearance
+  profile:
+    species: Human
+    age: 48
+    sex: Male
+    gender: Male
+    appearance:
+      hair: HairBald
+      hairColor: "#81776C"
+      facialHair: HumanFacialHairFullbeard
+      facialHairColor: "#81776C"
+      eyeColor: "#736C55"
+      skinColor: "#B78566"
+
+- type: humanoidProfile
+  id: WH40KStoryBanditRenniAppearance
+  profile:
+    species: Human
+    age: 26
+    sex: Male
+    gender: Male
+    appearance:
+      hair: HumanHairMohawk
+      hairColor: "#B35032"
+      facialHair: FacialHairShaved
+      facialHairColor: "#B35032"
+      eyeColor: "#678255"
+      skinColor: "#E6B493"
+
+- type: humanoidProfile
+  id: WH40KStoryBanditDexAppearance
+  profile:
+    species: Human
+    age: 35
+    sex: Male
+    gender: Male
+    appearance:
+      hair: HumanHairBuzzcut
+      hairColor: "#2D2827"
+      facialHair: HumanFacialHairFiveoclock
+      facialHairColor: "#2D2827"
+      eyeColor: "#594031"
+      skinColor: "#8D5A41"
+
 - type: startingGear
   id: WH40KStoryBanditLeaderGear
   equipment:
     jumpsuit: Wh40kStoryBanditLeaderUniform
-    outerClothing: ClothingOuterCoatImperialCitizen
+    outerClothing: ClothingOuterCloakWanderer
+    eyes: ClothingEyesEyepatch
     shoes: ClothingShoesAnkleBoots
     gloves: ClothingHandsGlovesCombatVoidsman
     belt: ClothingBeltStorageWaistbag
 
 - type: startingGear
-  id: WH40KStoryBanditGruntGear
+  id: WH40KStoryBanditRenniGear
   equipment:
     jumpsuit: Wh40kStoryBanditVest
-    outerClothing: ClothingOuterWorkSuitImperialCitizen
     shoes: ClothingShoesImperialPilgrim
+    gloves: ClothingHandsGlovesFingerless
+
+- type: startingGear
+  id: WH40KStoryBanditDexGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitSmug
+    outerClothing: ClothingOuterWorkSuitImperialCitizen
+    head: ClothingHeadHatCatachanBandana
+    shoes: ClothingShoesBootsWork
     gloves: ClothingHandsGlovesColorBlack
 
 - type: entity
@@ -1329,13 +1383,17 @@
   description: wh40k-story-sec-bandit-leader-desc
   suffix: WH40K, Story, Security
   components:
+  - type: HumanoidAppearance
+    initial: WH40KStoryBanditLeaderAppearance
   - type: Loadout
     prototypes: [WH40KStoryBanditLeaderGear]
   - type: DialogueInteractable
     dialogue: WH40KAct1BanditLeaderTalk
     interactionRange: 3.5
     maxDialogueRange: 4.5
-    requireLineOfSight: false
+    requireLineOfSight: true
+    autoTrigger: true
+    autoTriggerRange: 4
 
 - type: entity
   id: MobWH40KStoryBanditRenni
@@ -1344,8 +1402,10 @@
   description: wh40k-story-sec-bandit-renni-desc
   suffix: WH40K, Story, Security
   components:
+  - type: HumanoidAppearance
+    initial: WH40KStoryBanditRenniAppearance
   - type: Loadout
-    prototypes: [WH40KStoryBanditGruntGear]
+    prototypes: [WH40KStoryBanditRenniGear]
 
 - type: entity
   id: MobWH40KStoryBanditDex
@@ -1354,8 +1414,10 @@
   description: wh40k-story-sec-bandit-dex-desc
   suffix: WH40K, Story, Security
   components:
+  - type: HumanoidAppearance
+    initial: WH40KStoryBanditDexAppearance
   - type: Loadout
-    prototypes: [WH40KStoryBanditGruntGear]
+    prototypes: [WH40KStoryBanditDexGear]
 
 - type: entity
   id: Wh40kQuestStoryCuffs
