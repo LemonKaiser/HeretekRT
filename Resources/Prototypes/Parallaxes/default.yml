@@ -6,7 +6,7 @@
   layers:
     - texture:
         !type:ImageParallaxTextureSource
-        path: "/Textures/Parallaxes/layer1.png"
+        path: "/Textures/Parallaxes/layer1.webp"
       slowness: 0.998046875
       scale: "1, 1"
     - texture:
@@ -43,7 +43,7 @@
   layers:
     - texture:
         !type:ImageParallaxTextureSource
-        path: "/Textures/_WH40K/Parallaxes/purple.png"
+        path: "/Textures/_WH40K/Parallaxes/purple.webp"
       slowness: 0.35
       scale: "2.5, 2.5"
       scrolling: "0.12, 0.03"
@@ -56,7 +56,7 @@
   layersLQ:
     - texture:
         !type:ImageParallaxTextureSource
-        path: "/Textures/_WH40K/Parallaxes/purple.png"
+        path: "/Textures/_WH40K/Parallaxes/purple.webp"
       slowness: 0.35
       scale: "2.5, 2.5"
       scrolling: "0.12, 0.03"

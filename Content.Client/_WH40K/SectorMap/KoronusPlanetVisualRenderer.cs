@@ -19,7 +19,7 @@ public sealed class KoronusPlanetVisualRenderer
 
     private static readonly ProtoId<ShaderPrototype> SurfaceShaderId = "KoronusPlanetSurface";
     private static readonly ProtoId<ShaderPrototype> AtmosphereShaderId = "KoronusPlanetAtmosphere";
-    private static readonly ResPath CloudNoiseTexturePath = new("/Textures/Parallaxes/noise.png");
+    private static readonly ResPath CloudNoiseTexturePath = new("/Textures/Parallaxes/noise.webp");
 
     private readonly IPrototypeManager _prototypes;
     private readonly IResourceCache _resources;

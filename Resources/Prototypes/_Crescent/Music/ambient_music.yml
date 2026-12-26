@@ -31,7 +31,7 @@
 - type: soundCollection
   id: test
   files:
-   - /Audio/_Crescent/Ambient/InnerRing/inner_ring_1.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space.ogg
 
 #fallback, don't remove, but can change songs
 
@@ -75,9 +75,9 @@
 - type: soundCollection
   id: BiomeExpedition
   files:
-    - /Audio/_Crescent/Ambient/Expedition/expedition_1.ogg
-    - /Audio/_Crescent/Ambient/Expedition/expedition_2.ogg
-    - /Audio/_Crescent/Ambient/Expedition/expedition_3.ogg
+    - /Audio/_WH40K/Ambient/Koronus/space.ogg
+    - /Audio/_WH40K/Ambient/Koronus/space2.ogg
+    - /Audio/_WH40K/Ambient/Koronus/space3.ogg
 
 #combat music for anyone who isn't PDV or TFSMC (for now)
 
@@ -106,8 +106,10 @@
 - type: soundCollection
   id: CombatModePDV
   files:
-    - /Audio/_Crescent/CombatMode/PDV_1.ogg
-    - /Audio/_Crescent/CombatMode/PDV_2.ogg
+    - /Audio/_WH40K/Ambient/Koronus/combat_1.ogg
+    - /Audio/_WH40K/Ambient/Koronus/combat_2.ogg
+    - /Audio/_WH40K/Ambient/Koronus/combat_3.ogg
+    - /Audio/_WH40K/Ambient/Koronus/combat_4.ogg
 
 ### TSFMC
 - type: ambientMusic
@@ -118,8 +120,10 @@
 - type: soundCollection
   id: CombatModeTSFMC
   files:
-    - /Audio/_Crescent/CombatMode/TSFMC_1.ogg
-    - /Audio/_Crescent/CombatMode/TSFMC_2.ogg
+    - /Audio/_WH40K/Ambient/Koronus/combat_1.ogg
+    - /Audio/_WH40K/Ambient/Koronus/combat_2.ogg
+    - /Audio/_WH40K/Ambient/Koronus/combat_3.ogg
+    - /Audio/_WH40K/Ambient/Koronus/combat_4.ogg
 
 
 ### BIOME AMBIENT
@@ -133,7 +137,7 @@
 - type: soundCollection #I don't know why reusing the far reaches iii soundcollection breaks so here we are
   id: BiomeFarReachesIV
   files:
-   - /Audio/_Crescent/Ambient/FarReaches/far_reaches_iii.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space4.ogg
 
 # far reaches III
 - type: ambientMusic
@@ -144,7 +148,7 @@
 - type: soundCollection
   id: BiomeFarReachesIII
   files:
-   - /Audio/_Crescent/Ambient/FarReaches/far_reaches_iii.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space3.ogg
 
 # far reaches II
 - type: ambientMusic
@@ -155,7 +159,7 @@
 - type: soundCollection
   id: BiomeFarReachesII
   files:
-   - /Audio/_Crescent/Ambient/FarReaches/far_reaches_ii.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space2.ogg
 
 # far reaches I
 - type: ambientMusic
@@ -166,7 +170,7 @@
 - type: soundCollection
   id: BiomeFarReachesI
   files:
-   - /Audio/_Crescent/Ambient/FarReaches/far_reaches_i.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space.ogg
 
 # outer ring
 
@@ -178,10 +182,10 @@
 - type: soundCollection
   id: BiomeOuterRing
   files:
-   - /Audio/_Crescent/Ambient/OuterRing/outer_ring_1.ogg
-   - /Audio/_Crescent/Ambient/OuterRing/outer_ring_2.ogg
-   - /Audio/_Crescent/Ambient/OuterRing/outer_ring_3.ogg
-   - /Audio/_Crescent/Ambient/OuterRing/outer_ring_4.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space2.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space3.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space4.ogg
 
 # middle ring
 
@@ -193,13 +197,13 @@
 - type: soundCollection
   id: BiomeMiddleRing
   files:
-   - /Audio/_Crescent/Ambient/MiddleRing/monolith_01.ogg
-   - /Audio/_Crescent/Ambient/MiddleRing/middle_ring_1.ogg
-   - /Audio/_Crescent/Ambient/MiddleRing/middle_ring_2.ogg
-   - /Audio/_Crescent/Ambient/MiddleRing/middle_ring_3.ogg
-   - /Audio/_Crescent/Ambient/MiddleRing/middle_ring_4.ogg
-   - /Audio/_Crescent/Ambient/MiddleRing/middle_ring_5.ogg
-   - /Audio/_Crescent/Ambient/MiddleRing/middle_ring_6.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space2.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space3.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space4.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space6.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space7.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space8.ogg
 
 # inner ring
 
@@ -211,12 +215,12 @@
 - type: soundCollection
   id: BiomeInnerRing
   files:
-   - /Audio/_Crescent/Ambient/InnerRing/inner_ring_1.ogg
-   - /Audio/_Crescent/Ambient/InnerRing/inner_ring_2.ogg
-   - /Audio/_Crescent/Ambient/InnerRing/inner_ring_3.ogg
-   - /Audio/_Crescent/Ambient/InnerRing/inner_ring_4.ogg
-   - /Audio/_Crescent/Ambient/InnerRing/inner_ring_5.ogg
-   - /Audio/_Crescent/Ambient/InnerRing/inner_ring_6.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space2.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space3.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space4.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space6.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space7.ogg
 
 # crocus
 
@@ -228,16 +232,15 @@
 - type: soundCollection
   id: CrocusBiomeUnderground
   files:
-  - /Audio/_Crescent/Ambient/Wilds/wilds_1.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_2.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_3.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_4.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_5.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_6.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_7.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_8.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_9.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_10.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space2.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space3.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space4.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space6.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space7.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space8.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space9.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space10.ogg
 
 - type: ambientMusic
   id: CrocusBiomeJianghuiIndustrial
@@ -247,16 +250,15 @@
 - type: soundCollection
   id: CrocusBiomeJianghuiIndustrial
   files:
-  - /Audio/_Crescent/Ambient/Wilds/wilds_1.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_2.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_3.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_4.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_5.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_6.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_7.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_8.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_9.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_10.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space2.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space3.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space4.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space6.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space7.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space8.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space9.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space10.ogg
 
 - type: ambientMusic
   id: CrocusBiomeJianghuiCity
@@ -266,16 +268,15 @@
 - type: soundCollection
   id: CrocusBiomeJianghuiCity
   files:
-  - /Audio/_Crescent/Ambient/Wilds/wilds_1.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_2.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_3.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_4.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_5.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_6.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_7.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_8.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_9.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_10.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space2.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space3.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space4.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space6.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space7.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space8.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space9.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space10.ogg
 
 - type: ambientMusic
   id: CrocusBiomeJianghuiPort
@@ -285,16 +286,15 @@
 - type: soundCollection
   id: CrocusBiomeJianghuiPort
   files:
-  - /Audio/_Crescent/Ambient/Wilds/wilds_1.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_2.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_3.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_4.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_5.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_6.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_7.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_8.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_9.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_10.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space2.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space3.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space4.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space6.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space7.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space8.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space9.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space10.ogg
 
 - type: ambientMusic
   id: CrocusBiome
@@ -304,16 +304,15 @@
 - type: soundCollection
   id: CrocusBiome
   files:
-  - /Audio/_Crescent/Ambient/Wilds/wilds_1.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_2.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_3.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_4.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_5.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_6.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_7.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_8.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_9.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_10.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space2.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space3.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space4.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space6.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space7.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space8.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space9.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space10.ogg
 
 # clusters
 
@@ -325,16 +324,15 @@
 - type: soundCollection
   id: BiomeClusterA
   files:
-  - /Audio/_Crescent/Ambient/Wilds/wilds_1.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_2.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_3.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_4.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_5.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_6.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_7.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_8.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_9.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_10.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space2.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space3.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space4.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space6.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space7.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space8.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space9.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space10.ogg
 
 - type: ambientMusic
   id: BiomeWilds
@@ -344,16 +342,15 @@
 - type: soundCollection
   id: BiomeWilds
   files:
-  - /Audio/_Crescent/Ambient/Wilds/wilds_1.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_2.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_3.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_4.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_5.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_6.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_7.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_8.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_9.ogg
-  - /Audio/_Crescent/Ambient/Wilds/wilds_10.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space2.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space3.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space4.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space6.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space7.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space8.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space9.ogg
+  - /Audio/_WH40K/Ambient/Koronus/space10.ogg
 
 
 
@@ -371,8 +368,8 @@
 - type: soundCollection
   id: CamelotMusic
   files:
-   - /Audio/_Crescent/Stations/Camelot/camelot_1.ogg
-   - /Audio/_Crescent/Stations/Camelot/camelot_2.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space2.ogg
 
 #Colossus Central
 - type: ambientMusic
@@ -383,12 +380,12 @@
 - type: soundCollection
   id: ColossusCentralMusic
   files:
-   - /Audio/_Crescent/Stations/Colossus/colossus_1.ogg
-   - /Audio/_Crescent/Stations/Colossus/colossus_2.ogg
-   - /Audio/_Crescent/Stations/Colossus/colossus_3.ogg
-   - /Audio/_Crescent/Stations/Colossus/colossus_4.ogg
-   - /Audio/_Crescent/Stations/Colossus/colossus_5.ogg
-   - /Audio/_Crescent/Stations/Colossus/colossus_6.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space2.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space3.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space4.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space6.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space7.ogg
 
 #Surya Development Hub
 - type: ambientMusic
@@ -399,6 +396,6 @@
 - type: soundCollection
   id: SuryaDevelopmentHubMusic
   files:
-   - /Audio/_Crescent/Stations/Surya/surya_1.ogg
-   - /Audio/_Crescent/Stations/Surya/surya_2.ogg
-   - /Audio/_Crescent/Stations/Surya/surya_3.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space8.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space9.ogg
+   - /Audio/_WH40K/Ambient/Koronus/space10.ogg

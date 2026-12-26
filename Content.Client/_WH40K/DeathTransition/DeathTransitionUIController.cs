@@ -19,8 +19,8 @@ namespace Content.Client._WH40K.DeathTransition;
 /// </summary>
 public sealed partial class DeathTransitionUIController : UIController, IOnStateEntered<GameplayState>, IOnStateExited<GameplayState>
 {
-    private static readonly SoundPathSpecifier DeathStartSound = new("/Audio/_WH40K/DeathTransition/deathstart.wav");
-    private static readonly SoundPathSpecifier DeathNameSound = new("/Audio/_WH40K/DeathTransition/deathname.wav");
+    private static readonly SoundPathSpecifier DeathStartSound = new("/Audio/_WH40K/DeathTransition/deathstart.ogg");
+    private static readonly SoundPathSpecifier DeathNameSound = new("/Audio/_WH40K/DeathTransition/deathname.ogg");
 
     [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private IGameTiming _timing = default!;

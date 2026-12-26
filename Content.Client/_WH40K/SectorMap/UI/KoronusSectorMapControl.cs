@@ -78,7 +78,7 @@ public sealed partial class KoronusSectorMapControl : Control
     {
         IoCManager.InjectDependencies(this);
 
-        _background = _resources.GetResource<TextureResource>("/Textures/_WH40K/UI/SectorMap/koronus-expanse-map.png").Texture;
+        _background = _resources.GetResource<TextureResource>("/Textures/_WH40K/UI/SectorMap/koronus-expanse-map.webp").Texture;
         _font = new VectorFont(
             _resources.GetResource<FontResource>("/EngineFonts/NotoSans/NotoSans-Regular.ttf"),
             12);

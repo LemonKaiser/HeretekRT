@@ -3,7 +3,7 @@
   layers:
     - texture:
         !type:ImageParallaxTextureSource
-        path: "/Textures/Parallaxes/AspidParallaxBG.png"
+        path: "/Textures/Parallaxes/AspidParallaxBG.webp"
       slowness: 0.998046875
       scale: "0.5, 0.5"
       scrolling: "0, -0.098046875"
@@ -33,7 +33,7 @@
       scrolling: "0, -0.384352"
     - texture:
         !type:ImageParallaxTextureSource
-        path: "/Textures/Parallaxes/AspidParallaxBG.png"
+        path: "/Textures/Parallaxes/AspidParallaxBG.webp"
       slowness: 0.978046875
       scrolling: "0, -0.578046875"
       scale: "1, 1"

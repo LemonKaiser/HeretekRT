@@ -1,9 +1,9 @@
-- files: ["planet.png"]
+- files: ["planet.webp"]
   license: "CC-BY-NC-SA-3.0"
   copyright: "by Adipemdragon for tgstation, taken at commit 3839e860a7f3102b1488285d3319f61bbfe1fa51 from parallax.dmi"
   source: "https://github.com/tgstation/tgstation"
 
-- files: ["KettleParallaxNeb.png", "KettleParallaxBG.png", "AspidParallaxBG.png", "AspidParallaxBG.png"]
+- files: ["KettleParallaxNeb.png", "KettleParallaxBG.webp", "AspidParallaxBG.webp", "AspidParallaxBG.webp"]
   license: "CC0-1.0"
   copyright: "adapted from Screaming Brain Studios"
   source: "https://opengameart.org/content/seamless-space-backgrounds"
@@ -28,17 +28,17 @@
   copyright: "Drawn by Southbridge"
   source: "https://github.com/space-wizards/space-station-14/blob/master/Resources/Textures/Parallaxes/debris_small.png"
 
-- files: [ "space_map3.png", "XenoParallaxNeb.png" ]
+- files: [ "space_map3.webp", "XenoParallaxNeb.png" ]
   license: "CC-BY-NC-SA-3.0"
   copyright: "Made by SlamBamActionman"
   source: "https://github.com/space-wizards/space-station-14/blob/master/Resources/Textures/Parallaxes/space_map3.png"
 
-- files: ["void_tactical_map.png"]
+- files: ["void_tactical_map.webp"]
   license: "CC-BY-NC-SA-3.0"
   copyright: "Hertek"
   source: "https://github.com/tgstation/tgstation"
 
-- files: ["SnowballParallaxBG.png", "SnowballParallaxStars.png", "SnowballParallaxSun.png"]
+- files: ["SnowballParallaxBG.webp", "SnowballParallaxStars.webp", "SnowballParallaxSun.png"]
   license: "CC-BY-3.0"
   copyright: "By ketufaispikinut"
   source: "https://github.com/ketufaispikinut"

@@ -3,7 +3,7 @@
   layers:
     - texture:
         !type:ImageParallaxTextureSource
-        path: "/Textures/Parallaxes/SnowballParallaxBG.png"
+        path: "/Textures/Parallaxes/SnowballParallaxBG.webp"
       slowness: 0.99
       scale: "1, 1"
     - texture:
@@ -14,7 +14,7 @@
       scale: "1, 1"
     - texture:
         !type:ImageParallaxTextureSource
-        path: "/Textures/Parallaxes/SnowballParallaxStars.png"
+        path: "/Textures/Parallaxes/SnowballParallaxStars.webp"
       slowness: 0.98
       scale: "1, 1"
       # Mono - No sun

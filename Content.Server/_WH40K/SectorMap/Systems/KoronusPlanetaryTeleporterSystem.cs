@@ -41,9 +41,9 @@ public sealed partial class KoronusPlanetaryTeleporterSystem : EntitySystem
     private static readonly TimeSpan SpinupTime = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan ArrivalCooldown = TimeSpan.FromSeconds(2);
 
-    private readonly SoundSpecifier _spinSound = new SoundPathSpecifier("/Audio/_WH40K/Effects/teleporter_spin.wav");
-    private readonly SoundSpecifier _sendSound = new SoundPathSpecifier("/Audio/_WH40K/Effects/teleporter_send.wav");
-    private readonly SoundSpecifier _receiveSound = new SoundPathSpecifier("/Audio/_WH40K/Effects/teleporter_receive.wav");
+    private readonly SoundSpecifier _spinSound = new SoundPathSpecifier("/Audio/_WH40K/Effects/teleporter_spin.ogg");
+    private readonly SoundSpecifier _sendSound = new SoundPathSpecifier("/Audio/_WH40K/Effects/teleporter_send.ogg");
+    private readonly SoundSpecifier _receiveSound = new SoundPathSpecifier("/Audio/_WH40K/Effects/teleporter_receive.ogg");
 
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;

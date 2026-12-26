@@ -23,7 +23,7 @@ public sealed class KoronusSunVisualRenderer
     private static readonly ProtoId<ShaderPrototype> AccretingSurfaceShaderId = "KoronusAccretingSun";
     private static readonly ProtoId<ShaderPrototype> AccretingCoronaShaderId = "KoronusAccretingSunCorona";
     private static readonly ProtoId<ShaderPrototype> AccretionShaderId = "KoronusTwinsTidalRibbon";
-    private static readonly ResPath NoiseTexturePath = new("/Textures/Parallaxes/noise.png");
+    private static readonly ResPath NoiseTexturePath = new("/Textures/Parallaxes/noise.webp");
 
     private readonly ShaderInstance _surfaceShader;
     private readonly ShaderInstance _coronaShader;

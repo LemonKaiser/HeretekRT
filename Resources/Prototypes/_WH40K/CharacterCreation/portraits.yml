@@ -4,625 +4,377 @@
 - type: wh40kPortrait
   id: test-portrait-01
   order: 0
-  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Small.png
-  largeSprite: /Textures/_WH40K/CharacterCreation/Portraits/Medium.png
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Small.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Portraits/Medium.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-abel
   order: 1
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Abel
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Abel
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Abel.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Abel.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-adeptusministorum-female
   order: 2
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: AdeptusMinistorum_Female
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: AdeptusMinistorum_Female
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/AdeptusMinistorum_Female.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/AdeptusMinistorum_Female.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-adeptusministorum-male
   order: 3
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: AdeptusMinistorum_Male
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: AdeptusMinistorum_Male
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/AdeptusMinistorum_Male.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/AdeptusMinistorum_Male.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-arbites-female
   order: 4
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Arbites_Female
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Arbites_Female
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Arbites_Female.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Arbites_Female.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-arbites-male
   order: 5
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Arbites_Male
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Arbites_Male
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Arbites_Male.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Arbites_Male.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-arbiteshelmet-female
   order: 6
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: ArbitesHelmet_Female
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: ArbitesHelmet_Female
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/ArbitesHelmet_Female.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/ArbitesHelmet_Female.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-arbiteshelmet-male
   order: 7
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: ArbitesHelmet_Male
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: ArbitesHelmet_Male
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/ArbitesHelmet_Male.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/ArbitesHelmet_Male.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-astramilitarum-female
   order: 8
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: AstraMilitarum_Female
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: AstraMilitarum_Female
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/AstraMilitarum_Female.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/AstraMilitarum_Female.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-calligos
   order: 9
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Calligos
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Calligos
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Calligos.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Calligos.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-cassia
   order: 10
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Cassia
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Cassia
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Cassia.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Cassia.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-clementia
   order: 11
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Clementia
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Clementia
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Clementia.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Clementia.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-comissar-female
   order: 12
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Comissar_Female
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Comissar_Female
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Comissar_Female.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Comissar_Female.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-comissar-male
   order: 13
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Comissar_Male
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Comissar_Male
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Comissar_Male.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Comissar_Male.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-commorraghcommissar-male
   order: 14
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: CommorraghCommissar_Male
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: CommorraghCommissar_Male
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/CommorraghCommissar_Male.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/CommorraghCommissar_Male.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-criminal-female
   order: 15
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Criminal_Female
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Criminal_Female
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Criminal_Female.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Criminal_Female.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-criminal-male
   order: 16
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Criminal_Male
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Criminal_Male
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Criminal_Male.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Criminal_Male.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-ferrenc
   order: 17
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Ferrenc
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Ferrenc
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Ferrenc.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Ferrenc.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-hieronymus
   order: 18
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Hieronymus
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Hieronymus
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Hieronymus.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Hieronymus.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-idira
   order: 19
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Idira
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Idira
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Idira.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Idira.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-idirachanged
   order: 20
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: IdiraChanged
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: IdiraChanged
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/IdiraChanged.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/IdiraChanged.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-izhdrigbatoshski
   order: 21
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: IzhdrigBatoshski
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: IzhdrigBatoshski
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/IzhdrigBatoshski.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/IzhdrigBatoshski.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-jocastasauerback
   order: 22
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: JocastaSauerback
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: JocastaSauerback
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/JocastaSauerback.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/JocastaSauerback.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-kibellah
   order: 23
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Kibellah
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Kibellah
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Kibellah.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Kibellah.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-kibellahmask
   order: 24
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: KibellahMask
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: KibellahMask
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/KibellahMask.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/KibellahMask.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-maive
   order: 25
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Maive
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Maive
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Maive.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Maive.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-manipulus
   order: 26
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Manipulus
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Manipulus
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Manipulus.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Manipulus.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-marshal
   order: 27
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Marshal
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Marshal
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Marshal.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Marshal.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-martinax
   order: 28
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Martinax
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Martinax
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Martinax.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Martinax.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-navigatormercenary
   order: 29
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: NavigatorMercenary
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: NavigatorMercenary
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/NavigatorMercenary.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/NavigatorMercenary.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-navy-female
   order: 30
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Navy_Female
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Navy_Female
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Navy_Female.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Navy_Female.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-navy-male
   order: 31
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Navy_Male
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Navy_Male
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Navy_Male.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Navy_Male.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-neutral1-female
   order: 32
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Neutral1_Female
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Neutral1_Female
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Neutral1_Female.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Neutral1_Female.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-neutral1-male
   order: 33
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Neutral1_Male
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Neutral1_Male
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Neutral1_Male.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Neutral1_Male.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-neutral2-female
   order: 34
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Neutral2_Female
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Neutral2_Female
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Neutral2_Female.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Neutral2_Female.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-neutral2-male
   order: 35
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Neutral2_Male
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Neutral2_Male
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Neutral2_Male.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Neutral2_Male.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-neutral3-female
   order: 36
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Neutral3_Female
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Neutral3_Female
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Neutral3_Female.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Neutral3_Female.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-neutral4-female
   order: 37
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Neutral4_Female
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Neutral4_Female
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Neutral4_Female.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Neutral4_Female.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-neutral5-male
   order: 38
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Neutral5_Male
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Neutral5_Male
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Neutral5_Male.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Neutral5_Male.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-neutralbaker-male
   order: 39
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: NeutralBaker_Male
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: NeutralBaker_Male
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/NeutralBaker_Male.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/NeutralBaker_Male.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-nobility-female
   order: 40
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Nobility_Female
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Nobility_Female
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Nobility_Female.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Nobility_Female.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-nobility-male
   order: 41
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Nobility_Male
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Nobility_Male
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Nobility_Male.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Nobility_Male.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-nobilitydecadent-female
   order: 42
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: NobilityDecadent_Female
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: NobilityDecadent_Female
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/NobilityDecadent_Female.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/NobilityDecadent_Female.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-nobilitydecadent-male
   order: 43
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: NobilityDecadent_Male
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: NobilityDecadent_Male
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/NobilityDecadent_Male.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/NobilityDecadent_Male.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-opticon
   order: 44
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Opticon
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Opticon
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Opticon.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Opticon.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-psyker-female
   order: 45
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Psyker_Female
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Psyker_Female
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Psyker_Female.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Psyker_Female.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-psyker-male
   order: 46
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Psyker_Male
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Psyker_Male
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Psyker_Male.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Psyker_Male.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-ravor
   order: 47
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Ravor
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Ravor
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Ravor.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Ravor.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-rizza
   order: 48
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Rizza
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Rizza
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Rizza.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Rizza.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-ruoldo
   order: 49
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Ruoldo
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Ruoldo
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Ruoldo.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Ruoldo.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-seberian
   order: 50
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Seberian
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Seberian
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Seberian.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Seberian.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-seberianbionics
   order: 51
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: SeberianBionics
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: SeberianBionics
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/SeberianBionics.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/SeberianBionics.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-seneschal
   order: 52
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Seneschal
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Seneschal
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Seneschal.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Seneschal.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-sisterargenta
   order: 53
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: SisterArgenta
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: SisterArgenta
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/SisterArgenta.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/SisterArgenta.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-solomorneanthar
   order: 54
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: SolomorneAnthar
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: SolomorneAnthar
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/SolomorneAnthar.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/SolomorneAnthar.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-spacevendor
   order: 55
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: SpaceVendor
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: SpaceVendor
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/SpaceVendor.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/SpaceVendor.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-techpriestcompanion
   order: 56
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: TechPriestCompanion
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: TechPriestCompanion
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/TechPriestCompanion.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/TechPriestCompanion.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-theodora
   order: 57
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Theodora
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Theodora
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Theodora.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Theodora.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-vancalox
   order: 58
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: VanCalox
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: VanCalox
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/VanCalox.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/VanCalox.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-vladaim
   order: 59
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: Vladaim
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: Vladaim
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/Vladaim.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/Vladaim.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-xaviercalcazar
   order: 60
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: XavierCalcazar
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: XavierCalcazar
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/XavierCalcazar.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/XavierCalcazar.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-yanrisdanrock
   order: 61
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: YanrisDanrock
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: YanrisDanrock
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/YanrisDanrock.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/YanrisDanrock.webp
 
 - type: wh40kPortrait
   id: wh40k-portrait-zaccharyweisz
   order: 62
-  smallSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Portraits.rsi
-    state: ZaccharyWeisz
-  largeSprite:
-    sprite: /Textures/_WH40K/CharacterCreation/Halves.rsi
-    state: ZaccharyWeisz
+  smallSprite: /Textures/_WH40K/CharacterCreation/Portraits/ZaccharyWeisz.webp
+  largeSprite: /Textures/_WH40K/CharacterCreation/Halves/ZaccharyWeisz.webp

@@ -3,7 +3,7 @@
   layers:
   - texture:
       !type:ImageParallaxTextureSource
-      path: "/Textures/Parallaxes/KettleParallaxBG.png"
+      path: "/Textures/Parallaxes/KettleParallaxBG.webp"
     slowness: 0.5
     scale: "3, 3"
   - texture:

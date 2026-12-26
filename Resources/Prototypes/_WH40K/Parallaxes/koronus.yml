@@ -4,7 +4,7 @@
   layers:
   - texture:
       !type:ImageParallaxTextureSource
-      path: "/Textures/_WH40K/Parallaxes/Koronus/void.png"
+      path: "/Textures/_WH40K/Parallaxes/Koronus/void.webp"
     slowness: 0.9993
     scale: "1.75, 1.75"
   - texture:
@@ -65,7 +65,7 @@
     shader: KoronusParallaxDust
   - texture:
       !type:ImageParallaxTextureSource
-      path: "/Textures/_WH40K/Parallaxes/Koronus/void.png"
+      path: "/Textures/_WH40K/Parallaxes/Koronus/void.webp"
     slowness: 1
     scale: "2.5, 2.5"
     tiled: false
@@ -73,7 +73,7 @@
   layersLQ:
   - texture:
       !type:ImageParallaxTextureSource
-      path: "/Textures/_WH40K/Parallaxes/Koronus/void.png"
+      path: "/Textures/_WH40K/Parallaxes/Koronus/void.webp"
     slowness: 0.9993
     scale: "1.75, 1.75"
   - texture:
@@ -100,7 +100,7 @@
     shader: KoronusParallaxDust
   - texture:
       !type:ImageParallaxTextureSource
-      path: "/Textures/_WH40K/Parallaxes/Koronus/void.png"
+      path: "/Textures/_WH40K/Parallaxes/Koronus/void.webp"
     slowness: 1
     scale: "2.5, 2.5"
     tiled: false
@@ -112,7 +112,7 @@
   layers:
   - texture:
       !type:ImageParallaxTextureSource
-      path: "/Textures/_WH40K/Parallaxes/Koronus/void.png"
+      path: "/Textures/_WH40K/Parallaxes/Koronus/void.webp"
     slowness: 0.9993
     scale: "1.75, 1.75"
   - texture:
@@ -173,7 +173,7 @@
     shader: KoronusParallaxDust
   - texture:
       !type:ImageParallaxTextureSource
-      path: "/Textures/_WH40K/Parallaxes/Koronus/void.png"
+      path: "/Textures/_WH40K/Parallaxes/Koronus/void.webp"
     slowness: 1
     scale: "2.5, 2.5"
     tiled: false
@@ -181,7 +181,7 @@
   layersLQ:
   - texture:
       !type:ImageParallaxTextureSource
-      path: "/Textures/_WH40K/Parallaxes/Koronus/void.png"
+      path: "/Textures/_WH40K/Parallaxes/Koronus/void.webp"
     slowness: 0.9993
     scale: "1.75, 1.75"
   - texture:
@@ -208,7 +208,7 @@
     shader: KoronusParallaxDust
   - texture:
       !type:ImageParallaxTextureSource
-      path: "/Textures/_WH40K/Parallaxes/Koronus/void.png"
+      path: "/Textures/_WH40K/Parallaxes/Koronus/void.webp"
     slowness: 1
     scale: "2.5, 2.5"
     tiled: false
@@ -220,7 +220,7 @@
   layers:
   - texture:
       !type:ImageParallaxTextureSource
-      path: "/Textures/_WH40K/Parallaxes/Koronus/void.png"
+      path: "/Textures/_WH40K/Parallaxes/Koronus/void.webp"
     slowness: 0.9993
     scale: "1.75, 1.75"
   - texture:
@@ -281,7 +281,7 @@
     shader: KoronusParallaxDust
   - texture:
       !type:ImageParallaxTextureSource
-      path: "/Textures/_WH40K/Parallaxes/Koronus/void.png"
+      path: "/Textures/_WH40K/Parallaxes/Koronus/void.webp"
     slowness: 1
     scale: "2.5, 2.5"
     tiled: false
@@ -289,7 +289,7 @@
   layersLQ:
   - texture:
       !type:ImageParallaxTextureSource
-      path: "/Textures/_WH40K/Parallaxes/Koronus/void.png"
+      path: "/Textures/_WH40K/Parallaxes/Koronus/void.webp"
     slowness: 0.9993
     scale: "1.75, 1.75"
   - texture:
@@ -316,7 +316,7 @@
     shader: KoronusParallaxDust
   - texture:
       !type:ImageParallaxTextureSource
-      path: "/Textures/_WH40K/Parallaxes/Koronus/void.png"
+      path: "/Textures/_WH40K/Parallaxes/Koronus/void.webp"
     slowness: 1
     scale: "2.5, 2.5"
     tiled: false
@@ -328,7 +328,7 @@
   layers:
   - texture:
       !type:ImageParallaxTextureSource
-      path: "/Textures/_WH40K/Parallaxes/Koronus/void.png"
+      path: "/Textures/_WH40K/Parallaxes/Koronus/void.webp"
     slowness: 0.9993
     scale: "1.75, 1.75"
   - texture:
@@ -389,7 +389,7 @@
     shader: KoronusParallaxDust
   - texture:
       !type:ImageParallaxTextureSource
-      path: "/Textures/_WH40K/Parallaxes/Koronus/void.png"
+      path: "/Textures/_WH40K/Parallaxes/Koronus/void.webp"
     slowness: 1
     scale: "2.5, 2.5"
     tiled: false
@@ -397,7 +397,7 @@
   layersLQ:
   - texture:
       !type:ImageParallaxTextureSource
-      path: "/Textures/_WH40K/Parallaxes/Koronus/void.png"
+      path: "/Textures/_WH40K/Parallaxes/Koronus/void.webp"
     slowness: 0.9993
     scale: "1.75, 1.75"
   - texture:
@@ -424,7 +424,7 @@
     shader: KoronusParallaxDust
   - texture:
       !type:ImageParallaxTextureSource
-      path: "/Textures/_WH40K/Parallaxes/Koronus/void.png"
+      path: "/Textures/_WH40K/Parallaxes/Koronus/void.webp"
     slowness: 1
     scale: "2.5, 2.5"
     tiled: false

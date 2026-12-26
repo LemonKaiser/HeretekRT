@@ -3,17 +3,17 @@
   layers:
     - texture:
         !type:ImageParallaxTextureSource
-        path: "/Textures/Parallaxes/layer1.png"
+        path: "/Textures/Parallaxes/layer1.webp"
       slowness: 0.998046875
       scale: "1, 1"    
     - texture:
         !type:ImageParallaxTextureSource
-        path: "/Textures/_NF/Parallaxes/FrontierParallaxBG.png"
+        path: "/Textures/_NF/Parallaxes/FrontierParallaxBG.webp"
       slowness: 0.998046875
       scale: "1, 1"
     - texture:
         !type:ImageParallaxTextureSource
-        path: "/Textures/_NF/Parallaxes/FrontierParallaxNeb.png"
+        path: "/Textures/_NF/Parallaxes/FrontierParallaxNeb.webp"
       slowness: 0.998046875
       scale: "1, 1"
     - texture:
@@ -38,13 +38,13 @@
       slowness: 0.984352
     - texture:
         !type:ImageParallaxTextureSource
-        path: "/Textures/_NF/Parallaxes/Asteroids.png"
+        path: "/Textures/_NF/Parallaxes/Asteroids.webp"
       slowness: 0.977 #Mono: 0.97 >> 0.977 Slower parallax, to account for our higher max speeds
       scale: 1.5,1.5
       scrolling: "0.018, 0.01"
     - texture:
         !type:ImageParallaxTextureSource
-        path: "/Textures/_NF/Parallaxes/Asteroids.png"
+        path: "/Textures/_NF/Parallaxes/Asteroids.webp"
       slowness: 0.967 #Mono: 0.80 >> 0.967 Max speed adjustment
       scale: 0.95,0.95
       scrolling: "-0.0075, -0.009"

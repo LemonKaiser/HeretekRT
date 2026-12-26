@@ -22,7 +22,7 @@
   orbitPhase: 215
   # One complete orbit every six hours: 360 degrees / 21600 seconds.
   orbitAngularSpeed: 0.0167
-  texture: /Textures/_WH40K/Celestial/planet-grass.png
+  texture: /Textures/_WH40K/Celestial/planet-grass.webp
   navVisualRadius: 230
   backgroundVisualRadius: 230
   backgroundParallaxSlowness: 0.82
@@ -97,7 +97,7 @@
   orbitRadius: 4000
   orbitPhase: 33
   orbitAngularSpeed: 0.0167
-  texture: /Textures/_WH40K/Celestial/desert-world.png
+  texture: /Textures/_WH40K/Celestial/desert-world.webp
   navVisualRadius: 180
   backgroundVisualRadius: 180
   backgroundParallaxSlowness: 0.82
@@ -230,7 +230,7 @@
   orbitRadius: 6200
   orbitPhase: 118
   orbitAngularSpeed: 0.0167
-  texture: /Textures/_WH40K/Celestial/flaming-world.png
+  texture: /Textures/_WH40K/Celestial/flaming-world.webp
   navVisualRadius: 200
   backgroundVisualRadius: 200
   backgroundParallaxSlowness: 0.82
@@ -294,7 +294,7 @@
   orbitPhase: 0
   # One complete orbit every six hours.
   orbitAngularSpeed: 0.0167
-  texture: /Textures/_WH40K/Celestial/ice-world.png
+  texture: /Textures/_WH40K/Celestial/ice-world.webp
   navVisualRadius: 230
   backgroundVisualRadius: 230
   backgroundParallaxSlowness: 0.82
@@ -364,7 +364,7 @@
   orbitRadius: 4000
   orbitPhase: 125
   orbitAngularSpeed: 0.0167
-  texture: /Textures/_WH40K/Celestial/aivorius-burning-world.png
+  texture: /Textures/_WH40K/Celestial/aivorius-burning-world.webp
   navVisualRadius: 190
   backgroundVisualRadius: 190
   backgroundParallaxSlowness: 0.82
@@ -416,7 +416,7 @@
   orbitRadius: 5100
   orbitPhase: -148
   orbitAngularSpeed: 0.0167
-  texture: /Textures/_WH40K/Celestial/aivorius-jungle-world.png
+  texture: /Textures/_WH40K/Celestial/aivorius-jungle-world.webp
   navVisualRadius: 210
   backgroundVisualRadius: 210
   backgroundParallaxSlowness: 0.82
@@ -480,7 +480,7 @@
   orbitRadius: 6200
   orbitPhase: 10
   orbitAngularSpeed: 0.0167
-  texture: /Textures/_WH40K/Celestial/aivorius-desert-world.png
+  texture: /Textures/_WH40K/Celestial/aivorius-desert-world.webp
   navVisualRadius: 210
   backgroundVisualRadius: 210
   backgroundParallaxSlowness: 0.82
@@ -581,7 +581,7 @@
   orbitPhase: 180
   # One complete orbit every six hours.
   orbitAngularSpeed: 0.0167
-  texture: /Textures/_WH40K/Celestial/lava-planet.png
+  texture: /Textures/_WH40K/Celestial/lava-planet.webp
   navVisualRadius: 230
   backgroundVisualRadius: 230
   backgroundParallaxSlowness: 0.82

@@ -1,4 +1,4 @@
-# The positions are normalized against koronus-expanse-map.png. Replace grid paths here as authored system maps appear.
+# The positions are normalized against koronus-expanse-map.webp. Replace grid paths here as authored system maps appear.
 - type: koronusSystem
   id: Footfall
   sector: KoronusExpanse
