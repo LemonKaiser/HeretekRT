@@ -36,13 +36,11 @@ public sealed partial class ParticleSpawnSystem : EntitySystem
             return;
 
         EntityUid? attachedEntity = null;
-        if (ev.AttachedEntity is { } attached)
-        {
-            if (!TryGetEntity(attached, out var entity) || Deleted(entity.Value))
-                return;
-
+        // The burst can arrive before the first state for its source or after the source was consumed.
+        // Its validated world coordinates still describe the impact in both cases.
+        if (ev.AttachedEntity is { } attached && TryGetEntity(attached, out var entity) &&
+            !TerminatingOrDeleted(entity.Value) && Transform(entity.Value).MapID == mapCoordinates.MapId)
             attachedEntity = entity.Value;
-        }
 
         var count = ParticleSpawnLimits.ClampEmitterCount(prototype, ev.Count);
         _particles.SpawnBurst(ev.Effect, mapCoordinates, count, parameters, attachedEntity);

@@ -14,6 +14,7 @@ public enum Act1CryoAwakeningStep : byte
     DeclanApproach,
     DeclanIntroLines,
     PlayerStandUp,
+    DeclanDialogue,
     DeclanWardrobeLine,
     DeclanWalkToLocker,
     LockerOpen,
@@ -37,8 +38,9 @@ public sealed partial class Act1PrologueInstanceComponent : Component
     public EntityUid Echo = EntityUid.Invalid;
     public NetUserId UserId;
     public List<EntityCoordinates> VisionAnchors = new();
-    public EntityUid CurrentVision = EntityUid.Invalid;
+    public List<EntityUid> ActiveVisions = new();
     public int NextVisionIndex;
+    public int CorridorBeatIndex;
     public TimeSpan VisionSequenceDeadline;
     public bool VisionDialoguePending;
     public bool VisionDialogueCompleted;
@@ -63,6 +65,9 @@ public sealed partial class Act1PrologueInstanceComponent : Component
     public EntityCoordinates CryoLockerStandSpot = EntityCoordinates.Invalid;
     public Act1CryoAwakeningStep AwakeningStep = Act1CryoAwakeningStep.None;
     public int AwakeningLineIndex;
+    public bool CryoDialogueStarted;
+    public bool CryoDialogueCompleted;
+    public TimeSpan CryoDialogueDeadline;
     public TimeSpan AwakeningNextAt;
     public TimeSpan AwakeningMoveDeadline;
     public bool AwakeningMoveStarted;

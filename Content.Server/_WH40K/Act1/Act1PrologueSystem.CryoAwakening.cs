@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Server._WH40K.Dialogue;
 using Content.Server._WH40K.Localizations;
 using Content.Server._WH40K.Quests;
 using Content.Server.Atmos.EntitySystems;
@@ -16,6 +17,7 @@ using Content.Shared.Interaction;
 using Content.Shared.Inventory;
 using Content.Shared.Light.Components;
 using Content.Shared.Movement.Systems;
+using Content.Shared.Popups;
 using Content.Shared.Rotation;
 using Content.Shared.SSDIndicator;
 using Content.Shared.Standing;
@@ -37,6 +39,7 @@ public sealed partial class Act1PrologueSystem
     public const string CryoRoomPath = "/Maps/_WH40K/Act1/act1_cryo_room.yml";
 
     private const string CryoPriestPrototype = "MobWH40KAct1CryoPriest";
+    private const string CryoDeclanDialogue = "WH40KAct1CryoDeclanDialogue";
     private const string WardrobePropUniformPrototype = "ClothingUniformJumpsuitWanderer";
     private const string MeetMarisQuestId = "Wh40kAct1MeetMarisVeyra";
     private const float DeclanWalkSpeed = 2.2f;
@@ -46,18 +49,15 @@ public sealed partial class Act1PrologueSystem
     private static readonly SoundSpecifier CryoUnsealSound = new SoundPathSpecifier("/Audio/Items/hiss.ogg");
     private static readonly SoundSpecifier EquipClothesSound = new SoundPathSpecifier("/Audio/Items/jumpsuit_equip.ogg");
     private static readonly TimeSpan DeclanWalkTimeout = TimeSpan.FromSeconds(7);
+    private static readonly TimeSpan CryoDialogueTimeout = TimeSpan.FromSeconds(180);
     private static readonly TimeSpan EquipBlackoutPreTransferDelay = TimeSpan.FromSeconds(0.65);
     private static readonly TimeSpan EquipBlackoutPostTransferDelay = TimeSpan.FromSeconds(1.35);
 
     private static readonly (string LocKey, float PauseSeconds)[] DeclanIntroLines =
     {
-        ("heretek-act1-cryo-declan-01", 4.0f),
-        ("heretek-act1-cryo-declan-02", 4.2f),
-        ("heretek-act1-cryo-declan-03", 4.5f),
-        ("heretek-act1-cryo-declan-04", 4.8f),
-        ("heretek-act1-cryo-declan-05", 4.8f),
-        ("heretek-act1-cryo-declan-06", 4.8f),
-        ("heretek-act1-cryo-declan-07", 1.5f),
+        ("heretek-act1-cryo-declan-01", 3.5f),
+        ("heretek-act1-cryo-declan-02", 3.8f),
+        ("heretek-act1-cryo-declan-03", 2.0f),
     };
 
     [Dependency] private AtmosphereSystem _atmosphere = default!;
@@ -135,7 +135,7 @@ public sealed partial class Act1PrologueSystem
             return false;
         }
 
-        ClearCurrentVision(runtime);
+        ClearActiveVisions(runtime);
         if (HasComp<Act1ProloguePersonalLightComponent>(mob))
         {
             _pointLights.RemoveLightDeferred(mob);
@@ -161,6 +161,9 @@ public sealed partial class Act1PrologueSystem
         runtime.CryoLockerStandSpot = room.LockerStandSpot;
         runtime.AwakeningStep = Act1CryoAwakeningStep.EyeOpen;
         runtime.AwakeningLineIndex = 0;
+        runtime.CryoDialogueStarted = false;
+        runtime.CryoDialogueCompleted = false;
+        runtime.CryoDialogueDeadline = TimeSpan.Zero;
         runtime.RevealGrantsMeetMarisQuest = false;
         runtime.AwakeningMoveStarted = false;
         runtime.AwakeningMoveDeadline = TimeSpan.Zero;
@@ -202,6 +205,7 @@ public sealed partial class Act1PrologueSystem
                 if (now < runtime.AwakeningNextAt)
                     return;
 
+                _popup.PopupEntity(_playerCulture.GetPlayerString(mob, "heretek-act1-cryo-sense-01"), mob, mob, PopupType.Small);
                 SetAwakeningStep(runtime, Act1CryoAwakeningStep.DeclanApproach, TimeSpan.Zero);
                 StartDeclanWalk(priest, runtime.CryoTalkSpot, runtime);
                 break;
@@ -244,7 +248,39 @@ public sealed partial class Act1PrologueSystem
                 _standing.Stand(mob, force: true);
                 if (!Deleted(priest))
                     _rotate.TryFaceCoordinates(mob, _transform.GetWorldPosition(priest));
-                SetAwakeningStep(runtime, Act1CryoAwakeningStep.DeclanWardrobeLine, TimeSpan.FromSeconds(2.2));
+                _popup.PopupEntity(_playerCulture.GetPlayerString(mob, "heretek-act1-cryo-sense-02"), mob, mob, PopupType.Small);
+                SetAwakeningStep(runtime, Act1CryoAwakeningStep.DeclanDialogue, TimeSpan.FromSeconds(1.5));
+                runtime.CryoDialogueDeadline = runtime.AwakeningNextAt + TimeSpan.FromSeconds(8);
+                break;
+
+            case Act1CryoAwakeningStep.DeclanDialogue:
+                if (now < runtime.AwakeningNextAt)
+                    return;
+
+                if (runtime.CryoDialogueCompleted)
+                {
+                    SetAwakeningStep(runtime, Act1CryoAwakeningStep.DeclanWardrobeLine, TimeSpan.FromSeconds(0.7));
+                    break;
+                }
+
+                if (Deleted(priest) || now >= runtime.CryoDialogueDeadline)
+                {
+                    Log.Warning($"Act I cryo dialogue unavailable or timed out for {runtime.UserId}, continuing to wardrobe sequence.");
+                    _dialogue.CloseScriptedDialogue(session, priest, CryoDeclanDialogue);
+                    SetAwakeningStep(runtime, Act1CryoAwakeningStep.DeclanWardrobeLine, TimeSpan.FromSeconds(0.7));
+                    break;
+                }
+
+                if (_dialogue.IsInDialogue(session))
+                    break;
+
+                // Bound retries even when the priest is present but cannot start the conversation.
+                runtime.AwakeningNextAt = now + TimeSpan.FromSeconds(0.5);
+                if (_dialogue.TryStartScriptedDialogue(session, priest, CryoDeclanDialogue) && !runtime.CryoDialogueStarted)
+                {
+                    runtime.CryoDialogueStarted = true;
+                    runtime.CryoDialogueDeadline = now + CryoDialogueTimeout;
+                }
                 break;
 
             case Act1CryoAwakeningStep.DeclanWardrobeLine:
@@ -252,7 +288,7 @@ public sealed partial class Act1PrologueSystem
                     return;
 
                 SpeakDeclanLine(mob, priest, "heretek-act1-cryo-declan-08");
-                SetAwakeningStep(runtime, Act1CryoAwakeningStep.DeclanWalkToLocker, TimeSpan.FromSeconds(2.4));
+                SetAwakeningStep(runtime, Act1CryoAwakeningStep.DeclanWalkToLocker, TimeSpan.FromSeconds(2.0));
                 break;
 
             case Act1CryoAwakeningStep.DeclanWalkToLocker:
@@ -340,7 +376,7 @@ public sealed partial class Act1PrologueSystem
                     return;
 
                 SpeakDeclanLine(mob, priest, "heretek-act1-cryo-declan-09");
-                SetAwakeningStep(runtime, Act1CryoAwakeningStep.EquipBlackout, TimeSpan.FromSeconds(2.6));
+                SetAwakeningStep(runtime, Act1CryoAwakeningStep.EquipBlackout, TimeSpan.FromSeconds(2.2));
                 runtime.AwakeningMoveStarted = false;
                 break;
 
@@ -373,7 +409,7 @@ public sealed partial class Act1PrologueSystem
                 if (runtime.IsDebugCryoOnly)
                 {
                     TransferDebugCryoAwakening(mob, runtime);
-                    runtime.RevealGrantsMeetMarisQuest = true;
+                    runtime.RevealGrantsMeetMarisQuest = false;
                     SetAwakeningStep(runtime, Act1CryoAwakeningStep.EquipBlackoutReveal, EquipBlackoutPostTransferDelay);
                     return;
                 }
@@ -404,7 +440,7 @@ public sealed partial class Act1PrologueSystem
                     return;
 
                 if (runtime.RevealGrantsMeetMarisQuest)
-                    _ = _quests.GrantSystemQuestAsync(session.UserId, MeetMarisQuestId);
+                    GrantMeetMarisQuestWithLogging(session.UserId);
 
                 RaiseNetworkEvent(new Act1ProloguePresentationEvent(Act1ProloguePresentationCue.QuickFadeFromBlack), session.Channel);
                 RemComp<Act1PrologueControlLockComponent>(mob);
@@ -412,6 +448,20 @@ public sealed partial class Act1PrologueSystem
                 RemComp<Act1PrologueInstanceComponent>(mob);
                 break;
         }
+    }
+
+    private void OnCryoPriestDialogueCompleted(Entity<Act1CryoPriestComponent> priest, ref DialogueCompletedEvent args)
+    {
+        if (!TryComp<Act1PrologueComponent>(args.Initiator, out var prologue) ||
+            !TryComp<Act1PrologueInstanceComponent>(args.Initiator, out var runtime) ||
+            prologue.Phase != Act1ProloguePhase.CryoAwakening ||
+            runtime.CryoPriest != priest.Owner ||
+            !string.Equals(args.DialogueId, CryoDeclanDialogue, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        runtime.CryoDialogueCompleted = true;
     }
 
     private void TransferDebugCryoAwakening(EntityUid mob, Act1PrologueInstanceComponent runtime)

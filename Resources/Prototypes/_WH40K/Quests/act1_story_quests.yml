@@ -60,7 +60,7 @@
   issuer: FootfallJanitor
   allowAbandon: false
   autoComplete: false
-  autoTrack: false
+  autoTrack: true
   turnIn:
     receivers: [ FootfallJanitor ]
     receiverText: wh40k-quest-act1-janitor-receiver
@@ -71,7 +71,7 @@
     - id: trash
       type: CollectTrash
       target: JanitorQ1Trash
-      count: 10
+      count: 8
       requiredLoan: trash-bag
       guidance: None
       text: wh40k-quest-act1-janitor-q1-obj-trash
@@ -99,6 +99,7 @@
       prototype: Wh40kQuestLoanTrashBag
       use: CollectTrash
       allowStorage: true
+      visibleToBystanders: true
   rewards:
   - id: xp
     type: Experience
@@ -114,7 +115,7 @@
   issuer: FootfallJanitor
   allowAbandon: false
   autoComplete: false
-  autoTrack: false
+  autoTrack: true
   turnIn:
     receivers: [ FootfallJanitor ]
     receiverText: wh40k-quest-act1-janitor-receiver
@@ -125,8 +126,8 @@
     - id: graffiti
       type: Interact
       target: JanitorQ2Graffiti
-      count: 8
-      durationSeconds: 1.5
+      count: 6
+      durationSeconds: 1.2
       requiredLoan: cleaner
       guidance: None
       text: wh40k-quest-act1-janitor-q2-obj-graffiti
@@ -151,6 +152,7 @@
       prototype: Wh40kQuestLoanGraffitiCleaner
       use: Interact
       allowStorage: true
+      visibleToBystanders: true
   rewards:
   - id: xp
     type: Experience
@@ -166,7 +168,7 @@
   issuer: FootfallJanitor
   allowAbandon: false
   autoComplete: false
-  autoTrack: false
+  autoTrack: true
   turnIn:
     receivers: [ FootfallJanitor ]
     receiverText: wh40k-quest-act1-janitor-receiver
@@ -177,22 +179,22 @@
     - id: workshop-trash
       type: CollectTrash
       target: JanitorQ3Trash
-      count: 10
+      count: 6
       requiredLoan: trash-bag
       guidance: None
       text: wh40k-quest-act1-janitor-q3-obj-trash
     - id: market-graffiti
       type: Interact
       target: JanitorQ3Graffiti
-      count: 8
-      durationSeconds: 1.5
+      count: 5
+      durationSeconds: 1.2
       requiredLoan: cleaner
       guidance: None
       text: wh40k-quest-act1-janitor-q3-obj-graffiti
     - id: pipe-puddles
       type: Mop
       target: JanitorQ3Puddle
-      count: 6
+      count: 5
       guidance: None
       text: wh40k-quest-act1-janitor-q3-obj-puddles
     spawns:
@@ -236,21 +238,25 @@
       count: 11
       visibility: OwnerOnly
       serverEntity: true
+      scatterOnFloor: true
       outline: Hover
     loans:
     - id: trash-bag
       prototype: Wh40kQuestLoanTrashBag
       use: CollectTrash
       allowStorage: true
+      visibleToBystanders: true
     - id: cleaner
       prototype: Wh40kQuestLoanGraffitiCleaner
       use: Interact
       allowStorage: true
+      visibleToBystanders: true
     - id: mop
       prototype: Wh40kQuestLoanMop
       use: Mop
       target: JanitorQ3Puddle
       allowStorage: true
+      visibleToBystanders: true
   rewards:
   - id: xp
     type: Experience
@@ -382,6 +388,7 @@
       use: DeliverParcel
       target: FootfallQuarantineOfficer
       allowStorage: true
+      visibleToBystanders: true
       stickerNameFormat: wh40k-story-cargo-parcel-sticker-name
       deliveryThanks: wh40k-act1-cargo-q1-thanks-1
     - id: parcel-2
@@ -389,6 +396,7 @@
       use: DeliverParcel
       target: FootfallCargoRecipient2
       allowStorage: true
+      visibleToBystanders: true
       stickerNameFormat: wh40k-story-cargo-parcel-sticker-name
       deliveryThanks: wh40k-act1-cargo-q1-thanks-2
     - id: parcel-3
@@ -396,6 +404,7 @@
       use: DeliverParcel
       target: FootfallCargoRecipient3
       allowStorage: true
+      visibleToBystanders: true
       stickerNameFormat: wh40k-story-cargo-parcel-sticker-name
       deliveryThanks: wh40k-act1-cargo-q1-thanks-3
     - id: parcel-4
@@ -403,6 +412,7 @@
       use: DeliverParcel
       target: FootfallCargoRecipient4
       allowStorage: true
+      visibleToBystanders: true
       stickerNameFormat: wh40k-story-cargo-parcel-sticker-name
       deliveryThanks: wh40k-act1-cargo-q1-thanks-4
     - id: parcel-5
@@ -410,6 +420,7 @@
       use: DeliverParcel
       target: FootfallCargoRecipient5
       allowStorage: true
+      visibleToBystanders: true
       stickerNameFormat: wh40k-story-cargo-parcel-sticker-name
       deliveryThanks: wh40k-act1-cargo-q1-thanks-5
     - id: parcel-6
@@ -417,6 +428,7 @@
       use: DeliverParcel
       target: FootfallCargoRecipient6
       allowStorage: true
+      visibleToBystanders: true
       stickerNameFormat: wh40k-story-cargo-parcel-sticker-name
       deliveryThanks: wh40k-act1-cargo-q1-thanks-6
   rewards:
@@ -445,7 +457,7 @@
     - id: crates
       type: HaulToPallet
       target: CargoQ2Crates
-      count: 3
+      count: 2
       guidance: Exact
       text: wh40k-quest-act1-cargo-q2-obj-crates
     spawns:
@@ -454,11 +466,11 @@
       prototype: Wh40kQuestCargoCrateEngineering
       prototypes:
       - Wh40kQuestCargoCrateEngineering
-      - Wh40kQuestCargoCrateSecurity
       - Wh40kQuestCargoCrateMedical
       anchorGroup: FootfallCargoQ2Crates
-      count: 3
+      count: 2
       visibility: OwnerOnly
+      visibleToBystanders: true
       serverEntity: true
       outline: Hover
   rewards:
@@ -498,6 +510,7 @@
       use: DeliverParcel
       target: FootfallFizzo
       allowStorage: true
+      visibleToBystanders: true
       deliveryDialogue: WH40KFizzoCargoDelivery
   rewards:
   - id: xp
@@ -609,10 +622,12 @@
       prototype: Wh40kQuestLoanHealthAnalyzer
       use: Utility
       allowStorage: true
+      visibleToBystanders: true
     - id: triage-kit
       prototype: Wh40kQuestLoanTriageMedkit
       use: Utility
       allowStorage: true
+      visibleToBystanders: true
   rewards:
   - id: xp
     type: Experience
@@ -665,6 +680,7 @@
       prototype: Wh40kQuestLoanSurgeryKit
       use: Utility
       allowStorage: true
+      visibleToBystanders: true
   rewards:
   - id: xp
     type: Experience
@@ -711,10 +727,12 @@
       prototype: Wh40kQuestLoanBeaker
       use: Utility
       allowStorage: true
+      visibleToBystanders: true
     - id: beaker-2
       prototype: Wh40kQuestLoanBeaker
       use: Utility
       allowStorage: true
+      visibleToBystanders: true
   rewards:
   - id: xp
     type: Experience
@@ -802,7 +820,7 @@
       type: CraftDeliver
       target: FootfallOmicronKhepra
       prototype: AirTank
-      count: 8
+      count: 4
       guidance: Area
       text: wh40k-quest-act1-eng-q1-obj-airtank
     - id: toolbox
@@ -811,28 +829,28 @@
       acceptedPrototypes:
       - ToolboxEmergency
       - ToolboxMechanical
-      count: 2
+      count: 1
       guidance: Area
       text: wh40k-quest-act1-eng-q1-obj-toolbox
     - id: wrench
       type: CraftDeliver
       target: FootfallOmicronKhepra
       prototype: Wrench
-      count: 2
+      count: 1
       guidance: Area
       text: wh40k-quest-act1-eng-q1-obj-wrench
     - id: crowbar
       type: CraftDeliver
       target: FootfallOmicronKhepra
       prototype: CrowbarGreen
-      count: 2
+      count: 1
       guidance: Area
       text: wh40k-quest-act1-eng-q1-obj-crowbar
     - id: screwdriver
       type: CraftDeliver
       target: FootfallOmicronKhepra
       prototype: Screwdriver
-      count: 2
+      count: 1
       guidance: Area
       text: wh40k-quest-act1-eng-q1-obj-screwdriver
     - id: ledtube
@@ -858,21 +876,25 @@
       prototype: Wh40kQuestSteelStack
       use: Utility
       allowStorage: true
+      visibleToBystanders: true
       oneShot: true
     - id: steel-2
       prototype: Wh40kQuestSteelStack
       use: Utility
       allowStorage: true
+      visibleToBystanders: true
       oneShot: true
     - id: glass-1
       prototype: Wh40kQuestGlassStack
       use: Utility
       allowStorage: true
+      visibleToBystanders: true
       oneShot: true
     - id: plastic-1
       prototype: Wh40kQuestPlasticStack
       use: Utility
       allowStorage: true
+      visibleToBystanders: true
       oneShot: true
   rewards:
   - id: xp
@@ -922,6 +944,7 @@
       prototype: Wh40kQuestLoanLightReplacer
       use: Interact
       allowStorage: true
+      visibleToBystanders: true
   rewards:
   - id: xp
     type: Experience
@@ -945,18 +968,74 @@
   stages:
   - id: repair-conduits
     objectives:
-    - id: conduits
+    - id: shield-relay
       type: RepairConduit
-      target: EngQ3Conduits
-      count: 5
+      target: EngQ3ShieldRelay
+      count: 1
       guidance: Exact
-      text: wh40k-quest-act1-eng-q3-obj-conduits
+      text: wh40k-quest-act1-eng-q3-obj-shield-relay
+    - id: rtg-unit
+      type: RepairConduit
+      target: EngQ3RtgUnit
+      count: 1
+      guidance: Exact
+      text: wh40k-quest-act1-eng-q3-obj-rtg-unit
+    - id: power-control
+      type: RepairConduit
+      target: EngQ3PowerControl
+      count: 1
+      guidance: Exact
+      text: wh40k-quest-act1-eng-q3-obj-power-control
+    - id: atmos-thermo
+      type: RepairConduit
+      target: EngQ3AtmosThermo
+      count: 1
+      guidance: Exact
+      text: wh40k-quest-act1-eng-q3-obj-atmos-thermo
+    - id: atmos-condenser
+      type: RepairConduit
+      target: EngQ3AtmosCondenser
+      count: 1
+      guidance: Exact
+      text: wh40k-quest-act1-eng-q3-obj-atmos-condenser
     spawns:
-    - id: q3-conduits
-      target: EngQ3Conduits
-      prototype: Wh40kQuestFaultyConduit
-      anchorGroup: FootfallEngQ3Conduits
-      count: 5
+    - id: q3-shield-relay
+      target: EngQ3ShieldRelay
+      prototype: Wh40kQuestFaultyShieldRelay
+      anchorGroup: FootfallEngQ3ShieldRelay
+      count: 1
+      visibility: OwnerOnly
+      serverEntity: true
+      outline: Hover
+    - id: q3-rtg-unit
+      target: EngQ3RtgUnit
+      prototype: Wh40kQuestFaultyRtgUnit
+      anchorGroup: FootfallEngQ3RtgUnit
+      count: 1
+      visibility: OwnerOnly
+      serverEntity: true
+      outline: Hover
+    - id: q3-power-control
+      target: EngQ3PowerControl
+      prototype: Wh40kQuestFaultyPowerControl
+      anchorGroup: FootfallEngQ3PowerControl
+      count: 1
+      visibility: OwnerOnly
+      serverEntity: true
+      outline: Hover
+    - id: q3-atmos-thermo
+      target: EngQ3AtmosThermo
+      prototype: Wh40kQuestFaultyAtmosThermo
+      anchorGroup: FootfallEngQ3AtmosThermo
+      count: 1
+      visibility: OwnerOnly
+      serverEntity: true
+      outline: Hover
+    - id: q3-atmos-condenser
+      target: EngQ3AtmosCondenser
+      prototype: Wh40kQuestFaultyAtmosCondenser
+      anchorGroup: FootfallEngQ3AtmosCondenser
+      count: 1
       visibility: OwnerOnly
       serverEntity: true
       outline: Hover
@@ -965,6 +1044,7 @@
       prototype: Wh40kQuestLoanEngiBelt
       use: Utility
       allowStorage: true
+      visibleToBystanders: true
   rewards:
   - id: xp
     type: Experience
@@ -1111,6 +1191,7 @@
       prototype: Wh40kQuestLoanForensicScanner
       use: Utility
       allowStorage: true
+      visibleToBystanders: true
   rewards:
   - id: xp
     type: Experience
@@ -1152,23 +1233,33 @@
       anchorGroup: FootfallSecQ3Bandits
       count: 3
       visibility: OwnerOnly
+      visibleToBystanders: true
       serverEntity: true
     loans:
+    - id: baton
+      prototype: Wh40kQuestStoryBaton
+      use: Melee
+      target: SecQ3Bandits
+      allowStorage: true
+      visibleToBystanders: true
     - id: cuffs-1
       prototype: Wh40kQuestStoryCuffs
       use: Cuff
       target: SecQ3Bandits
       allowStorage: true
+      visibleToBystanders: true
     - id: cuffs-2
       prototype: Wh40kQuestStoryCuffs
       use: Cuff
       target: SecQ3Bandits
       allowStorage: true
+      visibleToBystanders: true
     - id: cuffs-3
       prototype: Wh40kQuestStoryCuffs
       use: Cuff
       target: SecQ3Bandits
       allowStorage: true
+      visibleToBystanders: true
   rewards:
   - id: xp
     type: Experience
@@ -1257,6 +1348,7 @@
       prototype: Wh40kQuestLoanTrashBag
       use: CollectTrash
       allowStorage: true
+      visibleToBystanders: true
   rewards:
   - id: cash
     type: Currency

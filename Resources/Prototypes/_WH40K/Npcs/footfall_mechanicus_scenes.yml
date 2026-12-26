@@ -75,6 +75,12 @@
     prototypes: [WH40KFootfallShieldAttendantGear]
   - type: DialogueInteractable
     dialogues:
+    - chat: wh40k-act1-shieldcoreattendant-eng-q3-chat
+      speaker: npc
+      cooldown: 5
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1EngQ3
     - chat: wh40k-footfall-mechanicus-shieldcoreattendant-chat
       speaker: npc
       cooldown: 5
@@ -239,6 +245,12 @@
     prototypes: [WH40KFootfallAtmosCylinderTechnicianGear]
   - type: DialogueInteractable
     dialogues:
+    - chat: wh40k-act1-atmoscylindertech-eng-q3-chat
+      speaker: npc
+      cooldown: 5
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1EngQ3
     - chat: wh40k-footfall-mechanicus-atmoscylindertechnician-chat
       speaker: npc
       cooldown: 5

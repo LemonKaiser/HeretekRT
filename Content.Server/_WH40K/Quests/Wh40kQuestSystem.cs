@@ -416,32 +416,7 @@ public sealed partial class Wh40kQuestSystem : EntitySystem
             if (!CanTalk(user, actor, npc) || !IsAvailable(user, state, quest, now))
                 return false;
 
-            var attempt = new Wh40kQuestAttempt(Guid.NewGuid(), quest.ID, quest.Version, Period(quest.Repeat, now), now, quest.Stages[0].Id)
-            {
-                LastServerEpoch = _persistentInventory.ServerEpoch.Value,
-            };
-            attempt = EnterStage(attempt, quest, quest.Stages[0]);
-            if (!await WriteAsync(user, account, attempt))
-                return false;
-
-            if (quest.AutoTrack && IsTrackable(attempt, quest))
-            {
-                account.Tracked = attempt.Id;
-                account.UserClearedTracking = false;
-                account.JournalRevision = -1;
-            }
-
-            if (TryActor(user, out var session, out var currentActor))
-            {
-                if (quest.Loans.Count > 0 && currentActor == actor)
-                    _ = RunOnMainThreadAsync(() => { UpdateLoans(user, session, actor, attempt.Id, Scene(user, attempt.Id, attempt.StageId), quest, quest.Stages[0]); return true; });
-                if (quest.AutoTrack)
-                {
-                    SendJournal(user, account);
-                    RequestWorldRefresh(user);
-                }
-            }
-            return true;
+            return await StartQuestAsync(user, account, quest, now);
         });
         _operations.TrackWork(operation);
         return operation;
@@ -485,33 +460,47 @@ public sealed partial class Wh40kQuestSystem : EntitySystem
             if (!IsAvailable(user, state, quest, now))
                 return false;
 
-            var attempt = new Wh40kQuestAttempt(Guid.NewGuid(), quest.ID, quest.Version, Period(quest.Repeat, now), now, quest.Stages[0].Id)
-            {
-                LastServerEpoch = _persistentInventory.ServerEpoch.Value,
-            };
-            attempt = EnterStage(attempt, quest, quest.Stages[0]);
-            if (!await WriteAsync(user, account, attempt))
-                return false;
-
-            if (quest.AutoTrack && IsTrackable(attempt, quest))
-            {
-                account.Tracked = attempt.Id;
-                account.UserClearedTracking = false;
-                account.JournalRevision = -1;
-            }
-
-            if (TryActor(user, out var session, out var actor))
-            {
-                if (quest.Loans.Count > 0)
-                    _ = RunOnMainThreadAsync(() => { UpdateLoans(user, session, actor, attempt.Id, Scene(user, attempt.Id, attempt.StageId), quest, quest.Stages[0]); return true; });
-                SendJournal(user, account);
-                RequestWorldRefresh(user);
-            }
-
-            return true;
+            return await StartQuestAsync(user, account, quest, now);
         });
         _operations.TrackWork(operation);
         return operation;
+    }
+
+    private Wh40kQuestAttempt NewAttempt(Wh40kQuestPrototype quest, DateTime now)
+    {
+        var attempt = new Wh40kQuestAttempt(Guid.NewGuid(), quest.ID, quest.Version,
+            Period(quest.Repeat, now), now, quest.Stages[0].Id)
+        {
+            LastServerEpoch = _persistentInventory.ServerEpoch.Value,
+        };
+        return EnterStage(attempt, quest, quest.Stages[0]);
+    }
+
+    private async Task<bool> StartQuestAsync(NetUserId user, QuestAccount account, Wh40kQuestPrototype quest, DateTime now)
+    {
+        var attempt = NewAttempt(quest, now);
+        if (!await WriteAsync(user, account, attempt))
+            return false;
+
+        OnQuestStarted(user, account, quest, attempt);
+        return true;
+    }
+
+    private void OnQuestStarted(NetUserId user, QuestAccount account, Wh40kQuestPrototype quest, Wh40kQuestAttempt attempt)
+    {
+        _nextUpdate = TimeSpan.Zero;
+        if (quest.AutoTrack && IsTrackable(attempt, quest))
+        {
+            account.Tracked = attempt.Id;
+            account.UserClearedTracking = false;
+        }
+
+        if (!TryActor(user, out _, out var actor))
+            return;
+
+        if (quest.Loans.Count > 0)
+            UpdateLoans(user, actor, attempt.Id, Scene(user, attempt.Id, attempt.StageId), quest, quest.Stages[0]);
+        RequestWorldRefresh(user);
     }
 
     /// <summary>
@@ -533,7 +522,6 @@ public sealed partial class Wh40kQuestSystem : EntitySystem
             if (attempt == null)
                 return false;
 
-            ClearWorld(user, attempt.Id);
             var restarted = attempt with
             {
                 Status = Wh40kQuestStatus.Active,
@@ -553,6 +541,9 @@ public sealed partial class Wh40kQuestSystem : EntitySystem
             if (!await WriteAsync(user, account, restarted))
                 return false;
 
+            ClearWorld(user, attempt.Id);
+            account.DailyHealing = default;
+
             account.JournalRevision = -1;
             if (TryActor(user, out _, out _))
             {
@@ -565,7 +556,8 @@ public sealed partial class Wh40kQuestSystem : EntitySystem
         return operation;
     }
 
-    public Task<bool> TurnInAsync(NetUserId user, EntityUid actor, EntityUid npc, ProtoId<Wh40kQuestPrototype> id)
+    public Task<bool> TurnInAsync(NetUserId user, EntityUid actor, EntityUid npc, ProtoId<Wh40kQuestPrototype> id,
+        ProtoId<Wh40kQuestPrototype>? nextQuest = null)
     {
         if (_operations.IsStopping)
             return Task.FromResult(false);
@@ -578,23 +570,54 @@ public sealed partial class Wh40kQuestSystem : EntitySystem
             var attempts = account.State!.Attempts;
             var attempt = attempts.LastOrDefault(value => value.QuestId == id.Id && value.IsOpen);
             if (attempt == null)
-                return attempts.Any(value => value.QuestId == id.Id &&
-                    value.Period == Period(quest.Repeat, DateTime.UtcNow) &&
-                    value.Status == Wh40kQuestStatus.Completed);
+                return nextQuest == null && attempts.Any(value => value.QuestId == id.Id &&
+                    value.Status == Wh40kQuestStatus.Completed &&
+                    (quest.Repeat == Wh40kQuestRepeat.Daily
+                        ? value.ClosedAt is { } closed && DateTime.UtcNow < closed.AddHours(24)
+                        : value.Period == Period(quest.Repeat, DateTime.UtcNow)));
             if (attempt.Status != Wh40kQuestStatus.ReadyToTurnIn || IsExpired(attempt) || !TryStage(attempt, out _, out var stage))
                 return false;
 
-            return await TurnInWithItemsAsync(user, actor, account, attempt, stage, quest);
+            Wh40kQuestPrototype? followUp = null;
+            if (nextQuest is { } next && (!TryQuest(next.Id, out followUp) || !MatchesNpc(npc, followUp.Issuer)))
+                return false;
+
+            return await TurnInWithItemsAsync(user, actor, account, attempt, stage, quest, followUp);
         });
         _operations.TrackWork(operation);
         return operation;
     }
 
-    private Task<bool> CompleteAsync(NetUserId user, QuestAccount account, Wh40kQuestAttempt attempt, Wh40kQuestPrototype quest)
+    private async Task<bool> CompleteAsync(NetUserId user, QuestAccount account, Wh40kQuestAttempt attempt,
+        Wh40kQuestPrototype quest, Wh40kQuestPrototype? followUp = null)
     {
+        var next = PrepareCompletion(user, account.State!, attempt, quest, followUp);
+        if (next == null || !await SaveProgressAsync(user, account, next))
+            return false;
+
         account.NextRewardCheck = TimeSpan.Zero;
+        _nextUpdate = TimeSpan.Zero;
         EntityManager.System<Content.Server._WH40K.Story.Wh40kStoryPaperSystem>().ConsumePapersForQuest(user, attempt.QuestId);
-        return WriteAsync(user, account, Completed(attempt, quest));
+        if (followUp != null)
+            OnQuestStarted(user, account, followUp, next.Attempts[^1]);
+        return true;
+    }
+
+    // Check prerequisites against the completed attempt without changing the live account.
+    // The turn-in and its successor are committed together in one revision.
+    internal Wh40kQuestProgress? PrepareCompletion(NetUserId user, Wh40kQuestProgress state, Wh40kQuestAttempt attempt,
+        Wh40kQuestPrototype quest, Wh40kQuestPrototype? followUp)
+    {
+        var next = WithAttempt(state, Completed(attempt, quest));
+        if (followUp == null)
+            return next;
+
+        var now = DateTime.UtcNow;
+        if (!IsAvailable(user, next, followUp, now))
+            return null;
+
+        next.Attempts.Add(NewAttempt(followUp, now));
+        return next;
     }
 
     private static Wh40kQuestAttempt Completed(Wh40kQuestAttempt attempt, Wh40kQuestPrototype quest)
@@ -612,9 +635,16 @@ public sealed partial class Wh40kQuestSystem : EntitySystem
         if (WithCredit(attempt, objective, credit) is not { } next || !await WriteAsync(user, account, next))
             return false;
 
+        OnProgressSaved(user, account, attempt, next);
+        return true;
+    }
+
+    private void OnProgressSaved(NetUserId user, QuestAccount account, Wh40kQuestAttempt attempt, Wh40kQuestAttempt next)
+    {
         if (!next.IsOpen || next.Status == Wh40kQuestStatus.ReadyToTurnIn)
         {
             ClearWorld(user, attempt.Id);
+            _nextUpdate = TimeSpan.Zero;
             if (next.Status == Wh40kQuestStatus.Completed)
             {
                 account.NextRewardCheck = TimeSpan.Zero;
@@ -623,12 +653,12 @@ public sealed partial class Wh40kQuestSystem : EntitySystem
         }
         else if (next.StageId != attempt.StageId)
             ClearWorld(user, attempt.Id, keepAttemptLoans: true);
-        return true;
     }
 
-    private Wh40kQuestAttempt? WithCredit(Wh40kQuestAttempt attempt, Wh40kQuestObjective objective, string credit)
+    internal Wh40kQuestAttempt? WithCredit(Wh40kQuestAttempt attempt, Wh40kQuestObjective objective, string? credit, int amount = 1)
     {
-        if (attempt.Status != Wh40kQuestStatus.Active || IsExpired(attempt) || attempt.Credits.Contains(credit) ||
+        if (amount <= 0 || attempt.Status != Wh40kQuestStatus.Active || IsExpired(attempt) ||
+            credit != null && attempt.Credits.Contains(credit) ||
             !TryStage(attempt, out var quest, out var stage))
             return null;
 
@@ -636,18 +666,23 @@ public sealed partial class Wh40kQuestSystem : EntitySystem
         if (current >= EffectiveCount(attempt, objective))
             return null;
 
-        var progress = new Dictionary<string, int>(attempt.Progress) { [objective.Id] = current + 1 };
-        var credits = new HashSet<string>(attempt.Credits) { credit };
-        var next = attempt with { Progress = progress, Credits = credits };
-        if (StageComplete(stage, next))
+        var progress = new Dictionary<string, int>(attempt.Progress)
         {
-            var index = quest.Stages.IndexOf(stage) + 1;
-            next = index < quest.Stages.Count
-                ? EnterStage(next, quest, quest.Stages[index])
-                : quest.AutoComplete ? Completed(next with { Deadline = null, DisconnectDeadline = null }, quest) : Ready(next, quest);
-        }
+            [objective.Id] = current + Math.Min(amount, EffectiveCount(attempt, objective) - current),
+        };
+        var credits = credit == null ? attempt.Credits : new HashSet<string>(attempt.Credits) { credit };
+        return AdvanceIfComplete(attempt with { Progress = progress, Credits = credits }, quest, stage);
+    }
 
-        return next;
+    private Wh40kQuestAttempt AdvanceIfComplete(Wh40kQuestAttempt attempt, Wh40kQuestPrototype quest, Wh40kQuestStage stage)
+    {
+        if (attempt.Status != Wh40kQuestStatus.Active || !StageComplete(stage, attempt))
+            return attempt;
+
+        var index = quest.Stages.IndexOf(stage) + 1;
+        return index < quest.Stages.Count
+            ? EnterStage(attempt, quest, quest.Stages[index])
+            : quest.AutoComplete ? Completed(attempt with { Deadline = null, DisconnectDeadline = null }, quest) : Ready(attempt, quest);
     }
 
     private Wh40kQuestAttempt EnterStage(Wh40kQuestAttempt attempt, Wh40kQuestPrototype quest, Wh40kQuestStage stage)
@@ -722,9 +757,9 @@ public sealed partial class Wh40kQuestSystem : EntitySystem
                     return false;
 
                 var result = await operation(account);
-                SendJournal(user, account);
                 if (_timing.CurTime >= account.NextRewardCheck)
                     await ProcessAwardsAsync(user, account);
+                SendJournal(user, account);
                 return result;
             });
         }
@@ -771,8 +806,19 @@ public sealed partial class Wh40kQuestSystem : EntitySystem
             }
 
             var expiry = GetExpiryKind(attempt, now);
-            if (TryStage(attempt, out var quest, out _) && expiry == Wh40kQuestExpiryKind.None)
+            if (TryStage(attempt, out var quest, out var stage) && expiry == Wh40kQuestExpiryKind.None)
+            {
+                // A balance change can lower the required count below the saved progress.
+                // No further interaction is possible then, so advance during reconciliation.
+                var next = AdvanceIfComplete(RestoreConduitProgress(attempt, stage), quest, stage);
+                if (!ReferenceEquals(attempt, next))
+                {
+                    if (!await WriteAsync(user, account, next))
+                        return false;
+                    OnProgressSaved(user, account, attempt, next);
+                }
                 continue;
+            }
 
             var outcome = quest == null
                 ? "unavailable"
@@ -817,12 +863,15 @@ public sealed partial class Wh40kQuestSystem : EntitySystem
             return false;
 
         ClearWorld(user, attempt.Id);
+        _nextUpdate = TimeSpan.Zero;
         return true;
     }
 
-    private async Task<bool> WriteAsync(NetUserId user, QuestAccount account, Wh40kQuestAttempt attempt)
+    private Task<bool> WriteAsync(NetUserId user, QuestAccount account, Wh40kQuestAttempt attempt)
+        => SaveProgressAsync(user, account, WithAttempt(account.State!, attempt));
+
+    private static Wh40kQuestProgress WithAttempt(Wh40kQuestProgress state, Wh40kQuestAttempt attempt)
     {
-        var state = account.State!;
         var attempts = new List<Wh40kQuestAttempt>(state.Attempts);
         var index = attempts.FindIndex(value => value.Id == attempt.Id);
         if (index >= 0)
@@ -830,14 +879,18 @@ public sealed partial class Wh40kQuestSystem : EntitySystem
         else
             attempts.Add(attempt);
 
-        var next = state with { Attempts = attempts };
+        return state with { Attempts = attempts };
+    }
+
+    private async Task<bool> SaveProgressAsync(NetUserId user, QuestAccount account, Wh40kQuestProgress next)
+    {
         if (!await _db.SaveWh40kQuestsAsync(user, next))
         {
             account.State = await _db.LoadWh40kQuestsAsync(user);
             return false;
         }
 
-        account.State = next with { Revision = state.Revision + 1 };
+        account.State = next with { Revision = next.Revision + 1 };
         return true;
     }
 
@@ -885,7 +938,6 @@ public sealed partial class Wh40kQuestSystem : EntitySystem
             if (pending.Count != attempt.PendingAwards.Count)
                 await WriteAsync(user, account, attempt with { PendingAwards = pending });
         }
-        SendJournal(user, account);
     }
 
     private void OnViewRequest(Wh40kQuestViewRequestEvent args, EntitySessionEventArgs session)
@@ -976,8 +1028,8 @@ public sealed partial class Wh40kQuestSystem : EntitySystem
 
                     var targetCount = EffectiveCount(attempt, goal);
                     objectives.Add(new Wh40kQuestJournalObjective(goal.Text.Id,
-                        goal.Type == Wh40kQuestObjectiveType.Deliver && attempt.Status == Wh40kQuestStatus.Completed
-                            ? targetCount : attempt.Progress.GetValueOrDefault(goal.Id),
+                        attempt.Status == Wh40kQuestStatus.Completed
+                            ? targetCount : Math.Min(targetCount, attempt.Progress.GetValueOrDefault(goal.Id)),
                         targetCount, goal.Type == Wh40kQuestObjectiveType.Deliver));
                 }
             }
@@ -1002,11 +1054,9 @@ public sealed partial class Wh40kQuestSystem : EntitySystem
         if (attempt.Status == Wh40kQuestStatus.ReadyToTurnIn)
             return quest.TurnIn.Guidance != Wh40kQuestGuidance.None;
 
-        if (quest.Category == Wh40kQuestCategory.Search)
-            return false;
-
         var stage = quest.Stages.Find(value => value.Id == attempt.StageId);
-        return stage?.Objectives.Any(goal => goal.Guidance != Wh40kQuestGuidance.None) == true;
+        return stage?.Objectives.Any(goal => goal.Guidance != Wh40kQuestGuidance.None &&
+            attempt.Progress.GetValueOrDefault(goal.Id) < EffectiveCount(attempt, goal)) == true;
     }
 
     private void EnsureAutoTracked(QuestAccount account)
@@ -1044,8 +1094,8 @@ public sealed partial class Wh40kQuestSystem : EntitySystem
             Wh40kQuestObjectiveType.Defeat or Wh40kQuestObjectiveType.Capture or Wh40kQuestObjectiveType.DefeatHostileMonsters => Wh40kQuestCategory.Combat,
             Wh40kQuestObjectiveType.DungeonBossDefeated => Wh40kQuestCategory.Boss,
             Wh40kQuestObjectiveType.Deliver or Wh40kQuestObjectiveType.DeliverDynamicItems or Wh40kQuestObjectiveType.SellCargoValue or Wh40kQuestObjectiveType.HaulToPallet or Wh40kQuestObjectiveType.DeliverReagent or Wh40kQuestObjectiveType.CraftDeliver => Wh40kQuestCategory.Delivery,
-            Wh40kQuestObjectiveType.Dispose or Wh40kQuestObjectiveType.Mop => Wh40kQuestCategory.Cleanup,
-            Wh40kQuestObjectiveType.Surgery or Wh40kQuestObjectiveType.RepairConduit or Wh40kQuestObjectiveType.StoryObjective or Wh40kQuestObjectiveType.HealDamageTotal => Wh40kQuestCategory.General,
+            Wh40kQuestObjectiveType.Dispose or Wh40kQuestObjectiveType.Mop or Wh40kQuestObjectiveType.CollectTrash => Wh40kQuestCategory.Cleanup,
+            Wh40kQuestObjectiveType.Heal or Wh40kQuestObjectiveType.Surgery or Wh40kQuestObjectiveType.RepairConduit or Wh40kQuestObjectiveType.StoryObjective or Wh40kQuestObjectiveType.HealDamageTotal => Wh40kQuestCategory.General,
             _ => Wh40kQuestCategory.General,
         };
 
@@ -1057,8 +1107,8 @@ public sealed partial class Wh40kQuestSystem : EntitySystem
         {
             if (attempts.Any(attempt => attempt.IsOpen))
                 return false;
-            var lastCompleted = attempts.LastOrDefault(attempt => attempt.Status == Wh40kQuestStatus.Completed && attempt.ClosedAt != null);
-            if (lastCompleted != null && now < lastCompleted.ClosedAt!.Value.AddHours(24))
+            if (attempts.LastOrDefault() is { } last &&
+                (last.Status == Wh40kQuestStatus.Failed && last.RetryAt == null || DailyRetryAt(quest, last) > now))
                 return false;
             return (quest.Team == null || _parties.TryGetParty(user, out var dParty) && dParty.Members.Count >= quest.Team.MinimumMembers) &&
                 quest.RequiresCompleted.All(id => state.Attempts.Any(attempt => attempt.QuestId == id.Id &&
@@ -1254,6 +1304,7 @@ public sealed partial class Wh40kQuestSystem : EntitySystem
         public TimeSpan NextRewardCheck;
         public long JournalRevision = -1;
         public Guid? Tracked;
+        public (Guid Attempt, decimal Remainder) DailyHealing;
         public bool UserClearedTracking;
         public Wh40kQuestGuidanceView? LastGuidance;
         public List<Wh40kQuestGuidanceView> LastGuidances = new();

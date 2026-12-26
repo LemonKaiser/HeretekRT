@@ -96,6 +96,13 @@
     baseWalkSpeed: 2.2
     baseSprintSpeed: 2.2
     acceleration: 8
+  - type: DialogueInteractable
+    dialogue: WH40KAct1CryoDeclanDialogue
+    interactionRange: 4.5
+    maxDialogueRange: 8
+    requireLineOfSight: false
+    autoTrigger: false
+  - type: Act1CryoPriest
 
 - type: entity
   id: ClothingUniformJumpsuitWH40KStasisRobe

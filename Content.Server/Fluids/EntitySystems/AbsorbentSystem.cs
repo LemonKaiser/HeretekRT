@@ -376,14 +376,14 @@ public sealed partial class AbsorbentSystem : SharedAbsorbentSystem
         {
             _solutionContainerSystem.UpdateChemicals(puddle.Solution.Value);
             _solutionContainerSystem.UpdateChemicals(absorberSoln);
-            _audio.PlayStatic(absorber.PickupSound, user, transform.Coordinates);
         }
         else
         {
             _solutionContainerSystem.AddSolution(puddle.Solution.Value, absorberSplit);
             _solutionContainerSystem.AddSolution(absorberSoln, puddleSplit);
-            _audio.PlayPvs(absorber.PickupSound, target);
         }
+
+        _audio.PlayPvs(absorber.PickupSound, target);
         if (useDelay != null)
             _useDelay.TryResetDelay((used, useDelay));
 
@@ -396,8 +396,7 @@ public sealed partial class AbsorbentSystem : SharedAbsorbentSystem
 
         if (puddle.Isolated && puddleSplit.Volume > FixedPoint2.Zero)
         {
-            if (TryComp<ActorComponent>(user, out var actor))
-                _particles.Spawn(_transform.GetMapCoordinates(transform), "HrtWaterSplash", recipient: actor.PlayerSession);
+            _particles.Spawn(target, "HrtWaterSplash");
 
             var mopped = new PuddleMoppedEvent(user, used);
             RaiseLocalEvent(target, ref mopped);

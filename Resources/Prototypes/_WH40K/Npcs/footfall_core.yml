@@ -40,6 +40,22 @@
       conditions:
       - type: QuestActive
         quest: Wh40kAct1ReportSecurityToMaris
+    - dialogue: WH40KAct1MarisDuringSecurity
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1MeetSecurity
+    - dialogue: WH40KAct1MarisDuringSecurity
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1SecQ1
+    - dialogue: WH40KAct1MarisDuringSecurity
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1SecQ2
+    - dialogue: WH40KAct1MarisDuringSecurity
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1SecQ3
     - dialogue: WH40KAct1MarisAfterEngineering
       conditions:
       - type: QuestReadyToTurnIn
@@ -48,6 +64,22 @@
       conditions:
       - type: QuestActive
         quest: Wh40kAct1ReportEngineeringToMaris
+    - dialogue: WH40KAct1MarisDuringEngineering
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1MeetEngineering
+    - dialogue: WH40KAct1MarisDuringEngineering
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1EngQ1
+    - dialogue: WH40KAct1MarisDuringEngineering
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1EngQ2
+    - dialogue: WH40KAct1MarisDuringEngineering
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1EngQ3
     - dialogue: WH40KAct1MarisAfterMedical
       conditions:
       - type: QuestReadyToTurnIn
@@ -56,6 +88,22 @@
       conditions:
       - type: QuestActive
         quest: Wh40kAct1ReportMedicalToMaris
+    - dialogue: WH40KAct1MarisDuringMedical
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1MeetMedical
+    - dialogue: WH40KAct1MarisDuringMedical
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1MedQ1
+    - dialogue: WH40KAct1MarisDuringMedical
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1MedQ2
+    - dialogue: WH40KAct1MarisDuringMedical
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1MedQ3
     - dialogue: WH40KAct1MarisAfterCargo
       conditions:
       - type: QuestReadyToTurnIn
@@ -64,6 +112,22 @@
       conditions:
       - type: QuestActive
         quest: Wh40kAct1ReportCargoToMaris
+    - dialogue: WH40KAct1MarisDuringCargo
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1MeetCargo
+    - dialogue: WH40KAct1MarisDuringCargo
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1CargoQ1
+    - dialogue: WH40KAct1MarisDuringCargo
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1CargoQ2
+    - dialogue: WH40KAct1MarisDuringCargo
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1CargoQ3
     - dialogue: WH40KAct1MarisAfterJanitor
       conditions:
       - type: QuestReadyToTurnIn
@@ -72,6 +136,22 @@
       conditions:
       - type: QuestActive
         quest: Wh40kAct1ReportJanitorToMaris
+    - dialogue: WH40KAct1MarisDuringJanitor
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1MeetJanitor
+    - dialogue: WH40KAct1MarisDuringJanitor
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1JanitorQ1
+    - dialogue: WH40KAct1MarisDuringJanitor
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1JanitorQ2
+    - dialogue: WH40KAct1MarisDuringJanitor
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1JanitorQ3
     - dialogue: WH40KAct1MarisIntro
       conditions:
       - type: Flag
@@ -136,6 +216,18 @@
       conditions:
       - type: QuestActive
         quest: Wh40kAct1CargoQ1
+    - dialogue: WH40KAct1KhresPostReport
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1ReportCargoToMaris
+    - dialogue: WH40KAct1KhresPostReport
+      conditions:
+      - type: Flag
+        flag: wh40k_act1_khres_intro_done
+        value: true
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+        value: false
     - dialogue: WH40KAct1KhresIntro
       conditions:
       - type: Flag
@@ -285,6 +377,14 @@
     persistentMemoryKey: footfall_omicron_khepra_story
     baseDialogue: WH40KFootfallOmicronKhepra
     dialogues:
+    - dialogue: WH40KAct1KhepraPostReport
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1ReportEngineeringToMaris
+    - dialogue: WH40KAct1KhepraPostReport
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kAct1ReportEngineeringToMaris
     - dialogue: WH40KAct1KhepraQ3TurnIn
       conditions:
       - type: QuestReadyToTurnIn
@@ -353,6 +453,14 @@
     persistentMemoryKey: footfall_sera_holt_story
     baseDialogue: WH40KFootfallSeraHolt
     dialogues:
+    - dialogue: WH40KAct1SeraPostReport
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1ReportMedicalToMaris
+    - dialogue: WH40KAct1SeraPostReport
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kAct1ReportMedicalToMaris
     - dialogue: WH40KAct1SeraQ3TurnIn
       conditions:
       - type: QuestReadyToTurnIn

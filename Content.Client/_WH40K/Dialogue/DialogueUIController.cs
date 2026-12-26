@@ -18,6 +18,7 @@ using Robust.Shared.Maths;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
+using Robust.Shared.Utility;
 using AudioComponent = Robust.Shared.Audio.Components.AudioComponent;
 
 namespace Content.Client._WH40K.Dialogue;
@@ -45,6 +46,9 @@ public sealed partial class DialogueUIController : UIController,
     private float _defaultTypewriterCps;
     private float _typewriterCps;
     private string _currentText = string.Empty;
+    private FormattedMessage _currentMessage = new();
+    private int _currentPlainLength;
+    private string _currentMessageKey = string.Empty;
     private int _revealedCharacters;
     private float _revealAccumulator;
     private bool _lineFullyRevealed;
@@ -179,15 +183,15 @@ public sealed partial class DialogueUIController : UIController,
         }
 
         _revealAccumulator += args.DeltaSeconds * _typewriterCps;
-        var revealCount = Math.Clamp((int) MathF.Floor(_revealAccumulator), 0, _currentText.Length);
+        var revealCount = Math.Clamp((int) MathF.Floor(_revealAccumulator), 0, _currentPlainLength);
 
         if (revealCount == _revealedCharacters)
             return;
 
         _revealedCharacters = revealCount;
-        _overlay.SetBodyText(_currentText[.._revealedCharacters], _currentText);
+        _overlay.SetBodyMessage(_currentMessage, _currentMessageKey, _currentPlainLength, _revealedCharacters);
 
-        if (_revealedCharacters >= _currentText.Length)
+        if (_revealedCharacters >= _currentPlainLength)
             FinishReveal();
     }
 
@@ -309,15 +313,17 @@ public sealed partial class DialogueUIController : UIController,
         _overlay.SetContinueText(Loc.GetString("heretek-dialogue-ui-continue"));
         _overlay.SetContinueVisible(false);
         _currentText = _overlay.PrepareBodyText(_currentText);
+        _currentMessage = DialogueTextFormatter.FormatDialogue(_currentText, line.LineType, out _currentPlainLength);
+        _currentMessageKey = $"{_lineRevision}:{(int) line.LineType}:{_currentText}";
         _typewriterCps = ResolveLineTypewriterCps(voiceDuration);
 
-        if (_currentText.Length == 0 || _typewriterCps <= 0f)
+        if (_currentPlainLength == 0 || _typewriterCps <= 0f)
         {
             RevealFullLine();
             return;
         }
 
-        _overlay.SetBodyText(string.Empty, _currentText);
+        _overlay.SetBodyMessage(_currentMessage, _currentMessageKey, _currentPlainLength, 0);
     }
 
     private void OnAdvancePressed()
@@ -393,8 +399,8 @@ public sealed partial class DialogueUIController : UIController,
         if (skipVoiceTrack)
             StopVoiceTrack();
 
-        _revealedCharacters = _currentText.Length;
-        _overlay.SetBodyText(_currentText);
+        _revealedCharacters = _currentPlainLength;
+        _overlay.SetBodyMessage(_currentMessage, _currentMessageKey, _currentPlainLength, _currentPlainLength);
         FinishReveal();
     }
 
@@ -423,6 +429,9 @@ public sealed partial class DialogueUIController : UIController,
         _defaultTypewriterCps = 0f;
         _typewriterCps = 0f;
         _currentText = string.Empty;
+        _currentMessage = new FormattedMessage();
+        _currentPlainLength = 0;
+        _currentMessageKey = string.Empty;
         _revealedCharacters = 0;
         _revealAccumulator = 0f;
         _lineFullyRevealed = false;
@@ -597,10 +606,10 @@ public sealed partial class DialogueUIController : UIController,
 
     private float ResolveLineTypewriterCps(float? voiceDuration)
     {
-        if (voiceDuration == null || voiceDuration <= 0f || _currentText.Length == 0)
+        if (voiceDuration == null || voiceDuration <= 0f || _currentPlainLength == 0)
             return _defaultTypewriterCps;
 
-        return _currentText.Length / voiceDuration.Value;
+        return _currentPlainLength / voiceDuration.Value;
     }
 
     private void UpdateActors(DialogueActorStageData actors, bool playEntrance, bool showActors)

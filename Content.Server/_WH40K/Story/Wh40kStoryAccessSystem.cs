@@ -157,7 +157,7 @@ public sealed partial class Wh40kStoryAccessSystem : EntitySystem
         catch (Exception ex)
         {
             _sawmill.Error($"Failed to load global story memory for {userId}: {ex}");
-            return _cache.GetOrAdd(userId, new DialoguePersistentMemoryData());
+            throw;
         }
     }
 
@@ -176,14 +176,8 @@ public sealed partial class Wh40kStoryAccessSystem : EntitySystem
 
     private async Task SaveSnapshotUnlockedAsync(NetUserId userId, DialoguePersistentMemoryData snapshot)
     {
-        try
-        {
-            await _db.SetDialoguePersistentMemoryAsync(userId, Wh40kStoryProgression.GlobalMemoryKey, snapshot);
-        }
-        catch (Exception ex)
-        {
-            _sawmill.Error($"Failed to save global story memory for {userId}: {ex}");
-        }
+        await _db.SetDialoguePersistentMemoryAsync(userId, Wh40kStoryProgression.GlobalMemoryKey, snapshot);
+        _cache[userId] = snapshot;
     }
 
     private static DialoguePersistentMemoryData CloneData(DialoguePersistentMemoryData source)
@@ -220,7 +214,6 @@ public sealed partial class Wh40kStoryAccessSystem : EntitySystem
                 updated.Flags.RemoveAll(existing => string.Equals(existing, flag, StringComparison.Ordinal));
             }
 
-            _cache[userId] = updated;
             await SaveSnapshotUnlockedAsync(userId, updated);
         }
         finally
@@ -241,7 +234,6 @@ public sealed partial class Wh40kStoryAccessSystem : EntitySystem
         try
         {
             var empty = new DialoguePersistentMemoryData();
-            _cache[userId] = empty;
             await SaveSnapshotUnlockedAsync(userId, empty);
         }
         finally
@@ -280,7 +272,6 @@ public sealed partial class Wh40kStoryAccessSystem : EntitySystem
                 }
             }
 
-            _cache[userId] = updated;
             if (changed)
                 await SaveSnapshotUnlockedAsync(userId, updated);
         }
@@ -373,128 +364,76 @@ public sealed partial class Wh40kStoryAccessSystem : EntitySystem
         }
     }
 
-    /// <summary>
-    /// Grants the one-time personal Aquila shuttle voucher if it has never been issued to this account.
-    /// Lost vouchers are never re-issued.
-    /// </summary>
-    public async Task<bool> TryGrantStarterShipVoucherAsync(NetUserId userId, EntityUid mob)
+    // Reserve each one-time reward under the same lock as the other story flags.
+    // A disconnected recipient or a rejected bank transfer must be able to retry.
+    private async Task<bool> GrantOnceAsync(NetUserId userId, EntityUid mob, string flag, Func<bool> grant)
     {
-        if (Deleted(mob))
-            return false;
-
         var gate = GetUserLock(userId);
         await gate.WaitAsync();
         try
         {
             var current = await EnsureLoadedAsync(userId);
-            if (current.Flags.Contains(Wh40kStoryProgression.StoryVoucherGrantedFlag))
-                return false;
+            if (current.Flags.Contains(flag))
+                return true;
 
-            var updated = CloneData(current);
-            updated.Flags.Add(Wh40kStoryProgression.StoryVoucherGrantedFlag);
-            _cache[userId] = updated;
-            await SaveSnapshotUnlockedAsync(userId, updated);
-        }
-        finally
-        {
-            gate.Release();
-        }
-
-        return await RunOnMainThreadAsync(() =>
-        {
-            if (Deleted(mob))
-                return false;
-
-            var voucher = SpawnAttachedTo(Wh40kStoryProgression.StarterShipVoucherPrototype, Transform(mob).Coordinates);
-            if (TryComp<ShipyardVoucherComponent>(voucher, out var voucherComp))
-                voucherComp.OwnerUserId = userId.UserId;
-
-            _hands.TryPickupAnyHand(mob, voucher, checkActionBlocker: false);
-            return true;
-        });
-    }
-
-    /// <summary>
-    /// Executes the speedrun debt-skip ending when the player already cleared their bank debt (>= 0):
-    /// grants all 7 persistent accesses, marks story completed, awards 1000 XP, and issues the personal
-    /// Aquila shuttle voucher with no starting cash.
-    /// </summary>
-    public async Task CompleteStorySpeedrunAsync(NetUserId userId, EntityUid mob)
-    {
-        if (Deleted(mob) || !_bank.TryGetBalance(mob, out var balance) || balance < 0)
-            return;
-
-        await GrantPersistentAccessesAsync(userId, mob, Wh40kStoryProgression.AllDepartmentAccesses);
-        await SetGlobalFlagAsync(userId, Wh40kStoryProgression.StoryCompletedFlag, true);
-
-        try
-        {
-            await _experience.AwardAsync(
-                userId,
-                new Wh40kXpAwardRequest(
-                    "story:act1:speedrun-skip",
-                    Wh40kExperienceSourceType.Story,
-                    Wh40kStoryProgression.SpeedrunSkipXp * 10L));
-        }
-        catch (Exception ex)
-        {
-            _sawmill.Error($"Failed to award speedrun skip XP for {userId}: {ex}");
-        }
-
-        await TryGrantStarterShipVoucherAsync(userId, mob);
-    }
-
-    /// <summary>
-    /// Executes the main storyline finale after completing all five department arcs:
-    /// ensures all 7 persistent accesses, marks story completed, awards 500 XP, grants the one-time
-    /// 10,000 throne bonus, and issues the personal Aquila shuttle voucher.
-    /// </summary>
-    public async Task CompleteStoryFinaleAsync(NetUserId userId, EntityUid mob)
-    {
-        if (Deleted(mob))
-            return;
-
-        await GrantPersistentAccessesAsync(userId, mob, Wh40kStoryProgression.AllDepartmentAccesses);
-        await SetGlobalFlagAsync(userId, Wh40kStoryProgression.StoryCompletedFlag, true);
-
-        try
-        {
-            await _experience.AwardAsync(
-                userId,
-                new Wh40kXpAwardRequest(
-                    "story:act1:main-finale",
-                    Wh40kExperienceSourceType.Story,
-                    Wh40kStoryProgression.FinaleXp * 10L));
-        }
-        catch (Exception ex)
-        {
-            _sawmill.Error($"Failed to award main finale XP for {userId}: {ex}");
-        }
-
-        var grantCash = false;
-        var gate = GetUserLock(userId);
-        await gate.WaitAsync();
-        try
-        {
-            var current = await EnsureLoadedAsync(userId);
-            if (!current.Flags.Contains(Wh40kStoryProgression.StoryFinaleCashGrantedFlag))
+            var reserved = CloneData(current);
+            reserved.Flags.Add(flag);
+            await SaveSnapshotUnlockedAsync(userId, reserved);
+            var delivered = false;
+            try
             {
-                var updated = CloneData(current);
-                updated.Flags.Add(Wh40kStoryProgression.StoryFinaleCashGrantedFlag);
-                _cache[userId] = updated;
-                await SaveSnapshotUnlockedAsync(userId, updated);
-                grantCash = true;
+                delivered = await RunOnMainThreadAsync(() =>
+                    _playerManager.TryGetSessionById(userId, out var session) && session.AttachedEntity == mob &&
+                    !TerminatingOrDeleted(mob) && grant());
+                return delivered;
+            }
+            finally
+            {
+                if (!delivered)
+                    await SaveSnapshotUnlockedAsync(userId, current);
             }
         }
         finally
         {
             gate.Release();
         }
+    }
 
-        if (grantCash)
-            await RunOnMainThreadAsync(() => { if (!Deleted(mob)) _bank.TryBankCredit(mob, Wh40kStoryProgression.FinaleCashAmount); return true; });
+    private Task<bool> EnsureStarterShipVoucherAsync(NetUserId userId, EntityUid mob)
+        => GrantOnceAsync(userId, mob, Wh40kStoryProgression.StoryVoucherGrantedFlag, () =>
+        {
+            var voucher = SpawnAttachedTo(Wh40kStoryProgression.StarterShipVoucherPrototype, Transform(mob).Coordinates);
+            Comp<ShipyardVoucherComponent>(voucher).OwnerUserId = userId.UserId;
+            _hands.TryPickupAnyHand(mob, voucher, checkActionBlocker: false);
+            return true;
+        });
 
-        await TryGrantStarterShipVoucherAsync(userId, mob);
+    public Task<bool> CompleteStorySpeedrunAsync(NetUserId userId, EntityUid mob)
+        => CompleteStoryAsync(userId, mob, speedrun: true);
+
+    public Task<bool> CompleteStoryFinaleAsync(NetUserId userId, EntityUid mob)
+        => CompleteStoryAsync(userId, mob, speedrun: false);
+
+    private async Task<bool> CompleteStoryAsync(NetUserId userId, EntityUid mob, bool speedrun)
+    {
+        if (TerminatingOrDeleted(mob) || !_bank.TryGetBalance(mob, out var balance) || balance < 0)
+            return false;
+
+        await GrantPersistentAccessesAsync(userId, mob, Wh40kStoryProgression.AllDepartmentAccesses);
+        await _experience.AwardAsync(userId, new Wh40kXpAwardRequest(
+            speedrun ? "story:act1:speedrun-skip" : "story:act1:main-finale",
+            Wh40kExperienceSourceType.Story,
+            (speedrun ? Wh40kStoryProgression.SpeedrunSkipXp : Wh40kStoryProgression.FinaleXp) * 10L));
+
+        if (!speedrun && !await GrantOnceAsync(userId, mob, Wh40kStoryProgression.StoryFinaleCashGrantedFlag,
+                () => _bank.TryBankCredit(mob, Wh40kStoryProgression.FinaleCashAmount)))
+            return false;
+
+        if (!await EnsureStarterShipVoucherAsync(userId, mob))
+            return false;
+
+        await SetGlobalFlagAsync(userId, Wh40kStoryProgression.StoryCompletedFlag);
+        return true;
     }
 
     private Task<T> RunOnMainThreadAsync<T>(Func<T> action)

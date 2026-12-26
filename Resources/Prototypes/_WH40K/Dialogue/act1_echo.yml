@@ -129,16 +129,30 @@
       speaker: npc
       text: heretek-act1-echo-018
       choices:
-        - text: heretek-act1-echo-choice-final
+        - text: heretek-act1-echo-choice-final-1
           responseSteps:
             - speaker: initiator
               lineType: thought
-              text: heretek-act1-echo-choice-final-selected
+              text: heretek-act1-echo-choice-final-1-selected
             - speaker: npc
-              text: heretek-act1-echo-choice-final-response
+              text: heretek-act1-echo-choice-final-1-response
+        - text: heretek-act1-echo-choice-final-2
+          responseSteps:
+            - speaker: initiator
+              lineType: thought
+              text: heretek-act1-echo-choice-final-2-selected
             - speaker: npc
+              text: heretek-act1-echo-choice-final-2-response
+        - text: heretek-act1-echo-choice-final-3
+          responseSteps:
+            - speaker: initiator
               lineType: narration
-              text: heretek-act1-echo-019
+              text: heretek-act1-echo-choice-final-3-selected
+            - speaker: npc
+              text: heretek-act1-echo-choice-final-3-response
+    - speaker: npc
+      lineType: narration
+      text: heretek-act1-echo-019
 
 - type: wh40kDialogue
   id: WH40KAct1VisionDialogue
@@ -160,48 +174,48 @@
       text: heretek-act1-vision-001
       sceneState:
         showDim: false
-      autoAdvanceAfter: 1.4
+      autoAdvanceAfter: 1.85
     - speaker: npc
       text: heretek-act1-vision-002
       sceneState:
         showDim: false
-      autoAdvanceAfter: 1.4
+      autoAdvanceAfter: 1.85
     - speaker: npc
       text: heretek-act1-vision-003
       sceneState:
         showDim: false
-      autoAdvanceAfter: 1.4
+      autoAdvanceAfter: 1.85
     - speaker: npc
       text: heretek-act1-vision-004
       sceneState:
         showDim: false
-      autoAdvanceAfter: 1.4
+      autoAdvanceAfter: 1.85
     - speaker: npc
       text: heretek-act1-vision-005
       sceneState:
         showDim: false
-      autoAdvanceAfter: 1.4
+      autoAdvanceAfter: 1.85
     - speaker: npc
       text: heretek-act1-vision-006
       sceneState:
         showDim: false
-      autoAdvanceAfter: 1.4
+      autoAdvanceAfter: 1.85
     - speaker: npc
       text: heretek-act1-vision-007
       sceneState:
         showDim: false
-      autoAdvanceAfter: 1.4
+      autoAdvanceAfter: 1.85
     - speaker: npc
       text: heretek-act1-vision-008
       sceneState:
         showDim: false
-      autoAdvanceAfter: 1.4
+      autoAdvanceAfter: 1.85
     - speaker: npc
       lineType: narration
       text: heretek-act1-vision-009
       sceneState:
         showDim: false
-      autoAdvanceAfter: 1.8
+      autoAdvanceAfter: 2.3
 
 - type: wh40kDialogue
   id: WH40KAct1FractureDialogue
@@ -223,19 +237,79 @@
       text: heretek-act1-fracture-001
       sceneState:
         showDim: false
-      autoAdvanceAfter: 0.35
+      autoAdvanceAfter: 0.65
     - speaker: npc
       text: heretek-act1-fracture-002
       sceneState:
         showDim: false
-      autoAdvanceAfter: 0.45
+      autoAdvanceAfter: 0.75
     - speaker: npc
       text: heretek-act1-fracture-003
       sceneState:
         showDim: false
-      autoAdvanceAfter: 0.40
+      autoAdvanceAfter: 0.70
     - speaker: npc
       text: heretek-act1-fracture-004
       sceneState:
         showDim: false
-      autoAdvanceAfter: 0.35
+      autoAdvanceAfter: 0.65
+
+- type: wh40kDialogue
+  id: WH40KAct1CryoDeclanDialogue
+  interactionMode: Personal
+  repeatable: true
+  typewriterCps: 30
+  scene:
+    hideHud: false
+    allowCancel: false
+    resumeMode: Restart
+    showActors: true
+  steps:
+    - speaker: npc
+      text: heretek-act1-cryo-declan-dlg-01
+    - type: choice
+      speaker: npc
+      text: heretek-act1-cryo-declan-dlg-02
+      choices:
+        - text: heretek-act1-cryo-declan-dlg-c1
+          responseSteps:
+            - speaker: initiator
+              text: heretek-act1-cryo-declan-dlg-c1-say
+            - speaker: npc
+              text: heretek-act1-cryo-declan-dlg-c1-reply
+        - text: heretek-act1-cryo-declan-dlg-c2
+          responseSteps:
+            - speaker: initiator
+              text: heretek-act1-cryo-declan-dlg-c2-say
+            - speaker: npc
+              text: heretek-act1-cryo-declan-dlg-c2-reply
+        - text: heretek-act1-cryo-declan-dlg-c3
+          responseSteps:
+            - speaker: initiator
+              text: heretek-act1-cryo-declan-dlg-c3-say
+            - speaker: npc
+              text: heretek-act1-cryo-declan-dlg-c3-reply
+    - speaker: npc
+      text: heretek-act1-cryo-declan-dlg-03
+    - speaker: npc
+      text: heretek-act1-cryo-declan-dlg-04
+    - speaker: npc
+      text: heretek-act1-cryo-declan-dlg-05
+    - type: choice
+      speaker: npc
+      text: heretek-act1-cryo-declan-dlg-06
+      choices:
+        - text: heretek-act1-cryo-declan-dlg-c4
+          responseSteps:
+            - speaker: initiator
+              text: heretek-act1-cryo-declan-dlg-c4-say
+            - speaker: npc
+              text: heretek-act1-cryo-declan-dlg-c4-reply
+        - text: heretek-act1-cryo-declan-dlg-c5
+          responseSteps:
+            - speaker: initiator
+              text: heretek-act1-cryo-declan-dlg-c5-say
+            - speaker: npc
+              text: heretek-act1-cryo-declan-dlg-c5-reply
+    - speaker: npc
+      text: heretek-act1-cryo-declan-dlg-07

@@ -1,3 +1,4 @@
+using Content.Shared.Eye;
 using Content.Shared.Weapons.Melee.Components;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Audio;
@@ -41,24 +42,36 @@ public sealed partial class MeleeSoundSystem : EntitySystem
         if (Deleted(targetUid))
             return;
 
-        // hitting can obv destroy an entity so we play at coords and not following them
+        // hitting can obv destroy an entity so we play at coords and not following them.
+        // Private phantom targets keep attached one-shot audio alive on deletion via Wh40kPhantomSystem,
+        // so attach hit sounds to them to avoid leaking audio to players who cannot see the target.
         var coords = Transform(targetUid).Coordinates;
+        var attachToTarget = (MetaData(targetUid).VisibilityMask & (int) VisibilityFlags.QuestPrivate) != 0;
+        void PlayHit(SoundSpecifier? sound)
+        {
+            var audioParams = AudioParams.Default.WithVariation(DamagePitchVariation);
+            if (attachToTarget)
+                _audio.PlayPredicted(sound, targetUid, userUid, audioParams);
+            else
+                _audio.PlayPredicted(sound, coords, userUid, audioParams);
+        }
+
         // Play sound based off of highest damage type.
         if (TryComp<MeleeSoundComponent>(targetUid, out var damageSoundComp))
         {
             if (damageType == null && damageSoundComp.NoDamageSound != null)
             {
-                _audio.PlayPredicted(damageSoundComp.NoDamageSound, coords, userUid, AudioParams.Default.WithVariation(DamagePitchVariation));
+                PlayHit(damageSoundComp.NoDamageSound);
                 playedSound = true;
             }
             else if (damageType != null && damageSoundComp.SoundTypes?.TryGetValue(damageType, out var damageSoundType) == true)
             {
-                _audio.PlayPredicted(damageSoundType, coords, userUid, AudioParams.Default.WithVariation(DamagePitchVariation));
+                PlayHit(damageSoundType);
                 playedSound = true;
             }
             else if (damageType != null && damageSoundComp.SoundGroups?.TryGetValue(damageType, out var damageSoundGroup) == true)
             {
-                _audio.PlayPredicted(damageSoundGroup, coords, userUid, AudioParams.Default.WithVariation(DamagePitchVariation));
+                PlayHit(damageSoundGroup);
                 playedSound = true;
             }
         }
@@ -68,17 +81,17 @@ public sealed partial class MeleeSoundSystem : EntitySystem
         {
             if (hitSoundOverride != null)
             {
-                _audio.PlayPredicted(hitSoundOverride, coords, userUid, AudioParams.Default.WithVariation(DamagePitchVariation));
+                PlayHit(hitSoundOverride);
                 playedSound = true;
             }
             else if (hitSound != null)
             {
-                _audio.PlayPredicted(hitSound, coords, userUid, AudioParams.Default.WithVariation(DamagePitchVariation));
+                PlayHit(hitSound);
                 playedSound = true;
             }
             else
             {
-                _audio.PlayPredicted(noDamageSound, coords, userUid, AudioParams.Default.WithVariation(DamagePitchVariation));
+                PlayHit(noDamageSound);
                 playedSound = true;
             }
         }

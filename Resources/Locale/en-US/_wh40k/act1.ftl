@@ -1,9 +1,26 @@
 heretek-act1-presentation-title = ACT I
     UNKNOWN
 
+heretek-act1-echo-name = Echo
+heretek-act1-vision-name-1 = Warrant Heir
+heretek-act1-vision-name-2 = Nameless Survivor
+heretek-act1-vision-name-3 = Indebted Trader
+heretek-act1-vision-name-4 = Tithe Subject
+heretek-act1-vision-name-5 = Voidsman
+heretek-act1-vision-name-6 = Guardsman
+heretek-act1-vision-name-7 = Forge Adept
+heretek-act1-vision-name-8 = Inquisition Tool
+
+heretek-act1-corridor-beat-01 = Footsteps sound dull, as if the floor is softer than metal.
+heretek-act1-corridor-beat-02 = The white ahead does not end. The air smells of cold and old dust.
+heretek-act1-corridor-beat-03 = Something shimmers at the far end. A silhouette waits for you.
+
+heretek-act1-cryo-sense-01 = Sharp cold hits your lungs. Your eyelids are heavy, the light stings.
+heretek-act1-cryo-sense-02 = Your fingers feel stiff, yet the floor beneath you is solid now.
+
 heretek-act1-echo-001 = White noise gathers into a silhouette. It stands still, yet its outline lags behind itself.
 heretek-act1-echo-002 = Where am I?
-heretek-act1-echo-003 = Not here. “Here” is a word for places that remember their walls.
+heretek-act1-echo-003 = Not here. [em]Here[/em] is a word for places that remember their walls.
 heretek-act1-echo-004 = This place has only your footsteps. As long as you walk, it does not vanish.
 heretek-act1-echo-005 = What do you seek in the void?
 heretek-act1-echo-choice-1 = A way out.
@@ -30,7 +47,7 @@ heretek-act1-echo-choice-6-selected = Someone who survived.
 heretek-act1-echo-choice-6-response = Survival does not always mean remaining. Sometimes it means being the only one who remembers why.
 heretek-act1-echo-010 = I saw ships without names and oaths without witnesses. I saw loyalty become a convenient word when provisions ran out.
 heretek-act1-echo-011 = I saw one order save a deck, and another turn that same deck into a grave.
-heretek-act1-echo-012 = The worst thing is not that darkness answers. It is when it speaks in your voice.
+heretek-act1-echo-012 = The worst thing is not that darkness answers. It is worse when it speaks in your voice.
 heretek-act1-echo-013 = What am I meant to do?
 heretek-act1-echo-choice-7 = Obey the order.
 heretek-act1-echo-choice-7-selected = Obey the order.
@@ -41,23 +58,29 @@ heretek-act1-echo-choice-8-response = Faith gives light. It does not change the 
 heretek-act1-echo-choice-9 = Decide for myself.
 heretek-act1-echo-choice-9-selected = Decide for myself.
 heretek-act1-echo-choice-9-response = Then do not hide the choice behind a beautiful name. Every decision has an owner.
-heretek-act1-echo-014 = I did not come to foretell your death. Prophecy is a luxury for those who have already decided all is lost.
+heretek-act1-echo-014 = I did not come to foretell your death. Prophecy is for those who already decided all is lost.
 heretek-act1-echo-015 = I came because I saw you in futures where you became too useful to another will.
 heretek-act1-echo-016 = Each began with a choice that seemed small at the time.
 heretek-act1-echo-017 = Look. Eight paths. Eight ways to lose yourself or return to yourself.
 heretek-act1-echo-018 = Who do you want to become?
-heretek-act1-echo-choice-final = …
-heretek-act1-echo-choice-final-selected = …
-heretek-act1-echo-choice-final-response = Only you can decide who you become here.
+heretek-act1-echo-choice-final-1 = Someone who holds the helm.
+heretek-act1-echo-choice-final-1-selected = I will not be anyone's pawn.
+heretek-act1-echo-choice-final-1-response = Hold on to that anger. Out in Koronus, it sometimes lasts longer than armour.
+heretek-act1-echo-choice-final-2 = A survivor. I will sort the rest out later.
+heretek-act1-echo-choice-final-2-selected = First I get out of here. Promises can wait.
+heretek-act1-echo-choice-final-2-response = Honest. Those who swear blindly rarely make it to a second port.
+heretek-act1-echo-choice-final-3 = [action]Stay silent and step closer to the light.[/action]
+heretek-act1-echo-choice-final-3-selected = You say nothing. You simply step closer to the wavering silhouette without looking away.
+heretek-act1-echo-choice-final-3-response = Silence is an answer too. Only you decide who you become here.
 heretek-act1-echo-019 = White noise splits into eight silhouettes.
-heretek-act1-vision-001 = First: the warrant heir. The right to command became an excuse.
-heretek-act1-vision-002 = Second: the nameless survivor. They kept their life after their name was sold.
-heretek-act1-vision-003 = Third: the indebted trader. Their holds are full, but creditors own it all.
-heretek-act1-vision-004 = Fourth: the tithe subject. They traded freedom for order and no longer argue.
-heretek-act1-vision-005 = Fifth: the voidsman. They hear the reactor better than the people they left behind.
-heretek-act1-vision-006 = Sixth: the guardsman. They saved a platoon with an order they could not forgive.
-heretek-act1-vision-007 = Seventh: the forge adept. They replaced doubt with ritual and called it knowledge.
-heretek-act1-vision-008 = Eighth: the Inquisition's tool. They cleansed a world and forgot whom they meant to protect.
+heretek-act1-vision-001 = [strong]First: the warrant heir.[/strong] The right to command became an excuse.
+heretek-act1-vision-002 = [strong]Second: the nameless survivor.[/strong] They kept their life after their name was sold.
+heretek-act1-vision-003 = [strong]Third: the indebted trader.[/strong] Their holds are full, yet creditors own it all.
+heretek-act1-vision-004 = [strong]Fourth: the tithe subject.[/strong] They traded freedom for order and no longer argue.
+heretek-act1-vision-005 = [strong]Fifth: the voidsman.[/strong] They hear the reactor better than the people they left behind.
+heretek-act1-vision-006 = [strong]Sixth: the guardsman.[/strong] They saved a platoon with an order they could not forgive.
+heretek-act1-vision-007 = [strong]Seventh: the forge adept.[/strong] They replaced doubt with ritual and called it knowledge.
+heretek-act1-vision-008 = [strong]Eighth: the Inquisition's tool.[/strong] They cleansed a world and forgot whom they meant to protect.
 heretek-act1-vision-009 = All of them were you. None is required to become you.
 heretek-act1-fracture-001 = Look closer. The whiteness is not empty. It is cracking.
 heretek-act1-fracture-002 = The first crack is always small. It needs only one name with nowhere left to return.
@@ -68,15 +91,37 @@ ent-WH40KAct1Echo = temporal echo
 ent-WH40KAct1Vision = possible incarnation
 ent-WH40KAct1VisionManifestation = vision manifestation
 
-heretek-act1-cryo-declan-01 = Praise the Emperor, the lower pod thawed. Easy, don't get up too fast.
-heretek-act1-cryo-declan-02 = You're on Footfall, in the stasis bay. I'm Father Declan. Catch your breath.
-heretek-act1-cryo-declan-03 = Your pod stayed sealed for months. I was starting to think the timer had jammed.
-heretek-act1-cryo-declan-04 = If your head is ringing, that's normal. Outside is Footfall, last port before Koronus.
-heretek-act1-cryo-declan-05 = All sorts wake up here. Lost crews, sellswords, and folks someone tucked away in ice.
-heretek-act1-cryo-declan-06 = You're not on my manifest, so check in at Administration first. Ask for Maris Veyra.
-heretek-act1-cryo-declan-07 = Feel your legs yet? Come on, get up slowly, time to shake off the cold.
-heretek-act1-cryo-declan-08 = Wait, better not visit Maris naked. Stay here, I'll grab you some clothes.
-heretek-act1-cryo-declan-09 = Here, take these. Sweater, trousers, and the basics. Get dressed and go see Maris.
+heretek-act1-cryo-declan-01 = Praise the Emperor, the lower pod thawed. Easy, don't stand yet.
+heretek-act1-cryo-declan-02 = I'm Father Declan. Breathe slow, the cold will fade.
+heretek-act1-cryo-declan-03 = Feel your legs yet? Come on, stand up slowly.
+heretek-act1-cryo-declan-08 = Wait right here a second, let me check the wardrobe.
+heretek-act1-cryo-declan-09 = Here. Get dressed and check in with Maris Veyra at Administration.
+
+heretek-act1-cryo-declan-dlg-01 = [action]Father Declan checks your pulse and steps back slightly to give you room to breathe.[/action]
+    Good. Some color is already coming back to your face.
+heretek-act1-cryo-declan-dlg-02 = Your head is still ringing from the ice, so take your time. What do you remember from before the pod?
+heretek-act1-cryo-declan-dlg-c1 = A white corridor, a voice, and eight shadows.
+heretek-act1-cryo-declan-dlg-c1-say = I remember a white corridor. And a voice showing me eight lives that were not mine.
+heretek-act1-cryo-declan-dlg-c1-reply = [action]Declan frowns for a beat and quietly makes the sign of the aquila.[/action]
+    Old stasis loves to bruise the memory, yet on Footfall you should keep dreams like that quiet. You never know who listens.
+heretek-act1-cryo-declan-dlg-c2 = Nothing. Only my own name.
+heretek-act1-cryo-declan-dlg-c2-say = Almost blank. My name came back right away, and the rest feels scraped clean.
+heretek-act1-cryo-declan-dlg-c2-reply = It happens. Older cells keep the body intact while being rough on the mind. Your soul is still yours, and the rest returns in time.
+heretek-act1-cryo-declan-dlg-c3 = Where am I, and who put me in here?
+heretek-act1-cryo-declan-dlg-c3-say = Enough riddles. Where am I, and who shoved me into that pod?
+heretek-act1-cryo-declan-dlg-c3-reply = Easy there. I found the cell with no tag at all. Someone slid it into the lower row while I was off shift.
+heretek-act1-cryo-declan-dlg-03 = You are on Footfall, the last Imperial port before the Koronus Expanse.
+heretek-act1-cryo-declan-dlg-04 = All sorts end up here: stranded crews, sellswords, debtors, and folks someone tucked into the ice for a few seasons.
+heretek-act1-cryo-declan-dlg-05 = You are not on my manifest. By port rule, you need to check in at Administration first, with Maris Veyra.
+heretek-act1-cryo-declan-dlg-06 = If you have strength for one more question, go ahead. Then I will get you proper clothes.
+heretek-act1-cryo-declan-dlg-c4 = What is Maris Veyra like?
+heretek-act1-cryo-declan-dlg-c4-say = What should I expect from Maris Veyra?
+heretek-act1-cryo-declan-dlg-c4-reply = Dry in speech and sharp with her ledgers, yet she knows her job. Do not lie to her face or hide in the corners, and she will meet you halfway.
+heretek-act1-cryo-declan-dlg-c5 = [action]Look down at your thin stasis robe.[/action]
+heretek-act1-cryo-declan-dlg-c5-say = Am I really supposed to walk into Administration like this?
+heretek-act1-cryo-declan-dlg-c5-reply = [action]The priest chuckles quietly.[/action]
+    Emperor forbid. The door guard would turn you around on sight. I was just about to grab you something decent.
+heretek-act1-cryo-declan-dlg-07 = May the Emperor keep you on Footfall. Give me a moment to get you sorted for the road.
 
 ent-MobWH40KAct1CryoPriest = { wh40k-footfall-hab-cryopriest-name }
     .desc = { wh40k-footfall-hab-cryopriest-desc }

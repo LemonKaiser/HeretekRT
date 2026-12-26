@@ -1,15 +1,17 @@
+using System.Threading.Tasks;
 using System.Linq;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
+using Content.Server.Medical.Components;
 using Content.Server._WH40K.Progression;
 using Content.Server._WH40K.Story;
 using Content.Shared._Shitmed.Medical.Surgery.Conditions;
 using Content.Shared._Shitmed.Medical.Surgery.Steps.Parts;
-using Content.Shared._WH40K.PersistentInventory;
 using Content.Shared._WH40K.Quests;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
+using Content.Shared.Chemistry.Components;
 using Content.Shared.Damage;
 using Content.Shared.Gibbing.Events;
 using Content.Shared.Interaction;
@@ -50,7 +52,8 @@ public sealed partial class Wh40kQuestSystem
         patient.Initialized = true;
     }
 
-    private void PrepareSurgeryPatient(EntityUid uid, Wh40kQuestSurgeryPatientComponent surgery, NetUserId user, Guid attempt, ICommonSession session)
+    private void PrepareSurgeryPatient(EntityUid uid, Wh40kQuestSurgeryPatientComponent surgery, NetUserId user,
+        Guid attempt, string questId, bool visibleToBystanders, QuestScene scene)
     {
         PreparePrivateBody(uid);
         surgery.RequiredOtherOrgans.Clear();
@@ -59,26 +62,11 @@ public sealed partial class Wh40kQuestSystem
             var bodyParts = _questBody.GetBodyChildren(uid, body).ToList();
             surgery.InitialBodyPartCount = bodyParts.Count;
             foreach (var (partId, _) in bodyParts)
-            {
-                var partUtil = EnsureComp<Wh40kQuestUtilityItemComponent>(partId);
-                partUtil.User = user;
-                partUtil.Attempt = attempt;
-                EnsureComp<Wh40kQuestItemComponent>(partId);
-                EnsureComp<NoPersistentInventoryComponent>(partId);
-                SetPrivateVisibility(partId);
-                SetPrivateForceSend(partId, session, true);
-            }
+                RegisterUtility(partId, user, attempt, questId, visibleToBystanders, scene);
 
             foreach (var (organ, _) in _questBody.GetBodyOrgans(uid, body))
             {
-                var util = EnsureComp<Wh40kQuestUtilityItemComponent>(organ);
-                util.User = user;
-                util.Attempt = attempt;
-                EnsureComp<Wh40kQuestItemComponent>(organ);
-                EnsureComp<NoPersistentInventoryComponent>(organ);
-                SetPrivateVisibility(organ);
-                SetPrivateForceSend(organ, session, true);
-
+                RegisterUtility(organ, user, attempt, questId, visibleToBystanders, scene);
                 var protoId = MetaData(organ).EntityPrototype?.ID;
                 if (string.IsNullOrWhiteSpace(protoId) ||
                     protoId == surgery.HealthyLungsPrototype ||
@@ -88,6 +76,7 @@ public sealed partial class Wh40kQuestSystem
             }
         }
         surgery.LastHintPhase = -1;
+        surgery.PendingFailure = false;
         surgery.Initialized = true;
     }
 
@@ -99,7 +88,10 @@ public sealed partial class Wh40kQuestSystem
 
     private void OnPatientInteractUsing(EntityUid uid, Wh40kQuestPatientComponent patient, InteractUsingEvent args)
     {
-        if (TryComp<Wh40kQuestSpawnedComponent>(uid, out var owner) && IsQuestOwner(args.User, owner))
+        if (!TryComp<Wh40kQuestSpawnedComponent>(uid, out var owner) || !IsQuestOwner(args.User, owner))
+            return;
+
+        if (HasComp<HealingComponent>(args.Used) || HasComp<HyposprayComponent>(args.Used))
             patient.Treated = true;
     }
 
@@ -145,7 +137,16 @@ public sealed partial class Wh40kQuestSystem
 
     private void OnSurgeryPatientDamage(EntityUid uid, Wh40kQuestSurgeryPatientComponent patient, ref BeforeDamageChangedEvent args)
     {
-        if (patient.Initialized && args.Damage.AnyPositive())
+        if (!patient.Initialized)
+            return;
+
+        if (args.Damage.AnyPositive())
+        {
+            args.Cancelled = true;
+            return;
+        }
+
+        if (args.Origin is { } origin && !CanAccessQuestEntity(uid, origin))
             args.Cancelled = true;
     }
 
@@ -193,6 +194,28 @@ public sealed partial class Wh40kQuestSystem
         return null;
     }
 
+    private async Task FailSurgeryAsync(NetUserId user, Guid attemptId, EntityUid patient,
+        Wh40kQuestSurgeryPatientComponent surgery)
+    {
+        surgery.PendingFailure = true;
+        try
+        {
+            await RunAsync(user, account =>
+            {
+                if (TerminatingOrDeleted(patient) || EntityManager.IsQueuedForDeletion(patient) ||
+                    account.State!.Attempts.Find(v => v.Id == attemptId && v.Status == Wh40kQuestStatus.Active) is not { } active)
+                    return Task.FromResult(false);
+
+                return FailAsync(user, account, active, null, "wrong-organ", 0);
+            });
+        }
+        finally
+        {
+            // A rejected write leaves the patient alive in the scene. The next update may retry.
+            surgery.PendingFailure = false;
+        }
+    }
+
     private QuestSlot? UpdateSurgeryPatients(NetUserId user, ICommonSession session, EntityUid actor,
         Wh40kQuestAttempt attempt, QuestScene scene, Wh40kQuestStage stage)
     {
@@ -223,19 +246,13 @@ public sealed partial class Wh40kQuestSystem
                     }
                 }
 
-                // Fail immediately if any non-lung original organ or body part was removed.
+                // Fail immediately if any non-lung original organ or body part was removed, or if the patient died.
                 var missingOther = surgery.RequiredOtherOrgans.Any(req => !organProtos.Contains(req)) ||
                                    (surgery.InitialBodyPartCount > 0 && bodyParts.Count < surgery.InitialBodyPartCount);
-                if (missingOther)
+                if (missingOther || !_mobs.IsAlive(uid))
                 {
-                    var attemptId = attempt.Id;
-                    _ = RunAsync(user, async account =>
-                    {
-                        if (account.State!.Attempts.Find(v => v.Id == attemptId && v.Status == Wh40kQuestStatus.Active) is not { } active)
-                            return false;
-                        return await FailAsync(user, account, active,
-                            new Wh40kQuestFailure { Outcome = "wrong-organ", RetryAfterSeconds = 0 }, "wrong-organ");
-                    });
+                    if (!surgery.PendingFailure)
+                        _operations.TrackWork(FailSurgeryAsync(user, attempt.Id, uid, surgery));
                     return null;
                 }
 

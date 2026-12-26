@@ -15,6 +15,7 @@ using Content.Shared.Item;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Stacks;
 using Content.Shared.Storage;
+using Content.Shared.Weapons.Melee;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 
@@ -75,6 +76,7 @@ internal static class Wh40kQuestValidator
                 spawn.CompanionFurniture is { } companion && !prototypes.HasIndex(companion) ||
                 string.IsNullOrWhiteSpace(spawn.AnchorGroup) || !spawn.SupportSpawn && stage.Objectives.Count(goal => goal.Target == spawn.Target) != 1 ||
                 spawn.Outline != Wh40kQuestOutline.None && spawn.Visibility != Wh40kQuestVisibility.OwnerOnly ||
+                spawn.VisibleToBystanders && (!spawn.ServerEntity || spawn.Visibility != Wh40kQuestVisibility.OwnerOnly || !HasPullable(spawn)) ||
                 spawn.ScatterOnFloor && !spawn.ServerEntity ||
                 spawn.ServerEntity && spawn.Outline == Wh40kQuestOutline.Always ||
                 spawn.Visibility == Wh40kQuestVisibility.OwnerOnly && !spawn.ServerEntity && stage.Objectives.Any(goal =>
@@ -207,6 +209,9 @@ internal static class Wh40kQuestValidator
                 Wh40kQuestLoanUse.Mop => item.TryGetComponent<AbsorbentComponent>(out _, components) &&
                     !string.IsNullOrWhiteSpace(loan.Target) && goals.Any(goal =>
                         goal.Type == Wh40kQuestObjectiveType.Mop && goal.Target == loan.Target),
+                Wh40kQuestLoanUse.Melee => item.TryGetComponent<MeleeWeaponComponent>(out _, components) &&
+                    !string.IsNullOrWhiteSpace(loan.Target) && goals.Any(goal =>
+                        goal.Type is Wh40kQuestObjectiveType.Capture or Wh40kQuestObjectiveType.Defeat && goal.Target == loan.Target),
                 Wh40kQuestLoanUse.DeliverParcel => !string.IsNullOrWhiteSpace(loan.Target) &&
                     goals.Any(goal => goal.Type == Wh40kQuestObjectiveType.Interact && goal.Target == loan.Target) &&
                     (loan.DeliveryDialogue == null || prototypes.HasIndex(loan.DeliveryDialogue.Value)),

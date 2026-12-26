@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Content.Server.Verbs;
 using Content.Server._WH40K.Localizations;
+using Content.Server._WH40K.Phantoms;
 using Content.Shared.Examine;
 using Content.Shared.Verbs;
 using Content.Shared.Localizations;
@@ -21,6 +22,7 @@ namespace Content.Server.Examine
         [Dependency] private WH40KPlayerCultureManager _playerCulture = default!;
         [Dependency] private WH40KEntityLocalizationCache _entityLocalization = default!;
         [Dependency] private ILocalizationManager _localization = default!;
+        [Dependency] private Wh40kPhantomSystem _phantoms = default!;
 
         public override void Initialize()
         {
@@ -75,7 +77,8 @@ namespace Content.Server.Examine
                 return;
             }
 
-            if (!CanExamine(playerEnt, entity))
+            if (!CanExamine(playerEnt, entity) ||
+                _phantoms.IsPrivate(entity) && !_phantoms.IsVisibleTo(entity, session))
             {
                 RaiseNetworkEvent(new ExamineSystemMessages.ExamineInfoResponseMessage(
                     request.NetEntity, request.Id, GetEntityOutOfRangeMessage(), knowTarget: false,

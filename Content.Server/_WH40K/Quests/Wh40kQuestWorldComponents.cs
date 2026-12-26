@@ -20,7 +20,9 @@ public sealed partial class Wh40kQuestSpawnedComponent : Component
     public NetUserId User;
     public Guid Attempt;
     public Guid Slot;
+    public string QuestId = string.Empty;
     public bool Private;
+    public bool VisibleToBystanders;
 }
 
 [RegisterComponent]
@@ -42,8 +44,10 @@ public sealed partial class Wh40kQuestLoanComponent : Component
     public EntityUid Borrower;
     public NetUserId User;
     public Guid Attempt;
+    public string QuestId = string.Empty;
     public Wh40kQuestLoan Definition = default!;
     public bool AttemptWide;
+    public bool VisibleToBystanders;
 }
 
 [RegisterComponent]
@@ -61,6 +65,18 @@ public sealed partial class Wh40kQuestUtilityItemComponent : Component
 {
     public NetUserId User;
     public Guid Attempt;
+    public string QuestId = string.Empty;
+    public bool VisibleToBystanders;
+}
+
+[DataDefinition]
+public sealed partial class Wh40kQuestConduitStep
+{
+    [DataField(required: true)] public string Quality = "Screwing";
+    [DataField(required: true)] public string NeedLoc = "wh40k-act1-conduit-need-screwdriver";
+    [DataField(required: true)] public string DoneLoc = "wh40k-act1-conduit-step-1";
+    [DataField] public float Duration = 1.5f;
+    [DataField] public bool Sparks;
 }
 
 [RegisterComponent]
@@ -70,6 +86,7 @@ public sealed partial class Wh40kQuestSurgeryPatientComponent : Component
     [DataField] public string HealthyLungsPrototype = "Wh40kQuestHealthyLungs";
     [DataField] public string AssistantAnchor = "FootfallOperatingSurgeon";
     public bool Initialized;
+    public bool PendingFailure;
     public int LastHintPhase = -1;
     public int InitialBodyPartCount;
     public readonly HashSet<string> RequiredOtherOrgans = new(StringComparer.Ordinal);
@@ -78,6 +95,7 @@ public sealed partial class Wh40kQuestSurgeryPatientComponent : Component
 [RegisterComponent]
 public sealed partial class Wh40kQuestFaultyConduitComponent : Component
 {
-    /// <summary>0 = closed, 1 = opened (needs wirecutter), 2 = wires fixed (needs multitool), 3 = calibrated.</summary>
+    /// <summary>Current repair step index.</summary>
     public int Stage;
+    [DataField] public List<Wh40kQuestConduitStep> Steps = [];
 }

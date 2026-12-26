@@ -95,7 +95,34 @@
   - type: Loadout
     prototypes: [WH40KFootfallAdministrationFinanceGear]
   - type: DialogueInteractable
+    interactionRange: 3.5
+    maxDialogueRange: 6
+    requireLineOfSight: false
     dialogues:
+    - dialogue: WH40KAct1TobiasClearedTalk
+      conditions:
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+    - dialogue: WH40KAct1TobiasDebtTalk
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1MeetJanitor
+    - dialogue: WH40KAct1TobiasDebtTalk
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1JanitorQ1
+    - dialogue: WH40KAct1TobiasDebtTalk
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1JanitorQ2
+    - dialogue: WH40KAct1TobiasDebtTalk
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1JanitorQ3
+    - dialogue: WH40KAct1TobiasDebtTalk
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1ReportJanitorToMaris
     - chat: wh40k-footfall-administration-administrationfinanceclerk-line-1
       chatDataset: WH40KFootfallAdministrationFinanceClerkReplies
       speaker: npc

@@ -1,112 +1,101 @@
-using System.Linq;
-using Content.Shared._WH40K.Story;
+using Content.Shared._WH40K.Phantoms;
+using Content.Shared.GameTicking;
 using Robust.Client.GameObjects;
-using Robust.Client.Player;
 using Robust.Shared.GameObjects;
-using Robust.Shared.Player;
+using Robust.Shared.Map;
 
 namespace Content.Client._WH40K.Story;
 
 /// <summary>
-/// Tracks entities whose sprites and lights are temporarily hidden on this client for private story scenes.
-/// Re-applies hide state when hidden entities re-enter PVS.
+/// Reconcile originals with the replacements actually present in this frame. Two simultaneous
+/// replacements for the same furniture keep the original hidden until the last copy leaves.
 /// </summary>
 public sealed partial class Wh40kPrivateSceneHideSystem : EntitySystem
 {
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private SharedPointLightSystem _pointLight = default!;
 
-    private readonly HashSet<NetEntity> _hiddenNetIds = new();
-    private readonly HashSet<EntityUid> _hidden = new();
-    private readonly Dictionary<EntityUid, bool> _hiddenLightPrevEnabled = new();
+    private readonly HashSet<EntityUid> _replaced = new();
+    private readonly Dictionary<EntityUid, bool> _sprites = new();
+    private readonly Dictionary<EntityUid, bool> _lights = new();
+    private readonly List<EntityUid> _restore = new();
 
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeNetworkEvent<Wh40kPrivateSceneHideEntityEvent>(OnHideEntity);
-        SubscribeLocalEvent<EntityTerminatingEvent>(OnEntityTerminating);
-        SubscribeLocalEvent<LocalPlayerDetachedEvent>(OnLocalPlayerDetached);
+        SubscribeNetworkEvent<RoundRestartCleanupEvent>(_ => Clear());
     }
 
-    private void ApplyHide(EntityUid uid)
+    public override void Shutdown()
     {
-        if (TryComp<SpriteComponent>(uid, out var sprite))
-        {
-            _hidden.Add(uid);
-            _sprite.SetVisible((uid, sprite), false);
-        }
-
-        if (TryComp<PointLightComponent>(uid, out var light))
-        {
-            _hiddenLightPrevEnabled.TryAdd(uid, light.Enabled);
-            if (light.Enabled)
-                _pointLight.SetEnabled(uid, false, light);
-        }
+        Clear();
+        base.Shutdown();
     }
 
-    private void RestoreHide(EntityUid uid)
+    private void Clear()
     {
-        if (_hidden.Remove(uid) && TryComp<SpriteComponent>(uid, out var sprite))
-            _sprite.SetVisible((uid, sprite), true);
-
-        if (_hiddenLightPrevEnabled.Remove(uid, out var wasEnabled) && TryComp<PointLightComponent>(uid, out var light))
-            _pointLight.SetEnabled(uid, wasEnabled, light);
-    }
-
-    private void OnHideEntity(Wh40kPrivateSceneHideEntityEvent ev)
-    {
-        if (ev.Hidden)
-        {
-            _hiddenNetIds.Add(ev.Entity);
-            if (TryGetEntity(ev.Entity, out var uid))
-                ApplyHide(uid.Value);
-            return;
-        }
-
-        _hiddenNetIds.Remove(ev.Entity);
-        if (TryGetEntity(ev.Entity, out var restoreUid))
-            RestoreHide(restoreUid.Value);
+        _replaced.Clear();
+        _sprites.Clear();
+        _lights.Clear();
+        _restore.Clear();
     }
 
     public override void FrameUpdate(float frameTime)
     {
         base.FrameUpdate(frameTime);
-        if (_hiddenNetIds.Count == 0)
-            return;
-
-        foreach (var netId in _hiddenNetIds)
+        _replaced.Clear();
+        var query = EntityQueryEnumerator<Wh40kPhantomReplacementComponent, TransformComponent>();
+        while (query.MoveNext(out _, out var replacement, out var transform))
         {
-            if (!TryGetEntity(netId, out var uid))
+            if (transform.MapID == MapId.Nullspace ||
+                !TryGetEntity(replacement.Original, out var uid) ||
+                !TryComp(uid, out TransformComponent? original) || original.MapID != transform.MapID ||
+                !_replaced.Add(uid.Value))
                 continue;
 
-            var needsHide = !_hidden.Contains(uid.Value) ||
-                            (TryComp<SpriteComponent>(uid.Value, out var sprite) && sprite.Visible) ||
-                            (TryComp<PointLightComponent>(uid.Value, out var light) && light.Enabled);
-            if (needsHide)
-                ApplyHide(uid.Value);
-        }
-    }
+            if (TryComp<SpriteComponent>(uid, out var sprite))
+            {
+                _sprites.TryAdd(uid.Value, sprite.Visible);
+                if (sprite.Visible)
+                    _sprite.SetVisible((uid.Value, sprite), false);
+            }
 
-    private void OnEntityTerminating(ref EntityTerminatingEvent ev)
-    {
-        // Keep _hiddenNetIds entry so PVS re-entry re-applies hide automatically.
-        _hidden.Remove(ev.Entity);
-        _hiddenLightPrevEnabled.Remove(ev.Entity);
-    }
-
-    private void OnLocalPlayerDetached(LocalPlayerDetachedEvent ev)
-    {
-        foreach (var uid in _hidden.ToArray())
-            RestoreHide(uid);
-
-        foreach (var (uid, wasEnabled) in _hiddenLightPrevEnabled.ToArray())
-        {
             if (TryComp<PointLightComponent>(uid, out var light))
-                _pointLight.SetEnabled(uid, wasEnabled, light);
+            {
+                _lights.TryAdd(uid.Value, light.Enabled);
+                if (light.Enabled)
+                    _pointLight.SetEnabled(uid.Value, false, light);
+            }
         }
 
-        _hiddenNetIds.Clear();
-        _hidden.Clear();
-        _hiddenLightPrevEnabled.Clear();
+        _restore.Clear();
+        foreach (var uid in _sprites.Keys)
+        {
+            if (!_replaced.Contains(uid))
+                _restore.Add(uid);
+        }
+
+        foreach (var uid in _restore)
+        {
+            var visible = _sprites[uid];
+            _sprites.Remove(uid);
+            if (TryComp<SpriteComponent>(uid, out var sprite))
+                _sprite.SetVisible((uid, sprite), visible);
+        }
+
+        _restore.Clear();
+        foreach (var uid in _lights.Keys)
+        {
+            if (!_replaced.Contains(uid))
+                _restore.Add(uid);
+        }
+
+        foreach (var uid in _restore)
+        {
+            var enabled = _lights[uid];
+            _lights.Remove(uid);
+            if (TryComp<PointLightComponent>(uid, out var light))
+                _pointLight.SetEnabled(uid, enabled, light);
+        }
     }
 }

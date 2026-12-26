@@ -13,6 +13,15 @@
     speaker: npc
     text: wh40k-footfall-dialogue-marisveyra-service
     choices:
+    - text: wh40k-act1-maris-post-finale-choice
+      conditions:
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+        value: true
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-maris-post-finale-reply
+        nextStep: service
     - text: wh40k-footfall-administration-maris-guide-choice
       nextStep: maris-guide
     - text: wh40k-footfall-dialogue-tell

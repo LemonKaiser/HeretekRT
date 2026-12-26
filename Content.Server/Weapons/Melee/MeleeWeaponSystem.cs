@@ -1,4 +1,5 @@
 using Content.Server.Chat.Systems;
+using Content.Server._WH40K.Phantoms;
 using Content.Server.Movement.Systems;
 using Content.Shared.Actions.Events;
 using Content.Shared.Administration.Components;
@@ -35,6 +36,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
     [Dependency] private LagCompensationSystem _lag = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedColorFlashEffectSystem _color = default!;
+    [Dependency] private Wh40kPhantomSystem _phantoms = default!;
 
     public override void Initialize()
     {
@@ -236,6 +238,11 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         {
             filter = Filter.Pvs(user, entityManager: EntityManager);
         }
+
+        _phantoms.RestrictEffect(user, filter);
+        _phantoms.RestrictEffect(weapon, filter);
+        if (filter.Count == 0)
+            return;
 
         RaiseNetworkEvent(new MeleeLungeEvent(GetNetEntity(user), GetNetEntity(weapon), angle, localPos, animation), filter);
     }

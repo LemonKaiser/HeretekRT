@@ -20,6 +20,7 @@ using Content.Shared.Humanoid;
 using Content.Shared.Inventory;
 using Content.Shared.Light.Components;
 using Content.Shared.Parallax;
+using Content.Shared.Popups;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
 using Content.Shared.SSDIndicator;
@@ -70,6 +71,7 @@ public sealed partial class Act1PrologueSystem : EntitySystem
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private PlayTimeTrackingSystem _playTime = default!;
     [Dependency] private SharedPointLightSystem _pointLights = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private Wh40kPlayerProgressManager _progress = default!;
     [Dependency] private SharedRoleSystem _roles = default!;
     [Dependency] private StationSpawningSystem _stationSpawning = default!;
@@ -95,6 +97,7 @@ public sealed partial class Act1PrologueSystem : EntitySystem
         SubscribeLocalEvent<Act1PrologueInstanceComponent, ComponentShutdown>(OnInstanceShutdown);
         SubscribeLocalEvent<Act1EchoComponent, DialogueLineStartedEvent>(OnEchoDialogueLineStarted);
         SubscribeLocalEvent<Act1EchoComponent, DialogueCompletedEvent>(OnEchoDialogueCompleted);
+        SubscribeLocalEvent<Act1CryoPriestComponent, DialogueCompletedEvent>(OnCryoPriestDialogueCompleted);
     }
 
     public override void Shutdown()
@@ -135,6 +138,13 @@ public sealed partial class Act1PrologueSystem : EntitySystem
             if (!_players.TryGetSessionById(runtime.UserId, out var session) ||
                 session.AttachedEntity != mob)
             {
+                if (prologue.Phase is Act1ProloguePhase.Transition or Act1ProloguePhase.CryoAwakening &&
+                    runtime.CompletionTask is { IsCompleted: true })
+                {
+                    CleanupCryoRoomGrid(runtime);
+                    RemoveCompletedInstance(mob, runtime);
+                }
+
                 continue;
             }
 
@@ -145,6 +155,7 @@ public sealed partial class Act1PrologueSystem : EntitySystem
                     break;
 
                 case Act1ProloguePhase.Exploration:
+                    UpdateCorridorBeats(mob, runtime);
                     TryStartEchoDialogue(session, mob, prologue, runtime);
                     break;
 
@@ -375,8 +386,9 @@ public sealed partial class Act1PrologueSystem : EntitySystem
         runtime.UserId = session.UserId;
         runtime.VisionAnchors.Clear();
         runtime.VisionAnchors.AddRange(instance.VisionAnchors);
-        runtime.CurrentVision = EntityUid.Invalid;
+        runtime.ActiveVisions.Clear();
         runtime.NextVisionIndex = 0;
+        runtime.CorridorBeatIndex = 0;
         runtime.VisionDialoguePending = false;
         runtime.VisionDialogueCompleted = false;
         runtime.FractureDialogueStarted = false;
@@ -390,7 +402,7 @@ public sealed partial class Act1PrologueSystem : EntitySystem
         runtime.PostPrologueJob = postPrologueJob;
         runtime.CompletionTask = null;
         runtime.Echo = SpawnAttachedTo(EchoPrototype, instance.EchoAnchor);
-        _meta.SetEntityName(runtime.Echo, "Эхо");
+        _meta.SetEntityName(runtime.Echo, _playerCulture.GetPlayerString(mob, "heretek-act1-echo-name"));
 
         EquipWandererGear(mob);
         ConfigurePrologueLight(mob);
@@ -469,10 +481,6 @@ public sealed partial class Act1PrologueSystem : EntitySystem
         {
             SpawnNextVision(args.Initiator, runtime);
         }
-
-        // The last line is narration and has no matching image.
-        if (args.StepIndex >= runtime.VisionAnchors.Count)
-            ClearCurrentVision(runtime);
     }
 
     private void StartVisionSequence(
@@ -482,7 +490,7 @@ public sealed partial class Act1PrologueSystem : EntitySystem
     {
         _controlLock.SetBlockMovement(mob, true);
         runtime.NextVisionIndex = 0;
-        runtime.CurrentVision = EntityUid.Invalid;
+        ClearActiveVisions(runtime);
         runtime.VisionSequenceDeadline = _timing.CurTime + VisionSequenceFallbackDuration;
         runtime.VisionDialoguePending = true;
         runtime.VisionDialogueCompleted = false;
@@ -530,7 +538,7 @@ public sealed partial class Act1PrologueSystem : EntitySystem
         Act1PrologueComponent prologue,
         Act1PrologueInstanceComponent runtime)
     {
-        ClearCurrentVision(runtime);
+        ClearActiveVisions(runtime, spawnDissolveEffect: true);
         runtime.FractureDialogueStarted = false;
         runtime.FractureDialogueCompleted = false;
         runtime.FractureStartedAt = TimeSpan.Zero;
@@ -616,9 +624,6 @@ public sealed partial class Act1PrologueSystem : EntitySystem
 
     private void SpawnNextVision(EntityUid mob, Act1PrologueInstanceComponent runtime)
     {
-        if (runtime.CurrentVision != EntityUid.Invalid && Exists(runtime.CurrentVision))
-            QueueDel(runtime.CurrentVision);
-
         if (runtime.NextVisionIndex >= runtime.VisionAnchors.Count)
             return;
 
@@ -629,9 +634,10 @@ public sealed partial class Act1PrologueSystem : EntitySystem
         RemComp<SSDIndicatorComponent>(vision);
         _humanoid.CloneAppearance(mob, vision);
         EquipVision(vision, coordinates, VisionOutfits[index % VisionOutfits.Length]);
-        _meta.SetEntityName(vision, VisionNames[index % VisionNames.Length]);
+        _meta.SetEntityName(vision, _playerCulture.GetPlayerString(mob, VisionNameKeys[index % VisionNameKeys.Length]));
+        _rotate.TryFaceCoordinates(vision, _transform.GetWorldPosition(mob));
         SpawnAttachedTo(VisionManifestationPrototype, coordinates);
-        runtime.CurrentVision = vision;
+        runtime.ActiveVisions.Add(vision);
     }
 
     private void TryFinishTransition(
@@ -706,7 +712,7 @@ public sealed partial class Act1PrologueSystem : EntitySystem
             job = SharedGameTicker.FallbackOverflowJob;
         }
 
-        ClearCurrentVision(instance);
+        ClearActiveVisions(instance);
         if (HasComp<Act1ProloguePersonalLightComponent>(mob))
         {
             _pointLights.RemoveLightDeferred(mob);
@@ -767,7 +773,7 @@ public sealed partial class Act1PrologueSystem : EntitySystem
             RaiseNetworkEvent(new Act1ProloguePresentationEvent(Act1ProloguePresentationCue.FadeFromBlack), session.Channel);
 
         if (grantMeetMarisQuest && station == null)
-            _ = _quests.GrantSystemQuestAsync(session.UserId, MeetMarisQuestId);
+            GrantMeetMarisQuestWithLogging(session.UserId);
 
         RemComp<Act1PrologueComponent>(mob);
         RemComp<Act1PrologueInstanceComponent>(mob);
@@ -864,17 +870,55 @@ public sealed partial class Act1PrologueSystem : EntitySystem
         EnsureComp<Act1ProloguePersonalLightComponent>(mob);
     }
 
-    private void ClearCurrentVision(Act1PrologueInstanceComponent runtime)
+    private void ClearActiveVisions(Act1PrologueInstanceComponent runtime, bool spawnDissolveEffect = false)
     {
-        if (runtime.CurrentVision != EntityUid.Invalid && Exists(runtime.CurrentVision))
-            QueueDel(runtime.CurrentVision);
+        foreach (var vision in runtime.ActiveVisions)
+        {
+            if (vision == EntityUid.Invalid || !Exists(vision))
+                continue;
 
-        runtime.CurrentVision = EntityUid.Invalid;
+            if (spawnDissolveEffect)
+                SpawnAttachedTo(VisionManifestationPrototype, Transform(vision).Coordinates);
+
+            QueueDel(vision);
+        }
+
+        runtime.ActiveVisions.Clear();
+    }
+
+    private void UpdateCorridorBeats(EntityUid mob, Act1PrologueInstanceComponent runtime)
+    {
+        if (runtime.CorridorBeatIndex >= CorridorBeatThresholds.Length ||
+            Transform(mob).GridUid != runtime.CorridorGrid)
+        {
+            return;
+        }
+
+        var y = Transform(mob).LocalPosition.Y;
+        if (y < CorridorBeatThresholds[runtime.CorridorBeatIndex])
+            return;
+
+        var key = CorridorBeatKeys[runtime.CorridorBeatIndex++];
+        _popup.PopupEntity(_playerCulture.GetPlayerString(mob, key), mob, mob, PopupType.Small);
+    }
+
+    private async void GrantMeetMarisQuestWithLogging(NetUserId userId)
+    {
+        try
+        {
+            var granted = await _quests.GrantSystemQuestAsync(userId, MeetMarisQuestId);
+            if (!granted)
+                Log.Warning($"Failed to grant '{MeetMarisQuestId}' to {userId} after Act I completion.");
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Exception while granting '{MeetMarisQuestId}' to {userId}: {ex}");
+        }
     }
 
     private void RemoveCompletedInstance(EntityUid mob, Act1PrologueInstanceComponent runtime)
     {
-        ClearCurrentVision(runtime);
+        ClearActiveVisions(runtime);
 
         if (HasComp<Act1ProloguePersonalLightComponent>(mob))
         {
@@ -1070,19 +1114,28 @@ public sealed partial class Act1PrologueSystem : EntitySystem
         string? Belt = null,
         string? Back = null);
 
-    private static readonly TimeSpan VisionSequenceFallbackDuration = TimeSpan.FromSeconds(36);
+    private static readonly TimeSpan VisionSequenceFallbackDuration = TimeSpan.FromSeconds(48);
     private static readonly TimeSpan IntroPresentationDelay = TimeSpan.FromMilliseconds(150);
 
-    private static readonly string[] VisionNames =
+    private static readonly float[] CorridorBeatThresholds = { 5.5f, 12.5f, 19.5f };
+
+    private static readonly string[] CorridorBeatKeys =
     {
-        "Наследник варранта",
-        "Безымянный выживший",
-        "Торговец-должник",
-        "Подданный десятины",
-        "Пустотник",
-        "Гвардеец",
-        "Адепт Кузни",
-        "Орудие Инквизиции",
+        "heretek-act1-corridor-beat-01",
+        "heretek-act1-corridor-beat-02",
+        "heretek-act1-corridor-beat-03",
+    };
+
+    private static readonly string[] VisionNameKeys =
+    {
+        "heretek-act1-vision-name-1",
+        "heretek-act1-vision-name-2",
+        "heretek-act1-vision-name-3",
+        "heretek-act1-vision-name-4",
+        "heretek-act1-vision-name-5",
+        "heretek-act1-vision-name-6",
+        "heretek-act1-vision-name-7",
+        "heretek-act1-vision-name-8",
     };
 
     private static readonly VisionOutfit[] VisionOutfits =

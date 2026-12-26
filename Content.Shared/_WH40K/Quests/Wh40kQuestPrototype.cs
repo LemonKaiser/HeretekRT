@@ -118,6 +118,7 @@ public sealed partial class Wh40kQuestSpawn
     [DataField] public List<Wh40kQuestDynamicPoolEntry> DynamicPool = new();
     [DataField] public int DynamicPickCount;
     [DataField] public Wh40kQuestVisibility Visibility;
+    [DataField] public bool VisibleToBystanders;
     [DataField] public bool ServerEntity;
     [DataField] public bool ScatterOnFloor;
     [DataField] public EntProtoId? HideRealPrototype;
@@ -136,6 +137,7 @@ public sealed partial class Wh40kQuestLoan
     [DataField] public Wh40kQuestLoanUse Use;
     [DataField] public string? Target;
     [DataField] public bool AllowStorage;
+    [DataField] public bool VisibleToBystanders;
     [DataField] public bool OneShot;
     [DataField] public LocId? StickerNameFormat;
     [DataField] public LocId? DeliveryThanks;

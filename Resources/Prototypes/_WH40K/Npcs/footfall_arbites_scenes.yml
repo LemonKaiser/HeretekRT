@@ -315,6 +315,18 @@
       - type: QuestStage
         quest: Wh40kAct1SecQ1
         stage: brief-detective
+    - chat: wh40k-act1-detective-sec-q2-chat
+      speaker: npc
+      cooldown: 5
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1SecQ2
+    - chat: wh40k-act1-detective-sec-q3-chat
+      speaker: npc
+      cooldown: 5
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1SecQ3
     - chat: wh40k-footfall-arbites-detective-line-1
       chatDataset: WH40KFootfallArbitesDetectiveChatter
       speaker: npc

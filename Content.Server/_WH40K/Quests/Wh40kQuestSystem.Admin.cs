@@ -56,19 +56,15 @@ public sealed partial class Wh40kQuestSystem
                     return new Wh40kQuestAdminResult(false, $"Player already has an open attempt for '{quest.ID}'.");
 
                 var now = DateTime.UtcNow;
-                var attempt = new Wh40kQuestAttempt(Guid.NewGuid(), quest.ID, quest.Version, Period(quest.Repeat, now), now, quest.Stages[0].Id)
-                {
-                    LastServerEpoch = _persistentInventory.ServerEpoch.Value,
-                };
-                attempt = EnterStage(attempt, quest, quest.Stages[0]);
-
+                var attempt = NewAttempt(quest, now);
                 var attempts = new List<Wh40kQuestAttempt>(state.Attempts) { attempt };
                 if (!await SaveAccountStateAsync(user, account, attempts))
                     continue;
 
-                if (quest.Loans.Count > 0 && TryActor(user, out var session, out var actor))
-                    UpdateLoans(user, session, actor, attempt.Id, Scene(user, attempt.Id, attempt.StageId), quest, quest.Stages[0]);
+                if (quest.Loans.Count > 0 && TryActor(user, out _, out var actor))
+                    UpdateLoans(user, actor, attempt.Id, Scene(user, attempt.Id, attempt.StageId), quest, quest.Stages[0]);
 
+                _nextUpdate = TimeSpan.Zero;
                 LogAdminQuestAction(admin, user, "granted", quest.ID, attempt.Id, reason);
                 return new Wh40kQuestAdminResult(true, $"Granted quest '{quest.ID}' (attempt {attempt.Id:N}, stage '{attempt.StageId}').");
             }
@@ -97,6 +93,7 @@ public sealed partial class Wh40kQuestSystem
                 if (account.Tracked == attempt.Id)
                     account.Tracked = null;
 
+                _nextUpdate = TimeSpan.Zero;
                 LogAdminQuestAction(admin, user, "completed", quest.ID, attempt.Id, reason);
                 return new Wh40kQuestAdminResult(true, $"Completed quest '{quest.ID}' (attempt {attempt.Id:N}).");
             }
@@ -149,6 +146,7 @@ public sealed partial class Wh40kQuestSystem
                     }
                 }
 
+                _nextUpdate = TimeSpan.Zero;
                 LogAdminQuestAction(admin, user, all ? "reset all" : "reset", all ? "*" : questId!, null, reason);
                 return new Wh40kQuestAdminResult(true, all
                     ? $"Reset all quests ({removed.Count} attempt(s) removed)."
@@ -180,11 +178,7 @@ public sealed partial class Wh40kQuestSystem
                     .Where(value => !(value.QuestId == quest.ID && (value.IsOpen || value.Period == period)))
                     .ToList();
 
-                var fresh = new Wh40kQuestAttempt(Guid.NewGuid(), quest.ID, quest.Version, period, now, quest.Stages[0].Id)
-                {
-                    LastServerEpoch = _persistentInventory.ServerEpoch.Value,
-                };
-                fresh = EnterStage(fresh, quest, quest.Stages[0]);
+                var fresh = NewAttempt(quest, now);
                 attempts.Add(fresh);
 
                 if (!await SaveAccountStateAsync(user, account, attempts))
@@ -197,9 +191,10 @@ public sealed partial class Wh40kQuestSystem
                         account.Tracked = null;
                 }
 
-                if (quest.Loans.Count > 0 && TryActor(user, out var session, out var actor))
-                    UpdateLoans(user, session, actor, fresh.Id, Scene(user, fresh.Id, fresh.StageId), quest, quest.Stages[0]);
+                if (quest.Loans.Count > 0 && TryActor(user, out _, out var actor))
+                    UpdateLoans(user, actor, fresh.Id, Scene(user, fresh.Id, fresh.StageId), quest, quest.Stages[0]);
 
+                _nextUpdate = TimeSpan.Zero;
                 LogAdminQuestAction(admin, user, "restarted", quest.ID, fresh.Id, reason);
                 return new Wh40kQuestAdminResult(true,
                     $"Restarted quest '{quest.ID}' (removed {removed.Count}, new attempt {fresh.Id:N}, stage '{fresh.StageId}').");
@@ -239,7 +234,6 @@ public sealed partial class Wh40kQuestSystem
                 if (result.Success)
                 {
                     account.JournalRevision = -1;
-                    SendJournal(user, account);
                     if (TryActor(user, out var session, out var actor))
                     {
                         UpdateWorld(user, session, actor, account);
@@ -250,6 +244,7 @@ public sealed partial class Wh40kQuestSystem
                             await ProcessAwardsAsync(user, account);
                         }
                     }
+                    SendJournal(user, account);
                 }
                 return result;
             });
@@ -271,19 +266,8 @@ public sealed partial class Wh40kQuestSystem
         }
     }
 
-    private async Task<bool> SaveAccountStateAsync(NetUserId user, QuestAccount account, List<Wh40kQuestAttempt> attempts)
-    {
-        var state = account.State!;
-        var next = state with { Attempts = attempts };
-        if (!await _db.SaveWh40kQuestsAsync(user, next))
-        {
-            account.State = await _db.LoadWh40kQuestsAsync(user);
-            return false;
-        }
-
-        account.State = next with { Revision = state.Revision + 1 };
-        return true;
-    }
+    private Task<bool> SaveAccountStateAsync(NetUserId user, QuestAccount account, List<Wh40kQuestAttempt> attempts)
+        => SaveProgressAsync(user, account, account.State! with { Attempts = attempts });
 
     private void LogAdminQuestAction(ICommonSession? admin, NetUserId target, string action, string questId,
         Guid? attemptId, string reason)

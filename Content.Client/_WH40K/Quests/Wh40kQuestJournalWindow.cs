@@ -20,6 +20,8 @@ internal sealed partial class Wh40kQuestJournalWindow : DefaultWindow
     [Dependency] private IGameTiming _timing = default!;
 
     private const int ArchiveBatch = 24;
+    private static readonly Color CompleteColor = Color.FromHex("#99D5A9");
+    private static readonly Color UrgentColor = Color.FromHex("#FF927D");
     private static readonly StyleBox SelectedRow = Wh40kInterfaceTheme.Surface("#2A2116", "#C6A466", 8, 5);
     private readonly ScrollContainer _listScroll = new() { MinWidth = 235, HScrollEnabled = false, VerticalExpand = true };
     private readonly ScrollContainer _detailScroll = new() { HScrollEnabled = false, HorizontalExpand = true, VerticalExpand = true };
@@ -194,7 +196,7 @@ internal sealed partial class Wh40kQuestJournalWindow : DefaultWindow
         header.AddChild(titleLabel);
         _details.AddChild(header);
 
-        AddText(StatusFor(entry));
+        AddText(StatusFor(entry), entry.Status == Wh40kQuestStatus.ReadyToTurnIn ? CompleteColor : null);
         if (entry.Outcome is { } outcome && _loc.TryGetString($"wh40k-quest-outcome-{outcome}", out var explanation))
             AddText(explanation);
         if (entry.Status == Wh40kQuestStatus.ReadyToTurnIn)
@@ -225,7 +227,18 @@ internal sealed partial class Wh40kQuestJournalWindow : DefaultWindow
             var text = objective.Deliver && entry.Status != Wh40kQuestStatus.Completed
                 ? $"{_loc.GetString(objective.Text)} (×{objective.Count})"
                 : $"{_loc.GetString(objective.Text)} ({objective.Progress}/{objective.Count})";
-            AddText(text);
+            var complete = objective.Progress >= objective.Count;
+            AddText(text, complete ? CompleteColor : null);
+            if (entry.Status == Wh40kQuestStatus.Active && !objective.Deliver && objective.Count > 1 && !complete)
+            {
+                _details.AddChild(new ProgressBar
+                {
+                    HorizontalExpand = true,
+                    SetHeight = 6,
+                    MaxValue = objective.Count,
+                    Value = objective.Progress,
+                });
+            }
         }
         if (entry.Rewards.Count > 0)
             AddText(_loc.GetString("wh40k-quest-rewards"), Wh40kInterfaceTheme.Gold);
@@ -285,7 +298,8 @@ internal sealed partial class Wh40kQuestJournalWindow : DefaultWindow
         var formatted = remaining.TotalHours >= 1
             ? $"{(int) remaining.TotalHours:00}:{remaining.Minutes:00}:{remaining.Seconds:00}"
             : $"{remaining.Minutes:00}:{remaining.Seconds:00}";
-        _deadlineLabel.SetMessage(_loc.GetString("wh40k-quest-deadline", ("time", formatted)));
+        _deadlineLabel.SetMessage(_loc.GetString("wh40k-quest-deadline", ("time", formatted)),
+            seconds <= 60 ? UrgentColor : Wh40kInterfaceTheme.Gold);
     }
 
     private void AddText(string text, Color? color = null)

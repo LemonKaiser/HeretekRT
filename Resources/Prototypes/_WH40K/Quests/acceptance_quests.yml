@@ -48,6 +48,7 @@
     - id: receiver
       prototype: Wh40kQuestRangeReceiver
       useArea: FootfallWarehouseDistrict
+      visibleToBystanders: true
     objectives:
     - id: measure
       type: Interact
@@ -220,6 +221,7 @@
     prototype: Wh40kQuestLoanCuffs
     use: Cuff
     target: DockBrawlers
+    visibleToBystanders: true
   turnIn:
     receivers: [FootfallDockCommander, FootfallDockDeputy]
     receiverText: wh40k-quest-receiver-footfall
@@ -240,6 +242,7 @@
       anchorGroup: QuestServiceDockCombatPoints
       count: 2
       visibility: OwnerOnly
+      visibleToBystanders: true
       serverEntity: true
     objectives:
     - id: escort
@@ -266,6 +269,7 @@
     prototype: Wh40kQuestLoanTreatmentKit
     use: Heal
     target: DockPatient
+    visibleToBystanders: true
   timer:
     durationSeconds: 180
     until: ObjectivesComplete

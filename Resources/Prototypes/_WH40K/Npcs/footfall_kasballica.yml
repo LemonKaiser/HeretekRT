@@ -47,7 +47,12 @@
     prototypes:
     - WH40KFootfallKasballicaOfficerGear
   - type: DialogueInteractable
-    dialogue: WH40KFootfallKasballicaOfficer
+    baseDialogue: WH40KFootfallKasballicaOfficer
+    dialogues:
+    - dialogue: WH40KAct1KasballicaOfficerEngQ2
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1EngQ2
     interactionRange: 3
     maxDialogueRange: 3
     requireLineOfSight: true

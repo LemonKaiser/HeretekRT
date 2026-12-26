@@ -194,7 +194,7 @@ entities:
   - uid: 14
     components:
     - type: Transform
-      pos: 31.863464,3.6502523
+      pos: 31.15,3.15
       parent: 2
   - uid: 15
     components:
@@ -220,14 +220,14 @@ entities:
   - uid: 19
     components:
     - type: Transform
-      pos: 31.592453,3.9627523
+      pos: 31.85,3.15
       parent: 2
 - proto: CandlePurpleInfinite
   entities:
   - uid: 20
     components:
     - type: Transform
-      pos: 31.884312,3.9002523
+      pos: 30.15,3.25
       parent: 2
   - uid: 21
     components:
@@ -286,13 +286,6 @@ entities:
     - type: Transform
       pos: 25.5,2.5
       parent: 2
-- proto: FoodPacketImperialHardtackTrash
-  entities:
-  - uid: 31
-    components:
-    - type: Transform
-      pos: 31.137821,1.4506125
-      parent: 2
 - proto: GasVentScrubber
   entities:
   - uid: 32
@@ -307,7 +300,7 @@ entities:
   - uid: 33
     components:
     - type: Transform
-      pos: 29.5,3.5
+      pos: 29.5,4.5
       parent: 2
 - proto: LockerWH40KAct1CryoWardrobe
   entities:
@@ -338,7 +331,7 @@ entities:
     - type: Transform
       pos: 25.5,2.5
       parent: 2
-- proto: MapPropCoil
+- proto: WH40KImperiumBanner
   entities:
   - uid: 39
     components:
@@ -380,13 +373,6 @@ entities:
     - type: Transform
       pos: 30.5,-0.5
       parent: 2
-- proto: N14DecorFloorGlass3
-  entities:
-  - uid: 46
-    components:
-    - type: Transform
-      pos: 30.5,1.5
-      parent: 2
 - proto: N14DecorFloorGlass6
   entities:
   - uid: 47
@@ -407,13 +393,6 @@ entities:
     components:
     - type: Transform
       pos: 26.5,-0.5
-      parent: 2
-- proto: PosterContrabandRebelsUnite
-  entities:
-  - uid: 50
-    components:
-    - type: Transform
-      pos: 29.5,4.5
       parent: 2
 - proto: SignDirectionalCryo
   entities:

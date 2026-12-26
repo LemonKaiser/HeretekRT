@@ -455,6 +455,18 @@
       conditions:
       - type: QuestActive
         quest: Wh40kAct1JanitorQ1
+    - dialogue: WH40KAct1GarrenPostReport
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1ReportJanitorToMaris
+    - dialogue: WH40KAct1GarrenPostReport
+      conditions:
+      - type: Flag
+        flag: wh40k_act1_garren_intro_done
+        value: true
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+        value: false
     - dialogue: WH40KAct1GarrenIntro
       conditions:
       - type: Flag

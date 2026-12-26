@@ -13,6 +13,7 @@ using Robust.Shared.IoC;
 using Robust.Shared.Maths;
 using Robust.Shared.Input;
 using Robust.Shared.Timing;
+using Robust.Shared.Utility;
 using static Robust.Client.UserInterface.Controls.BoxContainer;
 
 namespace Content.Client._WH40K.Dialogue.UI;
@@ -23,6 +24,8 @@ public sealed class DialogueOverlay : LayoutContainer
     private const string SpeakerFontPath = "/Fonts/NotoSansDisplay/NotoSansDisplay-Bold.ttf";
     private const string BodyFontPath = "/Fonts/NotoSansDisplay/NotoSansDisplay-Regular.ttf";
     private const string BodyItalicFontPath = "/Fonts/NotoSansDisplay/NotoSansDisplay-Italic.ttf";
+    private const string BodyBoldFontPath = "/Fonts/NotoSansDisplay/NotoSansDisplay-Bold.ttf";
+    private const string BodyBoldItalicFontPath = "/Fonts/NotoSansDisplay/NotoSansDisplay-BoldItalic.ttf";
     private const string ContinueFontPath = "/Fonts/NotoSansDisplay/NotoSansDisplay-Bold.ttf";
     private const float DialogueContentMargin = 30f;
     private const int DialogueContentSeparation = 14;
@@ -41,9 +44,9 @@ public sealed class DialogueOverlay : LayoutContainer
     private const float PanelResizeDuration = 0.26f;
     private const float ActorEntranceDuration = 0.34f;
     private const float ActorEntranceDistance = 120f;
-    private static readonly Color DialogueTextColor = new(232, 224, 210);
-    private static readonly Color ThoughtTextColor = new(170, 176, 184);
-    private static readonly Color NarrationTextColor = new(198, 194, 186);
+    private static readonly Color DialogueTextColor = DialogueMarkupTags.SpeechColor;
+    private static readonly Color ThoughtTextColor = DialogueMarkupTags.ThoughtColor;
+    private static readonly Color NarrationTextColor = DialogueMarkupTags.ActionColor;
     private static readonly Color AccentGold = new(215, 190, 132);
     private static readonly Color AccentGoldBright = new(246, 221, 159);
     private static readonly Color PanelBackground = Wh40kInterfaceTheme.TableRow.WithAlpha(0.95f);
@@ -136,7 +139,10 @@ public sealed class DialogueOverlay : LayoutContainer
     private Font _continueFont = default!;
     private int _bodyBaseFontSize = 18;
     private Font? _choiceFont;
-    private string _currentBodyFontPath = BodyFontPath;
+    private Font? _choiceItalicFont;
+    private Font? _choiceBoldFont;
+    private Font? _choiceBoldItalicFont;
+    private DialogueLineType _currentLineType = DialogueLineType.Speech;
     private Color _currentBodyTextColor = DialogueTextColor;
     private float _panelEntranceElapsed = PanelEntranceDuration;
     private float _panelResizeElapsed = PanelResizeDuration;
@@ -591,21 +597,13 @@ public sealed class DialogueOverlay : LayoutContainer
 
     public void SetLineType(DialogueLineType lineType)
     {
-        switch (lineType)
+        _currentLineType = lineType;
+        _currentBodyTextColor = lineType switch
         {
-            case DialogueLineType.Thought:
-                _currentBodyFontPath = BodyItalicFontPath;
-                _currentBodyTextColor = ThoughtTextColor;
-                break;
-            case DialogueLineType.Narration:
-                _currentBodyFontPath = BodyItalicFontPath;
-                _currentBodyTextColor = NarrationTextColor;
-                break;
-            default:
-                _currentBodyFontPath = BodyFontPath;
-                _currentBodyTextColor = DialogueTextColor;
-                break;
-        }
+            DialogueLineType.Thought => ThoughtTextColor,
+            DialogueLineType.Narration => NarrationTextColor,
+            _ => DialogueTextColor,
+        };
 
         ApplyBodyFont(_bodyBaseFontSize);
     }
@@ -637,7 +635,7 @@ public sealed class DialogueOverlay : LayoutContainer
         {
             var choiceIndex = choices[i].ChoiceIndex;
             var text = localize(choices[i].Text);
-            var button = new DialogueChoiceButton(text, _choiceFont, i + 1)
+            var button = new DialogueChoiceButton(text, _choiceFont, i + 1, _choiceItalicFont, _choiceBoldFont, _choiceBoldItalicFont)
             {
                 Disabled = true,
                 HorizontalExpand = true,
@@ -717,7 +715,14 @@ public sealed class DialogueOverlay : LayoutContainer
 
     public void SetBodyText(string text, string? layoutText = null)
     {
-        _bodyLabel.SetRevealedText(layoutText ?? text, text.Length, _currentBodyTextColor);
+        var full = layoutText ?? text;
+        var message = DialogueTextFormatter.FormatDialogue(full, _currentLineType, out var totalVisible);
+        _bodyLabel.SetRevealedMessage(message, $"legacy:{(int)_currentLineType}:{full}", totalVisible, text.Length, _currentBodyTextColor);
+    }
+
+    public void SetBodyMessage(FormattedMessage message, string cacheKey, int totalVisibleCharacters, int visibleCharacters)
+    {
+        _bodyLabel.SetRevealedMessage(message, cacheKey, totalVisibleCharacters, visibleCharacters, _currentBodyTextColor);
     }
 
     public void SetContinueVisible(bool visible)
@@ -1181,7 +1186,11 @@ public sealed class DialogueOverlay : LayoutContainer
         _speakerFont = _resourceCache.GetFont(SpeakerFontPath, Math.Max(scene.SpeakerFontSize, 8));
         _continueFont = _resourceCache.GetFont(ContinueFontPath, Math.Max(scene.ContinueFontSize, 8));
         _bodyBaseFontSize = Math.Max(scene.BodyFontSize, 8);
-        _choiceFont = _resourceCache.GetFont(BodyFontPath, Math.Max(scene.BodyFontSize - 2, 14));
+        var choiceFontSize = Math.Max(scene.BodyFontSize - 2, 14);
+        _choiceFont = _resourceCache.GetFont(BodyFontPath, choiceFontSize);
+        _choiceItalicFont = _resourceCache.GetFont(BodyItalicFontPath, choiceFontSize);
+        _choiceBoldFont = _resourceCache.GetFont(BodyBoldFontPath, choiceFontSize);
+        _choiceBoldItalicFont = _resourceCache.GetFont(BodyBoldItalicFontPath, choiceFontSize);
 
         _speakerLabel.FontOverride = _speakerFont;
         _continueButton.Label.FontOverride = _continueFont;
@@ -1190,8 +1199,12 @@ public sealed class DialogueOverlay : LayoutContainer
 
     private void ApplyBodyFont(int fontSize)
     {
-        var bodyFont = _resourceCache.GetFont(_currentBodyFontPath, Math.Max(fontSize, 8));
-        _bodyLabel.SetFont(bodyFont);
+        var clamped = Math.Max(fontSize, 8);
+        var regular = _resourceCache.GetFont(BodyFontPath, clamped);
+        var italic = _resourceCache.GetFont(BodyItalicFontPath, clamped);
+        var bold = _resourceCache.GetFont(BodyBoldFontPath, clamped);
+        var boldItalic = _resourceCache.GetFont(BodyBoldItalicFontPath, clamped);
+        _bodyLabel.SetFonts(regular, italic, bold, boldItalic, baseItalic: _currentLineType != DialogueLineType.Speech);
     }
 
     protected override Vector2 MeasureOverride(Vector2 availableSize)

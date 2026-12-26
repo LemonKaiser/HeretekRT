@@ -29,6 +29,8 @@ public sealed partial class Wh40kQuestClientSystem : EntitySystem
 
     internal List<Wh40kQuestTargetView> Personal { get; private set; } = new();
     internal IReadOnlyList<Wh40kQuestGuidanceView> Guidances => _view.Guidances;
+    internal event Action? JournalChanged;
+    internal (int Active, int Ready) JournalCounts => _view.Counts;
     internal Texture JournalIcon => _journalIcon ??= Wh40kQuestIcon.Create(_clyde);
 
     public override void Initialize()
@@ -69,6 +71,7 @@ public sealed partial class Wh40kQuestClientSystem : EntitySystem
         _window?.Close();
         _window = null;
         _view = new();
+        JournalChanged?.Invoke();
         Personal = [];
         _npcMarkers = null;
     }
@@ -96,6 +99,7 @@ public sealed partial class Wh40kQuestClientSystem : EntitySystem
     private void OnJournal(Wh40kQuestJournalEvent args)
     {
         _view.ApplyJournal(args, _timing.RealTime);
+        JournalChanged?.Invoke();
         if (_window is { IsOpen: true })
             _window.Refresh();
     }

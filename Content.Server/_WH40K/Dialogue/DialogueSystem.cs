@@ -10,6 +10,7 @@ using Content.Server._WH40K.Merchant;
 using Content.Server._WH40K.Npcs;
 using Content.Server._WH40K.Progression;
 using Content.Server._WH40K.Quests;
+using Content.Server._WH40K.Story;
 using Content.Server.Chat.Systems;
 using Content.Server.NameIdentifier;
 using Content.Server.NPC.HTN;
@@ -83,6 +84,13 @@ public sealed partial class DialogueSystem : EntitySystem
 
     private readonly Dictionary<ICommonSession, ActiveDialogueSession> _sessions = new();
     public bool IsInDialogue(ICommonSession session) => _sessions.ContainsKey(session);
+
+    internal void CloseScriptedDialogue(ICommonSession session, EntityUid target, string dialogueId)
+    {
+        if (_sessions.TryGetValue(session, out var current) && current.Target == target &&
+            current.Prototype.ID == dialogueId)
+            CloseSession(current, sendCloseEvent: true);
+    }
     private readonly Dictionary<EntityUid, HashSet<ICommonSession>> _sessionsByTarget = new();
     private readonly Dictionary<NetUserId, SuspendedDialogueSession> _suspendedSessionsByUser = new();
     private readonly Dictionary<EntityUid, HashSet<SuspendedDialogueSession>> _suspendedSessionsByTarget = new();
@@ -714,12 +722,12 @@ public sealed partial class DialogueSystem : EntitySystem
         });
     }
 
-    private void OnAdvanceRequest(DialogueAdvanceRequestEvent ev, EntitySessionEventArgs args)
+    private async void OnAdvanceRequest(DialogueAdvanceRequestEvent ev, EntitySessionEventArgs args)
     {
         if (!_sessions.TryGetValue(args.SenderSession, out var session))
             return;
 
-        if (session.SessionId != ev.SessionId)
+        if (session.SessionId != ev.SessionId || session.ActionsPending)
             return;
 
         if (!CanProcessDialogueRequest(session))
@@ -760,7 +768,12 @@ public sealed partial class DialogueSystem : EntitySystem
             return;
         }
 
-        if (!ExecuteActions(session, step.Actions))
+        var revision = session.LineRevision;
+        var succeeded = await ExecuteStepActionsAsync(session, step.Actions);
+        if (!IsCurrentRequest(session, revision))
+            return;
+
+        if (!succeeded)
         {
             CloseSession(session, sendCloseEvent: true);
             return;
@@ -780,7 +793,7 @@ public sealed partial class DialogueSystem : EntitySystem
         if (!_sessions.TryGetValue(args.SenderSession, out var session))
             return;
 
-        if (session.SessionId != ev.SessionId || session.QuestChoicePending)
+        if (session.SessionId != ev.SessionId || session.ActionsPending)
             return;
 
         if (!CanProcessDialogueRequest(session))
@@ -813,42 +826,13 @@ public sealed partial class DialogueSystem : EntitySystem
             return;
         }
 
-        if (choice.Actions.Count == 1 && choice.Actions[0] is { Quest: { } quest } action &&
-            action.Type is DialogueActionType.AcceptQuest or DialogueActionType.TurnInQuest or DialogueActionType.SetQuestOutcome)
-        {
-            var revision = session.LineRevision;
-            session.QuestChoicePending = true;
-            var quests = EntityManager.System<Content.Server._WH40K.Quests.Wh40kQuestSystem>();
-            var succeeded = false;
-            try
-            {
-                succeeded = action.Type switch
-                {
-                    DialogueActionType.AcceptQuest => await quests.AcceptAsync(session.UserId, session.Initiator, session.Target, quest),
-                    DialogueActionType.TurnInQuest => await quests.TurnInAsync(session.UserId, session.Initiator, session.Target, quest),
-                    DialogueActionType.SetQuestOutcome => !string.IsNullOrWhiteSpace(action.Outcome) &&
-                        await quests.SetOutcomeAsync(session.UserId, session.Initiator, session.Target, quest, action.Outcome, action.PacifyCombat),
-                    _ => false,
-                };
-            }
-            finally
-            {
-                session.QuestChoicePending = false;
-            }
-
-            if (!_sessions.TryGetValue(args.SenderSession, out var current) || current != session ||
-                revision != session.LineRevision || !CanProcessDialogueRequest(session))
-                return;
-
-            if (succeeded)
-                FinishChoice(session, choice);
-            else
-                PlayChoiceFailure(session, choice);
+        var revision = session.LineRevision;
+        var succeeded = await ExecuteStepActionsAsync(session, step.Actions) &&
+            (session.Closing || await ExecuteStepActionsAsync(session, choice.Actions));
+        if (!IsCurrentRequest(session, revision))
             return;
-        }
 
-        if (!ExecuteActions(session, step.Actions)
-            || !ExecuteActions(session, choice.Actions))
+        if (!succeeded)
         {
             PlayChoiceFailure(session, choice);
             return;
@@ -1503,6 +1487,19 @@ public sealed partial class DialogueSystem : EntitySystem
                         : 0;
                     result.Add(new DialogueLocArgumentData(argument.Id, balance));
                     break;
+                case DialogueLocArgumentType.BankDebt:
+                    var debtBalance = _bank.TryGetBalance(dialogue.Initiator, out var currentDebtBalance)
+                        ? currentDebtBalance
+                        : 0;
+                    result.Add(new DialogueLocArgumentData(argument.Id, debtBalance == int.MinValue ? int.MaxValue : Math.Max(0, -debtBalance)));
+                    break;
+                case DialogueLocArgumentType.PlayerOrigin:
+                    var origin = _rpgProgress.TryGetAccount(dialogue.UserId, out var originAccount)
+                        && !string.IsNullOrWhiteSpace(originAccount.Foundation.OriginId)
+                        ? originAccount.Foundation.OriginId
+                        : "other";
+                    result.Add(new DialogueLocArgumentData(argument.Id, origin));
+                    break;
                 case DialogueLocArgumentType.ParticipantName:
                     var participantEntity = ResolveParticipantEntity(dialogue, argument.Participant ?? string.Empty);
                     if (participantEntity is { } entity && !Deleted(entity))
@@ -1866,6 +1863,11 @@ public sealed partial class DialogueSystem : EntitySystem
         while (index >= 0 && index < dialogue.Steps.Count && visitedRootSteps.Add((dialogue.ID, index)))
         {
             var step = dialogue.Steps[index];
+            if (ScanQuestActions(step.Actions, user, initiator, npc, quests, ref hasOffer))
+                return true;
+            if (step.Actions.Any(a => a.Type == DialogueActionType.CloseDialogue))
+                return false;
+
             if (step.Type == DialogueStepType.Choice)
             {
                 if (ScanQuestMarkerChoiceStep(initiator, user, npc, dialogue, indexMap, step, quests, visitedRootSteps, visitedDialogues, ref hasOffer))
@@ -1889,6 +1891,26 @@ public sealed partial class DialogueSystem : EntitySystem
         return false;
     }
 
+    private static bool ScanQuestActions(IReadOnlyList<DialogueActionPrototype> actions, NetUserId user,
+        EntityUid actor, EntityUid npc, Wh40kQuestSystem quests, ref bool hasOffer)
+    {
+        foreach (var action in actions)
+        {
+            if (action.Type == DialogueActionType.CloseDialogue)
+                break;
+            if (action.Quest is not { } quest)
+                continue;
+
+            if (action.Type is DialogueActionType.TurnInQuest or DialogueActionType.CompleteStoryQuest &&
+                quests.CanShowTurnInMarker(user, actor, npc, quest))
+                return true;
+            if (action.Type is DialogueActionType.AcceptQuest or DialogueActionType.GrantStoryQuest)
+                hasOffer |= quests.CanOffer(user, npc, quest);
+        }
+
+        return false;
+    }
+
     private bool ScanQuestMarkerChoiceStep(
         EntityUid initiator,
         NetUserId user,
@@ -1906,14 +1928,10 @@ public sealed partial class DialogueSystem : EntitySystem
             if (!AreChoiceConditionsMet(initiator, npc, user, choice))
                 continue;
 
-            if (choice.Actions.Count == 1 && choice.Actions[0] is { Quest: { } quest } action &&
-                action.Type is DialogueActionType.AcceptQuest or DialogueActionType.TurnInQuest)
-            {
-                if (action.Type == DialogueActionType.TurnInQuest && quests.CanShowTurnInMarker(user, initiator, npc, quest))
-                    return true;
-
-                hasOffer |= action.Type == DialogueActionType.AcceptQuest && quests.CanOffer(user, npc, quest);
-            }
+            if (ScanQuestActions(choice.Actions, user, initiator, npc, quests, ref hasOffer))
+                return true;
+            if (choice.Actions.Any(a => a.Type == DialogueActionType.CloseDialogue))
+                continue;
 
             if (choice.ResponseSteps.Count > 0 &&
                 ScanQuestMarkerSteps(initiator, user, npc, dialogue, indexMap, choice.ResponseSteps, quests, visitedRootSteps, visitedDialogues, ref hasOffer))
@@ -1948,6 +1966,11 @@ public sealed partial class DialogueSystem : EntitySystem
     {
         foreach (var step in steps)
         {
+            if (ScanQuestActions(step.Actions, user, initiator, npc, quests, ref hasOffer))
+                return true;
+            if (step.Actions.Any(a => a.Type == DialogueActionType.CloseDialogue))
+                return false;
+
             if (step.Type == DialogueStepType.Choice &&
                 ScanQuestMarkerChoiceStep(initiator, user, npc, dialogue, indexMap, step, quests, visitedRootSteps, visitedDialogues, ref hasOffer))
                 return true;
@@ -2252,6 +2275,102 @@ public sealed partial class DialogueSystem : EntitySystem
         return true;
     }
 
+    private bool IsCurrentRequest(ActiveDialogueSession session, int revision)
+        => _sessions.GetValueOrDefault(session.Session) == session &&
+           session.LineRevision == revision && CanProcessDialogueRequest(session);
+
+    // Keep a line pending until its persistent actions have committed. A failed operation must
+    // never run the following flags or advance the conversation to a success response.
+    private async ValueTask<bool> ExecuteStepActionsAsync(ActiveDialogueSession session,
+        IReadOnlyList<DialogueActionPrototype> actions)
+    {
+        if (actions.Count == 0)
+            return true;
+
+        var revision = session.LineRevision;
+        var user = session.UserId;
+        var actor = session.Initiator;
+        var npc = session.Target;
+        var quests = EntityManager.System<Wh40kQuestSystem>();
+        var previous = true;
+        session.ActionsPending = true;
+        try
+        {
+            foreach (var action in actions)
+            {
+                if (action.OnlyIfPreviousActionSucceeded && !previous)
+                    continue;
+
+                bool success;
+                switch (action.Type)
+                {
+                    case DialogueActionType.AcceptQuest:
+                        success = action.Quest is { } accept && await quests.AcceptAsync(user, actor, npc, accept);
+                        break;
+                    case DialogueActionType.TurnInQuest:
+                    case DialogueActionType.CompleteStoryQuest:
+                        success = action.Quest is { } turnIn &&
+                            await quests.TurnInAsync(user, actor, npc, turnIn, action.NextQuest);
+                        break;
+                    case DialogueActionType.SetQuestOutcome:
+                        success = action.Quest is { } outcome && !string.IsNullOrWhiteSpace(action.Outcome) &&
+                            await quests.SetOutcomeAsync(user, actor, npc, outcome, action.Outcome, action.PacifyCombat);
+                        break;
+                    case DialogueActionType.GrantStoryQuest:
+                        success = action.Quest is { } grant && await quests.GrantSystemQuestAsync(user, grant);
+                        break;
+                    case DialogueActionType.RestartQuest:
+                        success = action.Quest is { } restart && await quests.RestartActiveQuestAsync(user, restart);
+                        break;
+                    case DialogueActionType.CreditQuestObjective:
+                        success = action.Quest is { } credit && !string.IsNullOrWhiteSpace(action.Objective) &&
+                            await quests.CreditStoryObjectiveAsync(user, credit, action.Objective);
+                        break;
+                    case DialogueActionType.HandInQuestCrafted:
+                        success = action.Quest is { } craft &&
+                            await quests.HandInCraftedFromInventoryAsync(user, actor, npc, craft);
+                        break;
+                    case DialogueActionType.AddPersistentAccess:
+                        if (action.Accesses.Count == 0)
+                            return false;
+                        await EntityManager.System<Wh40kStoryAccessSystem>()
+                            .GrantPersistentAccessesAsync(user, actor, action.Accesses.Select(a => a.Id));
+                        success = true;
+                        break;
+                    case DialogueActionType.CompleteStorySpeedrun:
+                        success = await EntityManager.System<Wh40kStoryAccessSystem>().CompleteStorySpeedrunAsync(user, actor);
+                        break;
+                    case DialogueActionType.CompleteStoryFinale:
+                        success = await EntityManager.System<Wh40kStoryAccessSystem>().CompleteStoryFinaleAsync(user, actor);
+                        break;
+                    default:
+                        previous = ExecuteActionCore(session, user, actor, npc, action);
+                        if (!previous && (DialogueActionRequirementSystem.IsRequirementAction(action.Type) ||
+                                          action.Type == DialogueActionType.ReduceDebtPercent))
+                            return false;
+                        if (session.Closing)
+                            return true;
+                        continue;
+                }
+
+                if (!success || !IsCurrentRequest(session, revision))
+                    return false;
+                previous = true;
+            }
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Dialogue {session.Prototype.ID} action failed for {user}: {ex}");
+            return false;
+        }
+        finally
+        {
+            session.ActionsPending = false;
+        }
+    }
+
     private bool ExecuteActions(ActiveDialogueSession dialogue, IReadOnlyList<DialogueActionPrototype> actions)
     {
         try
@@ -2343,30 +2462,6 @@ public sealed partial class DialogueSystem : EntitySystem
                     action.AccessCardSource,
                     action.Accesses,
                     add: true);
-            case DialogueActionType.AddPersistentAccess:
-                if (action.Accesses.Count == 0)
-                    return false;
-                _ = EntityManager.System<Content.Server._WH40K.Story.Wh40kStoryAccessSystem>()
-                    .GrantPersistentAccessesAsync(userId, initiator, action.Accesses.Select(a => a.Id));
-                return true;
-            case DialogueActionType.GrantStoryQuest:
-                if (action.Quest is not { } storyQuestId)
-                    return false;
-                _ = EntityManager.System<Content.Server._WH40K.Quests.Wh40kQuestSystem>()
-                    .GrantSystemQuestAsync(userId, storyQuestId);
-                return true;
-            case DialogueActionType.CompleteStoryQuest:
-                if (action.Quest is not { } completeQuestId)
-                    return false;
-                _ = EntityManager.System<Content.Server._WH40K.Quests.Wh40kQuestSystem>()
-                    .TurnInAsync(userId, initiator, target, completeQuestId);
-                return true;
-            case DialogueActionType.RestartQuest:
-                if (action.Quest is not { } restartQuestId)
-                    return false;
-                _ = EntityManager.System<Content.Server._WH40K.Quests.Wh40kQuestSystem>()
-                    .RestartActiveQuestAsync(userId, restartQuestId);
-                return true;
             case DialogueActionType.GiveStoryPaper:
                 if (action.Prototype is not { } paperProto || action.Quest is not { } paperQuestId)
                     return false;
@@ -2378,26 +2473,6 @@ public sealed partial class DialogueSystem : EntitySystem
                 return action.Amount is >= 1 and <= 100
                        && !Deleted(initiator)
                        && _bank.TryReduceDebtByPercent(initiator, action.Amount);
-            case DialogueActionType.HandInQuestCrafted:
-                if (action.Quest is not { } handInQuestId)
-                    return false;
-                EntityManager.System<Content.Server._WH40K.Quests.Wh40kQuestSystem>()
-                    .HandInCraftedFromInventory(userId, initiator, target, handInQuestId);
-                return true;
-            case DialogueActionType.CreditQuestObjective:
-                if (action.Quest is not { } objQuest || string.IsNullOrWhiteSpace(action.Objective))
-                    return false;
-                _ = EntityManager.System<Content.Server._WH40K.Quests.Wh40kQuestSystem>()
-                    .CreditStoryObjectiveAsync(userId, objQuest, action.Objective);
-                return true;
-            case DialogueActionType.CompleteStorySpeedrun:
-                _ = EntityManager.System<Content.Server._WH40K.Story.Wh40kStoryAccessSystem>()
-                    .CompleteStorySpeedrunAsync(userId, initiator);
-                return true;
-            case DialogueActionType.CompleteStoryFinale:
-                _ = EntityManager.System<Content.Server._WH40K.Story.Wh40kStoryAccessSystem>()
-                    .CompleteStoryFinaleAsync(userId, initiator);
-                return true;
             case DialogueActionType.RunPrivateScene:
                 if (dialogue == null || string.IsNullOrWhiteSpace(action.SceneId))
                     return false;
@@ -3326,7 +3401,7 @@ public sealed partial class DialogueSystem : EntitySystem
         public bool AbortRequested { get; set; }
         public bool Completing { get; set; }
         public int LineRevision { get; set; } = 1;
-        public bool QuestChoicePending;
+        public bool ActionsPending;
         public bool PrivateScenePending;
         public ActiveDialogueSession(
             ICommonSession session,

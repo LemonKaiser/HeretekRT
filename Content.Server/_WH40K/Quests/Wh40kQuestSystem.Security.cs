@@ -8,7 +8,6 @@ using Content.Shared.Damage;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Popups;
 using Robust.Shared.Network;
-using Robust.Shared.Player;
 
 namespace Content.Server._WH40K.Quests;
 
@@ -25,20 +24,8 @@ public sealed partial class Wh40kQuestSystem
     {
         if (!TryComp<Wh40kQuestSpawnedComponent>(args.Target, out var owner) ||
             !IsQuestOwner(args.User, owner) ||
-            !TryGetItemObjective(args.Target, owner, Wh40kQuestObjectiveType.ForensicScan, out var slot, out var goal) ||
-            !_accounts.TryGetValue(owner.User, out var account) || account.State == null ||
-            account.State.Attempts.Find(a => a.Id == owner.Attempt && a.Status == Wh40kQuestStatus.Active) is not { } attempt)
+            !TryGetItemObjective(args.Target, owner, Wh40kQuestObjectiveType.ForensicScan, out var slot, out var goal))
             return;
-
-        var newCount = attempt.Progress.GetValueOrDefault(goal.Id) + 1;
-        if (_players.TryGetSessionById(owner.User, out var session))
-        {
-            _audio.PlayGlobal("/Audio/Effects/Cargo/ping.ogg", session);
-            if (newCount >= EffectiveCount(attempt, goal))
-                _questPopup.PopupEntity(_questCulture.GetPlayerString(args.User, "wh40k-act1-sec-q2-all-clues-found"), args.User, args.User, PopupType.Large);
-            else
-                _questPopup.PopupEntity(_questCulture.GetPlayerString(args.User, "wh40k-act1-sec-q2-clue-scanned", ("count", newCount), ("total", EffectiveCount(attempt, goal))), args.User, args.User, PopupType.Medium);
-        }
 
         slot.PendingObjective = goal.Id;
         _ = CreditWorldObjectiveAsync(owner.User, owner.Attempt, slot);
@@ -61,6 +48,7 @@ public sealed partial class Wh40kQuestSystem
         if (_players.TryGetSessionById(owner.User, out var session))
         {
             var receiver = session.AttachedEntity ?? uid;
+            _audio.PlayEntity(QuestProgressSound, session, uid);
             EntityManager.System<Wh40kStoryPrivateSceneSystem>()
                 .SendPrivateSpeech(session, uid, _questCulture.GetPlayerString(receiver, "wh40k-act1-bandit-yield"));
         }
@@ -214,7 +202,7 @@ public sealed partial class Wh40kQuestSystem
         }
     }
 
-    private bool TryCreditConvoyCapture(NetUserId user, ICommonSession session, EntityUid actor, Guid attemptId,
+    private bool TryCreditConvoyCapture(NetUserId user, EntityUid actor, Guid attemptId,
         QuestScene scene, Wh40kQuestStage stage)
     {
         foreach (var goal in stage.Objectives)
@@ -251,46 +239,41 @@ public sealed partial class Wh40kQuestSystem
             foreach (var slot in toCredit)
                 slot.PendingObjective = goal.Id;
 
-            _audio.PlayGlobal("/Audio/Effects/Cargo/ping.ogg", session);
-            var stageId = stage.Id;
-            var goalId = goal.Id;
-            var requiredCount = goal.Count;
-
-            _ = RunAsync(user, async account =>
+            var operation = RunAsync(user, async account =>
             {
-                if (!_scenes.TryGetValue((user, attemptId), out var curScene))
+                if (!_scenes.TryGetValue((user, attemptId), out var current) || current != scene ||
+                    account.State!.Attempts.Find(a => a.Id == attemptId && a.StageId == stage.Id &&
+                        a.Status == Wh40kQuestStatus.Active) is not { } attempt)
                     return false;
 
-                var any = false;
+                var next = attempt;
                 foreach (var slot in toCredit)
                 {
-                    var curAttempt = account.State!.Attempts.Find(v => v.Id == attemptId && v.Status == Wh40kQuestStatus.Active && v.StageId == stageId);
-                    if (curAttempt == null || !TryStage(curAttempt, out _, out var curStage) ||
-                        curStage.Objectives.Find(g => g.Id == goalId) is not { } curGoal)
-                        break;
-
-                    if (!await CreditAsync(user, account, curAttempt, curGoal, $"{stageId}:{goalId}:{slot.Key}"))
-                        continue;
-
-                    RemoveSlot(curScene, slot);
-                    any = true;
+                    if (current.Slots.GetValueOrDefault(slot.Key) != slot ||
+                        WithCredit(next, goal, $"{stage.Id}:{goal.Id}:{slot.Key}") is not { } updated)
+                        return false;
+                    next = updated;
                 }
 
-                if (any && TryActor(user, out var curSession, out var curActor))
+                if (!await WriteAsync(user, account, next))
+                    return false;
+
+                foreach (var slot in toCredit)
+                    RemoveSlot(scene, slot);
+                OnProgressSaved(user, account, attempt, next);
+                if (TryActor(user, out var curSession, out var curActor))
                 {
-                    var updated = account.State!.Attempts.Find(v => v.Id == attemptId);
-                    if (updated != null && (updated.Status == Wh40kQuestStatus.ReadyToTurnIn ||
-                        updated.Progress.GetValueOrDefault(goalId) >= requiredCount))
-                    {
-                        _questPopup.PopupEntity(_questCulture.GetPlayerString(curActor, "wh40k-act1-bandit-captured-all"), curActor, curActor, PopupType.Large);
-                    }
-                    UpdateWorld(user, curSession, curActor, account);
-                    UpdateNpcMarkers(user, curSession, curActor, account);
+                    _audio.PlayGlobal(QuestProgressSound, curSession);
+                    if (next.Status == Wh40kQuestStatus.ReadyToTurnIn ||
+                        next.Progress.GetValueOrDefault(goal.Id) >= EffectiveCount(attempt, goal))
+                        _questPopup.PopupEntity(_questCulture.GetPlayerString(curActor, "wh40k-act1-bandit-captured-all"),
+                            curActor, curActor, PopupType.Large);
+                    RequestWorldRefresh(user);
                 }
 
-                return any;
+                return true;
             });
-
+            _operations.TrackWork(operation);
             return true;
         }
 

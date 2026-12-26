@@ -1,3 +1,4 @@
+using Content.Server._WH40K.Phantoms;
 using Content.Shared.Particles;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -14,6 +15,7 @@ namespace Content.Server.Particles;
 /// </summary>
 public sealed partial class ParticleSpawnSystem : EntitySystem
 {
+    [Dependency] private Wh40kPhantomSystem _phantoms = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedMapSystem _maps = default!;
@@ -95,6 +97,14 @@ public sealed partial class ParticleSpawnSystem : EntitySystem
         normalized = normalized with { Seed = normalized.Seed ?? _random.Next() };
         var entityCoordinates = _transform.ToCoordinates(coordinates);
 
+        var recipients = recipient == null
+            ? Filter.Pvs(entityCoordinates, entityMan: EntityManager)
+            : Filter.SinglePlayer(recipient);
+        if (attachedEntity is { } parent)
+            _phantoms.RestrictEffect(parent, recipients);
+        if (rateLimitSource is { } emitter && emitter != attachedEntity)
+            _phantoms.RestrictEffect(emitter, recipients);
+
         RaiseNetworkEvent(
             new SpawnParticlesEvent(
                 GetNetCoordinates(entityCoordinates),
@@ -102,7 +112,7 @@ public sealed partial class ParticleSpawnSystem : EntitySystem
                 effect,
                 count,
                 normalized),
-            recipient == null ? Filter.Pvs(entityCoordinates, entityMan: EntityManager) : Filter.SinglePlayer(recipient));
+            recipients);
         return true;
     }
 

@@ -15,6 +15,7 @@ internal sealed class Wh40kQuestClientView
     private IReadOnlyList<Wh40kQuestJournalEntry> _entries = [];
 
     public int Count => _entries.Count;
+    public (int Active, int Ready) Counts { get; private set; }
     public Guid? Tracked { get; private set; }
     public IReadOnlyList<Wh40kQuestGuidanceView> Guidances =>
         _targets.Count > 0 && _targets[0].Id == Tracked ? _targets : [];
@@ -22,6 +23,7 @@ internal sealed class Wh40kQuestClientView
     public void ApplyJournal(Wh40kQuestJournalEvent journal, TimeSpan realTime)
     {
         _entries = journal.Entries;
+        Counts = (_entries.Count(IsActive), _entries.Count(e => e.Status == Wh40kQuestStatus.ReadyToTurnIn));
         Tracked = journal.TrackedAttempt is { } id && _entries.Any(entry => entry.Attempt == id && entry.CanTrack)
             ? id
             : null;

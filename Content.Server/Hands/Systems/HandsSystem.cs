@@ -21,6 +21,7 @@ using Content.Shared.Stacks;
 using Content.Shared.Standing;
 using Content.Shared.Throwing;
 using Robust.Shared.Containers;
+using Robust.Server.Player;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.GameStates;
@@ -45,6 +46,7 @@ namespace Content.Server.Hands.Systems
         [Dependency] private PullingSystem _pullingSystem = default!;
         [Dependency] private ThrowingSystem _throwingSystem = default!;
         [Dependency] private SharedBodySystem _bodySystem = default!; // Shitmed Change
+        [Dependency] private IPlayerManager _playerManager = default!;
         [Dependency] private Wh40kQuestSystem _quests = default!;
         public override void Initialize()
         {
@@ -85,7 +87,9 @@ namespace Content.Server.Hands.Systems
 
         protected override bool CanSeeHeldItem(EntityUid item, EntityUid examiner)
         {
-            return _quests.CanAccessQuestEntity(item, examiner);
+            return _playerManager.TryGetSessionByEntity(examiner, out var session)
+                ? _quests.CanSeeQuestEntity(item, session.UserId)
+                : _quests.CanAccessQuestEntity(item, examiner);
         }
 
 

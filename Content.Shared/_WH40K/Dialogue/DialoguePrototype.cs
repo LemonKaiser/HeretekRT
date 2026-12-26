@@ -275,6 +275,10 @@ public sealed partial class DialogueChoiceOptionPrototype
 [DataDefinition]
 public sealed partial class DialogueActionPrototype
 {
+    /// <summary>Start this quest in the same save as CompleteStoryQuest.</summary>
+    [DataField("nextQuest")]
+    public ProtoId<Wh40kQuestPrototype>? NextQuest;
+
     [DataField("quest")]
     public ProtoId<Wh40kQuestPrototype>? Quest;
 
@@ -536,6 +540,8 @@ public enum DialogueLocArgumentType : byte
     Number,
     Counter,
     BankBalance,
+    BankDebt,
+    PlayerOrigin,
     ParticipantName,
     PrototypeName,
     QuestCooldownRemaining

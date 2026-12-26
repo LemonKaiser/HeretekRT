@@ -260,6 +260,7 @@ namespace Content.Client.PDA
             var journal = new PdaProgramItem { ToolTip = Loc.GetString("wh40k-quest-journal") };
             journal.ProgramName.Text = Loc.GetString("wh40k-quest-program-name");
             journal.Icon.DisplayRect.Texture = quests.JournalIcon;
+            journal.AddChild(new Wh40kQuestBadge(quests, journal));
             journal.OnPressed += _ => quests.OpenJournal();
             ProgramList.AddChild(journal);
 

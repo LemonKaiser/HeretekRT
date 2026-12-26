@@ -116,14 +116,23 @@ public sealed partial class Wh40kQuestSystem
 
     private bool CanUseBoundLoan(EntityUid item, Wh40kQuestLoanComponent loan, EntityUid actor, EntityUid target, Wh40kQuestLoanUse use)
     {
+        var range = use == Wh40kQuestLoanUse.Melee ? 2.5f : 1.5f;
         if (loan.Definition.Use != use || loan.Borrower != actor || TerminatingOrDeleted(item) ||
             EntityManager.IsQueuedForDeletion(item) || !_hands.IsHolding(actor, item, out _) ||
             !_scenes.TryGetValue((loan.User, loan.Attempt), out var scene) ||
             scene.Loans.GetValueOrDefault(loan.Definition.Id) != item ||
             !TryComp<Wh40kQuestSpawnedComponent>(target, out var owner) || !owner.Private ||
             loan.User != owner.User || loan.Attempt != owner.Attempt || !IsQuestOwner(actor, owner) ||
-            !_interaction.InRangeUnobstructed(actor, target))
+            !_interaction.InRangeUnobstructed(actor, target, range: range))
             return false;
+
+        if (use == Wh40kQuestLoanUse.Melee)
+        {
+            return CanFightPrivateTarget(target, owner, actor) &&
+                (TryGetItemObjective(target, owner, Wh40kQuestObjectiveType.Capture, out var combatSlot, out _) ||
+                 TryGetItemObjective(target, owner, Wh40kQuestObjectiveType.Defeat, out combatSlot, out _)) &&
+                combatSlot.Target == loan.Definition.Target;
+        }
 
         var type = use switch
         {
@@ -136,19 +145,22 @@ public sealed partial class Wh40kQuestSystem
             TryGetItemObjective(target, owner, objectiveType, out var slot, out _) && slot.Target == loan.Definition.Target;
     }
 
-    private void UpdateLoans(NetUserId user, ICommonSession session, EntityUid actor, Guid attempt,
+    private void UpdateLoans(NetUserId user, EntityUid actor, Guid attempt,
         QuestScene scene, Wh40kQuestPrototype quest, Wh40kQuestStage stage)
     {
+        if (!_phantoms.Enabled)
+            return;
+
         var activeAttempt = _accounts.TryGetValue(user, out var account) && account.State != null
             ? account.State.Attempts.Find(value => value.Id == attempt && value.Status == Wh40kQuestStatus.Active)
             : null;
         foreach (var loan in quest.Loans)
-            UpdateLoan(user, session, actor, attempt, activeAttempt, scene, quest, stage, loan, attemptWide: true);
+            UpdateLoan(user, actor, attempt, activeAttempt, scene, quest, stage, loan, attemptWide: true);
         foreach (var loan in stage.Loans)
-            UpdateLoan(user, session, actor, attempt, activeAttempt, scene, quest, stage, loan, attemptWide: false);
+            UpdateLoan(user, actor, attempt, activeAttempt, scene, quest, stage, loan, attemptWide: false);
     }
 
-    private void UpdateLoan(NetUserId user, ICommonSession session, EntityUid actor, Guid attempt,
+    private void UpdateLoan(NetUserId user, EntityUid actor, Guid attempt,
         Wh40kQuestAttempt? activeAttempt, QuestScene scene,
         Wh40kQuestPrototype quest, Wh40kQuestStage stage, Wh40kQuestLoan loan, bool attemptWide)
     {
@@ -157,10 +169,7 @@ public sealed partial class Wh40kQuestSystem
             activeAttempt.Progress.GetValueOrDefault(parcelGoal.Id) >= parcelGoal.Count)
         {
             if (scene.Loans.Remove(loan.Id, out var doneLoan) && !TerminatingOrDeleted(doneLoan))
-            {
-                SetPrivateForceSend(doneLoan, session, false);
                 Del(doneLoan);
-            }
             return;
         }
 
@@ -180,7 +189,7 @@ public sealed partial class Wh40kQuestSystem
             scene.Loans.Remove(loan.Id);
             if (!TerminatingOrDeleted(existing))
             {
-                SetPrivateForceSend(existing, session, false);
+                EjectStoredItems(existing);
                 Del(existing);
             }
         }
@@ -205,19 +214,21 @@ public sealed partial class Wh40kQuestSystem
         {
             var recipientName = ResolveParcelRecipientName(loan.Target, actor);
             if (!string.IsNullOrWhiteSpace(recipientName))
-                _metaData.SetEntityName(item, Loc.GetString(stickerFmt, ("base", MetaData(item).EntityName), ("recipient", recipientName)));
+                _metaData.SetEntityName(item, _questCulture.GetPlayerString(actor, stickerFmt, ("base", MetaData(item).EntityName), ("recipient", recipientName)));
         }
 
         var component = EnsureComp<Wh40kQuestLoanComponent>(item);
         component.Borrower = actor;
         component.User = user;
         component.Attempt = attempt;
+        component.QuestId = quest.ID;
         component.Definition = loan;
         component.AttemptWide = attemptWide;
+        component.VisibleToBystanders = loan.VisibleToBystanders;
         EnsureComp<Wh40kQuestLoanMarkerComponent>(item);
         EnsureComp<Wh40kQuestItemComponent>(item);
         EnsureComp<NoPersistentInventoryComponent>(item);
-        SetPrivateVisibility(item);
+        _phantoms.Register(item, user, allowBystanders: loan.VisibleToBystanders);
         var placed = _hands.TryPickupAnyHand(actor, item, checkActionBlocker: false, animate: false);
         if (!placed && loan.AllowStorage)
         {
@@ -250,11 +261,11 @@ public sealed partial class Wh40kQuestSystem
         if (loan.OneShot)
             scene.IssuedOneShotLoans.Add(loan.Id);
         if (loan.Use == Wh40kQuestLoanUse.Utility || HasComp<LightReplacerComponent>(item))
-            MarkUtilityChildren(item, user, attempt, session);
-        SetPrivateForceSend(item, session, true);
+            MarkUtilityChildren(item, user, attempt, quest.ID, loan.VisibleToBystanders, scene);
     }
 
-    private void MarkUtilityChildren(EntityUid parent, NetUserId user, Guid attempt, ICommonSession session)
+    private void MarkUtilityChildren(EntityUid parent, NetUserId user, Guid attempt,
+        string questId, bool visibleToBystanders, QuestScene scene)
     {
         if (!TryComp<ContainerManagerComponent>(parent, out var manager))
             return;
@@ -266,16 +277,24 @@ public sealed partial class Wh40kQuestSystem
                 if (TerminatingOrDeleted(child) || HasComp<ActorComponent>(child))
                     continue;
 
-                var utility = EnsureComp<Wh40kQuestUtilityItemComponent>(child);
-                utility.User = user;
-                utility.Attempt = attempt;
-                EnsureComp<Wh40kQuestItemComponent>(child);
-                EnsureComp<NoPersistentInventoryComponent>(child);
-                SetPrivateVisibility(child);
-                SetPrivateForceSend(child, session, true);
-                MarkUtilityChildren(child, user, attempt, session);
+                RegisterUtility(child, user, attempt, questId, visibleToBystanders, scene);
+                MarkUtilityChildren(child, user, attempt, questId, visibleToBystanders, scene);
             }
         }
+    }
+
+    private void RegisterUtility(EntityUid uid, NetUserId user, Guid attempt, string questId,
+        bool visibleToBystanders, QuestScene scene)
+    {
+        var utility = EnsureComp<Wh40kQuestUtilityItemComponent>(uid);
+        utility.User = user;
+        utility.Attempt = attempt;
+        utility.QuestId = questId;
+        utility.VisibleToBystanders = visibleToBystanders;
+        EnsureComp<Wh40kQuestItemComponent>(uid);
+        EnsureComp<NoPersistentInventoryComponent>(uid);
+        scene.UtilityItems.Add(uid);
+        _phantoms.Register(uid, user, allowBystanders: visibleToBystanders);
     }
 
     private string? ResolveParcelRecipientName(string targetRole, EntityUid actor)
@@ -354,13 +373,13 @@ public sealed partial class Wh40kQuestSystem
             (tool == null || tool == item) && _hands.IsHolding(actor, item, out _);
 
     private async Task<bool> TurnInWithItemsAsync(NetUserId user, EntityUid actor, QuestAccount account,
-        Wh40kQuestAttempt attempt, Wh40kQuestStage stage, Wh40kQuestPrototype quest)
+        Wh40kQuestAttempt attempt, Wh40kQuestStage stage, Wh40kQuestPrototype quest, Wh40kQuestPrototype? followUp)
     {
         var payments = GetDeliveryPayments(actor, attempt, stage);
         if (payments == null)
             return false;
         if (payments.Count == 0)
-            return await CompleteAsync(user, account, attempt, quest);
+            return await CompleteAsync(user, account, attempt, quest, followUp);
 
         var position = Transform(actor).Coordinates;
         var fallbackMapPosition = _transform.ToMapCoordinates(position);
@@ -387,7 +406,7 @@ public sealed partial class Wh40kQuestSystem
                     return false;
             }
 
-            complete = await CompleteAsync(user, account, attempt, quest);
+            complete = await CompleteAsync(user, account, attempt, quest, followUp);
             return complete;
         }
         finally

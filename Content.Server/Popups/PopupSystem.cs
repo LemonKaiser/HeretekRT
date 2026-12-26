@@ -1,3 +1,4 @@
+using Content.Server._WH40K.Phantoms;
 using Content.Shared.Popups;
 using Robust.Server.GameObjects;
 using Robust.Server.Player;
@@ -12,6 +13,7 @@ namespace Content.Server.Popups
         [Dependency] private IPlayerManager _player = default!;
         [Dependency] private IConfigurationManager _cfg = default!;
         [Dependency] private SharedTransformSystem _transform = default!;
+        [Dependency] private Wh40kPhantomSystem _phantoms = default!;
 
         public override void PopupCursor(string? message, PopupType type = PopupType.Small)
         {
@@ -100,6 +102,10 @@ namespace Content.Server.Popups
                 return;
 
             var filter = Filter.Empty().AddPlayersByPvs(uid, entityManager: EntityManager, playerMan: _player, cfgMan: _cfg);
+            _phantoms.RestrictEffect(uid, filter);
+            if (filter.Count == 0)
+                return;
+
             RaiseNetworkEvent(new PopupEntityEvent(message, type, GetNetEntity(uid)), filter);
         }
 
@@ -138,6 +144,14 @@ namespace Content.Server.Popups
             if (message == null)
                 return;
 
+            if (_phantoms.IsPrivate(uid))
+            {
+                filter = filter.Clone();
+                _phantoms.RestrictEffect(uid, filter);
+                if (filter.Count == 0)
+                    return;
+            }
+
             RaiseNetworkEvent(new PopupEntityEvent(message, type, GetNetEntity(uid)), filter, recordReplay);
         }
 
@@ -150,7 +164,16 @@ namespace Content.Server.Popups
             {
                 // Don't send to recipient, since they predicted it locally
                 var filter = Filter.PvsExcept(recipient.Value, entityManager: EntityManager);
-                RaiseNetworkEvent(new PopupEntityEvent(message, type, GetNetEntity(uid)), filter);
+                _phantoms.RestrictEffect(uid, filter);
+                if (filter.Count > 0)
+                    RaiseNetworkEvent(new PopupEntityEvent(message, type, GetNetEntity(uid)), filter);
+            }
+            else if (_phantoms.IsPrivate(uid))
+            {
+                var filter = Filter.Pvs(uid, entityManager: EntityManager);
+                _phantoms.RestrictEffect(uid, filter);
+                if (filter.Count > 0)
+                    RaiseNetworkEvent(new PopupEntityEvent(message, type, GetNetEntity(uid)), filter);
             }
             else
             {

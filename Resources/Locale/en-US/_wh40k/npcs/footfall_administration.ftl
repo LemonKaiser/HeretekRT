@@ -147,10 +147,11 @@ wh40k-footfall-administration-aveline-guide-choice = Explain ship purchase and t
 wh40k-footfall-administration-aveline-guide-intro = Let us cover the journey from the yard to your return. Which part do you need?
 wh40k-footfall-administration-aveline-guide-back = Return to other questions.
 
-wh40k-footfall-dialogue-marisveyra-intro = Maris closes a crowded ledger. "If this can wait, it will. If someone cannot, tell me now."
-wh40k-footfall-dialogue-marisveyra-service = "The administration handles clearances and expedition records. What brings you to my desk?"
-wh40k-footfall-dialogue-marisveyra-tell = "I used to count ships. Now I count how many families still have someone coming home."
-wh40k-footfall-dialogue-marisveyra-farewell = "Safe travels. Footfall needs people who return."
+wh40k-footfall-dialogue-marisveyra-intro = [action]Maris closes a crowded ledger.[/action]
+    If this can wait, it will. If someone cannot, tell me now.
+wh40k-footfall-dialogue-marisveyra-service = The administration handles clearances and expedition records. What brings you to my desk?
+wh40k-footfall-dialogue-marisveyra-tell = I used to count ships. Now I count how many families still have someone coming home.
+wh40k-footfall-dialogue-marisveyra-farewell = Safe travels. Footfall needs people who return.
 wh40k-footfall-dialogue-hestvarn-intro = Khres Van, quartermaster. Collect cargo at this window. If you're here about a delay, give me the manifest number first. Every delay has its own biography.
 wh40k-footfall-dialogue-hestvarn-service = I can explain cargo pickup or help you choose warehouse supplies. What do you need? A proper label saves more nerves than a shouted order.
 wh40k-footfall-dialogue-hestvarn-tell = I remember crews that came back one person short. That's why I check supplies twice and dislike heroics on an empty stomach. The paperwork, at least, always returns in full.

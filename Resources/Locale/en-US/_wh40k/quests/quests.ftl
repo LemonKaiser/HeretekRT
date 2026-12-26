@@ -1,4 +1,5 @@
 wh40k-quest-journal = Quest journal
+wh40k-quest-journal-counts = Active quests: { $active }. Ready to turn in: { $ready }.
 wh40k-quest-program-name = Quests
 wh40k-quest-active-tab = Active
 wh40k-quest-archive-tab = Archive

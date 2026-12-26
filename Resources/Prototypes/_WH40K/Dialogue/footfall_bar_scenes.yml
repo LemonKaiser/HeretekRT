@@ -60,6 +60,38 @@
     - text: wh40k-service-open-shop
       actions:
       - type: OpenMerchant
+    - text: wh40k-act1-bastian-janitor-q1-choice
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1JanitorQ1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-bastian-janitor-q1-reply
+        nextStep: service
+    - text: wh40k-act1-bastian-janitor-done-choice
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1JanitorQ2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-bastian-janitor-done-reply
+        nextStep: service
+    - text: wh40k-act1-bastian-janitor-done-choice
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1JanitorQ3
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-bastian-janitor-done-reply
+        nextStep: service
+    - text: wh40k-act1-bastian-janitor-done-choice
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1ReportJanitorToMaris
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-bastian-janitor-done-reply
+        nextStep: service
     - text: wh40k-footfall-bar-ask-menu
       responseSteps:
       - speaker: npc

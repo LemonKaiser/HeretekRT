@@ -18,6 +18,14 @@
     persistentMemoryKey: footfall_murochka_story
     baseDialogue: WH40KFootfallLucanRho
     dialogues:
+    - dialogue: WH40KAct1MurochkaPostReport
+      conditions:
+      - type: QuestActive
+        quest: Wh40kAct1ReportSecurityToMaris
+    - dialogue: WH40KAct1MurochkaPostReport
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kAct1ReportSecurityToMaris
     - dialogue: WH40KAct1MurochkaQ3TurnIn
       conditions:
       - type: QuestReadyToTurnIn

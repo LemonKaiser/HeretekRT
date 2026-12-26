@@ -18,6 +18,7 @@ using Content.Server.Station.Systems;
 using Content.Server._WH40K.OperationalDomain;
 using Content.Server._WH40K.Administration.Mute;
 using Content.Server._WH40K.MetaProgress;
+using Content.Server._WH40K.Phantoms;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Administration;
 using Content.Shared.CCVar;
@@ -78,6 +79,7 @@ public sealed partial class ChatSystem : SharedChatSystem
     [Dependency] private CollectiveMindUpdateSystem _collectiveMind = default!; // Goobstation - Starlight collective mind port
     [Dependency] private WH40KDecorationSystem _decorations = default!;
     [Dependency] private WH40KMuteSystem _muteSystem = default!;
+    [Dependency] private Wh40kPhantomSystem _phantoms = default!;
 
     public const int VoiceRange = 10; // how far voice goes in world units
     public const int WhisperClearRange = 2; // how far whisper goes while still being understandable, in world units
@@ -1279,9 +1281,13 @@ public sealed partial class ChatSystem : SharedChatSystem
         var sourceMapId = transformSource.MapID;
         var sourceCoords = transformSource.Coordinates;
 
+        var restrictPhantom = _phantoms.IsPrivate(source);
         foreach (var player in _playerManager.Sessions)
         {
             if (player.AttachedEntity is not { Valid: true } playerEntity)
+                continue;
+
+            if (restrictPhantom && !_phantoms.IsVisibleTo(source, player))
                 continue;
 
             var transformEntity = xforms.GetComponent(playerEntity);
@@ -1303,6 +1309,14 @@ public sealed partial class ChatSystem : SharedChatSystem
         }
 
         RaiseLocalEvent(new ExpandICChatRecipientsEvent(source, voiceGetRange, recipients));
+        if (restrictPhantom)
+        {
+            foreach (var session in recipients.Keys.ToArray())
+            {
+                if (!_phantoms.IsVisibleTo(source, session))
+                    recipients.Remove(session);
+            }
+        }
         return recipients;
     }
 

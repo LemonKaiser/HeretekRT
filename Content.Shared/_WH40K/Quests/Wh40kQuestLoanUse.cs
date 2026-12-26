@@ -21,6 +21,7 @@ public enum Wh40kQuestLoanUse
     DeliverParcel,
     Utility,
     CollectTrash,
+    Melee,
 }
 
 [ByRefEvent]

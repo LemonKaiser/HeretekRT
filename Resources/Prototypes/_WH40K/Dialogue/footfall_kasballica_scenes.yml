@@ -82,3 +82,30 @@
   - id: end
     speaker: npc
     text: wh40k-footfall-dialogue-kasballicamerchant-farewell
+
+- type: wh40kDialogue
+  id: WH40KAct1KasballicaOfficerEngQ2
+  interactionMode: Personal
+  repeatable: true
+  scene:
+    resumeMode: Restart
+  steps:
+  - id: q2_intro
+    type: Choice
+    speaker: npc
+    text: wh40k-act1-kasballica-officer-eng-q2-01
+    choices:
+    - text: wh40k-act1-kasballica-officer-eng-q2-c1
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-kasballica-officer-eng-q2-r1
+        actions:
+        - type: CloseDialogue
+    - text: wh40k-act1-kasballica-officer-eng-q2-c2
+      responseSteps:
+      - speaker: npc
+        text: wh40k-act1-kasballica-officer-eng-q2-r2
+        nextStep: q2_intro
+    - text: wh40k-footfall-dialogue-leave
+      actions:
+      - type: CloseDialogue

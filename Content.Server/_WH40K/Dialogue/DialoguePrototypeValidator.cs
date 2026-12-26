@@ -471,6 +471,9 @@ public static class DialoguePrototypeValidator
                     if (string.IsNullOrWhiteSpace(argument.Value) || !prototypeManager.HasIndex<Wh40kQuestPrototype>(argument.Value))
                         Add(diagnostics, "missing-quest", $"{argumentPath}.value", "QuestCooldownRemaining requires an existing quest prototype id.");
                     break;
+                case DialogueLocArgumentType.BankDebt:
+                case DialogueLocArgumentType.PlayerOrigin:
+                    break;
             }
         }
     }
@@ -669,6 +672,17 @@ public static class DialoguePrototypeValidator
         {
             var action = actions[i];
             var actionPath = $"{path}[{i}]";
+            if (action.NextQuest is { } nextQuest &&
+                (action.Type != DialogueActionType.CompleteStoryQuest || !prototypeManager.HasIndex(nextQuest) ||
+                 action.Quest == nextQuest))
+                Add(diagnostics, "invalid-quest-action", actionPath, "nextQuest requires CompleteStoryQuest and a different existing quest.");
+
+            if (path is "startActions" or "completeActions" &&
+                action.Type is DialogueActionType.CompleteStoryQuest or DialogueActionType.GrantStoryQuest or
+                    DialogueActionType.RestartQuest or DialogueActionType.HandInQuestCrafted or
+                    DialogueActionType.CreditQuestObjective or DialogueActionType.AddPersistentAccess or
+                    DialogueActionType.CompleteStorySpeedrun or DialogueActionType.CompleteStoryFinale)
+                Add(diagnostics, "invalid-story-action", actionPath, "Persistent story actions require a dialogue step or choice.");
 
             ValidateLocalizationArguments(
                 action.MessageArgs,

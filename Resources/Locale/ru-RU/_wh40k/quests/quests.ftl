@@ -1,4 +1,5 @@
 wh40k-quest-journal = Журнал заданий
+wh40k-quest-journal-counts = Активных заданий: { $active }. Можно сдать: { $ready }.
 wh40k-quest-program-name = Задания
 wh40k-quest-active-tab = Активные
 wh40k-quest-archive-tab = Архив

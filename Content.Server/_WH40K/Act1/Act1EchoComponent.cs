@@ -5,3 +5,9 @@ namespace Content.Server._WH40K.Act1;
 /// </summary>
 [RegisterComponent, Access(typeof(Act1PrologueSystem))]
 public sealed partial class Act1EchoComponent : Component;
+
+/// <summary>
+/// Identifies Father Declan inside a private Act I cryo awakening room.
+/// </summary>
+[RegisterComponent, Access(typeof(Act1PrologueSystem))]
+public sealed partial class Act1CryoPriestComponent : Component;

@@ -3,22 +3,23 @@ using System.Linq;
 using Content.Server._WH40K.Dialogue;
 using Content.Server._WH40K.Dialogue.Components;
 using Content.Server._WH40K.Localizations;
+using Content.Server._WH40K.Phantoms;
 using Content.Server._WH40K.Progression;
 using Content.Server.Chat.Managers;
 using Content.Server.Chat.Systems;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.Systems;
 using Content.Shared._WH40K.Npcs;
-using Content.Shared._WH40K.Story;
 using Content.Shared.Chat;
-using Content.Shared.Eye;
 using Content.Shared.GameTicking;
 using Content.Shared.Interaction;
 using Content.Shared.SSDIndicator;
 using Robust.Server.GameObjects;
-using Robust.Server.GameStates;
 using Robust.Server.Player;
+using Robust.Shared;
+using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
@@ -45,11 +46,12 @@ public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
     private const float WalkTimeoutSeconds = 5.0f;
     private const float BanditApproachRange = 1.25f;
 
+    [Dependency] private Content.Server._NF.Bank.BankSystem _bank = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private NPCSteeringSystem _steering = default!;
     [Dependency] private RotateToFaceSystem _rotate = default!;
-    [Dependency] private PvsOverrideSystem _pvsOverride = default!;
-    [Dependency] private VisibilitySystem _visibility = default!;
+    [Dependency] private Wh40kPhantomSystem _phantoms = default!;
+    [Dependency] private IConfigurationManager _configuration = default!;
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private IChatManager _chatManager = default!;
     [Dependency] private WH40KPlayerCultureManager _culture = default!;
@@ -69,12 +71,27 @@ public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
         _sawmill = Logger.GetSawmill("wh40k.story.scene");
         _playerManager.PlayerStatusChanged += OnPlayerStatusChanged;
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
+        Subs.CVar(_configuration, CVars.NetPVS, OnPvsChanged);
     }
 
     public override void Shutdown()
     {
         _playerManager.PlayerStatusChanged -= OnPlayerStatusChanged;
         base.Shutdown();
+    }
+
+    private void OnPvsChanged(bool enabled)
+    {
+        if (enabled)
+            return;
+
+        foreach (var scene in _scenes.Values.Where(s => s.SpawnedActor).ToArray())
+        {
+            _scenes.Remove(scene.Session.UserId);
+            CleanupScene(scene, notifyDialogue: true);
+            if (!TerminatingOrDeleted(scene.Actor))
+                Del(scene.Actor);
+        }
     }
 
     private void OnRoundRestart(RoundRestartCleanupEvent ev)
@@ -95,6 +112,9 @@ public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
         CancelScene(session.UserId);
 
         if (Deleted(player) || Deleted(realNpc))
+            return false;
+
+        if (!_phantoms.Enabled && sceneId is FizzoCargoLaughSceneId or MarisDebtCheckSceneId or MarisDebtCloseSceneId)
             return false;
 
         if (sceneId == FizzoCargoLaughSceneId)
@@ -126,8 +146,15 @@ public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
         var marisRot = marisXform.LocalRotation;
         var clerkCoords = Transform(clerk.Value).Coordinates;
         var approachCoords = clerkCoords.Offset(new Vector2(-1f, 0f));
+        EntityCoordinates? aisleCoords = null;
+        if (marisCoords.EntityId == approachCoords.EntityId
+            && MathF.Abs(marisCoords.X - approachCoords.X) > 0.3f
+            && MathF.Abs(marisCoords.Y - approachCoords.Y) > 0.3f)
+        {
+            aisleCoords = new EntityCoordinates(marisCoords.EntityId, marisCoords.X, approachCoords.Y);
+        }
 
-        var actor = Spawn(PrivateMarisPrototype, marisCoords);
+        var actor = SpawnAttachedTo(PrivateMarisPrototype, marisCoords);
         RemComp<SSDIndicatorComponent>(actor);
         if (TryComp<Robust.Shared.Physics.FixturesComponent>(actor, out var fixtures))
         {
@@ -135,13 +162,8 @@ public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
                 _physics.SetCollisionMask(actor, id, fixture, 0, fixtures);
         }
 
-        var vis = EnsureComp<VisibilityComponent>(actor);
-        _visibility.SetLayer((actor, vis), (int) VisibilityFlags.QuestPrivate, refresh: false);
-        Dirty(actor, vis);
-        _pvsOverride.AddForceSend(actor, session);
+        _phantoms.Register(actor, session.UserId, replaces: realNpc);
         _transform.SetLocalRotation(actor, marisRot);
-
-        RaiseNetworkEvent(new Wh40kPrivateSceneHideEntityEvent(GetNetEntity(realNpc), true), session);
 
         _scenes[session.UserId] = new ActivePrivateScene(
             session,
@@ -154,23 +176,19 @@ public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
             clerkCoords,
             approachCoords,
             _timing.CurTime + TimeSpan.FromSeconds(0.45),
-            isCloseScene ? MarisSceneStep.CloseStartDelay : MarisSceneStep.StartDelay);
+            isCloseScene ? MarisSceneStep.CloseStartDelay : MarisSceneStep.StartDelay,
+            aisleCoords: aisleCoords);
         return true;
     }
 
     private bool StartFizzoLaughScene(ICommonSession session, EntityUid player, EntityUid realNpc)
     {
         var xform = Transform(realNpc);
-        var actor = Spawn(PrivateFizzoPrototype, xform.Coordinates);
+        var actor = SpawnAttachedTo(PrivateFizzoPrototype, xform.Coordinates);
         RemComp<SSDIndicatorComponent>(actor);
 
-        var vis = EnsureComp<VisibilityComponent>(actor);
-        _visibility.SetLayer((actor, vis), (int) VisibilityFlags.QuestPrivate, refresh: false);
-        Dirty(actor, vis);
-        _pvsOverride.AddForceSend(actor, session);
+        _phantoms.Register(actor, session.UserId, replaces: realNpc);
         _transform.SetLocalRotation(actor, xform.LocalRotation);
-
-        RaiseNetworkEvent(new Wh40kPrivateSceneHideEntityEvent(GetNetEntity(realNpc), true), session);
 
         _scenes[session.UserId] = new ActivePrivateScene(
             session,
@@ -248,7 +266,7 @@ public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
         foreach (var (userId, scene) in _scenes.ToArray())
         {
             if (Deleted(scene.Player) || Deleted(scene.Actor) || Deleted(scene.RealMaris) || Deleted(scene.Clerk)
-                || scene.Session.Status != SessionStatus.InGame)
+                || scene.Session.Status != SessionStatus.InGame || scene.Session.AttachedEntity != scene.Player)
             {
                 _scenes.Remove(userId);
                 CleanupScene(scene, notifyDialogue: true);
@@ -266,6 +284,25 @@ public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
             case MarisSceneStep.StartDelay:
                 if (now < scene.NextAt)
                     return;
+                if (scene.AisleCoords is { } outAisle)
+                {
+                    RegisterWalk(scene.Actor, outAisle);
+                    scene.Step = MarisSceneStep.WalkToAisle;
+                }
+                else
+                {
+                    RegisterWalk(scene.Actor, scene.ApproachCoords);
+                    scene.Step = MarisSceneStep.WalkToClerk;
+                }
+                scene.NextAt = now + TimeSpan.FromSeconds(WalkTimeoutSeconds);
+                return;
+
+            case MarisSceneStep.WalkToAisle:
+                if (scene.AisleCoords is { } targetAisle && !HasArrived(scene.Actor, targetAisle) && now < scene.NextAt)
+                    return;
+                StopWalk(scene.Actor);
+                if (scene.AisleCoords is { } snapAisle && !HasArrived(scene.Actor, snapAisle))
+                    _transform.SetCoordinates(scene.Actor, snapAisle);
                 RegisterWalk(scene.Actor, scene.ApproachCoords);
                 scene.Step = MarisSceneStep.WalkToClerk;
                 scene.NextAt = now + TimeSpan.FromSeconds(WalkTimeoutSeconds);
@@ -286,16 +323,25 @@ public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
                 if (now < scene.NextAt)
                     return;
                 SendPrivateLine(scene, scene.Actor, "wh40k-act1-maris-scene-01", ("name", Name(scene.Player)));
+                scene.Step = MarisSceneStep.ClerkLookupAudio;
+                scene.NextAt = now + TimeSpan.FromSeconds(1.3);
+                return;
+
+            case MarisSceneStep.ClerkLookupAudio:
+                if (now < scene.NextAt)
+                    return;
+                PlayPrivateSound(scene, "/Audio/Machines/Keyboard/keyboard2.ogg", -5f);
                 scene.Step = MarisSceneStep.LineClerkOrigin;
-                scene.NextAt = now + TimeSpan.FromSeconds(3.8);
+                scene.NextAt = now + TimeSpan.FromSeconds(2.0);
                 return;
 
             case MarisSceneStep.LineClerkOrigin:
                 if (now < scene.NextAt)
                     return;
+                PlayPrivateSound(scene, "/Audio/Machines/quickbeep.ogg", -8f);
                 SendPrivateLine(scene, scene.Clerk, GetOriginLineKey(scene.Session.UserId));
                 scene.Step = MarisSceneStep.LineClerkLost;
-                scene.NextAt = now + TimeSpan.FromSeconds(4.4);
+                scene.NextAt = now + TimeSpan.FromSeconds(4.2);
                 return;
 
             case MarisSceneStep.LineClerkLost:
@@ -303,12 +349,13 @@ public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
                     return;
                 SendPrivateLine(scene, scene.Clerk, "wh40k-act1-maris-scene-02");
                 scene.Step = MarisSceneStep.LineClerkDebtLow;
-                scene.NextAt = now + TimeSpan.FromSeconds(4.4);
+                scene.NextAt = now + TimeSpan.FromSeconds(4.0);
                 return;
 
             case MarisSceneStep.LineClerkDebtLow:
                 if (now < scene.NextAt)
                     return;
+                PlayPrivateSound(scene, "/Audio/Machines/Keyboard/keyboard3.ogg", -7f);
                 SendPrivateLine(scene, scene.Clerk, "wh40k-act1-maris-scene-03");
                 scene.Step = MarisSceneStep.LineClerkDebtHigh;
                 scene.NextAt = now + TimeSpan.FromSeconds(3.2);
@@ -317,9 +364,18 @@ public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
             case MarisSceneStep.LineClerkDebtHigh:
                 if (now < scene.NextAt)
                     return;
-                SendPrivateLine(scene, scene.Clerk, "wh40k-act1-maris-scene-04");
+                PlayPrivateSound(scene, "/Audio/Effects/Cargo/beep.ogg", -6f);
+                if (_bank.TryGetBalance(scene.Player, out var balance))
+                {
+                    if (balance >= 0)
+                        SendPrivateLine(scene, scene.Clerk, "wh40k-act1-maris-scene-paid");
+                    else
+                        SendPrivateLine(scene, scene.Clerk, "wh40k-act1-maris-scene-04", ("debt", -(long) balance));
+                }
+                else
+                    SendPrivateLine(scene, scene.Clerk, "wh40k-act1-maris-scene-offline");
                 scene.Step = MarisSceneStep.FacePlayer;
-                scene.NextAt = now + TimeSpan.FromSeconds(3.8);
+                scene.NextAt = now + TimeSpan.FromSeconds(3.6);
                 return;
 
             case MarisSceneStep.FacePlayer:
@@ -327,20 +383,40 @@ public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
                     return;
                 _rotate.TryFaceCoordinates(scene.Actor, _transform.GetMapCoordinates(scene.Player).Position);
                 scene.Step = MarisSceneStep.FaceClerkBack;
-                scene.NextAt = now + TimeSpan.FromSeconds(1.4);
+                scene.NextAt = now + TimeSpan.FromSeconds(1.2);
                 return;
 
             case MarisSceneStep.FaceClerkBack:
                 if (now < scene.NextAt)
                     return;
                 _rotate.TryFaceCoordinates(scene.Actor, _transform.ToMapCoordinates(scene.ClerkCoords).Position);
+                SendPrivateLine(scene, scene.Actor, "wh40k-act1-maris-scene-05");
                 scene.Step = MarisSceneStep.StartWalkBack;
-                scene.NextAt = now + TimeSpan.FromSeconds(1.0);
+                scene.NextAt = now + TimeSpan.FromSeconds(2.4);
                 return;
 
             case MarisSceneStep.StartWalkBack:
                 if (now < scene.NextAt)
                     return;
+                if (scene.AisleCoords is { } backAisle)
+                {
+                    RegisterWalk(scene.Actor, backAisle);
+                    scene.Step = MarisSceneStep.WalkBackToAisle;
+                }
+                else
+                {
+                    RegisterWalk(scene.Actor, scene.MarisHomeCoords);
+                    scene.Step = MarisSceneStep.WalkBackToChair;
+                }
+                scene.NextAt = now + TimeSpan.FromSeconds(WalkTimeoutSeconds);
+                return;
+
+            case MarisSceneStep.WalkBackToAisle:
+                if (scene.AisleCoords is { } targetBackAisle && !HasArrived(scene.Actor, targetBackAisle) && now < scene.NextAt)
+                    return;
+                StopWalk(scene.Actor);
+                if (scene.AisleCoords is { } snapBackAisle && !HasArrived(scene.Actor, snapBackAisle))
+                    _transform.SetCoordinates(scene.Actor, snapBackAisle);
                 RegisterWalk(scene.Actor, scene.MarisHomeCoords);
                 scene.Step = MarisSceneStep.WalkBackToChair;
                 scene.NextAt = now + TimeSpan.FromSeconds(WalkTimeoutSeconds);
@@ -362,7 +438,7 @@ public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
                     return;
                 _transform.SetLocalRotation(scene.Actor, Transform(scene.Actor).LocalRotation + Angle.FromDegrees(-90));
                 scene.Step = MarisSceneStep.FizzoTurnRight;
-                scene.NextAt = now + TimeSpan.FromSeconds(0.22);
+                scene.NextAt = now + TimeSpan.FromSeconds(0.42);
                 return;
 
             case MarisSceneStep.FizzoTurnRight:
@@ -370,16 +446,17 @@ public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
                     return;
                 _transform.SetLocalRotation(scene.Actor, Transform(scene.Actor).LocalRotation + Angle.FromDegrees(180));
                 scene.Step = MarisSceneStep.FizzoLaugh;
-                scene.NextAt = now + TimeSpan.FromSeconds(0.22);
+                scene.NextAt = now + TimeSpan.FromSeconds(0.42);
                 return;
 
             case MarisSceneStep.FizzoLaugh:
                 if (now < scene.NextAt)
                     return;
                 _rotate.TryFaceCoordinates(scene.Actor, _transform.GetMapCoordinates(scene.Player).Position);
-                _audio.PlayGlobal("/Audio/_WH40K/Dialogue/horse_laugh.ogg", scene.Session);
+                PlayPrivateSound(scene, "/Audio/_WH40K/Dialogue/horse_laugh.ogg", 0f);
+                SendPrivateLine(scene, scene.Actor, "wh40k-act1-fizzo-scene-laugh");
                 scene.Step = MarisSceneStep.Finish;
-                scene.NextAt = now + TimeSpan.FromSeconds(0.75);
+                scene.NextAt = now + TimeSpan.FromSeconds(1.8);
                 return;
 
             case MarisSceneStep.BanditSpeech:
@@ -416,6 +493,25 @@ public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
             case MarisSceneStep.CloseStartDelay:
                 if (now < scene.NextAt)
                     return;
+                if (scene.AisleCoords is { } closeOutAisle)
+                {
+                    RegisterWalk(scene.Actor, closeOutAisle);
+                    scene.Step = MarisSceneStep.CloseWalkToAisle;
+                }
+                else
+                {
+                    RegisterWalk(scene.Actor, scene.ApproachCoords);
+                    scene.Step = MarisSceneStep.CloseWalkToClerk;
+                }
+                scene.NextAt = now + TimeSpan.FromSeconds(WalkTimeoutSeconds);
+                return;
+
+            case MarisSceneStep.CloseWalkToAisle:
+                if (scene.AisleCoords is { } closeTargetAisle && !HasArrived(scene.Actor, closeTargetAisle) && now < scene.NextAt)
+                    return;
+                StopWalk(scene.Actor);
+                if (scene.AisleCoords is { } closeSnapAisle && !HasArrived(scene.Actor, closeSnapAisle))
+                    _transform.SetCoordinates(scene.Actor, closeSnapAisle);
                 RegisterWalk(scene.Actor, scene.ApproachCoords);
                 scene.Step = MarisSceneStep.CloseWalkToClerk;
                 scene.NextAt = now + TimeSpan.FromSeconds(WalkTimeoutSeconds);
@@ -443,6 +539,7 @@ public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
             case MarisSceneStep.CloseLineClerkSeals:
                 if (now < scene.NextAt)
                     return;
+                PlayPrivateSound(scene, "/Audio/Machines/Keyboard/keyboard2.ogg", -5f);
                 SendPrivateLine(scene, scene.Clerk, "wh40k-act1-maris-close-scene-02");
                 scene.Step = MarisSceneStep.CloseLineClerkZero;
                 scene.NextAt = now + TimeSpan.FromSeconds(4.0);
@@ -451,6 +548,8 @@ public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
             case MarisSceneStep.CloseLineClerkZero:
                 if (now < scene.NextAt)
                     return;
+                PlayPrivateSound(scene, "/Audio/Machines/quickbeep.ogg", -8f);
+                PlayPrivateSound(scene, "/Audio/Effects/Cargo/ping.ogg", -5f);
                 SendPrivateLine(scene, scene.Clerk, "wh40k-act1-maris-close-scene-03");
                 scene.Step = MarisSceneStep.CloseLineMarisVoucher;
                 scene.NextAt = now + TimeSpan.FromSeconds(4.0);
@@ -459,6 +558,7 @@ public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
             case MarisSceneStep.CloseLineMarisVoucher:
                 if (now < scene.NextAt)
                     return;
+                PlayPrivateSound(scene, "/Audio/Machines/Keyboard/keyboard3.ogg", -7f);
                 SendPrivateLine(scene, scene.Actor, "wh40k-act1-maris-close-scene-04");
                 scene.Step = MarisSceneStep.CloseFacePlayer;
                 scene.NextAt = now + TimeSpan.FromSeconds(3.4);
@@ -475,6 +575,25 @@ public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
             case MarisSceneStep.CloseStartWalkBack:
                 if (now < scene.NextAt)
                     return;
+                if (scene.AisleCoords is { } closeBackAisle)
+                {
+                    RegisterWalk(scene.Actor, closeBackAisle);
+                    scene.Step = MarisSceneStep.CloseWalkBackToAisle;
+                }
+                else
+                {
+                    RegisterWalk(scene.Actor, scene.MarisHomeCoords);
+                    scene.Step = MarisSceneStep.CloseWalkBackToChair;
+                }
+                scene.NextAt = now + TimeSpan.FromSeconds(WalkTimeoutSeconds);
+                return;
+
+            case MarisSceneStep.CloseWalkBackToAisle:
+                if (scene.AisleCoords is { } closeTargetBackAisle && !HasArrived(scene.Actor, closeTargetBackAisle) && now < scene.NextAt)
+                    return;
+                StopWalk(scene.Actor);
+                if (scene.AisleCoords is { } closeSnapBackAisle && !HasArrived(scene.Actor, closeSnapBackAisle))
+                    _transform.SetCoordinates(scene.Actor, closeSnapBackAisle);
                 RegisterWalk(scene.Actor, scene.MarisHomeCoords);
                 scene.Step = MarisSceneStep.CloseWalkBackToChair;
                 scene.NextAt = now + TimeSpan.FromSeconds(WalkTimeoutSeconds);
@@ -510,13 +629,18 @@ public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
                 StopWalk(scene.Actor);
                 QueueDel(scene.Actor);
             }
-
-            if (!Deleted(scene.RealMaris) && scene.Session.Status == SessionStatus.InGame)
-                RaiseNetworkEvent(new Wh40kPrivateSceneHideEntityEvent(GetNetEntity(scene.RealMaris), false), scene.Session);
         }
 
         if (notifyDialogue)
             _dialogue.CompletePrivateScene(scene.Session.UserId);
+    }
+
+    private void PlayPrivateSound(ActivePrivateScene scene, string path, float volumeDb)
+    {
+        if (scene.Session.Status != SessionStatus.InGame)
+            return;
+
+        _audio.PlayGlobal(new SoundPathSpecifier(path), scene.Session, AudioParams.Default.WithVolume(volumeDb));
     }
 
     private void RegisterWalk(EntityUid actor, EntityCoordinates coords, float? range = null, bool directMove = true)
@@ -621,8 +745,10 @@ public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
     private enum MarisSceneStep : byte
     {
         StartDelay,
+        WalkToAisle,
         WalkToClerk,
         LineMarisAsk,
+        ClerkLookupAudio,
         LineClerkOrigin,
         LineClerkLost,
         LineClerkDebtLow,
@@ -630,6 +756,7 @@ public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
         FacePlayer,
         FaceClerkBack,
         StartWalkBack,
+        WalkBackToAisle,
         WalkBackToChair,
         FizzoTurnLeft,
         FizzoTurnRight,
@@ -638,6 +765,7 @@ public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
         BanditStartWalk,
         BanditWalk,
         CloseStartDelay,
+        CloseWalkToAisle,
         CloseWalkToClerk,
         CloseLineMarisAsk,
         CloseLineClerkSeals,
@@ -645,6 +773,7 @@ public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
         CloseLineMarisVoucher,
         CloseFacePlayer,
         CloseStartWalkBack,
+        CloseWalkBackToAisle,
         CloseWalkBackToChair,
         Finish,
     }
@@ -660,6 +789,7 @@ public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
         public Angle MarisHomeRot { get; }
         public EntityCoordinates ClerkCoords { get; }
         public EntityCoordinates ApproachCoords { get; }
+        public EntityCoordinates? AisleCoords { get; }
         public MarisSceneStep Step { get; set; }
         public TimeSpan NextAt { get; set; }
         public bool SpawnedActor { get; }
@@ -678,7 +808,8 @@ public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
             EntityCoordinates approachCoords,
             TimeSpan nextAt,
             MarisSceneStep step = MarisSceneStep.StartDelay,
-            bool spawnedActor = true)
+            bool spawnedActor = true,
+            EntityCoordinates? aisleCoords = null)
         {
             Session = session;
             Player = player;
@@ -689,6 +820,7 @@ public sealed partial class Wh40kStoryPrivateSceneSystem : EntitySystem
             MarisHomeRot = marisHomeRot;
             ClerkCoords = clerkCoords;
             ApproachCoords = approachCoords;
+            AisleCoords = aisleCoords;
             NextAt = nextAt;
             Step = step;
             SpawnedActor = spawnedActor;

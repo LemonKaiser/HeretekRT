@@ -206,8 +206,8 @@
 - type: entity
   id: Wh40kQuestGraffitiBlasto
   parent: Wh40kQuestGraffitiBase
-  name: wh40k-story-janitor-graffiti-name
-  description: wh40k-story-janitor-graffiti-desc
+  name: wh40k-story-janitor-graffiti-blasto-name
+  description: wh40k-story-janitor-graffiti-blasto-desc
   suffix: WH40K, Story, Cleanup
   components:
   - type: Sprite
@@ -219,8 +219,8 @@
 - type: entity
   id: Wh40kQuestGraffitiClandestine
   parent: Wh40kQuestGraffitiBase
-  name: wh40k-story-janitor-graffiti-name
-  description: wh40k-story-janitor-graffiti-desc
+  name: wh40k-story-janitor-graffiti-clandestine-name
+  description: wh40k-story-janitor-graffiti-clandestine-desc
   suffix: WH40K, Story, Cleanup
   components:
   - type: Sprite
@@ -232,8 +232,8 @@
 - type: entity
   id: Wh40kQuestGraffitiCyber
   parent: Wh40kQuestGraffitiBase
-  name: wh40k-story-janitor-graffiti-name
-  description: wh40k-story-janitor-graffiti-desc
+  name: wh40k-story-janitor-graffiti-cyber-name
+  description: wh40k-story-janitor-graffiti-cyber-desc
   suffix: WH40K, Story, Cleanup
   components:
   - type: Sprite
@@ -245,8 +245,8 @@
 - type: entity
   id: Wh40kQuestGraffitiDiablo
   parent: Wh40kQuestGraffitiBase
-  name: wh40k-story-janitor-graffiti-name
-  description: wh40k-story-janitor-graffiti-desc
+  name: wh40k-story-janitor-graffiti-diablo-name
+  description: wh40k-story-janitor-graffiti-diablo-desc
   suffix: WH40K, Story, Cleanup
   components:
   - type: Sprite
@@ -258,8 +258,8 @@
 - type: entity
   id: Wh40kQuestGraffitiGib
   parent: Wh40kQuestGraffitiBase
-  name: wh40k-story-janitor-graffiti-name
-  description: wh40k-story-janitor-graffiti-desc
+  name: wh40k-story-janitor-graffiti-gib-name
+  description: wh40k-story-janitor-graffiti-gib-desc
   suffix: WH40K, Story, Cleanup
   components:
   - type: Sprite
@@ -316,17 +316,6 @@
   categories: [HideSpawnMenu]
   save: false
   components:
-  - type: NpcFactionMember
-    factions:
-    - Passive
-  - type: HTN
-    rootTask:
-      task: WH40KMerchantIdleCompound
-    blackboard:
-      MinimumIdleTime: !type:Single
-        30
-      MaximumIdleTime: !type:Single
-        30
   - type: Godmode
   - type: Visibility
   - type: Fixtures
@@ -743,19 +732,19 @@
   - type: Storage
     maxItemSize: Normal
     grid:
-    - 0,0,5,3
+    - 0,0,6,3
   - type: StorageFill
     contents:
     - id: Gauze
-      amount: 2
+      amount: 3
     - id: Brutepack
-      amount: 2
+      amount: 3
     - id: RegenerativeMesh
-      amount: 2
+      amount: 3
     - id: Wh40kQuestMedipenDylovene
-      amount: 2
+      amount: 3
     - id: Wh40kQuestMedipenDexalin
-      amount: 2
+      amount: 3
 
 - type: entity
   id: Wh40kQuestBurnedLungs
@@ -929,17 +918,6 @@
   suffix: WH40K, Story, Engineering
   save: false
   components:
-  - type: NpcFactionMember
-    factions:
-    - Passive
-  - type: HTN
-    rootTask:
-      task: WH40KMerchantIdleCompound
-    blackboard:
-      MinimumIdleTime: !type:Single
-        30
-      MaximumIdleTime: !type:Single
-        30
   - type: Godmode
   - type: Visibility
   - type: NoPersistentInventory
@@ -1068,7 +1046,7 @@
   - type: LightReplacer
     contents:
     - id: LightTube
-      amount: 5
+      amount: 8
   - type: Item
     size: Small
   - type: NoPersistentInventory
@@ -1123,6 +1101,198 @@
   - type: NoPersistentInventory
 
 - type: entity
+  id: Wh40kQuestFaultyShieldRelay
+  parent: Wh40kQuestFaultyConduit
+  name: wh40k-story-eng-shield-relay-name
+  description: wh40k-story-eng-shield-relay-desc
+  suffix: WH40K, Story, Engineering
+  save: false
+  components:
+  - type: Wh40kQuestFaultyConduit
+    steps:
+    - quality: Screwing
+      needLoc: wh40k-act1-eng-shield-need-1
+      doneLoc: wh40k-act1-eng-shield-done-1
+      duration: 1.4
+    - quality: Cutting
+      needLoc: wh40k-act1-eng-shield-need-2
+      doneLoc: wh40k-act1-eng-shield-done-2
+      duration: 1.4
+      sparks: true
+    - quality: Pulsing
+      needLoc: wh40k-act1-eng-shield-need-3
+      doneLoc: wh40k-act1-eng-shield-done-3
+      duration: 1.5
+      sparks: true
+
+- type: entity
+  id: Wh40kQuestFaultyRtgUnit
+  parent: Wh40kQuestFaultyConduit
+  name: wh40k-story-eng-rtg-unit-name
+  description: wh40k-story-eng-rtg-unit-desc
+  suffix: WH40K, Story, Engineering
+  save: false
+  components:
+  - type: Sprite
+    sprite: Structures/Power/Generation/rtg.rsi
+    noRot: true
+    layers:
+    - state: rtg_damaged
+      map: [base]
+    - state: rtg_glow
+      shader: unshaded
+      visible: false
+      map: [glow]
+  - type: GenericVisualizer
+    visuals:
+      enum.Wh40kQuestConduitVisuals.RepairStage:
+        base:
+          1: { state: rtg_open }
+          2: { state: rtg }
+          3: { state: rtg }
+        glow:
+          3: { visible: true }
+  - type: Wh40kQuestFaultyConduit
+    steps:
+    - quality: Prying
+      needLoc: wh40k-act1-eng-rtg-need-1
+      doneLoc: wh40k-act1-eng-rtg-done-1
+      duration: 1.4
+    - quality: Welding
+      needLoc: wh40k-act1-eng-rtg-need-2
+      doneLoc: wh40k-act1-eng-rtg-done-2
+      duration: 1.8
+      sparks: true
+    - quality: Pulsing
+      needLoc: wh40k-act1-eng-rtg-need-3
+      doneLoc: wh40k-act1-eng-rtg-done-3
+      duration: 1.4
+      sparks: true
+
+- type: entity
+  id: Wh40kQuestFaultyPowerControl
+  parent: Wh40kQuestFaultyConduit
+  name: wh40k-story-eng-power-control-name
+  description: wh40k-story-eng-power-control-desc
+  suffix: WH40K, Story, Engineering
+  save: false
+  components:
+  - type: Sprite
+    sprite: Structures/Power/Generation/PA/control_box.rsi
+    noRot: true
+    layers:
+    - state: unwired
+      map: [base]
+    - state: unlitp
+      shader: unshaded
+      map: [indicator]
+  - type: GenericVisualizer
+    visuals:
+      enum.Wh40kQuestConduitVisuals.RepairStage:
+        base:
+          1: { state: wired }
+          2: { state: wired }
+          3: { state: completed }
+        indicator:
+          1: { state: unlitp1 }
+          2: { state: unlitp2 }
+          3: { state: unlitp3 }
+  - type: Wh40kQuestFaultyConduit
+    steps:
+    - quality: Anchoring
+      needLoc: wh40k-act1-eng-ctrl-need-1
+      doneLoc: wh40k-act1-eng-ctrl-done-1
+      duration: 1.4
+    - quality: Screwing
+      needLoc: wh40k-act1-eng-ctrl-need-2
+      doneLoc: wh40k-act1-eng-ctrl-done-2
+      duration: 1.4
+    - quality: Pulsing
+      needLoc: wh40k-act1-eng-ctrl-need-3
+      doneLoc: wh40k-act1-eng-ctrl-done-3
+      duration: 1.5
+      sparks: true
+
+- type: entity
+  id: Wh40kQuestFaultyAtmosThermo
+  parent: Wh40kQuestFaultyConduit
+  name: wh40k-story-eng-atmos-thermo-name
+  description: wh40k-story-eng-atmos-thermo-desc
+  suffix: WH40K, Story, Engineering
+  save: false
+  components:
+  - type: Sprite
+    sprite: Structures/Piping/Atmospherics/thermomachine.rsi
+    noRot: true
+    layers:
+    - state: heaterOff
+      map: [base]
+  - type: GenericVisualizer
+    visuals:
+      enum.Wh40kQuestConduitVisuals.RepairStage:
+        base:
+          1: { state: heaterPanelOpen }
+          2: { state: heaterOff }
+          3: { state: heaterOn }
+  - type: Wh40kQuestFaultyConduit
+    steps:
+    - quality: Screwing
+      needLoc: wh40k-act1-eng-thermo-need-1
+      doneLoc: wh40k-act1-eng-thermo-done-1
+      duration: 1.4
+    - quality: Welding
+      needLoc: wh40k-act1-eng-thermo-need-2
+      doneLoc: wh40k-act1-eng-thermo-done-2
+      duration: 1.8
+      sparks: true
+    - quality: Anchoring
+      needLoc: wh40k-act1-eng-thermo-need-3
+      doneLoc: wh40k-act1-eng-thermo-done-3
+      duration: 1.4
+
+- type: entity
+  id: Wh40kQuestFaultyAtmosCondenser
+  parent: Wh40kQuestFaultyConduit
+  name: wh40k-story-eng-atmos-condenser-name
+  description: wh40k-story-eng-atmos-condenser-desc
+  suffix: WH40K, Story, Engineering
+  save: false
+  components:
+  - type: Sprite
+    sprite: Structures/Piping/Atmospherics/condenser.rsi
+    noRot: true
+    layers:
+    - state: off
+      map: [base]
+    - state: panel
+      map: [panel]
+    - state: display
+      shader: unshaded
+      map: [display]
+    - state: fill-5
+      map: [fill]
+  - type: GenericVisualizer
+    visuals:
+      enum.Wh40kQuestConduitVisuals.RepairStage:
+        base:
+          3: { state: on }
+  - type: Wh40kQuestFaultyConduit
+    steps:
+    - quality: Prying
+      needLoc: wh40k-act1-eng-cond-need-1
+      doneLoc: wh40k-act1-eng-cond-done-1
+      duration: 1.4
+    - quality: Cutting
+      needLoc: wh40k-act1-eng-cond-need-2
+      doneLoc: wh40k-act1-eng-cond-done-2
+      duration: 1.4
+      sparks: true
+    - quality: Anchoring
+      needLoc: wh40k-act1-eng-cond-need-3
+      doneLoc: wh40k-act1-eng-cond-done-3
+      duration: 1.4
+
+- type: entity
   id: Wh40kQuestLoanEngiBelt
   parent: ClothingBeltUtility
   name: wh40k-story-eng-belt-name
@@ -1139,6 +1309,7 @@
     - id: Wrench
     - id: CrowbarYellow
     - id: Welder
+    - id: ClothingEyesGlassesMeson
 
 - type: entity
   id: Wh40kQuestEngineeringReferencePaper
@@ -1418,6 +1589,37 @@
     initial: WH40KStoryBanditDexAppearance
   - type: Loadout
     prototypes: [WH40KStoryBanditDexGear]
+
+- type: entity
+  id: Wh40kQuestStoryBaton
+  parent: BaseItem
+  name: wh40k-story-sec-baton-name
+  description: wh40k-story-sec-baton-desc
+  suffix: WH40K, Story, Security
+  save: false
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/truncheon.rsi
+    state: icon
+  - type: MeleeWeapon
+    wideAnimationRotation: -135
+    damage:
+      types:
+        Blunt: 12
+    soundHit:
+      collection: MetalThud
+    bluntStaminaDamageFactor: 1.0
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: Objects/Weapons/Melee/truncheon.rsi
+    quickEquip: false
+    slots:
+    - Belt
+  - type: DisarmMalus
+    malus: 0.2
+  - type: Appearance
+  - type: NoPersistentInventory
 
 - type: entity
   id: Wh40kQuestStoryCuffs

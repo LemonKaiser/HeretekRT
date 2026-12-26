@@ -1,13 +1,14 @@
 using System.Linq;
+using System.Threading.Tasks;
 using Content.Server.Light.EntitySystems;
 using Content.Shared.Light.Components;
 using Content.Server._WH40K.Story;
 using Content.Server.Lathe;
 using Content.Server.Particles;
-using Content.Shared._WH40K.PersistentInventory;
 using Content.Shared._WH40K.Quests;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
+using Content.Shared.Storage;
 using Content.Shared.Tools.Components;
 using Content.Shared.Tools.Systems;
 using Robust.Server.GameObjects;
@@ -26,6 +27,25 @@ public sealed partial class Wh40kQuestSystem
     [Dependency] private ParticleSpawnSystem _questParticles = default!;
     [Dependency] private SharedToolSystem _questTools = default!;
     [Dependency] private SharedPopupSystem _questPopup = default!;
+
+    // Before the five repairs had individual objectives the save only recorded their count.
+    // Preserve completed work in prototype order, including attempts already ready to turn in.
+    internal static Wh40kQuestAttempt RestoreConduitProgress(Wh40kQuestAttempt attempt, Wh40kQuestStage stage)
+    {
+        if (attempt.QuestId != "Wh40kAct1EngQ3" || !attempt.Progress.TryGetValue("conduits", out var count))
+            return attempt;
+
+        var progress = new Dictionary<string, int>(attempt.Progress);
+        progress.Remove("conduits");
+        foreach (var goal in stage.Objectives.Where(g => g.Type == Wh40kQuestObjectiveType.RepairConduit))
+        {
+            if (count <= 0)
+                break;
+            if (progress.TryAdd(goal.Id, 1))
+                count--;
+        }
+        return attempt with { Progress = progress };
+    }
 
     private bool TryRepairQuestLight(EntityUid replacer, EntityUid target, EntityUid actor)
     {
@@ -51,20 +71,14 @@ public sealed partial class Wh40kQuestSystem
 
     private void OnQuestLatheProduced(EntityUid uid, Wh40kQuestSpawnedComponent spawned, LatheEntityProducedEvent args)
     {
-        var util = EnsureComp<Wh40kQuestUtilityItemComponent>(args.Produced);
-        util.User = spawned.User;
-        util.Attempt = spawned.Attempt;
-        EnsureComp<Wh40kQuestItemComponent>(args.Produced);
-        EnsureComp<NoPersistentInventoryComponent>(args.Produced);
-        if (spawned.Private)
+        if (!_scenes.TryGetValue((spawned.User, spawned.Attempt), out var scene))
         {
-            SetPrivateVisibility(args.Produced);
-            if (_players.TryGetSessionById(spawned.User, out var session))
-            {
-                SetPrivateForceSend(args.Produced, session, true);
-                MarkUtilityChildren(args.Produced, spawned.User, spawned.Attempt, session);
-            }
+            QueueDel(args.Produced);
+            return;
         }
+
+        RegisterUtility(args.Produced, spawned.User, spawned.Attempt, spawned.QuestId, true, scene);
+        MarkUtilityChildren(args.Produced, spawned.User, spawned.Attempt, spawned.QuestId, true, scene);
     }
 
     private static bool MatchesCraftObjective(Wh40kQuestObjective goal, string? protoId)
@@ -78,255 +92,179 @@ public sealed partial class Wh40kQuestSystem
 
     private bool TryHandInCraftedItem(EntityUid actor, EntityUid item, Wh40kQuestUtilityItemComponent util, EntityUid target)
     {
-        if (!TryActor(util.User, out var session, out var owner) || owner != actor ||
-            !_accounts.TryGetValue(util.User, out var account) || account.State == null ||
-            account.State.Attempts.Find(v => v.Id == util.Attempt && v.Status == Wh40kQuestStatus.Active) is not { } attempt ||
-            IsExpired(attempt) || !TryStage(attempt, out _, out var stage))
+        if (!TryActor(util.User, out _, out var owner) || owner != actor ||
+            !_accounts.TryGetValue(util.User, out var account) ||
+            account.State?.Attempts.Find(v => v.Id == util.Attempt && v.Status == Wh40kQuestStatus.Active) is not { } attempt ||
+            !TryStage(attempt, out _, out var stage) ||
+            !stage.Objectives.Any(g => g.Type == Wh40kQuestObjectiveType.CraftDeliver &&
+                g.Target != null && MatchesNpc(target, g.Target)))
             return false;
 
-        var matchingGoals = stage.Objectives
-            .Where(g => g.Type == Wh40kQuestObjectiveType.CraftDeliver &&
-                        !string.IsNullOrWhiteSpace(g.Target) &&
-                        MatchesNpc(target, g.Target) &&
-                        attempt.Progress.GetValueOrDefault(g.Id) < g.Count)
-            .ToList();
-        if (matchingGoals.Count == 0)
-            return false;
-
-        var accepted = new List<(EntityUid Entity, string GoalId)>();
-        var remaining = matchingGoals.ToDictionary(g => g.Id, g => g.Count - attempt.Progress.GetValueOrDefault(g.Id), StringComparer.Ordinal);
-
-        void Collect(EntityUid entity)
-        {
-            if (TerminatingOrDeleted(entity) || !TryComp<Wh40kQuestUtilityItemComponent>(entity, out var entityUtil) ||
-                entityUtil.User != util.User || entityUtil.Attempt != util.Attempt)
-                return;
-
-            if (TryComp<ContainerManagerComponent>(entity, out var containers))
-            {
-                foreach (var container in containers.Containers.Values)
-                {
-                    foreach (var child in container.ContainedEntities.ToArray())
-                        Collect(child);
-                }
-            }
-
-            var protoId = MetaData(entity).EntityPrototype?.ID;
-            var goal = matchingGoals.FirstOrDefault(g => remaining[g.Id] > 0 && MatchesCraftObjective(g, protoId));
-            if (goal == null)
-                return;
-
-            remaining[goal.Id]--;
-            accepted.Add((entity, goal.Id));
-        }
-
-        Collect(item);
-        if (accepted.Count == 0)
-            return false;
-
-        foreach (var (ent, _) in accepted)
-        {
-            if (TryComp<ContainerManagerComponent>(ent, out var entContainers))
-            {
-                foreach (var container in entContainers.Containers.Values)
-                {
-                    foreach (var child in container.ContainedEntities.ToArray())
-                    {
-                        if (!HasComp<Wh40kQuestUtilityItemComponent>(child))
-                        {
-                            _containers.Remove(child, container, force: true);
-                            _transform.SetCoordinates(child, Transform(actor).Coordinates);
-                        }
-                    }
-                }
-            }
-            SetPrivateForceSend(ent, session, false);
-            QueueDel(ent);
-        }
-
-        _audio.PlayGlobal("/Audio/Effects/Cargo/ping.ogg", session);
-        EntityManager.System<Wh40kStoryPrivateSceneSystem>()
-            .SendPrivateSpeech(session, target, _questCulture.GetPlayerString(actor, "wh40k-act1-khepra-q1-accept-item"));
-
-        var user = util.User;
-        var attemptId = attempt.Id;
-        var stageId = stage.Id;
-        var credits = accepted.Select(a => (a.GoalId, Key: $"{stageId}:{a.GoalId}:craft:{Guid.NewGuid():N}")).ToList();
-        _ = RunAsync(user, async current =>
-        {
-            var curAttempt = current.State!.Attempts.Find(v => v.Id == attemptId && v.Status == Wh40kQuestStatus.Active && v.StageId == stageId);
-            if (curAttempt == null || !TryStage(curAttempt, out _, out var curStage))
-                return false;
-
-            var any = false;
-            foreach (var (goalId, key) in credits)
-            {
-                curAttempt = current.State!.Attempts.Find(v => v.Id == attemptId && v.Status == Wh40kQuestStatus.Active && v.StageId == stageId);
-                if (curAttempt == null || curStage.Objectives.Find(g => g.Id == goalId) is not { } curGoal)
-                    break;
-                if (await CreditAsync(user, current, curAttempt, curGoal, key))
-                    any = true;
-            }
-
-            if (any && TryActor(user, out _, out _))
-                RequestWorldRefresh(user);
-            return any;
-        });
-
+        _ = HandInCraftedAsync(util.User, actor, target, attempt.Id, item);
         return true;
     }
 
-    public void HandInCraftedFromInventory(NetUserId user, EntityUid actor, EntityUid npc, ProtoId<Wh40kQuestPrototype> questId)
+    public Task<bool> HandInCraftedFromInventoryAsync(NetUserId user, EntityUid actor, EntityUid npc, ProtoId<Wh40kQuestPrototype> questId)
     {
-        if (!TryActor(user, out var session, out var owner) || owner != actor ||
-            !_accounts.TryGetValue(user, out var account) || account.State == null ||
-            account.State.Attempts.Find(v => v.QuestId == questId.Id && v.Status == Wh40kQuestStatus.Active) is not { } attempt ||
-            IsExpired(attempt) || !TryStage(attempt, out _, out var stage))
-            return;
+        if (!_accounts.TryGetValue(user, out var account) ||
+            account.State?.Attempts.Find(v => v.QuestId == questId.Id && v.Status == Wh40kQuestStatus.Active) is not { } attempt)
+            return Task.FromResult(false);
 
-        var matchingGoals = stage.Objectives
-            .Where(g => g.Type == Wh40kQuestObjectiveType.CraftDeliver &&
-                        !string.IsNullOrWhiteSpace(g.Target) &&
-                        MatchesNpc(npc, g.Target) &&
-                        attempt.Progress.GetValueOrDefault(g.Id) < g.Count)
-            .ToList();
-        if (matchingGoals.Count == 0)
-            return;
+        return HandInCraftedAsync(user, actor, npc, attempt.Id, null);
+    }
 
-        var visited = new HashSet<EntityUid>();
-        var accepted = new List<(EntityUid Entity, string GoalId)>();
-        var remaining = matchingGoals.ToDictionary(g => g.Id, g => g.Count - attempt.Progress.GetValueOrDefault(g.Id), StringComparer.Ordinal);
+    private Task<bool> HandInCraftedAsync(NetUserId user, EntityUid actor, EntityUid npc, Guid attemptId, EntityUid? item)
+    {
+        if (_operations.IsStopping)
+            return Task.FromResult(false);
 
-        void Scan(EntityUid entity)
+        // Scan inside the account gate so simultaneous requests cannot count the same part twice.
+        var operation = RunAsync(user, async account =>
         {
-            if (TerminatingOrDeleted(entity) || !visited.Add(entity))
-                return;
-
-            if (TryComp<ContainerManagerComponent>(entity, out var containers))
-            {
-                foreach (var container in containers.Containers.Values)
-                {
-                    foreach (var child in container.ContainedEntities.ToArray())
-                        Scan(child);
-                }
-            }
-
-            if (!TryComp<Wh40kQuestUtilityItemComponent>(entity, out var util) ||
-                util.User != user || util.Attempt != attempt.Id)
-                return;
-
-            var protoId = MetaData(entity).EntityPrototype?.ID;
-            var goal = matchingGoals.FirstOrDefault(g => remaining[g.Id] > 0 && MatchesCraftObjective(g, protoId));
-            if (goal == null)
-                return;
-
-            remaining[goal.Id]--;
-            accepted.Add((entity, goal.Id));
-        }
-
-        foreach (var held in _hands.EnumerateHeld(actor).ToArray())
-            Scan(held);
-        if (_inventory.TryGetSlotEntity(actor, "pocket1", out var p1))
-            Scan(p1.Value);
-        if (_inventory.TryGetSlotEntity(actor, "pocket2", out var p2))
-            Scan(p2.Value);
-        if (_inventory.TryGetSlotEntity(actor, "back", out var back))
-            Scan(back.Value);
-        if (_inventory.TryGetSlotEntity(actor, "belt", out var belt))
-            Scan(belt.Value);
-
-        if (accepted.Count == 0)
-            return;
-
-        foreach (var (ent, _) in accepted)
-        {
-            if (TryComp<ContainerManagerComponent>(ent, out var entContainers))
-            {
-                foreach (var container in entContainers.Containers.Values)
-                {
-                    foreach (var child in container.ContainedEntities.ToArray())
-                    {
-                        if (!HasComp<Wh40kQuestUtilityItemComponent>(child))
-                        {
-                            _containers.Remove(child, container, force: true);
-                            _transform.SetCoordinates(child, Transform(actor).Coordinates);
-                        }
-                    }
-                }
-            }
-            SetPrivateForceSend(ent, session, false);
-            QueueDel(ent);
-        }
-
-        _audio.PlayGlobal("/Audio/Effects/Cargo/ping.ogg", session);
-
-        var attemptId = attempt.Id;
-        var stageId = stage.Id;
-        var credits = accepted.Select(a => (a.GoalId, Key: $"{stageId}:{a.GoalId}:craft:{Guid.NewGuid():N}")).ToList();
-        _ = RunAsync(user, async current =>
-        {
-            var curAttempt = current.State!.Attempts.Find(v => v.Id == attemptId && v.Status == Wh40kQuestStatus.Active && v.StageId == stageId);
-            if (curAttempt == null || !TryStage(curAttempt, out _, out var curStage))
+            if (!CanTalk(user, actor, npc) || item != null && !_hands.IsHolding(actor, item.Value, out _) ||
+                account.State!.Attempts.Find(v => v.Id == attemptId && v.Status == Wh40kQuestStatus.Active) is not { } attempt ||
+                IsExpired(attempt) || !TryStage(attempt, out _, out var stage))
                 return false;
 
-            var any = false;
-            foreach (var (goalId, key) in credits)
+            var goals = stage.Objectives.Where(g => g.Type == Wh40kQuestObjectiveType.CraftDeliver &&
+                g.Target != null && MatchesNpc(npc, g.Target)).ToArray();
+            if (goals.Length == 0)
+                return false;
+
+            var visited = new HashSet<EntityUid>();
+            var accepted = new List<EntityUid>();
+            var next = attempt;
+            void Scan(EntityUid entity)
             {
-                curAttempt = current.State!.Attempts.Find(v => v.Id == attemptId && v.Status == Wh40kQuestStatus.Active && v.StageId == stageId);
-                if (curAttempt == null || curStage.Objectives.Find(g => g.Id == goalId) is not { } curGoal)
+                if (TerminatingOrDeleted(entity) || !visited.Add(entity) ||
+                    next.StageId != stage.Id || next.Status != Wh40kQuestStatus.Active)
+                    return;
+
+                if (TryComp<ContainerManagerComponent>(entity, out var containers))
+                {
+                    foreach (var container in containers.Containers.Values)
+                    {
+                        foreach (var child in container.ContainedEntities)
+                            Scan(child);
+                    }
+                }
+
+                if (!TryComp<Wh40kQuestUtilityItemComponent>(entity, out var util) ||
+                    util.User != user || util.Attempt != attemptId || next.StageId != stage.Id)
+                    return;
+
+                var proto = MetaData(entity).EntityPrototype?.ID;
+                foreach (var goal in goals)
+                {
+                    if (!MatchesCraftObjective(goal, proto) || WithCredit(next, goal, null) is not { } updated)
+                        continue;
+
+                    next = updated;
+                    accepted.Add(entity);
                     break;
-                if (await CreditAsync(user, current, curAttempt, curGoal, key))
-                    any = true;
+                }
             }
 
-            if (any && TryActor(user, out _, out _))
+            if (item != null)
+                Scan(item.Value);
+            else
+            {
+                foreach (var held in _hands.EnumerateHeld(actor))
+                    Scan(held);
+                foreach (var slot in new[] { "pocket1", "pocket2", "back", "belt" })
+                {
+                    if (_inventory.TryGetSlotEntity(actor, slot, out var equipped))
+                        Scan(equipped.Value);
+                }
+            }
+
+            if (accepted.Count == 0 || !await WriteAsync(user, account, next))
+                return false;
+
+            _scenes.TryGetValue((user, attemptId), out var scene);
+            foreach (var entity in accepted)
+            {
+                if (TerminatingOrDeleted(entity))
+                    continue;
+
+                scene?.UtilityItems.Remove(entity);
+                EjectStoredItems(entity);
+                QueueDel(entity);
+            }
+
+            OnProgressSaved(user, account, attempt, next);
+            if (TryActor(user, out var session, out var currentActor) && currentActor == actor)
+            {
+                _audio.PlayGlobal(QuestProgressSound, session);
+                if (item != null && !TerminatingOrDeleted(npc))
+                    EntityManager.System<Wh40kStoryPrivateSceneSystem>()
+                        .SendPrivateSpeech(session, npc, _questCulture.GetPlayerString(actor, "wh40k-act1-khepra-q1-accept-item"));
                 RequestWorldRefresh(user);
-            return any;
+            }
+            return true;
         });
+        _operations.TrackWork(operation);
+        return operation;
     }
+
+    private void EjectStoredItems(EntityUid entity)
+    {
+        if (!TryComp<StorageComponent>(entity, out var storage))
+            return;
+
+        // A crafted toolbox or a loaned kit can hold personal items.
+        var position = _transform.GetMoverCoordinates(entity);
+        foreach (var child in storage.Container.ContainedEntities.ToArray())
+        {
+            if (TerminatingOrDeleted(child) || EntityManager.IsQueuedForDeletion(child) ||
+                HasComp<Wh40kQuestLoanComponent>(entity) && HasComp<Wh40kQuestUtilityItemComponent>(child))
+                continue;
+            if (_containers.Remove(child, storage.Container, force: true))
+                _transform.SetCoordinates(child, position);
+        }
+    }
+
+    private static readonly Wh40kQuestConduitStep[] DefaultConduitSteps =
+    [
+        new() { Quality = "Screwing", NeedLoc = "wh40k-act1-conduit-need-screwdriver", DoneLoc = "wh40k-act1-conduit-step-1", Duration = 1.5f, Sparks = false },
+        new() { Quality = "Cutting", NeedLoc = "wh40k-act1-conduit-need-wirecutter", DoneLoc = "wh40k-act1-conduit-step-2", Duration = 1.5f, Sparks = true },
+        new() { Quality = "Pulsing", NeedLoc = "wh40k-act1-conduit-need-multitool", DoneLoc = "wh40k-act1-conduit-step-3", Duration = 1.5f, Sparks = true },
+    ];
+
+    private static IReadOnlyList<Wh40kQuestConduitStep> GetConduitSteps(Wh40kQuestFaultyConduitComponent comp)
+        => comp.Steps.Count > 0 ? comp.Steps : DefaultConduitSteps;
 
     private void OnFaultyConduitInteractHand(EntityUid uid, Wh40kQuestFaultyConduitComponent comp, InteractHandEvent args)
     {
         if (args.Handled || !TryComp<Wh40kQuestSpawnedComponent>(uid, out var spawned) || !IsQuestOwner(args.User, spawned))
             return;
 
-        var key = comp.Stage switch
-        {
-            0 => "wh40k-act1-conduit-need-screwdriver",
-            1 => "wh40k-act1-conduit-need-wirecutter",
-            _ => "wh40k-act1-conduit-need-multitool",
-        };
-        _questPopup.PopupEntity(Loc.GetString(key), uid, args.User);
+        var steps = GetConduitSteps(comp);
+        if (comp.Stage >= steps.Count)
+            return;
+
+        _questPopup.PopupEntity(_questCulture.GetPlayerString(args.User, steps[comp.Stage].NeedLoc), uid, args.User);
         args.Handled = true;
     }
 
     private void OnFaultyConduitInteractUsing(EntityUid uid, Wh40kQuestFaultyConduitComponent comp, InteractUsingEvent args)
     {
-        if (args.Handled || comp.Stage >= 3 ||
-            !TryComp<Wh40kQuestSpawnedComponent>(uid, out var spawned) || !IsQuestOwner(args.User, spawned))
+        if (args.Handled || !TryComp<Wh40kQuestSpawnedComponent>(uid, out var spawned) || !IsQuestOwner(args.User, spawned))
             return;
 
-        var requiredQuality = comp.Stage switch
-        {
-            0 => "Screwing",
-            1 => "Cutting",
-            _ => "Pulsing",
-        };
+        var steps = GetConduitSteps(comp);
+        if (comp.Stage >= steps.Count)
+            return;
 
-        if (!TryComp<ToolComponent>(args.Used, out var tool) || !_questTools.HasQuality(args.Used, requiredQuality, tool))
+        var step = steps[comp.Stage];
+        if (!TryComp<ToolComponent>(args.Used, out var tool) || !_questTools.HasQuality(args.Used, step.Quality, tool))
         {
-            var key = comp.Stage switch
-            {
-                0 => "wh40k-act1-conduit-need-screwdriver",
-                1 => "wh40k-act1-conduit-need-wirecutter",
-                _ => "wh40k-act1-conduit-need-multitool",
-            };
-            _questPopup.PopupEntity(Loc.GetString(key), uid, args.User);
+            _questPopup.PopupEntity(_questCulture.GetPlayerString(args.User, step.NeedLoc), uid, args.User);
             args.Handled = true;
             return;
         }
 
-        _questTools.UseTool(args.Used, args.User, uid, 1.5f, requiredQuality,
+        _questTools.UseTool(args.Used, args.User, uid, step.Duration, step.Quality,
             new Wh40kQuestConduitStepDoAfterEvent { ExpectedStage = comp.Stage });
         args.Handled = true;
     }
@@ -337,18 +275,23 @@ public sealed partial class Wh40kQuestSystem
             !TryComp<Wh40kQuestSpawnedComponent>(uid, out var spawned) || !IsQuestOwner(args.User, spawned))
             return;
 
+        var steps = GetConduitSteps(comp);
+        if (comp.Stage >= steps.Count)
+            return;
+
+        var step = steps[comp.Stage];
         args.Handled = true;
         comp.Stage++;
+        var done = comp.Stage >= steps.Count;
         _questAppearance.SetData(uid, Wh40kQuestConduitVisuals.RepairStage, comp.Stage);
         if (TryComp<PointLightComponent>(uid, out var light))
-            _questLighting.SetColor(uid, comp.Stage == 3 ? Color.LimeGreen : Color.Orange, light);
-        if (comp.Stage >= 2 && _players.TryGetSessionById(spawned.User, out var operatorSession))
-            _questParticles.Spawn(_transform.GetMapCoordinates(uid), "HrtPrinterSparksBurst", recipient: operatorSession);
+            _questLighting.SetColor(uid, done ? Color.LimeGreen : Color.Orange, light);
+        if (step.Sparks || done)
+            _questParticles.Spawn(uid, "HrtPrinterSparksBurst");
 
-        var popupKey = $"wh40k-act1-conduit-step-{Math.Clamp(comp.Stage, 1, 3)}";
-        _questPopup.PopupEntity(_questCulture.GetPlayerString(args.User, popupKey), uid, args.User);
+        _questPopup.PopupEntity(_questCulture.GetPlayerString(args.User, step.DoneLoc), uid, args.User);
 
-        if (comp.Stage < 3)
+        if (!done)
             return;
 
         if (TryGetItemObjective(uid, spawned, Wh40kQuestObjectiveType.RepairConduit, out var slot, out var goal))

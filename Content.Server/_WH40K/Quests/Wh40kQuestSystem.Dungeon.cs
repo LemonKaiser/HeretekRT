@@ -34,7 +34,7 @@ public sealed partial class Wh40kQuestSystem
             return;
 
         var teamMembers = new Dictionary<Guid, List<NetUserId>>();
-        foreach (var user in args.Participants)
+        foreach (var user in args.Participants.Distinct())
         {
             if (!battle.Parties.TryGetValue(user, out var id) || !_parties.TryGetParty(user, out var current) || current.Id != id)
                 continue;
@@ -63,19 +63,23 @@ public sealed partial class Wh40kQuestSystem
                     _accounts.Add(user, account = new QuestAccount());
                 return (User: user, Account: account);
             }).ToArray();
-        foreach (var (_, account) in accounts)
-            await account.Gate.WaitAsync();
-
+        var locked = 0;
         try
         {
+            foreach (var (_, account) in accounts)
+            {
+                await account.Gate.WaitAsync();
+                locked++;
+            }
+
             const int maxAttempts = 3;
             for (var attemptNumber = 0; attemptNumber < maxAttempts; attemptNumber++)
             {
                 var changes = new Dictionary<NetUserId, Wh40kQuestProgress>();
-                var transitions = new List<(NetUserId User, QuestAccount Account, Guid AttemptId, Wh40kQuestStatus Status, bool StageChanged)>();
+                var transitions = new List<(NetUserId User, QuestAccount Account, Wh40kQuestAttempt Before, Wh40kQuestAttempt After)>();
                 foreach (var (user, account) in accounts)
                 {
-                    if (_reset.IsResetting(user))
+                    if (_reset.IsResetting(user) || _accounts.GetValueOrDefault(user) != account)
                         continue;
 
                     if (attemptNumber > 0 || account.State == null)
@@ -97,7 +101,7 @@ public sealed partial class Wh40kQuestSystem
                             attempts[index] = next;
                             changes[user] = account.State with { Attempts = attempts };
                             if (next.Status != Wh40kQuestStatus.Active || next.StageId != attempt.StageId)
-                                transitions.Add((user, account, next.Id, next.Status, next.StageId != attempt.StageId));
+                                transitions.Add((user, account, attempt, next));
                         }
                     }
                 }
@@ -108,7 +112,13 @@ public sealed partial class Wh40kQuestSystem
                 if (changes.Keys.Any(user => _reset.IsResetting(user)))
                     continue;
 
-                if (!await _db.SaveWh40kQuestBattleAsync(changes))
+                // Keep the entire batch registered with every participant's reset barrier.
+                var users = changes.Keys.ToArray();
+                Task<bool> SaveBattle(int index) => index == users.Length
+                    ? _db.SaveWh40kQuestBattleAsync(changes)
+                    : _reset.RunPlayerOperationAsync(users[index], () => SaveBattle(index + 1));
+
+                if (!await SaveBattle(0))
                     continue;
 
                 foreach (var (user, account) in accounts)
@@ -119,19 +129,8 @@ public sealed partial class Wh40kQuestSystem
                     SendJournal(user, account);
                 }
 
-                foreach (var (user, account, attemptId, status, stageChanged) in transitions)
-                {
-                    if (status is Wh40kQuestStatus.Completed or Wh40kQuestStatus.ReadyToTurnIn)
-                    {
-                        ClearWorld(user, attemptId);
-                        if (status == Wh40kQuestStatus.Completed)
-                            account.NextRewardCheck = TimeSpan.Zero;
-                    }
-                    else if (stageChanged)
-                    {
-                        ClearWorld(user, attemptId, keepAttemptLoans: true);
-                    }
-                }
+                foreach (var (user, account, before, after) in transitions)
+                    OnProgressSaved(user, account, before, after);
                 return;
             }
 
@@ -143,8 +142,14 @@ public sealed partial class Wh40kQuestSystem
         }
         finally
         {
-            foreach (var (_, account) in accounts)
+            for (var index = locked - 1; index >= 0; index--)
+            {
+                var (user, account) = accounts[index];
                 account.Gate.Release();
+                if (account.Gate.CurrentCount > 0 && !_players.TryGetSessionById(user, out _) &&
+                    _accounts.GetValueOrDefault(user) == account)
+                    _accounts.Remove(user);
+            }
         }
     }
 

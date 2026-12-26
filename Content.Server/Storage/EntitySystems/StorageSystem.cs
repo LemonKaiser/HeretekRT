@@ -1,4 +1,5 @@
 using Content.Server.Administration.Managers;
+using Content.Server._WH40K.Phantoms;
 using Content.Server._WH40K.Quests;
 using Content.Shared.Administration;
 using Content.Shared.Explosion;
@@ -20,6 +21,7 @@ namespace Content.Server.Storage.EntitySystems;
 public sealed partial class StorageSystem : SharedStorageSystem
 {
     [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private Wh40kPhantomSystem _phantoms = default!;
     [Dependency] private Wh40kQuestSystem _quests = default!;
 
     public override void Initialize()
@@ -36,15 +38,18 @@ public sealed partial class StorageSystem : SharedStorageSystem
     }
 
     protected override bool CanSeeStoredItem(EntityUid item, ICommonSession player) =>
-        _quests.CanSeeQuestEntity(item, player.UserId);
+        _quests.CanSeeStoredQuestEntity(item, player.UserId) &&
+        (!_phantoms.IsPrivate(item) || _phantoms.IsVisibleTo(item, player));
 
     /// <inheritdoc />
     public override void PlayPickupAnimation(EntityUid uid, EntityCoordinates initialCoordinates, EntityCoordinates finalCoordinates,
         Angle initialRotation, EntityUid? user = null)
     {
         var filter = Filter.Pvs(uid).RemoveWhereAttachedEntity(e => e == user);
-        if (TryComp<Wh40kQuestSpawnedComponent>(uid, out var item) && item.Private)
-            filter.RemoveWhere(session => session.UserId != item.User);
+        _phantoms.RestrictEffect(uid, filter);
+        if (filter.Count == 0)
+            return;
+
         RaiseNetworkEvent(new PickupAnimationEvent(GetNetEntity(uid), GetNetCoordinates(initialCoordinates), GetNetCoordinates(finalCoordinates), initialRotation), filter);
     }
 }

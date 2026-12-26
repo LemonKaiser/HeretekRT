@@ -1,5 +1,3 @@
-using Robust.Shared.Serialization;
-
 namespace Content.Shared._WH40K.Story;
 
 /// <summary>
@@ -28,21 +26,4 @@ public static class Wh40kStoryProgression
         "Atmospherics",
         "Security",
     ];
-}
-
-/// <summary>
-/// Hides or restores a shared entity's sprite locally for one player during a private story scene
-/// or phantom swap without affecting any other player on the station.
-/// </summary>
-[Serializable, NetSerializable]
-public sealed class Wh40kPrivateSceneHideEntityEvent : EntityEventArgs
-{
-    public NetEntity Entity { get; }
-    public bool Hidden { get; }
-
-    public Wh40kPrivateSceneHideEntityEvent(NetEntity entity, bool hidden)
-    {
-        Entity = entity;
-        Hidden = hidden;
-    }
 }

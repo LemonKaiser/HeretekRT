@@ -14,6 +14,7 @@ namespace Content.Client._WH40K.Dialogue.UI;
 public sealed class DialogueChoiceButton : ContainerButton
 {
     private readonly RichTextLabel _label;
+    private readonly FormattedMessage _formattedMessage;
     private Color _textColor = Color.White;
     public string Text { get; }
 
@@ -26,13 +27,21 @@ public sealed class DialogueChoiceButton : ContainerButton
                 return;
 
             _textColor = value;
-            _label.SetMessage(FormattedMessage.FromUnformatted(Text), value);
+            _label.SetMessage(_formattedMessage, DialogueTextFormatter.AllowedTags, value);
         }
     }
 
-    public DialogueChoiceButton(string text, Font? font = null, int? number = null)
+    public DialogueChoiceButton(
+        string text,
+        Font? font = null,
+        int? number = null,
+        Font? italicFont = null,
+        Font? boldFont = null,
+        Font? boldItalicFont = null)
     {
-        Text = text;
+        _formattedMessage = DialogueTextFormatter.FormatChoice(text, out var plainText);
+        Text = plainText;
+
         var row = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
@@ -60,11 +69,18 @@ public sealed class DialogueChoiceButton : ContainerButton
         {
             _label.Stylesheet = new Stylesheet(new[]
             {
-                new StyleRule(new SelectorElement(typeof(RichTextLabel), null, null, null), new[] { new StyleProperty("font", font) })
+                new StyleRule(new SelectorElement(typeof(RichTextLabel), null, null, null), new[]
+                {
+                    new StyleProperty("font", font),
+                    new StyleProperty(DialogueMarkupTags.StylePropertyRegularFont, font),
+                    new StyleProperty(DialogueMarkupTags.StylePropertyItalicFont, italicFont ?? font),
+                    new StyleProperty(DialogueMarkupTags.StylePropertyBoldFont, boldFont ?? font),
+                    new StyleProperty(DialogueMarkupTags.StylePropertyBoldItalicFont, boldItalicFont ?? font),
+                })
             });
         }
 
-        _label.SetMessage(FormattedMessage.FromUnformatted(text), _textColor);
+        _label.SetMessage(_formattedMessage, DialogueTextFormatter.AllowedTags, _textColor);
         row.AddChild(_label);
         AddChild(row);
     }
