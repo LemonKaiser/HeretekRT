@@ -1,0 +1,64 @@
+- type: entity
+  abstract: true
+  id: BaseVinylDisk
+  name: vinyl disk
+  description: A vinyl disk containing music.
+  parent: BaseItem
+  components:
+  - type: Vinyl
+  - type: Sprite
+    sprite: _Goobstation/Objects/Misc/RadioStation/vinyls.rsi
+  - type: EmbeddableProjectile
+    sound: /Audio/Weapons/star_hit.ogg
+  - type: Damageable
+    damageContainer: Inorganic
+    damageModifierSet: Wood
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 12
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: GlassBreak
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          VinylDiskBroken:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: DamageOnLand
+    ignoreResistances: true
+    damage:
+      types:
+        Blunt: 5
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Slash: 5
+  - type: Tag
+    tags:
+    - VinylSleeveFit
+
+- type: entity
+  name: "vinyl disk: Also sprach Zarathustra"
+  id: VinylDiskAlsoSprach
+  parent: BaseVinylDisk
+  components:
+  - type: Sprite
+    state: white-vinyl-disk
+  - type: Vinyl
+    song:
+      path: /Audio/_Goobstation/RadioStation/music/PMMUSIC/Also-Sprach-Zarathustra-PM-Music.ogg
+
+- type: entity
+  name: broken vinyl disk
+  id: VinylDiskBroken
+  parent: BaseItem
+  description: Like most vinyls this one ended up broken.
+  components:
+  - type: Sprite
+    sprite: _Goobstation/Objects/Misc/RadioStation/vinyls.rsi
+    state: broken-vinyl-disk

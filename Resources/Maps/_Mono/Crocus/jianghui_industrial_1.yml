@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/11/2026 07:46:26
-  entityCount: 20016
+  entityCount: 20010
 maps:
 - 1
 grids:
@@ -30155,28 +30155,6 @@ entities:
     - type: Transform
       pos: 164.5,55.5
       parent: 1
-- proto: CrateRadioStationVinyls
-  entities:
-  - uid: 6551
-    components:
-    - type: Transform
-      pos: 51.5,37.5
-      parent: 1
-  - uid: 6553
-    components:
-    - type: Transform
-      pos: 31.5,-2.5
-      parent: 1
-  - uid: 6556
-    components:
-    - type: Transform
-      pos: 37.5,49.5
-      parent: 1
-  - uid: 6558
-    components:
-    - type: Transform
-      pos: 31.5,-4.5
-      parent: 1
 - proto: CrateTrashCartFilled
   entities:
   - uid: 5722
@@ -30203,20 +30181,6 @@ entities:
     components:
     - type: Transform
       pos: -6.5,71.5
-      parent: 1
-- proto: CrateVinylsDeltarisk
-  entities:
-  - uid: 16807
-    components:
-    - type: Transform
-      pos: 30.5,-2.5
-      parent: 1
-- proto: CrateVinylsNulb
-  entities:
-  - uid: 16806
-    components:
-    - type: Transform
-      pos: 30.5,-4.5
       parent: 1
 - proto: CrocusBeaconBroken
   entities:

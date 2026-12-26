@@ -172,6 +172,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          sparse-checkout: Tools/_WH40K/ci_tests.py
+          sparse-checkout-cone-mode: false
       - name: Collect preparation reports
         continue-on-error: true
         uses: actions/download-artifact@v7
