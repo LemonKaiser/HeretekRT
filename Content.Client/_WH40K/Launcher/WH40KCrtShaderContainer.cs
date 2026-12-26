@@ -54,7 +54,6 @@ public sealed class WH40KCrtShaderContainer : Control
         var screenHandle = renderHandle.DrawingHandleScreen;
         var oldTransform = screenHandle.GetTransform();
         var oldShader = screenHandle.GetShader();
-        var coordinateTransform = args.CoordinateTransform;
 
         renderHandle.RenderInRenderTarget(_target!, () =>
         {
@@ -64,8 +63,7 @@ public sealed class WH40KCrtShaderContainer : Control
             for (var i = 0; i < ChildCount; i++)
             {
                 var child = GetChild(i);
-                var childPos = (Vector2i) Vector2.Transform(child.PixelPosition, coordinateTransform);
-                UserInterfaceManager.RenderControl(renderHandle, child, childPos);
+                UserInterfaceManager.RenderControl(renderHandle, child, child.PixelPosition);
             }
 
             screenHandle.SetTransform(Matrix3x2.Identity);

@@ -34,6 +34,7 @@ internal sealed class Wh40kGlassPass : Control
     private IRenderTexture? _source;
     private IRenderTexture? _horizontal;
     private IRenderTexture? _vertical;
+    private IRenderTexture? _stateScratch;
     private ShaderInstance? _blurX;
     private ShaderInstance? _blurY;
     internal Texture? Texture { get; private set; }
@@ -93,6 +94,22 @@ internal sealed class Wh40kGlassPass : Control
             _horizontal = _clyde.CreateRenderTarget(reduced, RenderTargetColorFormat.Rgba8Srgb, sampling, "Heretek-Glass-X");
             _vertical = _clyde.CreateRenderTarget(reduced, RenderTargetColorFormat.Rgba8Srgb, sampling, "Heretek-Glass-Y");
         }
+        var useStateCapture = state is not GameplayState { Viewport: not null } &&
+            !(state is LobbyState { Lobby: { } lobbyCheck } && lobbyCheck.Background.Texture != null);
+        if (useStateCapture)
+        {
+            if (_stateScratch?.Size != size)
+            {
+                _stateScratch?.Dispose();
+                _stateScratch = _clyde.CreateRenderTarget(size, RenderTargetColorFormat.Rgba8Srgb,
+                    new TextureSampleParameters { Filter = true }, "Heretek-Glass-State");
+            }
+        }
+        else if (_stateScratch != null)
+        {
+            _stateScratch.Dispose();
+            _stateScratch = null;
+        }
         if (_blurX == null)
         {
             var prototype = IoCManager.Resolve<IPrototypeManager>().Index(FrostedGlassShader);
@@ -107,10 +124,26 @@ internal sealed class Wh40kGlassPass : Control
         render.SetScissor(null);
         try
         {
+            if (useStateCapture)
+            {
+                // Render StateRoot at 1:1 into a scratch target without constructing ControlRenderArguments
+                // (its ref fields are internal/blocked by the sandbox), then downsample into _source.
+                render.RenderInRenderTarget(_stateScratch!, () =>
+                {
+                    draw.SetTransform(Matrix3x2.Identity);
+                    draw.Modulate = Color.White;
+                    render.SetScissor(null);
+                    _ui.RenderControl(render, _ui.StateRoot, Vector2i.Zero);
+                    draw.SetTransform(Matrix3x2.Identity);
+                    draw.Modulate = Color.White;
+                    draw.UseShader(null);
+                    render.SetScissor(null);
+                }, Color.FromHex("#17130F"));
+            }
             render.RenderInRenderTarget(_source!, () =>
             {
                 var target = UIBox2.FromDimensions(Vector2.Zero, reduced);
-                if (_states.CurrentState is GameplayState { Viewport: { } viewport })
+                if (state is GameplayState { Viewport: { } viewport })
                 {
                     // Viewport post-effects can conceal information; never expose its raw frame through glass.
                     if (viewport.Viewport.Shader != null || viewport.Viewport.RenderedTexture is not { } world) return;
@@ -118,7 +151,7 @@ internal sealed class Wh40kGlassPass : Control
                     var scale = (Vector2) reduced / size;
                     draw.DrawTextureRect(world, new UIBox2(rect.TopLeft * scale, rect.BottomRight * scale));
                 }
-                else if (_states.CurrentState is LobbyState { Lobby: { } lobby } && lobby.Background.Texture is { } backdrop)
+                else if (state is LobbyState { Lobby: { } lobby } && lobby.Background.Texture is { } backdrop)
                 {
                     var scene = (Vector2) lobby.Background.PixelSize;
                     var factor = MathF.Max(scene.X / backdrop.Width, scene.Y / backdrop.Height);
@@ -129,19 +162,7 @@ internal sealed class Wh40kGlassPass : Control
                 }
                 else
                 {
-                    // Menu parallax and controls are cheap 2D content. WindowRoot is separate, avoiding feedback.
-                    var scale = (Vector2) reduced / size;
-                    var coordinate = Matrix3x2.CreateScale(scale);
-                    draw.SetTransform(coordinate);
-                    var count = 0;
-                    var args = new ControlRenderArguments
-                    {
-                        Handle = render, Total = ref count, Position = Vector2i.Zero,
-                        Modulate = Color.White, ScissorBox = null, CoordinateTransform = ref coordinate,
-                    };
-                    _ui.RenderControl(args, _ui.StateRoot);
-                    draw.SetTransform(Matrix3x2.Identity);
-                    render.SetScissor(null);
+                    draw.DrawTextureRect(_stateScratch!.Texture, target);
                 }
             }, Color.FromHex("#17130F"));
             void Blur(IRenderTexture source, IRenderTexture destination, ShaderInstance shader)
@@ -169,8 +190,8 @@ internal sealed class Wh40kGlassPass : Control
     {
         Texture = null;
         _sourceState = null; _staticBackdrop = null; _nextRefresh = default;
-        _source?.Dispose(); _horizontal?.Dispose(); _vertical?.Dispose();
-        _source = null; _horizontal = null; _vertical = null;
+        _source?.Dispose(); _horizontal?.Dispose(); _vertical?.Dispose(); _stateScratch?.Dispose();
+        _source = null; _horizontal = null; _vertical = null; _stateScratch = null;
     }
 
     protected override void ExitedTree()

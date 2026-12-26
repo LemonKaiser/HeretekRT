@@ -49,7 +49,6 @@ public sealed class PdaTerminalCrtShaderContainer : Control
         var screenHandle = renderHandle.DrawingHandleScreen;
         var oldTransform = screenHandle.GetTransform();
         var oldShader = screenHandle.GetShader();
-        var coordinateTransform = args.CoordinateTransform;
 
         renderHandle.RenderInRenderTarget(_target!, () =>
         {
@@ -59,8 +58,7 @@ public sealed class PdaTerminalCrtShaderContainer : Control
             for (var index = 0; index < ChildCount; index++)
             {
                 var child = GetChild(index);
-                var childPosition = (Vector2i) Vector2.Transform(child.PixelPosition, coordinateTransform);
-                UserInterfaceManager.RenderControl(renderHandle, child, childPosition);
+                UserInterfaceManager.RenderControl(renderHandle, child, child.PixelPosition);
             }
 
             screenHandle.SetTransform(Matrix3x2.Identity);
