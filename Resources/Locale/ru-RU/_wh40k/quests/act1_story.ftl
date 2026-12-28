@@ -1622,6 +1622,14 @@ wh40k-quest-daily-sec-title = Ежедневка: Зачистка угроз
 wh40k-quest-daily-sec-summary = Мурочка Хоккинс выдала суточный ордер на отстрел агрессивных монстров и враждебных тварей. Уничтожьте указанное количество противников и вернитесь в СБ за премией.
 wh40k-quest-daily-sec-obj-hunt = Уничтожить агрессивных монстров
 
+wh40k-quest-daily-odran-plushie-title = Особый заказ Пелла
+wh40k-quest-daily-odran-plushie-summary = Одран Пелл ищет одну редкую плюшевую игрушку из особой серии. Какую именно — покажет КПК. Найдите её и вернитесь к Пеллу за наградой.
+wh40k-quest-daily-odran-plushie-obj = Добыть редкую плюшевую игрушку
+wh40k-quest-daily-odran-plushie-receiver = Вернуть заказ Одрану Пеллу
+wh40k-quest-daily-odran-plushie-item-kaiser = Найти плюшевого Кайзера
+wh40k-quest-daily-odran-plushie-item-ggados = Найти плюшевого Гадоса
+wh40k-quest-daily-odran-plushie-item-rad = Найти плюшевого Rad
+
 wh40k-daily-garren-turnin-choice = [Ежедневное задание] Сдать уборку палуб.
 wh40k-daily-garren-turnin-reply = [action]Гаррен довольно упирает руки в бока.[/action] О, красота! Палубы снова блестят, бармен даже перестал ворчать. Держи троны и опыт, всё отработано на совесть. Заглядывай завтра, опять намусорят!
 wh40k-daily-garren-active-choice = [Ежедневное задание] Напомни, что там по уборке.
@@ -1665,5 +1673,19 @@ wh40k-daily-murochka-offer-choice = [Ежедневное задание] Мур
 wh40k-daily-murochka-offer-reply = Не называй меня так при дежурных! Ладно, держи суточный ордер: в секторе и на вылазках расплодилась агрессивная дрянь. Точное число в КПК. Справишься, выпишу солидную премию и опыт. Только береги себя, ясно?!
 wh40k-daily-murochka-cooldown-choice = [Ежедневное задание] Есть новый ордер на охоту? (доступно через { $remaining })
 wh40k-daily-murochka-cooldown-reply = Хватит геройствовать на сегодня, передохни! Новый ордер смогу выписать только через { $remaining }. Не то чтобы я за тебя переживала!
+
+wh40k-daily-odran-orders-choice = Есть особые заказы?
+wh40k-daily-odran-orders-reply = Да, есть кое что, вот, выбирай
+wh40k-daily-odran-orders-menu = Что скажешь?
+wh40k-daily-odran-plushie-offer-choice = Заказ на плюшевую игрушку
+wh40k-daily-odran-plushie-offer-reply = Загляни в КПК: там отмечено, какую именно игрушку тебе искать. Приноси одну — и я раскошелюсь.
+wh40k-daily-odran-plushie-active-choice = Заказ на плюшевую игрушку — что именно искать?
+wh40k-daily-odran-plushie-active-reply = Всё записано в КПК. Одна игрушка из особой серии, и она ждёт, пока её найдут. Я не тороплю.
+wh40k-daily-odran-plushie-turnin-choice = Заказ на плюшевую игрушку — сдать
+wh40k-daily-odran-plushie-turnin-reply = То, что нужно! Эта вещица займёт достойное место в моей коллекции. Держи обещанное — и спасибо.
+wh40k-daily-odran-plushie-turnin-missing = В твоих руках и карманах нет нужной игрушки. Сверься с КПК, найди заказанную вещь и возвращайся.
+wh40k-daily-odran-plushie-cooldown-choice = Заказ на плюшевую игрушку (доступно через { $remaining })
+wh40k-daily-odran-plushie-cooldown-reply = Сегодня я уже получил всё, что хотел. Загляни через { $remaining } — может, найдётся новый заказ.
+wh40k-daily-odran-back-choice = Назад
 
 wh40k-quest-need-tool-in-hand = Сначала возьмите выданный инструмент в руку.

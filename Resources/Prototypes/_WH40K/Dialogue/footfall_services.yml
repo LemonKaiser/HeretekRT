@@ -36,8 +36,73 @@
       - speaker: npc
         text: wh40k-footfall-lore-odranpell-2-reply
         nextStep: service
+    - text: wh40k-daily-odran-orders-choice
+      conditions:
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-odran-orders-reply
+        nextStep: special-orders
     - text: wh40k-footfall-dialogue-leave
       nextStep: end
+  - id: special-orders
+    type: Choice
+    speaker: npc
+    text: wh40k-daily-odran-orders-menu
+    choices:
+    - text: wh40k-daily-odran-plushie-turnin-choice
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kDailyOdranPlushie
+      actions:
+      - type: TurnInQuest
+        quest: Wh40kDailyOdranPlushie
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-odran-plushie-turnin-reply
+        nextStep: service
+      failureResponseSteps:
+      - speaker: npc
+        text: wh40k-daily-odran-plushie-turnin-missing
+        nextStep: special-orders
+    - text: wh40k-daily-odran-plushie-active-choice
+      conditions:
+      - type: QuestActive
+        quest: Wh40kDailyOdranPlushie
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-odran-plushie-active-reply
+        nextStep: service
+    - text: wh40k-daily-odran-plushie-offer-choice
+      conditions:
+      - type: QuestAvailable
+        quest: Wh40kDailyOdranPlushie
+      actions:
+      - type: AcceptQuest
+        quest: Wh40kDailyOdranPlushie
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-odran-plushie-offer-reply
+        nextStep: service
+    - text: wh40k-daily-odran-plushie-cooldown-choice
+      textArgs:
+      - id: remaining
+        type: QuestCooldownRemaining
+        value: Wh40kDailyOdranPlushie
+      conditions:
+      - type: QuestOnCooldown
+        quest: Wh40kDailyOdranPlushie
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-odran-plushie-cooldown-reply
+        textArgs:
+        - id: remaining
+          type: QuestCooldownRemaining
+          value: Wh40kDailyOdranPlushie
+        nextStep: service
+    - text: wh40k-daily-odran-back-choice
+      nextStep: service
   - id: end
     speaker: npc
     text: wh40k-service-odranpell-farewell
@@ -253,4 +318,3 @@
   - id: end
     speaker: npc
     text: wh40k-service-dorianbale-farewell
-

@@ -1522,3 +1522,48 @@
   - id: xp
     type: Experience
     amount: 75
+
+- type: wh40kQuest
+  id: Wh40kDailyOdranPlushie
+  version: 1
+  title: wh40k-quest-daily-odran-plushie-title
+  summary: wh40k-quest-daily-odran-plushie-summary
+  category: Delivery
+  issuer: FootfallOdranPell
+  repeat: Daily
+  allowAbandon: true
+  retryAfterAbandon: true
+  autoComplete: false
+  autoTrack: false
+  turnIn:
+    receivers: [ FootfallOdranPell ]
+    receiverText: wh40k-quest-daily-odran-plushie-receiver
+    guidance: Exact
+  stages:
+  - id: daily-plushie
+    objectives:
+    - id: plushie
+      type: DeliverDynamicItems
+      dynamicPickCount: 1
+      dynamicPool:
+      - prototype: PlushieKaiser
+        text: wh40k-quest-daily-odran-plushie-item-kaiser
+        minCount: 1
+        maxCount: 1
+      - prototype: PlushieGGados
+        text: wh40k-quest-daily-odran-plushie-item-ggados
+        minCount: 1
+        maxCount: 1
+      - prototype: PlushieRad
+        text: wh40k-quest-daily-odran-plushie-item-rad
+        minCount: 1
+        maxCount: 1
+      guidance: None
+      text: wh40k-quest-daily-odran-plushie-obj
+  rewards:
+  - id: cash
+    type: Currency
+    amount: 20000
+  - id: xp
+    type: Experience
+    amount: 100

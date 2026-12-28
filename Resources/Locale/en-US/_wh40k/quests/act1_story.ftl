@@ -1622,6 +1622,14 @@ wh40k-quest-daily-sec-title = Daily: Threat Purge
 wh40k-quest-daily-sec-summary = Murochka Hawkins issued a daily bounty against hostile monsters and aggressive beasts. Eliminate the listed number of hostile creatures and return to Security for your payout.
 wh40k-quest-daily-sec-obj-hunt = Eliminate hostile monsters
 
+wh40k-quest-daily-odran-plushie-title = Pell's Special Order
+wh40k-quest-daily-odran-plushie-summary = Odran Pell is looking for one rare plush toy from a special series. Your PDA will show which one. Find it and return to Pell for your reward.
+wh40k-quest-daily-odran-plushie-obj = Obtain a rare plush toy
+wh40k-quest-daily-odran-plushie-receiver = Return the order to Odran Pell
+wh40k-quest-daily-odran-plushie-item-kaiser = Find the Kaiser plushie
+wh40k-quest-daily-odran-plushie-item-ggados = Find the Gados plushie
+wh40k-quest-daily-odran-plushie-item-rad = Find the Rad plushie
+
 wh40k-daily-garren-turnin-choice = [Daily Assignment] Turn in the deck sweep.
 wh40k-daily-garren-turnin-reply = [action]Garren puts his hands proudly on his hips.[/action] Oh, spotless work! The decks shine again and the bartender stopped groaning. Take your thrones and experience, earned every bit. Swing by tomorrow, they will trash it again!
 wh40k-daily-garren-active-choice = [Daily Assignment] Remind me what I need to sweep.
@@ -1665,5 +1673,19 @@ wh40k-daily-murochka-offer-choice = [Daily Assignment] Murochka, got a hunting b
 wh40k-daily-murochka-offer-reply = Do not call me that in front of the duty officers! Fine, take a daily bounty: aggressive beasts are swarming out there again. Exact count is on your PDA. Finish it for solid thrones and experience. Stay safe out there, hear me?!
 wh40k-daily-murochka-cooldown-choice = [Daily Assignment] Any new hunting bounties? (available in { $remaining })
 wh40k-daily-murochka-cooldown-reply = Enough playing hero for one day, get some rest! I cannot sign a new bounty for another { $remaining }. Not that I am worried about you!
+
+wh40k-daily-odran-orders-choice = Got any special orders?
+wh40k-daily-odran-orders-reply = Yes, I have something. Here, take your pick.
+wh40k-daily-odran-orders-menu = What do you say?
+wh40k-daily-odran-plushie-offer-choice = An order for a plush toy
+wh40k-daily-odran-plushie-offer-reply = Check your PDA: it shows exactly which toy to look for. Bring me one and I will open my purse.
+wh40k-daily-odran-plushie-active-choice = The plushie order — which one am I looking for?
+wh40k-daily-odran-plushie-active-reply = It is all in your PDA. One toy from the special series, waiting to be found. I am in no hurry.
+wh40k-daily-odran-plushie-turnin-choice = The plushie order — hand it in
+wh40k-daily-odran-plushie-turnin-reply = Just the thing! This little treasure will take a worthy place in my collection. Take what I promised — and thank you.
+wh40k-daily-odran-plushie-turnin-missing = The requested toy is not in your hands or pockets. Check your PDA, find the specified item, and come back.
+wh40k-daily-odran-plushie-cooldown-choice = The plushie order (available in { $remaining })
+wh40k-daily-odran-plushie-cooldown-reply = I already got everything I wanted today. Come back in { $remaining } — there may be a new order.
+wh40k-daily-odran-back-choice = Back
 
 wh40k-quest-need-tool-in-hand = Hold the issued tool in your hand first.
