@@ -17,25 +17,39 @@
   gearMaxRarityTier: 2
   gearRarityLuck: 0.6
   weapons:
+  - id: WeaponStubSMG3
+    weight: 1
+  - id: CatachanKnife
+    weight: 1
   - id: WeaponStubPistol
-    weight: 5
-  - id: WeaponStubRevolver
-    weight: 5
-  - id: WeaponStubSMG
-    weight: 3
-  - id: WeaponStubShotgun
-    weight: 3
+    weight: 1
+  - id: WeaponHereticShortlas
+    weight: 1
+  - id: WeaponLaserLasgun
+    weight: 1
+  - id: CatachanMachete
+    weight: 1
+  - id: WHSapperShovel
+    weight: 1
   gear:
-  - id: ClothingOuterArmorFlakVestLight
-    weight: 4
-  - id: ClothingOuterArmorFlakVest
-    weight: 3
-  - id: ClothingOuterArmorCatachanLight
-    weight: 3
-  - id: ClothingOuterArmorMunitorumVest
-    weight: 2
-  - id: ClothingHeadHelmetFlak
-    weight: 4
+  - id: ClothingOuterArmorFlaksmug
+    weight: 1
+  - id: ClothingOuterArmorsmugCoat
+    weight: 1
+  - id: ClothingHeadHelmetFlakWhiteDented
+    weight: 1
+  - id: ClothingOuterArmorSavlarVest
+    weight: 1
+  - id: ClothingHeadHelmetSavlar
+    weight: 1
+  - id: ClothingOuterArmorSavlar
+    weight: 1
+  - id: ClothingOuterArmorFlakVestOld
+    weight: 1
+  - id: ClothingHeadHelmetFlakCandle
+    weight: 1
+  - id: ClothingEyesHudGuard
+    weight: 1
   materials:
   - id: SheetSteel
     weight: 10
@@ -87,6 +101,10 @@
   - id: PowerCellSmall
     weight: 3
   - id: Binoculars
+    weight: 1
+  - id: Ointment
+    weight: 1
+  - id: EmergencyMedipen
     weight: 1
 
 - type: wh40kLootboxProfile
