@@ -30,18 +30,22 @@
     disableOnUnequip: true
   - type: ComponentToggler
     components:
-    - type: ShowHealthBars
-    - type: ShowHealthIcons
     - type: NightVision
       relayOverlay: true
       enabled: true
+      goggleEffect: true
+      viewCircleRadius: 350
+      viewCircleCount: 2
+      viewCircleSpacing: 280
+      phosphorColor: "#00FF00"
+      lightingColor: "#FFFFFF32"
   - type: UseDelay
     delay: 1
 
 - type: entity
   id: ActionWH40KToggleSpecialistHelmet
   name: Toggle specialist optics
-  description: Toggles the helmet's night vision and health display.
+  description: Toggles the helmet's night vision.
   components:
   - type: InstantAction
     useDelay: 1
