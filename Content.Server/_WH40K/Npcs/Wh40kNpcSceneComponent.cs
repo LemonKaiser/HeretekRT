@@ -15,8 +15,9 @@ public sealed partial class Wh40kNpcSceneComponent : Component
     [DataField] public bool Buckle;
     /// <summary>Light the authored mask-slot cigarette once through native smoking.</summary>
     [DataField] public bool Smoking;
-    /// <summary>Applied once after the loadout through the native cuff system.</summary>
+    /// <summary>Permanent restraints applied after the loadout through the native cuff system.</summary>
     [DataField] public EntProtoId? Cuffs;
+    [ViewVariables] public EntityUid? AppliedCuffs;
     [ViewVariables] public EntityCoordinates? Home;
     [ViewVariables] public Angle Facing;
 }

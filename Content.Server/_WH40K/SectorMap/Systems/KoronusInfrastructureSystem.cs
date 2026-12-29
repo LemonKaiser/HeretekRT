@@ -120,7 +120,7 @@ public sealed partial class KoronusInfrastructureSystem : EntitySystem
     }
 
     private bool IsProtected(EntityUid? uid)
-        => uid is { } target && _infrastructure.IsReadOnly(target);
+        => uid is { } target && _infrastructure.IsControlProtected(target);
 
     private static bool IsReadMessage(BoundUserInterfaceMessage message)
         => message is OpenBoundInterfaceMessage or CloseBoundInterfaceMessage or

@@ -212,7 +212,8 @@ public sealed partial class ExplosionSystem
         ExplosionPrototype explosionType,
         float currentIntensity,
         EntityUid? cause,
-        bool canIgnite)
+        bool canIgnite,
+        bool npcCombatOnly = false)
     {
         var size = grid.Comp.TileSize;
         var gridBox = new Box2(tile * size, (tile + 1) * size);
@@ -231,8 +232,21 @@ public sealed partial class ExplosionSystem
         // process those entities
         foreach (var (uid, xform) in list)
         {
-            ProcessEntity(uid, epicenter, damage, throwForce, explosionType.ID, xform, explosionType.FireStacks, cause);
+            if (npcCombatOnly)
+            {
+                if (_koronusSafety.CanDamageNpcWithProtectedExplosion(cause, uid))
+                    ProcessEntity(uid, epicenter, damage, 0, explosionType.ID, xform, null, cause, npcCombatOnly: true);
+            }
+            else
+            {
+                ProcessEntity(uid, epicenter, damage, throwForce, explosionType.ID, xform, explosionType.FireStacks, cause);
+            }
         }
+
+        // The protected facility permits combat damage to NPCs in its designated areas.
+        // Do not ignite the tile, damage infrastructure or throw any entities there.
+        if (npcCombatOnly)
+            return false;
 
         // process anchored entities
         var tileBlocked = false;
@@ -451,7 +465,8 @@ public sealed partial class ExplosionSystem
         string id,
         TransformComponent? xform,
         float? fireStacksOnIgnite,
-        EntityUid? cause)
+        EntityUid? cause,
+        bool npcCombatOnly = false)
     {
         if (_activeExplosion is { BlockSpaceBossDamage: true } && HasComp<Wh40kSpaceBossComponent>(uid))
             return;
@@ -463,6 +478,9 @@ public sealed partial class ExplosionSystem
             GetEntitiesToDamage(uid, originalDamage, id);
             foreach (var (entity, damage) in _toDamage)
             {
+                if (npcCombatOnly && !_koronusSafety.CanDamageNpcWithProtectedExplosion(cause, entity))
+                    continue;
+
                 if (_actorQuery.HasComp(entity))
                 {
                     // Log damage to player entities only, cause this will create a massive amount of log spam otherwise.
@@ -699,6 +717,7 @@ sealed class Explosion
     public readonly EntityUid? Cause;
     public readonly bool BlockSpaceBossDamage;
     public readonly bool BossAttack;
+    private readonly bool _npcCombatOnly;
 
     /// <summary>
     ///     Initialize a new instance for processing
@@ -721,12 +740,14 @@ sealed class Explosion
         SharedMapSystem mapSystem,
         DamageableSystem damageable,
         bool blockSpaceBossDamage,
-        bool bossAttack)
+        bool bossAttack,
+        bool npcCombatOnly)
     {
         VisualEnt = visualEnt;
         Cause = cause;
         BlockSpaceBossDamage = blockSpaceBossDamage;
         BossAttack = bossAttack;
+        _npcCombatOnly = npcCombatOnly;
         _system = system;
         _mapSystem = mapSystem;
         ExplosionType = explosionType;
@@ -879,7 +900,9 @@ sealed class Explosion
                 _mapSystem.TryGetTileRef(currentGrid, currentGrid.Comp, _currentEnumerator.Current, out var tileRef) &&
                 !tileRef.Tile.IsEmpty)
             {
-                if (_system.ShouldBlockExplosionGridDamage(Cause, currentGrid.Owner))
+                var protectedGrid = _system.ShouldBlockExplosionGridDamage(Cause, currentGrid.Owner);
+                var npcCombatOnly = (protectedGrid || _npcCombatOnly) && _system.HasNpcCombatAreas(currentGrid.Owner);
+                if ((protectedGrid || _npcCombatOnly) && !npcCombatOnly)
                 {
                     if (!MoveNext())
                         break;
@@ -905,13 +928,14 @@ sealed class Explosion
                     ExplosionType,
                     _currentIntensity,
                     Cause,
-                    _canIgnite);
+                    _canIgnite,
+                    npcCombatOnly);
 
                 // If the floor is not blocked by some dense object, damage the floor tiles.
                 if (canDamageFloor)
                     _system.DamageFloorTile(tileRef, _currentIntensity * _tileBreakScale, _maxTileBreak, _canCreateVacuum, tileUpdateList, ExplosionType);
             }
-            else
+            else if (!_npcCombatOnly)
             {
                 // The current "tile" is in space. Damage any entities in that region
                 _system.ExplodeSpace(_currentLookup,

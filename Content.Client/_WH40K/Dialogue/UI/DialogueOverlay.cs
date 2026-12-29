@@ -38,7 +38,14 @@ public sealed class DialogueOverlay : LayoutContainer
     private const float ChoiceButtonMinHeight = 46f;
     private const int ChoiceButtonGap = 8;
     private const float ConversationColumnGap = 22f;
-    private const float ChoiceColumnsMinWidth = 900f;
+    private const float StackedRowGap = 12f;
+    private const float ConversationBodyShare = 1.15f / 2.15f;
+    private const float StackedBodyShare = 0.36f;
+    private const float ChoicePanelSideLeftPadding = 18f;
+    private const float ChoicePanelStackedTopPadding = 10f;
+    private const float ChoiceScrollbarAndListInset = 16f;
+    private const float ChoiceSectionHeaderHeight = 30f;
+    private const float ChoiceColumnsMinWidth = 1020f;
     private const float ChoiceRevealDuration = 0.18f;
     private const float PanelEntranceDuration = 0.24f;
     private const float PanelResizeDuration = 0.26f;
@@ -97,6 +104,22 @@ public sealed class DialogueOverlay : LayoutContainer
         ContentMarginTopOverride = 0f,
         ContentMarginBottomOverride = 0f
     };
+    private static readonly StyleBoxFlat ChoicePanelSideStyle = new()
+    {
+        BackgroundColor = Color.Transparent,
+        BorderColor = new Color(118, 102, 70, 140),
+        BorderThickness = new Thickness(1f, 0f, 0f, 0f),
+        ContentMarginLeftOverride = ChoicePanelSideLeftPadding,
+        ContentMarginTopOverride = 0f
+    };
+    private static readonly StyleBoxFlat ChoicePanelStackedStyle = new()
+    {
+        BackgroundColor = Color.Transparent,
+        BorderColor = new Color(118, 102, 70, 140),
+        BorderThickness = new Thickness(0f, 1f, 0f, 0f),
+        ContentMarginLeftOverride = 0f,
+        ContentMarginTopOverride = ChoicePanelStackedTopPadding
+    };
 
     private readonly IResourceCache _resourceCache;
     private readonly StyleBoxFlat _dimStyle;
@@ -127,6 +150,18 @@ public sealed class DialogueOverlay : LayoutContainer
     private DialogueSceneData? _scene;
     private Vector2? _layoutViewport;
     private bool _layoutHasChoices;
+    private float _effectiveWindowMargin = 48f;
+    private float _baseActorWidth = 540f;
+    private float _baseActorHeight = 1000f;
+    private float _baseActorOverlap = 475f;
+    private float _baseActorScale = 20f;
+    private float _baseLeftActorOffsetX = -350f;
+    private float _baseLeftActorOffsetY = 200f;
+    private float _baseRightActorOffsetX = 350f;
+    private float _baseRightActorOffsetY = 200f;
+    private float _baseActorWindowOverlap = 40f;
+    private float _baseActorStageOffsetY;
+    private float _actorFitScale = 1f;
     private DialogueActorSide _initiatorSide = DialogueActorSide.Left;
     private DialogueActorSide _npcSide = DialogueActorSide.Right;
     private bool _showActors = true;
@@ -169,6 +204,7 @@ public sealed class DialogueOverlay : LayoutContainer
     public DialogueOverlay()
     {
         _resourceCache = IoCManager.Resolve<IResourceCache>();
+        InheritChildMeasure = false;
         MouseFilter = MouseFilterMode.Stop;
         Visible = false;
 
@@ -208,6 +244,7 @@ public sealed class DialogueOverlay : LayoutContainer
 
         AddChild(_actorStage);
         SetAnchorPreset(_actorStage, LayoutPreset.BottomWide);
+        SetGrowHorizontal(_actorStage, GrowDirection.Constrain);
         _actorStage.SetPositionInParent(2);
 
         _dialoguePanel = new PanelContainer
@@ -366,8 +403,9 @@ public sealed class DialogueOverlay : LayoutContainer
             ClipText = true,
             HorizontalExpand = true,
             FontColorOverride = AccentGold,
-            HorizontalAlignment = HAlignment.Right,
-            MouseFilter = MouseFilterMode.Ignore
+            Align = Label.AlignMode.Right,
+            MouseFilter = MouseFilterMode.Ignore,
+            Visible = false
         };
         choiceContent.AddChild(_choiceHint);
         _choicePanel = new PanelContainer
@@ -376,13 +414,7 @@ public sealed class DialogueOverlay : LayoutContainer
             HorizontalExpand = true,
             VerticalExpand = true,
             Visible = false,
-            PanelOverride = new StyleBoxFlat
-            {
-                BackgroundColor = Color.Transparent,
-                BorderColor = new Color(118, 102, 70, 140),
-                BorderThickness = new Thickness(1f, 0f, 0f, 0f),
-                ContentMarginLeftOverride = 18f
-            }
+            PanelOverride = ChoicePanelSideStyle
         };
         _choicePanel.AddChild(choiceContent);
         _conversationColumns.AddChild(_choicePanel);
@@ -475,6 +507,8 @@ public sealed class DialogueOverlay : LayoutContainer
     {
         _scene = scene;
         _layoutViewport = null;
+        _effectiveWindowMargin = scene.WindowMargin;
+        _actorFitScale = 1f;
         SetDimOpacity(scene.DimOpacity);
         SetCancelVisible(scene.AllowCancel);
 
@@ -493,13 +527,24 @@ public sealed class DialogueOverlay : LayoutContainer
             rightActorOffsetX = legacyActorBaseOffsetX + ResolveActorAlignmentOffset(scene.RightActorAlignmentX, actorWidth);
         }
 
+        _baseActorWidth = actorWidth;
+        _baseActorHeight = actorHeight;
+        _baseActorOverlap = actorOverlap;
+        _baseActorScale = MathF.Max(scene.ActorScale, 0.01f);
+        _baseLeftActorOffsetX = leftActorOffsetX;
+        _baseLeftActorOffsetY = scene.LeftActorOffsetY;
+        _baseRightActorOffsetX = rightActorOffsetX;
+        _baseRightActorOffsetY = scene.RightActorOffsetY;
+        _baseActorWindowOverlap = MathF.Max(scene.ActorWindowOverlap, 0f);
+        _baseActorStageOffsetY = scene.ActorStageOffsetY;
+
         _leftActorPanel.SetSize = new Vector2(actorWidth, actorHeight);
         _rightActorPanel.SetSize = new Vector2(actorWidth, actorHeight);
         _actorStage.MinSize = new Vector2(0f, actorStageHeight);
-        SetMarginLeft(_actorStage, scene.WindowMargin);
-        SetMarginRight(_actorStage, scene.WindowMargin);
-        _leftActorView.SetDialogueScale(scene.ActorScale);
-        _rightActorView.SetDialogueScale(scene.ActorScale);
+        SetMarginLeft(_actorStage, _effectiveWindowMargin);
+        SetMarginRight(_actorStage, -_effectiveWindowMargin);
+        _leftActorView.SetDialogueScale(_baseActorScale);
+        _rightActorView.SetDialogueScale(_baseActorScale);
         _leftActorTargetOffsetX = leftActorOffsetX;
         _leftActorTargetOffsetY = scene.LeftActorOffsetY;
         _rightActorTargetOffsetX = rightActorOffsetX;
@@ -617,6 +662,8 @@ public sealed class DialogueOverlay : LayoutContainer
         _choicesDisabled = false;
         _choiceRevealElapsed = 0f;
         _choiceArea.Modulate = Color.Transparent;
+        _choiceHint.Visible = false;
+        _choiceHint.Text = string.Empty;
 
         if (choices.Count == 0)
         {
@@ -638,6 +685,7 @@ public sealed class DialogueOverlay : LayoutContainer
             var button = new DialogueChoiceButton(text, _choiceFont, i + 1, _choiceItalicFont, _choiceBoldFont, _choiceBoldItalicFont)
             {
                 Disabled = true,
+                MouseFilter = MouseFilterMode.Ignore,
                 HorizontalExpand = true,
                 MinHeight = ChoiceButtonMinHeight,
                 StyleBoxOverride = ChoiceButtonNormalStyle
@@ -662,6 +710,9 @@ public sealed class DialogueOverlay : LayoutContainer
             _choiceList.AddChild(button);
         }
 
+        if (_layoutViewport != null)
+            UpdateChoiceButtonsWrapping();
+
         InvalidateMeasure();
     }
 
@@ -675,11 +726,13 @@ public sealed class DialogueOverlay : LayoutContainer
         foreach (var button in _choiceButtons)
         {
             // Keep the complete list measured during speech, while preventing
-            // interaction until its reveal. This also avoids a layout jump.
+            // interaction and tooltips until its reveal. This also avoids a layout jump.
             button.Disabled = !visible || _choicesDisabled;
-            button.ToolTip = visible ? button.Text : null;
+            button.MouseFilter = visible ? MouseFilterMode.Stop : MouseFilterMode.Ignore;
             ApplyChoiceButtonStyle(button, hovered: false);
         }
+
+        UpdateChoiceHint();
     }
 
     public void SetChoicesDisabled(bool disabled)
@@ -699,6 +752,7 @@ public sealed class DialogueOverlay : LayoutContainer
         _choicesDisabled = false;
         _choiceArea.Visible = false;
         _choicePanel.Visible = false;
+        _choiceHint.Visible = false;
         _choiceHint.Text = string.Empty;
         InvalidateMeasure();
     }
@@ -769,7 +823,7 @@ public sealed class DialogueOverlay : LayoutContainer
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
-        if (_layoutViewport is { } viewport)
+        if (_layoutViewport is { } viewport && _layoutHasChoices != _choicePanel.Visible)
             UpdateDialogueBounds(viewport);
         UpdatePanelResize(args.DeltaSeconds);
         UpdateActorEntrances(args.DeltaSeconds);
@@ -815,6 +869,7 @@ public sealed class DialogueOverlay : LayoutContainer
 
     private void BeginActorEntrance(DialogueActorSide side, float delay)
     {
+        var entranceDistance = ActorEntranceDistance * _actorFitScale;
         switch (side)
         {
             case DialogueActorSide.Left:
@@ -822,7 +877,7 @@ public sealed class DialogueOverlay : LayoutContainer
                 _leftActorEntranceElapsed = 0f;
                 ApplyActorPosition(
                     _leftActorPanel,
-                    _leftActorTargetOffsetX - ActorEntranceDistance,
+                    _leftActorTargetOffsetX - entranceDistance,
                     _leftActorTargetOffsetY);
                 break;
             case DialogueActorSide.Right:
@@ -830,7 +885,7 @@ public sealed class DialogueOverlay : LayoutContainer
                 _rightActorEntranceElapsed = 0f;
                 ApplyActorPosition(
                     _rightActorPanel,
-                    _rightActorTargetOffsetX + ActorEntranceDistance,
+                    _rightActorTargetOffsetX + entranceDistance,
                     _rightActorTargetOffsetY);
                 break;
         }
@@ -843,6 +898,7 @@ public sealed class DialogueOverlay : LayoutContainer
             _leftActorTargetOffsetX,
             _leftActorTargetOffsetY,
             -1f,
+            _actorFitScale,
             ref _leftActorEntranceDelay,
             ref _leftActorEntranceElapsed,
             frameTime);
@@ -851,6 +907,7 @@ public sealed class DialogueOverlay : LayoutContainer
             _rightActorTargetOffsetX,
             _rightActorTargetOffsetY,
             1f,
+            _actorFitScale,
             ref _rightActorEntranceDelay,
             ref _rightActorEntranceElapsed,
             frameTime);
@@ -861,6 +918,7 @@ public sealed class DialogueOverlay : LayoutContainer
         float targetOffsetX,
         float targetOffsetY,
         float entryDirection,
+        float actorFitScale,
         ref float delay,
         ref float elapsed,
         float frameTime)
@@ -876,7 +934,25 @@ public sealed class DialogueOverlay : LayoutContainer
 
         elapsed = MathF.Min(ActorEntranceDuration, elapsed + frameTime);
         var progress = SmoothStep(elapsed / ActorEntranceDuration);
-        var offsetX = targetOffsetX + entryDirection * ActorEntranceDistance * (1f - progress);
+        var offsetX = targetOffsetX + entryDirection * ActorEntranceDistance * actorFitScale * (1f - progress);
+        ApplyActorPosition(actorPanel, offsetX, targetOffsetY);
+    }
+
+    private void ApplyCurrentActorPosition(
+        Control actorPanel,
+        float targetOffsetX,
+        float targetOffsetY,
+        float entryDirection,
+        float delay,
+        float elapsed)
+    {
+        var offsetX = targetOffsetX;
+        if (elapsed < ActorEntranceDuration)
+        {
+            var progress = delay > 0f ? 0f : SmoothStep(elapsed / ActorEntranceDuration);
+            offsetX = targetOffsetX + entryDirection * ActorEntranceDistance * _actorFitScale * (1f - progress);
+        }
+
         ApplyActorPosition(actorPanel, offsetX, targetOffsetY);
     }
 
@@ -1209,77 +1285,195 @@ public sealed class DialogueOverlay : LayoutContainer
 
     protected override Vector2 MeasureOverride(Vector2 availableSize)
     {
-        UpdateDialogueBounds(availableSize);
-        return base.MeasureOverride(availableSize);
+        if (_layoutViewport == null
+            && float.IsFinite(availableSize.X)
+            && float.IsFinite(availableSize.Y)
+            && availableSize.X > 0f
+            && availableSize.Y > 0f)
+        {
+            UpdateDialogueBounds(availableSize);
+        }
+
+        base.MeasureOverride(availableSize);
+        return Vector2.Zero;
     }
 
     protected override Vector2 ArrangeOverride(Vector2 finalSize)
     {
         // Size is assigned after ArrangeOverride. Use the incoming viewport so
         // children receive their final bounds on the same layout pass.
-        UpdateDialogueBounds(finalSize);
+        var boundsChanged = UpdateDialogueBounds(finalSize);
+        UpdateChoiceButtonsWrapping();
+        if (boundsChanged || !_dialoguePanel.IsMeasureValid || !_actorStage.IsMeasureValid)
+            base.MeasureOverride(finalSize);
+
         var result = base.ArrangeOverride(finalSize);
         UpdateChoiceHint();
         return result;
     }
 
-    private void UpdateDialogueBounds(Vector2 viewport)
+    protected override void UIScaleChanged()
+    {
+        base.UIScaleChanged();
+        _layoutViewport = null;
+        InvalidateMeasure();
+        InvalidateArrange();
+    }
+
+    private static void ResetWideLayout(Control control)
+    {
+        SetAnchorLeft(control, 0f);
+        SetAnchorTop(control, 0f);
+        SetAnchorRight(control, 1f);
+        SetAnchorBottom(control, 1f);
+        SetMarginLeft(control, 0f);
+        SetMarginTop(control, 0f);
+        SetMarginRight(control, 0f);
+        SetMarginBottom(control, 0f);
+    }
+
+    private static void ComputeDialogueLayoutMetrics(
+        Vector2 viewport,
+        DialogueSceneData scene,
+        bool hasChoices,
+        out float effectiveWindowMargin,
+        out float contentMargin,
+        out float panelWidth,
+        out bool stacked,
+        out float targetHeight)
+    {
+        var compactViewport = viewport.X < 1200f || viewport.Y < 800f;
+        effectiveWindowMargin = compactViewport
+            ? MathF.Min(scene.WindowMargin, MathF.Max(14f, MathF.Min(viewport.X, viewport.Y) * 0.028f))
+            : scene.WindowMargin;
+        contentMargin = viewport.X < 1100f || viewport.Y < 760f
+            ? 18f
+            : viewport.X < 1300f || viewport.Y < 860f
+                ? 24f
+                : DialogueContentMargin;
+        var baseHeight = MathF.Max(scene.WindowMinHeight, scene.WindowMaxHeight);
+        panelWidth = MathF.Min(scene.WindowWidth, MathF.Max(1f, viewport.X - effectiveWindowMargin * 2f));
+        stacked = panelWidth < ChoiceColumnsMinWidth;
+        var choiceHeight = stacked
+            ? Math.Clamp(viewport.Y * 0.62f, 320f, 460f)
+            : Math.Clamp(viewport.Y * 0.44f, 300f, 430f);
+        var requestedHeight = hasChoices ? MathF.Max(baseHeight, choiceHeight) : baseHeight;
+        targetHeight = MathF.Min(requestedHeight, MathF.Max(1f, viewport.Y - effectiveWindowMargin * 2f));
+    }
+
+    private bool UpdateDialogueBounds(Vector2 viewport)
     {
         if (_scene is not { } scene)
-            return;
+            return false;
 
         var hasChoices = _choicePanel.Visible;
         // UI-scale conversion can introduce sub-pixel roundoff between measure
         // and arrange. It must not cancel or restart a height transition.
         var sameViewport = _layoutViewport is { } previousViewport && previousViewport.EqualsApprox(viewport, 0.01f);
         if (sameViewport && _layoutHasChoices == hasChoices)
-            return;
+            return false;
 
         // A new scene or a viewport resize must fit immediately. Only changes
         // within an already visible dialogue animate from its current height.
         var animateResize = sameViewport && _dialoguePanel.VisibleInTree;
         _layoutViewport = viewport;
         _layoutHasChoices = hasChoices;
-        var baseHeight = MathF.Max(scene.WindowMinHeight, scene.WindowMaxHeight);
-        var width = MathF.Min(scene.WindowWidth, MathF.Max(1f, viewport.X - scene.WindowMargin * 2f));
-        var stacked = width < ChoiceColumnsMinWidth;
-        SetAnchorAndMarginPreset(_bodyScroll, LayoutPreset.Wide);
-        SetAnchorAndMarginPreset(_choicePanel, LayoutPreset.Wide);
+        ComputeDialogueLayoutMetrics(
+            viewport,
+            scene,
+            hasChoices,
+            out var effectiveWindowMargin,
+            out var contentMargin,
+            out var width,
+            out var stacked,
+            out var height);
+        _effectiveWindowMargin = effectiveWindowMargin;
+
+        var marginThickness = new Thickness(contentMargin);
+        if (_dialogueContent.Margin != marginThickness)
+            _dialogueContent.Margin = marginThickness;
+
+        _choiceHint.Visible = false;
+        _choiceHint.Text = string.Empty;
+
+        ResetWideLayout(_bodyScroll);
+        ResetWideLayout(_choicePanel);
+        _choicePanel.PanelOverride = stacked ? ChoicePanelStackedStyle : ChoicePanelSideStyle;
         if (hasChoices)
         {
             if (stacked)
             {
-                SetAnchorBottom(_bodyScroll, 1f / 3f);
-                SetMarginBottom(_bodyScroll, -ConversationColumnGap / 2f);
-                SetAnchorTop(_choicePanel, 1f / 3f);
-                SetMarginTop(_choicePanel, ConversationColumnGap / 2f);
+                SetAnchorBottom(_bodyScroll, StackedBodyShare);
+                SetMarginBottom(_bodyScroll, -StackedRowGap * 0.5f);
+                SetAnchorTop(_choicePanel, StackedBodyShare);
+                SetMarginTop(_choicePanel, StackedRowGap * 0.5f);
             }
             else
             {
-                const float bodyShare = 1.15f / 2.15f;
-                SetAnchorRight(_bodyScroll, bodyShare);
-                SetMarginRight(_bodyScroll, -ConversationColumnGap / 2f);
-                SetAnchorLeft(_choicePanel, bodyShare);
-                SetMarginLeft(_choicePanel, ConversationColumnGap / 2f);
+                SetAnchorRight(_bodyScroll, ConversationBodyShare);
+                SetMarginRight(_bodyScroll, -ConversationColumnGap * 0.5f);
+                SetAnchorLeft(_choicePanel, ConversationBodyShare);
+                SetMarginLeft(_choicePanel, ConversationColumnGap * 0.5f);
             }
         }
+
+        _conversationColumns.InvalidateMeasure();
+        _conversationColumns.InvalidateArrange();
+
         // Keep the footer's slot throughout ordinary speech, including while
         // its indicator is hidden, so finishing the typewriter cannot move text.
         _footer.Visible = !hasChoices;
         // Reserve a viewport-based space for a choice step before the answers
         // appear. Counts, wrapping and typewriter updates never resize it.
         // Ordinary speech retains the scene's compact authored dimensions.
-        var choiceHeight = stacked
-            ? Math.Clamp(viewport.Y * 0.65f, 340f, 440f)
-            : Math.Clamp(viewport.Y * 0.42f, 300f, 360f);
-        var requestedHeight = hasChoices ? MathF.Max(baseHeight, choiceHeight) : baseHeight;
-        var height = MathF.Min(requestedHeight, MathF.Max(1f, viewport.Y - scene.WindowMargin * 2f));
         _panelResizeStartHeight = _dialoguePanel.SetHeight;
         _panelResizeTargetHeight = height;
         _panelResizeElapsed = animateResize && float.IsFinite(_panelResizeStartHeight) && _panelResizeStartHeight != height
             ? 0f
             : PanelResizeDuration;
         ApplyDialogueSize(width, _panelResizeElapsed < PanelResizeDuration ? _panelResizeStartHeight : height);
+        UpdateChoiceButtonsWrapping();
+        return true;
+    }
+
+    private void UpdateChoiceButtonsWrapping()
+    {
+        if (_choiceButtons.Count == 0 || _layoutViewport is not { } viewport || _scene is not { } scene)
+            return;
+
+        ComputeDialogueLayoutMetrics(
+            viewport,
+            scene,
+            hasChoices: true,
+            out _,
+            out var contentMargin,
+            out var panelWidth,
+            out var stacked,
+            out var targetHeight);
+
+        var innerWidth = MathF.Max(1f, panelWidth - contentMargin * 2f);
+        var choiceButtonWidth = stacked
+            ? innerWidth - ChoiceScrollbarAndListInset
+            : innerWidth * (1f - ConversationBodyShare)
+              - ConversationColumnGap * 0.5f
+              - ChoicePanelSideLeftPadding
+              - ChoiceScrollbarAndListInset;
+        choiceButtonWidth = MathF.Max(60f, choiceButtonWidth);
+
+        var columnsHeight = MathF.Max(
+            1f,
+            targetHeight - contentMargin * 2f - (_header.Visible ? SpeakerPlateHeight + DialogueContentSeparation : 0f));
+        var estimatedChoiceAreaHeight = (stacked
+            ? columnsHeight * (1f - StackedBodyShare) - StackedRowGap * 0.5f - ChoicePanelStackedTopPadding
+            : columnsHeight) - ChoiceSectionHeaderHeight;
+        var maxChoiceLines = estimatedChoiceAreaHeight < 165f ? 2 : 3;
+        var maxTooltipWidth = Math.Clamp(viewport.X * 0.45f, 260f, 480f);
+        var uiScale = MathF.Max(UIScale, 0.5f);
+
+        foreach (var button in _choiceButtons)
+        {
+            button.UpdateWrappingLayout(choiceButtonWidth, uiScale, maxChoiceLines, maxTooltipWidth);
+        }
     }
 
     private void UpdatePanelResize(float deltaSeconds)
@@ -1303,21 +1497,94 @@ public sealed class DialogueOverlay : LayoutContainer
         _dialoguePanel.MinSize = size;
         _dialoguePanel.MaxSize = size;
         _dialoguePanel.SetSize = size;
-        ApplyDialoguePosition(scene.WindowAnchor, scene.WindowMargin, size);
+        ApplyDialoguePosition(scene.WindowAnchor, _effectiveWindowMargin, size);
+
+        var actorFitScale = _actorFitScale;
+        var viewport = _layoutViewport;
+        if (viewport is { } layoutViewport)
+        {
+            var availableAbove = layoutViewport.Y - (_effectiveWindowMargin + height);
+            // Leave room below the top HUD bar (~52px on DefaultGameScreen) on compact viewports.
+            var topClearance = layoutViewport.Y < 900f ? 48f : 16f;
+            var heightScale = (availableAbove + _baseActorWindowOverlap - topClearance)
+                / MathF.Max(1f, _baseActorHeight - _baseActorOverlap + MathF.Max(0f, _baseActorStageOffsetY));
+            var baseHalfSpan = MathF.Max(MathF.Abs(_baseLeftActorOffsetX), MathF.Abs(_baseRightActorOffsetX))
+                + _baseActorWidth * 0.5f;
+            var widthScale = MathF.Max(1f, layoutViewport.X - 24f) / MathF.Max(1f, baseHalfSpan * 2f);
+            actorFitScale = Math.Clamp(MathF.Min(heightScale, widthScale), 0.32f, 1.0f);
+        }
+
+        _actorFitScale = actorFitScale;
+
+        var scaledActorWidth = MathF.Max(1f, _baseActorWidth * actorFitScale);
+        var scaledActorHeight = MathF.Max(1f, _baseActorHeight * actorFitScale);
+        var scaledActorStageHeight = MathF.Max(1f, (_baseActorHeight - _baseActorOverlap) * actorFitScale);
+        var scaledActorWindowOverlap = _baseActorWindowOverlap * actorFitScale;
+        var scaledActorStageOffsetY = _baseActorStageOffsetY * actorFitScale;
+
+        _leftActorPanel.SetSize = new Vector2(scaledActorWidth, scaledActorHeight);
+        _rightActorPanel.SetSize = new Vector2(scaledActorWidth, scaledActorHeight);
+        _actorStage.MinSize = new Vector2(0f, scaledActorStageHeight);
+        _leftActorView.SetDialogueScale(_baseActorScale * actorFitScale);
+        _rightActorView.SetDialogueScale(_baseActorScale * actorFitScale);
+
+        var leftTargetX = _baseLeftActorOffsetX * actorFitScale;
+        var rightTargetX = _baseRightActorOffsetX * actorFitScale;
+        if (viewport is { } boundsViewport)
+        {
+            var maxOffsetX = MathF.Max(0f, (boundsViewport.X - scaledActorWidth) * 0.5f);
+            leftTargetX = Math.Clamp(leftTargetX, -maxOffsetX, maxOffsetX);
+            rightTargetX = Math.Clamp(rightTargetX, -maxOffsetX, maxOffsetX);
+        }
+
+        _leftActorTargetOffsetX = leftTargetX;
+        _leftActorTargetOffsetY = _baseLeftActorOffsetY * actorFitScale;
+        _rightActorTargetOffsetX = rightTargetX;
+        _rightActorTargetOffsetY = _baseRightActorOffsetY * actorFitScale;
+
+        ApplyCurrentActorPosition(
+            _leftActorPanel,
+            _leftActorTargetOffsetX,
+            _leftActorTargetOffsetY,
+            -1f,
+            _leftActorEntranceDelay,
+            _leftActorEntranceElapsed);
+        ApplyCurrentActorPosition(
+            _rightActorPanel,
+            _rightActorTargetOffsetX,
+            _rightActorTargetOffsetY,
+            1f,
+            _rightActorEntranceDelay,
+            _rightActorEntranceElapsed);
 
         // Keep portraits attached to the top of the dialogue as the frame grows.
-        var actorStageHeight = _actorStage.MinSize.Y;
-        var actorBottomOffset = MathF.Max(scene.WindowMargin + height - MathF.Max(scene.ActorWindowOverlap, 0f), 0f);
-        SetMarginTop(_actorStage, -(actorStageHeight + actorBottomOffset) + scene.ActorStageOffsetY);
-        SetMarginBottom(_actorStage, -actorBottomOffset - scene.ActorStageOffsetY);
+        var actorBottomOffset = MathF.Max(_effectiveWindowMargin + height - scaledActorWindowOverlap, 0f);
+        var stageTopMargin = -(scaledActorStageHeight + actorBottomOffset) + scaledActorStageOffsetY;
+        var stageBottomMargin = -actorBottomOffset - scaledActorStageOffsetY;
+        if (viewport is { } verticalViewport && verticalViewport.Y + stageTopMargin < 0f)
+        {
+            var topOvershoot = -(verticalViewport.Y + stageTopMargin);
+            stageTopMargin += topOvershoot;
+            stageBottomMargin += topOvershoot;
+        }
+
+        SetMarginLeft(_actorStage, _effectiveWindowMargin);
+        SetMarginRight(_actorStage, -_effectiveWindowMargin);
+        SetMarginTop(_actorStage, stageTopMargin);
+        SetMarginBottom(_actorStage, stageBottomMargin);
     }
 
     private void UpdateChoiceHint()
     {
         var overflowing = _choiceButtons.Count > 0
                           && _choicesVisible
+                          && _choiceArea.Height > 0f
                           && _choiceList.Height > _choiceArea.Height + 1f;
-        _choiceHint.Text = overflowing ? Loc.GetString("heretek-dialogue-ui-scroll-responses") : string.Empty;
+        if (_choiceHint.Visible != overflowing)
+        {
+            _choiceHint.Visible = overflowing;
+            _choiceHint.Text = overflowing ? Loc.GetString("heretek-dialogue-ui-scroll-responses") : string.Empty;
+        }
     }
 
     private static StyleBoxFlat CreateChoiceButtonStyle(

@@ -159,10 +159,10 @@ public sealed partial class StationJobsSystem
                 {
                     var slots = currentlySelectingJobs[station];
 
-                    // Get all of the jobs in the selected weight category.
+                    // Get all of the jobs in the selected weight category that actually have candidates.
                     foreach (var (job, slot) in stationJobs[station])
                     {
-                        if (_jobsByWeight[weight].Contains(job))
+                        if (_jobsByWeight[weight].Contains(job) && jobPlayerOptions.ContainsKey(job))
                             slots.Add(job, slot);
                     }
                 }
@@ -207,10 +207,11 @@ public sealed partial class StationJobsSystem
                 }
 
                 // Avoids the fair share problem where if there's two stations and one player neither gets one.
-                // We do this by simply selecting a station randomly and giving it the remaining share(s).
+                // We do this by simply selecting an eligible station randomly and giving it the remaining share(s).
                 if (distributed < candidates.Count)
                 {
-                    var choice = _random.Pick(stations);
+                    var eligibleStations = stations.Where(s => stationTotalSlots[s] > 0).ToList();
+                    var choice = _random.Pick(eligibleStations);
                     stationShares[choice] += candidates.Count - distributed;
                 }
 
@@ -259,6 +260,49 @@ public sealed partial class StationJobsSystem
                         }
                     } while (priorCount != stationShares[station]);
                 }
+
+                // If stations offer disjoint faction jobs, one station can finish with unused shares
+                // while another still has open slots for remaining candidates.
+                var leftoverShares = 0;
+                foreach (var share in stationShares.Values)
+                    leftoverShares += share;
+
+                if (leftoverShares > 0 && optionsRemaining > 0)
+                {
+                    var shuffledStations = stations.ToList();
+                    _random.Shuffle(shuffledStations);
+                    bool assignedAny;
+                    do
+                    {
+                        assignedAny = false;
+                        foreach (var station in shuffledStations)
+                        {
+                            var currStationSelectingJobs = currentlySelectingJobs[station];
+                            var allJobs = currStationSelectingJobs.Keys.ToList();
+                            _random.Shuffle(allJobs);
+
+                            foreach (var job in allJobs)
+                            {
+                                if (currStationSelectingJobs[job] != null && currStationSelectingJobs[job] == 0)
+                                    continue;
+
+                                if (!jobPlayerOptions.ContainsKey(job))
+                                    continue;
+
+                                var player = _random.Pick(jobPlayerOptions[job]);
+                                AssignPlayer(player, job, station);
+                                assignedAny = true;
+
+                                if (currStationSelectingJobs[job] != null)
+                                    currStationSelectingJobs[job]--;
+
+                                if (optionsRemaining == 0)
+                                    goto done;
+                            }
+                        }
+                    } while (assignedAny);
+                }
+
                 done: ;
             }
         }

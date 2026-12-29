@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Content.Shared._WH40K.SectorMap;
 using Content.Shared.Actions.Events;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction.Events;
@@ -11,6 +12,7 @@ namespace Content.Shared.Silicons.StationAi;
 
 public abstract partial class SharedStationAiSystem
 {
+    [Dependency] private SharedKoronusInfrastructureSystem _infrastructure = default!;
     /*
      * Added when an entity is inserted into a StationAiCore.
      */
@@ -114,6 +116,12 @@ public abstract partial class SharedStationAiSystem
     {
         if (!TryGetEntity(ev.Entity, out var target))
             return;
+
+        if (_infrastructure.IsControlProtected(target.Value))
+        {
+            ShowDeviceNotRespondingPopup(ev.Actor);
+            return;
+        }
 
         // Validate AI core can interact.
         if (TryComp(ev.Actor, out StationAiHeldComponent? aiComp) && !ValidateAi((ev.Actor, aiComp)))

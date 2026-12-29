@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Shared._Mono.Shipyard;
+using Content.Shared._WH40K.SectorMap;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.Administration.Logs;
@@ -48,6 +49,7 @@ public abstract partial class SharedDoorSystem : EntitySystem
     [Dependency] protected SharedPopupSystem Popup = default!;
     [Dependency] private SharedMapSystem _mapSystem = default!;
     [Dependency] private SharedPowerReceiverSystem _powerReceiver = default!;
+    [Dependency] private SharedKoronusInfrastructureSystem _infrastructure = default!;
 
 
     public static readonly ProtoId<TagPrototype> DoorBumpTag = "DoorBumpOpener";
@@ -120,7 +122,7 @@ public abstract partial class SharedDoorSystem : EntitySystem
 
     private void OnEmagged(EntityUid uid, DoorComponent door, ref GotEmaggedEvent args)
     {
-        if (!_emag.CompareFlag(args.Type, EmagType.Access))
+        if (_infrastructure.IsProtectedDoor(uid) || !_emag.CompareFlag(args.Type, EmagType.Access))
             return;
 
         if (!TryComp<AirlockComponent>(uid, out var airlock))

@@ -180,7 +180,13 @@ namespace Content.Server.Explosion.EntitySystems
 
         private void HandleExplodeTrigger(EntityUid uid, ExplodeOnTriggerComponent component, TriggerEvent args)
         {
-            _explosions.TriggerExplosive(uid, user: args.User);
+            // A collision trigger's user is the entity that was hit. Attribute a fired
+            // explosive round to its shooter before the projectile is deleted.
+            var user = TryComp<ProjectileComponent>(uid, out var projectile) &&
+                       projectile.Shooter is { Valid: true } shooter
+                ? shooter
+                : args.User;
+            _explosions.TriggerExplosive(uid, user: user);
             args.Handled = true;
         }
 

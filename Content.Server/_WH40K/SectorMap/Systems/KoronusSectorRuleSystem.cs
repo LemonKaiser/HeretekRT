@@ -379,17 +379,25 @@ public sealed partial class KoronusSectorRuleSystem : GameRuleSystem<KoronusSect
 
         rule.Comp.WaitingForStartMap = false;
 
-        // Clean up the starting system immediately, then stagger remote system loading one per tick
-        // so round start does not stall the main thread for several seconds.
-        EntityManager.System<KoronusSafetyHazardCleanupSystem>().CleanupHostileNpcs();
+        // Load remote systems that host playable initial stations immediately so round-start
+        // job assignment sees them before SpawnPlayers runs. Stagger all remaining remote
+        // systems so round start does not stall the main thread for several seconds.
         _systemPreloadQueue.Clear();
         foreach (var system in _prototypes.EnumeratePrototypes<KoronusSystemPrototype>())
         {
             if (!system.Enabled || system.Sector != rule.Comp.Sector || system.ID == startSystem.ID)
                 continue;
 
+            if (system.InitialStation != null)
+            {
+                LoadSystem(rule, system);
+                continue;
+            }
+
             _systemPreloadQueue.Enqueue((rule.Owner, system));
         }
+
+        EntityManager.System<KoronusSafetyHazardCleanupSystem>().CleanupHostileNpcs();
 
         if (_systemPreloadQueue.Count == 0)
         {

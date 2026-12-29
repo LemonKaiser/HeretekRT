@@ -1,7 +1,9 @@
 using Content.Shared._Shitmed.Medical.Surgery;
+using Content.Shared.Anomaly;
 using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Pulling.Events;
+using Content.Shared.Strip;
 using Content.Shared.Strip.Components;
 using Content.Shared.Verbs;
 using Content.Shared.Cuffs.Components;
@@ -9,6 +11,10 @@ using Content.Shared.Ensnaring;
 using Content.Shared.Hands.Components;
 using Content.Shared.Implants;
 using Content.Shared.Interaction;
+using Content.Shared.Interaction.Events;
+using Content.Shared.Item;
+using Content.Shared.Weapons.Melee.Components;
+using Robust.Shared.Containers;
 
 namespace Content.Shared._WH40K.Npcs;
 
@@ -18,9 +24,10 @@ public sealed class Wh40kNpcInteractionProtectionSystem : EntitySystem
     public override void Initialize()
     {
         SubscribeLocalEvent<Wh40kNpcProtectionComponent, InteractHandEvent>(OnInteractHand,
-            before: [typeof(InteractionPopupSystem)]);
+            before: [typeof(SharedBuckleSystem), typeof(InteractionPopupSystem)]);
         SubscribeLocalEvent<Wh40kNpcProtectionComponent, ActivateInWorldEvent>(OnActivate,
-            before: [typeof(InteractionPopupSystem)]);
+            before: [typeof(SharedStrippableSystem), typeof(InteractionPopupSystem)]);
+        SubscribeLocalEvent<Wh40kNpcProtectionComponent, GettingAttackedAttemptEvent>(OnGettingAttacked);
         SubscribeLocalEvent<Wh40kNpcProtectionComponent, BeingPulledAttemptEvent>(OnPull);
         SubscribeLocalEvent<Wh40kNpcProtectionComponent, BuckleAttemptEvent>(OnBuckle);
         SubscribeLocalEvent<Wh40kNpcProtectionComponent, UnbuckleAttemptEvent>(OnUnbuckle);
@@ -34,6 +41,10 @@ public sealed class Wh40kNpcInteractionProtectionSystem : EntitySystem
         // Native uncuff attempts are directed at the user, not broadcast or raised on the target.
         // Starting the native uncuff do-after requires hands, including non-human users.
         SubscribeLocalEvent<HandsComponent, UncuffAttemptEvent>(OnUncuff);
+        SubscribeLocalEvent<MeleeThrowOnHitComponent, AttemptMeleeThrowOnHitEvent>(OnMeleeThrowOnHit,
+            after: [typeof(SharedAnomalyCoreSystem)]);
+        SubscribeLocalEvent<Wh40kNpcGearComponent, GettingPickedUpAttemptEvent>(OnGearPickup);
+        SubscribeLocalEvent<Wh40kNpcGearComponent, ContainerGettingInsertedAttemptEvent>(OnGearInsert);
     }
 
     // Dialogue runs first on the server; consume the fallback on both sides to prevent predicted hugs.
@@ -45,6 +56,9 @@ public sealed class Wh40kNpcInteractionProtectionSystem : EntitySystem
         if (args.Complex)
             args.Handled = true;
     }
+
+    private void OnGettingAttacked(EntityUid uid, Wh40kNpcProtectionComponent comp, ref GettingAttackedAttemptEvent args)
+        => args.Cancelled = true;
 
     private void OnPull(EntityUid uid, Wh40kNpcProtectionComponent comp, BeingPulledAttemptEvent args)
         // Native CanPull also gates the pull verb, before creating predicted joints, hand items or HUD alerts.
@@ -85,6 +99,24 @@ public sealed class Wh40kNpcInteractionProtectionSystem : EntitySystem
     {
         if (HasComp<Wh40kNpcProtectionComponent>(args.Target))
             args.Cancelled = true;
+    }
+
+    private void OnMeleeThrowOnHit(EntityUid uid, MeleeThrowOnHitComponent comp, ref AttemptMeleeThrowOnHitEvent args)
+    {
+        if (HasComp<Wh40kNpcProtectionComponent>(args.Target))
+            args.Cancelled = true;
+    }
+
+    private void OnGearPickup(EntityUid uid, Wh40kNpcGearComponent comp, GettingPickedUpAttemptEvent args)
+    {
+        if (HasComp<HandcuffComponent>(uid))
+            args.Cancel();
+    }
+
+    private void OnGearInsert(EntityUid uid, Wh40kNpcGearComponent comp, ContainerGettingInsertedAttemptEvent args)
+    {
+        if (HasComp<HandcuffComponent>(uid) && args.Container.ID != Factory.GetComponentName(typeof(CuffableComponent)))
+            args.Cancel();
     }
 
 }

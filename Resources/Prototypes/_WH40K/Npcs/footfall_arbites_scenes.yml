@@ -100,6 +100,10 @@
   components:
   - type: Handcuff
     used: false
+  - type: Wh40kNpcGear
+  - type: NoPersistentInventory
+  - type: StaticPrice
+    price: 0
 
 - type: startingGear
   id: WH40KFootfallArbitesDetectiveGear
@@ -287,6 +291,8 @@
   description: wh40k-footfall-arbites-detective-desc
   suffix: WH40K, Footfall, Arbites scene, Seated
   components:
+  - type: RandomHumanoidAppearance
+    randomizeName: false
   - type: Wh40kAmbientNpc
     profile: FootfallArbitesDetective
   - type: Wh40kQuestAnchor
@@ -367,6 +373,8 @@
   description: wh40k-footfall-arbites-detainee-desc
   suffix: WH40K, Footfall, Arbites scene, Seated
   components:
+  - type: RandomHumanoidAppearance
+    randomizeName: false
   - type: Wh40kAmbientNpc
     profile: FootfallArbitesDetainee
   - type: Wh40kQuestAnchor

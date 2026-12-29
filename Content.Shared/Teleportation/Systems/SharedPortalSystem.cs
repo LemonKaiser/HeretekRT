@@ -1,4 +1,5 @@
 ﻿using System.Linq;
+using Content.Shared._WH40K.Npcs;
 using Content.Shared.Ghost;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
@@ -93,7 +94,7 @@ public abstract partial class SharedPortalSystem : EntitySystem
         var subject = args.OtherEntity;
 
         // best not.
-        if (Transform(subject).Anchored)
+        if (Transform(subject).Anchored || HasComp<Wh40kNpcProtectionComponent>(subject))
             return;
 
         // break pulls before portal enter so we dont break shit

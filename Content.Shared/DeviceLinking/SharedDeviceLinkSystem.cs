@@ -305,7 +305,7 @@ public abstract partial class SharedDeviceLinkSystem : EntitySystem
         DeviceLinkSourceComponent? sourceComponent = null,
         DeviceLinkSinkComponent? sinkComponent = null)
     {
-        if (userId != null && (_infrastructureProtection.IsReadOnly(sourceUid) || _infrastructureProtection.IsReadOnly(sinkUid)))
+        if (userId != null && (_infrastructureProtection.IsControlProtected(sourceUid) || _infrastructureProtection.IsControlProtected(sinkUid)))
             return;
 
         if (!Resolve(sourceUid, ref sourceComponent) || !Resolve(sinkUid, ref sinkComponent))
@@ -426,7 +426,7 @@ public abstract partial class SharedDeviceLinkSystem : EntitySystem
         DeviceLinkSourceComponent? sourceComponent = null,
         DeviceLinkSinkComponent? sinkComponent = null)
     {
-        if (userId != null && (_infrastructureProtection.IsReadOnly(sourceUid) || _infrastructureProtection.IsReadOnly(sinkUid)))
+        if (userId != null && (_infrastructureProtection.IsControlProtected(sourceUid) || _infrastructureProtection.IsControlProtected(sinkUid)))
             return false;
 
         if (!Resolve(sourceUid, ref sourceComponent) || !Resolve(sinkUid, ref sinkComponent))
