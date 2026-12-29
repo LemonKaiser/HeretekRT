@@ -81,7 +81,7 @@
 - type: entity
   parent: Wh40kLootboxBase
   id: Wh40kLootboxTier4
-  suffix: WH40K, Tier 4
+  suffix: WH40K, Tier 4, DO NOT MAP
   components:
   - type: Icon
     sprite: _WH40K/Structures/Storage/Crates/lootbox_tier4.rsi

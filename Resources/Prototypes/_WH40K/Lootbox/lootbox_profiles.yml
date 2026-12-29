@@ -293,39 +293,107 @@
   gearMaxRarityTier: 4
   gearRarityLuck: 2.5
   weapons:
+  - id: WeaponStubPistol
+    weight: 5
+  - id: WeaponStubRevolver
+    weight: 3
+  - id: WeaponStubSMG2
+    weight: 4
   - id: WeaponStubSMG3
+    weight: 5
+  - id: WeaponStubShotgun
     weight: 3
   - id: WeaponStubRifle
-    weight: 3
+    weight: 4
   - id: WeaponAutogunKalashnikov
     weight: 3
-  - id: WeaponCombatShotgun
-    weight: 3
-  - id: WeaponChsCombatShotgun
-    weight: 2
   - id: WeaponHeavyStubPistolAquila
-    weight: 3
+    weight: 2
+  - id: CatachanKnife
+    weight: 5
+  - id: WeaponHereticShortlas
+    weight: 5
+  - id: WeaponLaserLasgun
+    weight: 5
+  - id: CatachanMachete
+    weight: 5
+  - id: WHSapperShovel
+    weight: 5
+  - id: Chainsword
+    weight: 4
+  - id: WHPowerMaceImperial
+    weight: 1
+  - id: WeaponLaserLasgunKrieg
+    weight: 4
+  - id: WeaponLaserLasgunTriplex
+    weight: 2
+  - id: WeaponLaserLasgunVoss
+    weight: 4
+  - id: WeaponLaserPlasmagun
+    weight: 1
+  - id: WeaponSniperLondoronMk2
+    weight: 0.75
   - id: WeaponStubMG
     weight: 4
   - id: WeaponStubLMG
-    weight: 3
-  - id: WeaponSniperLondoronMk2
-    weight: 3
+    weight: 4
+  - id: WeaponLaserLasgunAccatran
+    weight: 4
+  - id: WeaponCombatShotgun
+    weight: 4
+  - id: WHPowerFist
+    weight: 2
+  - id: WHPowerSaberImperial
+    weight: 0.5
   gear:
+  - id: ClothingOuterArmorMunitorumRig
+    weight: 2
+  - id: ClothingOuterArmorFlaksmug
+    weight: 5
+  - id: ClothingOuterArmorsmugCoat
+    weight: 5
+  - id: ClothingHeadHelmetFlakWhiteDented
+    weight: 5
+  - id: ClothingOuterArmorSavlarVest
+    weight: 5
+  - id: ClothingHeadHelmetSavlar
+    weight: 5
+  - id: ClothingOuterArmorSavlar
+    weight: 5
+  - id: ClothingOuterArmorFlakVestOld
+    weight: 5
+  - id: ClothingHeadHelmetFlakCandle
+    weight: 5
+  - id: ClothingEyesHudGuard
+    weight: 5
+  - id: ClothingNeckCloakRainImp
+    weight: 4
+  - id: ClothingMaskGasGuardsman
+    weight: 4
+  - id: ClothingHeadHelmetFlakResp
+    weight: 4
+  - id: ClothingHeadHelmetArmoredVoidsuit
+    weight: 4
+  - id: ClothingOuterHardsuitArmoredVoidsuit
+    weight: 4
+  - id: ClothingOuterHardsuitSalvage
+    weight: 1
+  - id: ClothingOuterArmorMunitorumGreatcoat
+    weight: 2
+  - id: ClothingOuterArmorMunitorumVest
+    weight: 2
+  - id: ClothingOuterArmorMunitorumCoat
+    weight: 2
+  - id: Gorjet
+    weight: 4
   - id: ClothingOuterArmorAdvancedFlakVest
     weight: 4
-  - id: ClothingOuterArmorArbiteMedius
-    weight: 3
-  - id: ClothingOuterArmorSkitariiMedium
-    weight: 3
-  - id: ClothingOuterArmorMunitorumRig
-    weight: 3
-  - id: ClothingOuterArmorValhallanHeavy
-    weight: 2
-  - id: ClothingHeadHelmetArbiteMedius
-    weight: 3
   - id: ClothingHeadHelmetFlakAdv
-    weight: 3
+    weight: 4
+  - id: ClothingOuterArmorFlakVestGen
+    weight: 4
+  - id: Colonelcloak
+    weight: 4
   materials:
   - id: SheetSteel
     weight: 8
@@ -359,6 +427,10 @@
     weight: 4
     minAmount: 3
     maxAmount: 6
+  - id: WH40KArtifactSquare
+    weight: 1
+  - id: WH40KArtifactTriangle
+    weight: 1
   junk:
   - id: Multitool
     weight: 3
@@ -384,6 +456,46 @@
     weight: 2
   - id: MicroManipulatorStockPart
     weight: 2
+  - id: Welder
+    weight: 3
+  - id: Wirecutter
+    weight: 3
+  - id: FlashlightLantern
+    weight: 3
+  - id: Ointment
+    weight: 4
+  - id: PowerCellMedium
+    weight: 3
+  - id: EmergencyOxygenTank
+    weight: 2
+  - id: CapacitorStockPart
+    weight: 2
+  - id: Wrench
+    weight: 4
+  - id: Crowbar
+    weight: 4
+  - id: Screwdriver
+    weight: 4
+  - id: Flare
+    weight: 4
+    minAmount: 1
+    maxAmount: 2
+  - id: Lighter
+    weight: 3
+  - id: Matchbox
+    weight: 3
+  - id: Gauze
+    weight: 4
+  - id: FoodSnackChocolate
+    weight: 3
+  - id: DrinkBeerCan
+    weight: 3
+  - id: PowerCellSmall
+    weight: 3
+  - id: Binoculars
+    weight: 1
+  - id: EmergencyMedipen
+    weight: 1
 
 - type: wh40kLootboxProfile
   id: Wh40kLootboxTier4

@@ -2160,7 +2160,7 @@ ent-WH40KAmmoBoxRadCarabin = ящик патрон радиевого караб
 ent-WH40KAmmoBoxSerpenta = коробка патронов для серпенты
 
 ent-WH40KArtifactSquare = квадратный артефакт
-    .desc = Фрагмент реликвии Империума, используемый как ресурс для редких подкреплений.
+    .desc = Загадочный золотистый предмет, исписанный узорами, исполнен в форме куба.
 
 ent-WH40KArtifactSquare2 = квадратный артефакт x2
     .desc = { ent-WH40KArtifactSquare.desc }
@@ -2172,7 +2172,7 @@ ent-WH40KArtifactSquare4 = квадратный артефакт x4
     .desc = { ent-WH40KArtifactSquare.desc }
 
 ent-WH40KArtifactTriangle = треугольный артефакт
-    .desc = Осквернённая реликвия Хаоса, используемая как ресурс для редких подкреплений.
+    .desc = Загадочный золотистый предмет, исписанный узорами, исполнен в форме трапеции.
 
 ent-WH40KArtifactTriangle2 = треугольный артефакт x2
     .desc = { ent-WH40KArtifactTriangle.desc }
