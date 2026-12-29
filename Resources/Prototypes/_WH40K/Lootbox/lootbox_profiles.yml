@@ -122,16 +122,14 @@
   gearRarityLuck: 1.5
   weapons:
   - id: WeaponStubPistol
-    weight: 2
+    weight: 5
   - id: WeaponStubRevolver
     weight: 3
   - id: WeaponStubSMG2
     weight: 4
   - id: WeaponStubSMG3
-    weight: 4
+    weight: 5
   - id: WeaponStubShotgun
-    weight: 3
-  - id: WeaponCombatShotgun
     weight: 3
   - id: WeaponStubRifle
     weight: 4
@@ -139,19 +137,65 @@
     weight: 3
   - id: WeaponHeavyStubPistolAquila
     weight: 2
+  - id: CatachanKnife
+    weight: 5
+  - id: WeaponHereticShortlas
+    weight: 5
+  - id: WeaponLaserLasgun
+    weight: 5
+  - id: CatachanMachete
+    weight: 5
+  - id: WHSapperShovel
+    weight: 5
+  - id: Chainsword
+    weight: 4
+  - id: WHPowerMaceImperial
+    weight: 1
+  - id: WeaponLaserLasgunKrieg
+    weight: 4
+  - id: WeaponLaserLasgunTriplex
+    weight: 2
+  - id: WeaponLaserLasgunVoss
+    weight: 4
   gear:
-  - id: ClothingOuterArmorFlakVestMed
+  - id: ClothingOuterArmorFlaksmug
+    weight: 5
+  - id: ClothingOuterArmorsmugCoat
+    weight: 5
+  - id: ClothingHeadHelmetFlakWhiteDented
+    weight: 5
+  - id: ClothingOuterArmorSavlarVest
+    weight: 5
+  - id: ClothingHeadHelmetSavlar
+    weight: 5
+  - id: ClothingOuterArmorSavlar
+    weight: 5
+  - id: ClothingOuterArmorFlakVestOld
+    weight: 5
+  - id: ClothingHeadHelmetFlakCandle
+    weight: 5
+  - id: ClothingEyesHudGuard
+    weight: 5
+  - id: ClothingNeckCloakRainImp
     weight: 4
-  - id: ClothingOuterArmorCatachanMedium
-    weight: 3
-  - id: ClothingOuterArmorArbiteMinoris
-    weight: 3
-  - id: ClothingOuterArmorSkitariiLight
-    weight: 3
-  - id: ClothingHeadHelmetFlakAdv
+  - id: ClothingMaskGasGuardsman
     weight: 4
-  - id: ClothingHeadHelmetArbiteMinoris
-    weight: 3
+  - id: ClothingHeadHelmetFlakResp
+    weight: 4
+  - id: ClothingHeadHelmetArmoredVoidsuit
+    weight: 4
+  - id: ClothingOuterHardsuitArmoredVoidsuit
+    weight: 4
+  - id: ClothingOuterHardsuitSalvage
+    weight: 1
+  - id: ClothingOuterArmorMunitorumRig
+    weight: 2
+  - id: ClothingOuterArmorMunitorumGreatcoat
+    weight: 2
+  - id: ClothingOuterArmorMunitorumVest
+    weight: 2
+  - id: ClothingOuterArmorMunitorumCoat
+    weight: 2
   materials:
   - id: SheetSteel
     weight: 10
@@ -208,6 +252,32 @@
     weight: 2
   - id: MicroManipulatorStockPart
     weight: 2
+  - id: Wrench
+    weight: 4
+  - id: Crowbar
+    weight: 4
+  - id: Screwdriver
+    weight: 4
+  - id: Flare
+    weight: 4
+    minAmount: 1
+    maxAmount: 2
+  - id: Lighter
+    weight: 3
+  - id: Matchbox
+    weight: 3
+  - id: Gauze
+    weight: 4
+  - id: FoodSnackChocolate
+    weight: 3
+  - id: DrinkBeerCan
+    weight: 3
+  - id: PowerCellSmall
+    weight: 3
+  - id: Binoculars
+    weight: 1
+  - id: EmergencyMedipen
+    weight: 1
 
 - type: wh40kLootboxProfile
   id: Wh40kLootboxTier3
