@@ -338,7 +338,7 @@ ent-ClothingHandsGlovesTau = полевые перчатки касты Огня
 ent-ClothingHandsGlovesTechpriest = перчатки техножреца
     .desc = Изолированные перчатки для работы.
 
-ent-ClothingHandsGlovesTzeentch = Культист Тзинча перчатки
+ent-ClothingHandsGlovesTzeentch = перчатки культиста Тзинча
     .desc = Перчатки культиста Перемен.
 
 ent-ClothingHandsGlovesVst = перчатки востроянца
@@ -538,7 +538,7 @@ ent-ClothingHeadHelmetTechpriestMarsSkitarii = капюшон робы скит�
 ent-ClothingHeadHelmetTechpriestMarsSkitariiAvangard = шлем авангарда скитариев
     .desc = Священное одеяние, что защитит вашу голову от радиации.
 
-ent-ClothingHeadHelmetTzeentch = Культист Тзинча шлем
+ent-ClothingHeadHelmetTzeentch = шлем культиста Тзинча
     .desc = Шлем культиста Перемен.
 
 ent-ClothingHeadHelmetValhallan = шлем вальхалльца
@@ -978,7 +978,7 @@ ent-ClothingOuterArmorTauPathfinder = разведброня следопыта
 ent-ClothingOuterArmorTauStandard = броня касты Огня
     .desc = Стандартный линейный доспех касты Огня, усиленный дополнительными нанокристаллическими пластинами.
 
-ent-ClothingOuterArmorTzeentch = Культист Тзинча броня
+ent-ClothingOuterArmorTzeentch = броня культиста Тзинча
     .desc = броня культиста Перемен.
 
 ent-ClothingOuterArmorTzeentchLiet = доспех избранного Тзинча
@@ -1094,7 +1094,7 @@ ent-ClothingShoesBootsSlaanesh = ботинки Чемпиона Слаанеш
 ent-ClothingShoesBootsTau = полевые сапоги касты Огня
     .desc = Военные сапоги для быстрых манёвров, марш-бросков и боевой службы.
 
-ent-ClothingShoesBootsTzeentch = Культист Тзинча ботинки
+ent-ClothingShoesBootsTzeentch = ботинки культиста Тзинча
     .desc = Ботинки культиста Перемен.
 
 ent-ClothingShoesBootsValhallan = сапоги вальхалльца
@@ -1208,7 +1208,7 @@ ent-ClothingUniformJumpsuitTauEthereal = облачение эфириала
 ent-ClothingUniformJumpsuitTechpriest = комбинезон техножреца
     .desc = Комбинезон, выдающийся всем техножрецам, что ещё имеют гуманоидную форму тела.
 
-ent-ClothingUniformJumpsuitTzeentch = Культист Тзинча униформа
+ent-ClothingUniformJumpsuitTzeentch = униформа культиста Тзинча
     .desc = Униформа культиста Перемен.
 
 ent-ClothingUniformJumpsuitValhallan = униформа вальхалльца
