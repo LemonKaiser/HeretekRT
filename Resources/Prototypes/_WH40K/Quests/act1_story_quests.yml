@@ -1567,3 +1567,40 @@
   - id: xp
     type: Experience
     amount: 100
+
+- type: wh40kQuest
+  id: Wh40kDailyKappaArtifactFragments
+  version: 1
+  title: wh40k-quest-daily-kappa-fragments-title
+  summary: wh40k-quest-daily-kappa-fragments-summary
+  category: Delivery
+  issuer: FootfallKappaSpanner
+  repeat: Daily
+  allowAbandon: true
+  retryAfterAbandon: true
+  autoComplete: false
+  autoTrack: false
+  turnIn:
+    receivers: [ FootfallKappaSpanner ]
+    receiverText: wh40k-quest-daily-kappa-fragments-receiver
+    guidance: Exact
+  stages:
+  - id: daily-fragments
+    objectives:
+    - id: fragments
+      type: DeliverDynamicItems
+      dynamicPickCount: 1
+      dynamicPool:
+      - prototype: ArtifactFragment
+        text: wh40k-quest-daily-kappa-fragments-obj
+        minCount: 240
+        maxCount: 240
+      guidance: None
+      text: wh40k-quest-daily-kappa-fragments-obj
+  rewards:
+  - id: cash
+    type: Currency
+    amount: 35000
+  - id: xp
+    type: Experience
+    amount: 100

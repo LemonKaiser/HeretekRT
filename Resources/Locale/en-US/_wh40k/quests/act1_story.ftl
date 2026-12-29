@@ -1630,6 +1630,11 @@ wh40k-quest-daily-odran-plushie-item-kaiser = Find the Kaiser plushie
 wh40k-quest-daily-odran-plushie-item-ggados = Find the Gados plushie
 wh40k-quest-daily-odran-plushie-item-rad = Find the Rad plushie
 
+wh40k-quest-daily-kappa-fragments-title = Fragments of the Past
+wh40k-quest-daily-kappa-fragments-summary = Kappa-9 Spanner has requested two hundred forty artifact fragments. Collect the full quantity and deliver them to the client.
+wh40k-quest-daily-kappa-fragments-obj = Collect artifact fragments
+wh40k-quest-daily-kappa-fragments-receiver = Deliver the order: Kappa-9 Spanner
+
 wh40k-daily-garren-turnin-choice = [Daily Assignment] Turn in the deck sweep.
 wh40k-daily-garren-turnin-reply = [action]Garren puts his hands proudly on his hips.[/action] Oh, spotless work! The decks shine again and the bartender stopped groaning. Take your thrones and experience, earned every bit. Swing by tomorrow, they will trash it again!
 wh40k-daily-garren-active-choice = [Daily Assignment] Remind me what I need to sweep.
@@ -1687,5 +1692,19 @@ wh40k-daily-odran-plushie-turnin-missing = The requested toy is not in your hand
 wh40k-daily-odran-plushie-cooldown-choice = The plushie order (available in { $remaining })
 wh40k-daily-odran-plushie-cooldown-reply = I already got everything I wanted today. Come back in { $remaining } — there may be a new order.
 wh40k-daily-odran-back-choice = Back
+
+wh40k-daily-kappa-orders-choice = Any assignments?
+wh40k-daily-kappa-orders-reply = Request received. There are several assignments. Review them.
+wh40k-daily-kappa-orders-menu = List of available tasks
+wh40k-daily-kappa-fragments-offer-choice = Fragments of the Past
+wh40k-daily-kappa-fragments-offer-reply = Raw material required: artifact fragments, two hundred forty units. Origin is unrestricted. Only authentic fragments are accepted. Deliver the full quantity. The reward will be issued upon acceptance.
+wh40k-daily-kappa-fragments-active-choice = Fragments of the Past — required quantity?
+wh40k-daily-kappa-fragments-active-reply = Two hundred forty artifact fragments. Accepted from hands, pockets, belt, and backpack. Partial delivery is not permitted. Deliver the full quantity.
+wh40k-daily-kappa-fragments-turnin-choice = Fragments of the Past — hand over the fragments
+wh40k-daily-kappa-fragments-turnin-reply = Quantity accepted: two hundred forty units. Assignment closed. Reward issued. The next assignment will be available in twenty-four hours.
+wh40k-daily-kappa-fragments-turnin-missing = Quantity insufficient. Two hundred forty fragments required. Delivery not completed. Provide the full set.
+wh40k-daily-kappa-fragments-cooldown-choice = Fragments of the Past (available in { $remaining })
+wh40k-daily-kappa-fragments-cooldown-reply = Assignment already completed. Repeat issuance is possible in { $remaining }.
+wh40k-daily-kappa-back-choice = Back
 
 wh40k-quest-need-tool-in-hand = Hold the issued tool in your hand first.

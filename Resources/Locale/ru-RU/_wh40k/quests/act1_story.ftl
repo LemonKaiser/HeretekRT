@@ -1630,6 +1630,11 @@ wh40k-quest-daily-odran-plushie-item-kaiser = Найти плюшевого Ка
 wh40k-quest-daily-odran-plushie-item-ggados = Найти плюшевого Гадоса
 wh40k-quest-daily-odran-plushie-item-rad = Найти плюшевого Rad
 
+wh40k-quest-daily-kappa-fragments-title = Обломки прошлого
+wh40k-quest-daily-kappa-fragments-summary = Каппа-9 Ключ запросил двести сорок осколков артефактов. Требуется собрать полный объём и доставить заказчику.
+wh40k-quest-daily-kappa-fragments-obj = Собрать осколки артефактов
+wh40k-quest-daily-kappa-fragments-receiver = Доставить заказ: Каппа-9 Ключ
+
 wh40k-daily-garren-turnin-choice = [Ежедневное задание] Сдать уборку палуб.
 wh40k-daily-garren-turnin-reply = [action]Гаррен довольно упирает руки в бока.[/action] О, красота! Палубы снова блестят, бармен даже перестал ворчать. Держи троны и опыт, всё отработано на совесть. Заглядывай завтра, опять намусорят!
 wh40k-daily-garren-active-choice = [Ежедневное задание] Напомни, что там по уборке.
@@ -1687,5 +1692,19 @@ wh40k-daily-odran-plushie-turnin-missing = В твоих руках и карм�
 wh40k-daily-odran-plushie-cooldown-choice = Заказ на плюшевую игрушку (доступно через { $remaining })
 wh40k-daily-odran-plushie-cooldown-reply = Сегодня я уже получил всё, что хотел. Загляни через { $remaining } — может, найдётся новый заказ.
 wh40k-daily-odran-back-choice = Назад
+
+wh40k-daily-kappa-orders-choice = Есть поручения?
+wh40k-daily-kappa-orders-reply = Запрос принят. Есть несколько поручений. Ознакомьтесь.
+wh40k-daily-kappa-orders-menu = Список доступных задач
+wh40k-daily-kappa-fragments-offer-choice = Обломки прошлого
+wh40k-daily-kappa-fragments-offer-reply = Требуется сырьё: осколки артефактов, двести сорок единиц. Происхождение не регламентируется. Принимаются только подлинные осколки. Доставьте полный объём. Награда будет выдана после приёмки.
+wh40k-daily-kappa-fragments-active-choice = Обломки прошлого — требуемый объём?
+wh40k-daily-kappa-fragments-active-reply = Двести сорок осколков артефактов. Приём производится из рук, карманов, пояса и рюкзака. Частичная сдача не предусмотрена. Доставьте полный объём.
+wh40k-daily-kappa-fragments-turnin-choice = Обломки прошлого — передать осколки
+wh40k-daily-kappa-fragments-turnin-reply = Объём принят: двести сорок единиц. Задание закрыто. Награда выдана. Следующий заказ будет доступен через двадцать четыре часа.
+wh40k-daily-kappa-fragments-turnin-missing = Объём недостаточен. Требуется двести сорок осколков. Сдача не выполнена. Доставьте полный комплект.
+wh40k-daily-kappa-fragments-cooldown-choice = Обломки прошлого (доступно через { $remaining })
+wh40k-daily-kappa-fragments-cooldown-reply = Заказ уже исполнен. Повторная выдача возможна через { $remaining }.
+wh40k-daily-kappa-back-choice = Назад
 
 wh40k-quest-need-tool-in-hand = Сначала возьмите выданный инструмент в руку.

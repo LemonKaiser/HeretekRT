@@ -145,8 +145,73 @@
       - speaker: npc
         text: wh40k-footfall-lore-kappaspanner-2-reply
         nextStep: service
+    - text: wh40k-daily-kappa-orders-choice
+      conditions:
+      - type: GlobalFlag
+        flag: wh40k_act1_story_completed
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-kappa-orders-reply
+        nextStep: quest-orders
     - text: wh40k-footfall-dialogue-leave
       nextStep: end
+  - id: quest-orders
+    type: Choice
+    speaker: npc
+    text: wh40k-daily-kappa-orders-menu
+    choices:
+    - text: wh40k-daily-kappa-fragments-turnin-choice
+      conditions:
+      - type: QuestReadyToTurnIn
+        quest: Wh40kDailyKappaArtifactFragments
+      actions:
+      - type: TurnInQuest
+        quest: Wh40kDailyKappaArtifactFragments
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-kappa-fragments-turnin-reply
+        nextStep: service
+      failureResponseSteps:
+      - speaker: npc
+        text: wh40k-daily-kappa-fragments-turnin-missing
+        nextStep: quest-orders
+    - text: wh40k-daily-kappa-fragments-active-choice
+      conditions:
+      - type: QuestActive
+        quest: Wh40kDailyKappaArtifactFragments
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-kappa-fragments-active-reply
+        nextStep: service
+    - text: wh40k-daily-kappa-fragments-offer-choice
+      conditions:
+      - type: QuestAvailable
+        quest: Wh40kDailyKappaArtifactFragments
+      actions:
+      - type: AcceptQuest
+        quest: Wh40kDailyKappaArtifactFragments
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-kappa-fragments-offer-reply
+        nextStep: service
+    - text: wh40k-daily-kappa-fragments-cooldown-choice
+      textArgs:
+      - id: remaining
+        type: QuestCooldownRemaining
+        value: Wh40kDailyKappaArtifactFragments
+      conditions:
+      - type: QuestOnCooldown
+        quest: Wh40kDailyKappaArtifactFragments
+      responseSteps:
+      - speaker: npc
+        text: wh40k-daily-kappa-fragments-cooldown-reply
+        textArgs:
+        - id: remaining
+          type: QuestCooldownRemaining
+          value: Wh40kDailyKappaArtifactFragments
+        nextStep: service
+    - text: wh40k-daily-kappa-back-choice
+      nextStep: service
   - id: end
     speaker: npc
     text: wh40k-service-kappaspanner-farewell
