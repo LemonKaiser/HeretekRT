@@ -34,7 +34,7 @@
     soundGunshot:
       collection: WH40KTauPulsePistol
   - type: HitscanBatteryAmmoProvider
-    proto: Pulse
+    proto: WH40KTauPulsePistolBeam
     fireCost: 200
   - type: Battery
     maxCharge: 2000
@@ -404,3 +404,7 @@
   - type: Tag
     tags:
     - LaserWeapon
+  - type: WieldedCrosshair
+    rsi:
+      sprite: _RMC14/Interface/MousePointer/sniper_mouse.rsi
+      state: all

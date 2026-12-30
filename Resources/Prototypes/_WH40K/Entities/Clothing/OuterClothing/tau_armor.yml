@@ -10,6 +10,15 @@
     clothingVisuals:
       outerClothing:
       - state: equipped-OUTERCLOTHING
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.8
+        Slash: 0.8
+        Piercing: 0.65
+        Heat: 0.65
+  - type: StaticPrice
+    price: 1500
 
 - type: entity
   parent: ClothingOuterArmorFlakVest
@@ -24,6 +33,18 @@
       outerClothing:
       - state: equipped-OUTERCLOTHING
       - state: equipped-OUTERCLOTHING-plates
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.75
+        Slash: 0.75
+        Piercing: 0.6
+        Heat: 0.6
+  - type: StaticPrice
+    price: 2000
+  - type: ClothingSpeedModifier
+    walkModifier: 0.93
+    sprintModifier: 0.93
 
 - type: entity
   parent: ClothingOuterArmorAdvancedFlakVest
@@ -38,6 +59,20 @@
       outerClothing:
       - state: equipped-OUTERCLOTHING
       - state: equipped-OUTERCLOTHING-plates
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.7
+        Slash: 0.7
+        Piercing: 0.5
+        Heat: 0.5
+  - type: StaticPrice
+    price: 5000
+  - type: ClothingSpeedModifier
+    walkModifier: 0.92
+    sprintModifier: 0.92
+  - type: ExplosionResistance
+    damageCoefficient: 0.55
 
 - type: entity
   parent: ClothingOuterArmorFlakVestGen
@@ -52,6 +87,10 @@
       outerClothing:
       - state: equipped-OUTERCLOTHING
       - state: equipped-OUTERCLOTHING-plates
+  - type: StaticPrice
+    price: 8000
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
 
 - type: entity
   parent: ClothingOuterArmorFlakVestLight
@@ -62,3 +101,10 @@
     sprite: _WH40K/Clothing/OuterClothing/Armor/tau_ethereal_armor.rsi
   - type: Clothing
     sprite: _WH40K/Clothing/OuterClothing/Armor/tau_ethereal_armor.rsi
+  - type: StaticPrice
+    price: 15000
+  - type: ExplosionResistance
+    damageCoefficient: 0.9
+  - type: ClothingSpeedModifier
+    walkModifier: 1.05
+    sprintModifier: 1.05

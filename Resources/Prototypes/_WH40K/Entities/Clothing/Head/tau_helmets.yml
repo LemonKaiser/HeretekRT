@@ -8,6 +8,8 @@
     state: icon
   - type: Clothing
     sprite: _WH40K/Clothing/Head/Helmets/tau_helmet.rsi
+  - type: StaticPrice
+    price: 1000
 
 - type: entity
   parent: ClothingHeadHelmetFlakAdv
@@ -22,3 +24,5 @@
     clothingVisuals:
       head:
       - state: equipped-HELMET-break
+  - type: StaticPrice
+    price: 2000

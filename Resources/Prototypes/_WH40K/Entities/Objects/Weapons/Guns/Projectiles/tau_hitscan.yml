@@ -1,10 +1,24 @@
 - type: entity
   parent: Pulse
+  id: WH40KTauPulsePistolBeam
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: HitscanBasicDamage
+    damage:
+      types:
+        Heat: 30
+
+- type: entity
+  parent: Pulse
   id: WH40KTauPulseRifleBeam
   categories: [ HideSpawnMenu ]
   components:
   - type: HitscanBasicRaycast
     maxDistance: 24
+  - type: HitscanBasicDamage
+    damage:
+      types:
+        Heat: 35
 
 - type: entity
   parent: Pulse
@@ -16,7 +30,7 @@
   - type: HitscanBasicDamage
     damage:
       types:
-        Heat: 28
+        Heat: 32
 
 - type: entity
   parent: Pulse
@@ -36,11 +50,11 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: HitscanBasicRaycast
-    maxDistance: 35
+    maxDistance: 60
   - type: HitscanBasicDamage
     damage:
       types:
-        Heat: 50
+        Heat: 70
 
 - type: entity
   parent: Pulse
@@ -54,4 +68,3 @@
       types:
         Piercing: 85
         Structural: 45
-
