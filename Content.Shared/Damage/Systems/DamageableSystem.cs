@@ -236,6 +236,10 @@ namespace Content.Shared.Damage
             if (before.Cancelled)
                 return before.Applied;
 
+            damage = before.Damage;
+            if (damage.Empty)
+                return damage;
+
             var started = new DamageChangeStartedEvent();
             RaiseLocalEvent(uid.Value, ref started);
             try
@@ -250,6 +254,7 @@ namespace Content.Shared.Damage
                     ResolvedTargetPart = targetPart,
                     ArmorPenetration = armorPenetration,
                     Tool = tool,
+                    OriginFlag = originFlag,
                     ImpactCoordinates = impactCoordinates,
                 };
                 RaiseLocalEvent(uid.Value, ref partDamage);
@@ -592,6 +597,11 @@ namespace Content.Shared.Damage
         /// Tool that caused the damage, preserved for armor and downstream damage handlers on a body part.
         /// </summary>
         public EntityUid? Tool;
+
+        /// <summary>
+        /// Indirect damage origin flag preserved when damage is relayed to a concrete body part.
+        /// </summary>
+        public DamageOriginFlag? OriginFlag;
     }
 
     /// <summary>

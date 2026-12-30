@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared._WH40K.Npcs;
 using Content.Shared.Buckle.Components;
 using Content.Shared.DoAfter;
 using Content.Shared.DragDrop;
@@ -147,6 +148,9 @@ public abstract partial class SharedBuckleSystem
         {
             if (HasComp<BuckleLockComponent>(uid))
                 break;
+
+            if (HasComp<Wh40kNpcProtectionComponent>(entity))
+                continue;
 
             var buckledComp = Comp<BuckleComponent>(entity);
 

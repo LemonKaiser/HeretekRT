@@ -323,8 +323,20 @@
   initialGridDisplayName: koronus-grid-casus-fiedi-name
   spaceMode: Planetary
   enabled: true
+  pauseWhenEmpty: false
   boundaryRadius: 24000
   arrivalDistance: 3000
+  initialStation:
+    stationProto: RecordsFrontierOutpost
+    components:
+    - type: ExtraStationInformation
+      icon: /Textures/_WH40K/Companies/kasballica.svg.192dpi.png
+      stationSubtext: koronus-grid-casus-fiedi-subtext
+      stationDescription: koronus-grid-casus-fiedi-description
+      lobbySortOrder: 3
+    - type: StationJobs
+      availableJobs:
+        WH40KKasballicaMember: [ 10, -1 ]
 
 - type: koronusSystem
   id: JagerensBelt

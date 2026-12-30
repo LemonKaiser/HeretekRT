@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._WH40K.SectorMap.Systems;
 using Content.Server.Popups;
 using Content.Shared.Access;
 using Content.Shared.Access.Components;
@@ -28,6 +29,7 @@ public sealed partial class AccessOverriderSystem : SharedAccessOverriderSystem
     [Dependency] private PopupSystem _popupSystem = default!;
     [Dependency] private SharedAudioSystem _audioSystem = default!;
     [Dependency] private SharedDoAfterSystem _doAfterSystem = default!;
+    [Dependency] private KoronusSafetyPolicySystem _safety = default!;
 
     public override void Initialize()
     {
@@ -52,6 +54,12 @@ public sealed partial class AccessOverriderSystem : SharedAccessOverriderSystem
         if (args.Target == null || !TryComp(args.Target, out AccessReaderComponent? accessReader))
             return;
 
+        if (_safety.ShouldBlockWireModification(args.User, args.Target.Value))
+        {
+            _popupSystem.PopupEntity(Loc.GetString("koronus-safety-device-controls-blocked"), args.User, args.User);
+            return;
+        }
+
         if (!_interactionSystem.InRangeUnobstructed(args.User, (EntityUid) args.Target))
             return;
 
@@ -70,9 +78,9 @@ public sealed partial class AccessOverriderSystem : SharedAccessOverriderSystem
         if (args.Handled || args.Cancelled)
             return;
 
-        if (args.Args.Target != null)
+        if (args.Args.Target is { } target && !_safety.ShouldBlockWireModification(args.User, target))
         {
-            component.TargetAccessReaderId = args.Args.Target.Value;
+            component.TargetAccessReaderId = target;
             _userInterface.OpenUi(uid, AccessOverriderUiKey.Key, args.User);
             UpdateUserInterface(uid, component, args);
         }
@@ -194,6 +202,9 @@ public sealed partial class AccessOverriderSystem : SharedAccessOverriderSystem
         if (!Resolve(uid, ref component) || component.TargetAccessReaderId is not { Valid: true })
             return;
 
+        if (_safety.ShouldBlockWireModification(player, component.TargetAccessReaderId))
+            return;
+
         if (!PrivilegedIdIsAuthorized(uid, component))
             return;
 
@@ -211,6 +222,9 @@ public sealed partial class AccessOverriderSystem : SharedAccessOverriderSystem
         }
 
         if (!_accessReader.GetMainAccessReader(component.TargetAccessReaderId, out var accessReaderEnt))
+            return;
+
+        if (_safety.ShouldBlockWireModification(player, accessReaderEnt.Value.Owner))
             return;
 
         var oldTags = ConvertAccessHashSetsToList(accessReaderEnt.Value.Comp.AccessLists);

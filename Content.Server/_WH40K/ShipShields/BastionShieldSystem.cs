@@ -1,5 +1,5 @@
 using System.Numerics;
-using Content.Server._WH40K.SectorMap.Components;
+using Content.Shared._WH40K.SectorMap.Components;
 using Content.Shared._Crescent.ShipShields;
 using Content.Shared._Mono.Ships.Components;
 using Content.Shared._NF.Shipyard.Components;

@@ -402,8 +402,9 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         // try to combine explosions on the same tile if they are the same type
         foreach (var queued in _queuedExplosions)
         {
-            // ignore different types or those on different maps
-            if (queued.Proto.ID != type.ID || queued.BlockSpaceBossDamage != blockSpaceBossDamage || queued.BossAttack != bossAttack)
+            // Explosions with different causes must retain their own damage attribution.
+            if (queued.Proto.ID != type.ID || queued.BlockSpaceBossDamage != blockSpaceBossDamage ||
+                queued.BossAttack != bossAttack || queued.Cause != cause)
                 continue;
 
             var dst = queued.Proto.MaxCombineDistance;
@@ -459,14 +460,24 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         var (area, iterationIntensity, spaceData, gridData, spaceMatrix) = results.Value;
 
         // Frontier - Block explosions on safe zone // Mono - make this actually work
-        if (TryComp<ProtectedGridComponent>(entPos.EntityId, out var prot) && prot.PreventExplosions)
+        EntityUid? epicenterGrid = HasComp<MapGridComponent>(entPos.EntityId)
+            ? entPos.EntityId
+            : _map.TryFindGridAt(pos, out var foundGrid, out _)
+                ? foundGrid
+                : null;
+        var protectedGrid = epicenterGrid is { } grid &&
+                            TryComp<ProtectedGridComponent>(grid, out var prot) &&
+                            prot.PreventExplosions;
+        var npcCombatOnly = epicenterGrid is { } combatGrid &&
+                            _koronusSafety.HasNpcCombatAreas(combatGrid);
+        if (protectedGrid && !npcCombatOnly)
             return null;
         // Frontier - Block explosions on safe zone
 
         var visualEnt = CreateExplosionVisualEntity(pos, queued.Proto.ID, spaceMatrix, spaceData, gridData.Values, iterationIntensity, queued.TotalIntensity);
 
         // camera shake
-        CameraShake(iterationIntensity.Count * 4f, pos, queued.TotalIntensity);
+        CameraShake(iterationIntensity.Count * 4f, pos, queued.TotalIntensity, npcCombatOnly);
 
         // play sound.
         // for the normal audio, we want everyone in pvs range
@@ -515,10 +526,11 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             _map,
             _damageableSystem,
             queued.BlockSpaceBossDamage,
-            queued.BossAttack);
+            queued.BossAttack,
+            npcCombatOnly);
     }
 
-    private void CameraShake(float range, MapCoordinates epicenter, float totalIntensity)
+    private void CameraShake(float range, MapCoordinates epicenter, float totalIntensity, bool npcCombatOnly = false)
     {
         var players = Filter.Empty();
         players.AddInRange(epicenter, range, _playerManager, EntityManager);
@@ -526,6 +538,9 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         foreach (var player in players.Recipients)
         {
             if (player.AttachedEntity is not EntityUid uid)
+                continue;
+
+            if (npcCombatOnly && _koronusSafety.IsProtectedFromNpcCombat(uid))
                 continue;
 
             var playerPos = _transformSystem.GetWorldPosition(player.AttachedEntity!.Value);
@@ -544,5 +559,10 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
     internal bool ShouldBlockExplosionGridDamage(EntityUid? cause, EntityUid grid)
     {
         return _koronusSafety.ShouldBlockExplosionGridDamage(cause, grid);
+    }
+
+    internal bool HasNpcCombatAreas(EntityUid grid)
+    {
+        return _koronusSafety.HasNpcCombatAreas(grid);
     }
 }

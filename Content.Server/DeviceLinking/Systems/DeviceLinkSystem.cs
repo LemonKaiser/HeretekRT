@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Server.DeviceLinking.Components;
 using Content.Server.DeviceNetwork.Systems;
 using Content.Shared.DeviceLinking;
@@ -135,6 +136,12 @@ public sealed partial class DeviceLinkSystem : SharedDeviceLinkSystem
             return;
 
         if (!args.Data.TryGetValue(InvokedPort, out string? port) || !(component.Ports?.Contains(port) ?? false))
+            return;
+
+        // Door signals on an authored facility must come through an existing link to that port.
+        if (_infrastructure.IsProtectedDoor(uid) &&
+            (!TryComp<DeviceLinkSourceComponent>(args.Sender, out var source) ||
+             !GetLinks(args.Sender, uid, source).Any(link => link.sink.Id == port)))
             return;
 
         var eventArgs = new SignalReceivedEvent(port, args.Sender, args.Data);

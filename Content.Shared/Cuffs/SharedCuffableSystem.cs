@@ -25,6 +25,7 @@ using Content.Shared.Rejuvenate;
 using Content.Shared.Stunnable;
 using Content.Shared.Timing;
 using Content.Shared.Verbs;
+using Content.Shared._WH40K.Npcs;
 using Content.Shared._WH40K.Quests;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Audio.Systems;
@@ -154,7 +155,14 @@ namespace Content.Shared.Cuffs
             if (component.Container == null)
                 return;
 
-            _container.EmptyContainer(component.Container, true);
+            foreach (var cuff in component.Container.ContainedEntities.ToArray())
+            {
+                // Authored NPC cuffs are permanent scene equipment, including during Godmode healing.
+                if (IsPermanentNpcCuff(cuff))
+                    continue;
+
+                _container.Remove(cuff, component.Container, force: true);
+            }
         }
 
         private void OnCuffsRemovedFromContainer(EntityUid uid, CuffableComponent component, EntRemovedFromContainerMessage args)
@@ -265,7 +273,8 @@ namespace Content.Shared.Cuffs
         private void AddUncuffVerb(EntityUid uid, CuffableComponent component, GetVerbsEvent<Verb> args)
         {
             // Can the user access the cuffs, and is there even anything to uncuff?
-            if (!args.CanAccess || component.CuffedHandCount == 0 || args.Hands == null)
+            if (!args.CanAccess || component.CuffedHandCount == 0 || args.Hands == null ||
+                IsPermanentNpcCuff(component.LastAddedCuffs))
                 return;
 
             // We only check can interact if the user is not uncuffing themselves. As a result, the verb will show up
@@ -355,7 +364,6 @@ namespace Content.Shared.Cuffs
 
             if (!args.Cancelled && TryAddNewCuffs(target, user, uid, cuffable))
             {
-                component.Used = true;
                 var privateCuff = IsPrivateQuestCuff(uid, target);
                 if (loanCuff)
                 {
@@ -449,6 +457,16 @@ namespace Content.Shared.Cuffs
                 var handcuffContainer = ent.Comp.Container;
                 var handcuffEntity = handcuffContainer.ContainedEntities[^1];
 
+                if (IsPermanentNpcCuff(handcuffEntity))
+                {
+                    if (!_container.Remove(handcuffEntity, handcuffContainer, reparent: false, force: true))
+                        break;
+
+                    if (_net.IsServer)
+                        QueueDel(handcuffEntity);
+                    continue;
+                }
+
                 _transform.PlaceNextTo(handcuffEntity, ent.Owner);
             }
 
@@ -537,8 +555,10 @@ namespace Content.Shared.Cuffs
             else
             {
                 _hands.TryDrop(user, handcuff);
-                _container.Insert(handcuff, component.Container);
+                if (!_container.Insert(handcuff, component.Container))
+                    return false;
             }
+            cuff.Used = true;
             UpdateHeldItems(target, handcuff, component);
             return true;
         }
@@ -696,7 +716,7 @@ namespace Content.Shared.Cuffs
                 }
             }
 
-            if (!Resolve(cuffsToRemove.Value, ref cuff))
+            if (!Resolve(cuffsToRemove.Value, ref cuff) || IsPermanentNpcCuff(cuffsToRemove.Value))
                 return;
 
             var attempt = new UncuffAttemptEvent(user, target);
@@ -794,7 +814,8 @@ namespace Content.Shared.Cuffs
             if (loanCuff && !_net.IsServer)
                 return;
 
-            if (!cuff.Used || cuff.Removing || TerminatingOrDeleted(cuffsToRemove) || TerminatingOrDeleted(target))
+            if (!cuff.Used || cuff.Removing || TerminatingOrDeleted(cuffsToRemove) || TerminatingOrDeleted(target) ||
+                IsPermanentNpcCuff(cuffsToRemove) || !cuffable.Container.Contains(cuffsToRemove))
                 return;
 
             if (user != null)
@@ -903,6 +924,9 @@ namespace Content.Shared.Cuffs
             }
             cuff.Removing = false;
         }
+
+        private bool IsPermanentNpcCuff(EntityUid cuff) =>
+            HasComp<Wh40kNpcGearComponent>(cuff) && HasComp<UnremoveableComponent>(cuff);
 
         #region ActionBlocker
 

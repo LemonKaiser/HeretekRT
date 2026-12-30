@@ -16,11 +16,13 @@ using Content.Shared.SSDIndicator;
 using Content.Shared.Clothing;
 using Content.Shared.Cuffs;
 using Content.Shared.Cuffs.Components;
+using Content.Shared.Hands.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Inventory;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Smoking;
 using Content.Server.Nutrition.EntitySystems;
+using Robust.Shared.Containers;
 using Robust.Shared.Player;
 
 namespace Content.Server._WH40K.Npcs;
@@ -49,6 +51,7 @@ public sealed partial class Wh40kNpcSceneSystem : EntitySystem
         SubscribeLocalEvent<Wh40kNpcSceneComponent, MapInitEvent>(OnInit,
             after: [typeof(RandomHumanoidAppearanceSystem), typeof(LoadoutSystem)]);
         SubscribeLocalEvent<Wh40kNpcSceneComponent, StandAttemptEvent>(OnStand);
+        SubscribeLocalEvent<Wh40kNpcSceneComponent, EntRemovedFromContainerMessage>(OnCuffsRemoved);
     }
 
     private void OnInit(EntityUid uid, Wh40kNpcSceneComponent comp, MapInitEvent args)
@@ -64,16 +67,45 @@ public sealed partial class Wh40kNpcSceneSystem : EntitySystem
         if (comp.Smoking && !HasComp<ActorComponent>(uid) &&
             _inventory.TryGetSlotEntity(uid, "mask", out var cigarette) && HasComp<SmokableComponent>(cigarette))
             _smoking.SetSmokableState(cigarette.Value, SmokableState.Lit);
-        if (comp.Cuffs is { } cuffsProto && !HasComp<ActorComponent>(uid) &&
-            TryComp<CuffableComponent>(uid, out var cuffable) && cuffable.CuffedHandCount == 0)
-        {
-            var cuffs = SpawnAttachedTo(cuffsProto, xform.Coordinates);
-            EnsureComp<Wh40kNpcGearComponent>(cuffs);
-            EnsureComp<UnremoveableComponent>(cuffs).DeleteOnDrop = false;
-            if (!_cuffs.TryAddNewCuffs(uid, uid, cuffs, cuffable))
-                QueueDel(cuffs);
-        }
         Stage(uid, comp);
+    }
+
+    private void EnsureSceneCuffs(EntityUid uid, Wh40kNpcSceneComponent comp)
+    {
+        if (comp.Cuffs is not { } cuffsProto || HasComp<ActorComponent>(uid) ||
+            !TryComp<CuffableComponent>(uid, out var cuffable))
+            return;
+
+        // Wait until the old cuffs and their virtual hand items have been deleted before replacing them.
+        if (comp.AppliedCuffs is { } previous && !TerminatingOrDeleted(previous))
+        {
+            if (!_cuffs.GetAllCuffs(cuffable).Contains(previous))
+                QueueDel(previous);
+            return;
+        }
+
+        if (cuffable.CuffedHandCount != 0)
+            return;
+
+        if (!TryComp<HandsComponent>(uid, out var hands) || hands.Count <= 0)
+            return;
+
+        var cuffs = SpawnAttachedTo(cuffsProto, Transform(uid).Coordinates);
+        comp.AppliedCuffs = cuffs;
+        EnsureComp<Wh40kNpcGearComponent>(cuffs);
+        if (!_cuffs.TryAddNewCuffs(uid, uid, cuffs, cuffable))
+        {
+            QueueDel(cuffs);
+            return;
+        }
+
+        EnsureComp<UnremoveableComponent>(cuffs).DeleteOnDrop = false;
+    }
+
+    private void OnCuffsRemoved(EntityUid uid, Wh40kNpcSceneComponent comp, EntRemovedFromContainerMessage args)
+    {
+        if (comp.AppliedCuffs == args.Entity && !TerminatingOrDeleted(args.Entity))
+            QueueDel(args.Entity);
     }
 
     private void OnStand(EntityUid uid, Wh40kNpcSceneComponent comp, StandAttemptEvent args)
@@ -93,6 +125,8 @@ public sealed partial class Wh40kNpcSceneSystem : EntitySystem
 
     private void Stage(EntityUid uid, Wh40kNpcSceneComponent comp)
     {
+        EnsureSceneCuffs(uid, comp);
+
         if (comp.Pose == Wh40kNpcScenePose.Lying)
         {
             if (TryComp<BuckleComponent>(uid, out var buckle) && buckle.Buckled)

@@ -1,4 +1,5 @@
 using Content.Shared.Administration.Logs;
+using Content.Shared._WH40K.SectorMap;
 using Content.Shared.Charges.Components;
 using Content.Shared.Charges.Systems;
 using Content.Shared.Database;
@@ -25,6 +26,7 @@ public sealed partial class EmagSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private TagSystem _tag = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedKoronusInfrastructureSystem _infrastructure = default!;
 
     public override void Initialize()
     {
@@ -62,6 +64,12 @@ public sealed partial class EmagSystem : EntitySystem
     {
         if (!Resolve(ent, ref ent.Comp, false))
             return false;
+
+        if (_infrastructure.IsControlProtected(target))
+        {
+            _popup.PopupClient(Loc.GetString("koronus-safety-device-controls-blocked"), user, user);
+            return false;
+        }
 
         if (_tag.HasTag(target, ent.Comp.EmagImmuneTag))
             return false;

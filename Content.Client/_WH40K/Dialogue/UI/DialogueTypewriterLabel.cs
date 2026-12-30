@@ -20,7 +20,7 @@ public sealed class DialogueTypewriterLabel : RichTextLabel
     private readonly RevealFont _boldFont;
     private readonly RevealFont _boldItalicFont;
     private RevealFont _baseFont;
-    private Vector2? _measureSize;
+    private float _lastMeasuredWidth = float.NaN;
     private string? _layoutKey;
     private Color _textColor;
 
@@ -37,6 +37,14 @@ public sealed class DialogueTypewriterLabel : RichTextLabel
 
     public void SetFont(Font font)
     {
+        if (ReferenceEquals(_regularFont.Source, font)
+            && ReferenceEquals(_italicFont.Source, font)
+            && ReferenceEquals(_boldFont.Source, font)
+            && ReferenceEquals(_boldItalicFont.Source, font))
+        {
+            return;
+        }
+
         _regularFont.Source = font;
         _italicFont.Source = font;
         _boldFont.Source = font;
@@ -46,12 +54,21 @@ public sealed class DialogueTypewriterLabel : RichTextLabel
 
     public void SetFonts(Font regular, Font italic, Font bold, Font boldItalic, bool baseItalic)
     {
+        var targetBase = baseItalic ? _italicFont : _regularFont;
+        if (ReferenceEquals(_regularFont.Source, regular)
+            && ReferenceEquals(_italicFont.Source, italic)
+            && ReferenceEquals(_boldFont.Source, bold)
+            && ReferenceEquals(_boldItalicFont.Source, boldItalic)
+            && ReferenceEquals(_baseFont, targetBase))
+        {
+            return;
+        }
+
         _regularFont.Source = regular;
         _italicFont.Source = italic;
         _boldFont.Source = bold;
         _boldItalicFont.Source = boldItalic;
 
-        var targetBase = baseItalic ? _italicFont : _regularFont;
         if (!ReferenceEquals(_baseFont, targetBase))
         {
             _baseFont = targetBase;
@@ -108,21 +125,31 @@ public sealed class DialogueTypewriterLabel : RichTextLabel
                 new StyleProperty(DialogueMarkupTags.StylePropertyBoldItalicFont, _boldItalicFont),
             })
         });
+        ForceRunStyleUpdate();
     }
 
     protected override Vector2 MeasureOverride(Vector2 availableSize)
     {
-        _measureSize = availableSize;
+        _lastMeasuredWidth = availableSize.X;
         return base.MeasureOverride(availableSize);
     }
 
     protected override void Draw(DrawingHandleScreen handle)
     {
-        if (_measureSize is not { } measureSize)
+        if (Size.X <= 0f || !float.IsFinite(Size.X))
             return;
 
-        if (!IsMeasureValid)
-            Measure(measureSize);
+        if (!IsMeasureValid
+            || !float.IsFinite(_lastMeasuredWidth)
+            || _lastMeasuredWidth <= 0f
+            || Size.X + 0.5f < _lastMeasuredWidth)
+        {
+            // Refresh the RichTextEntry wrap state at the arranged width without
+            // calling Control.Measure mid-render, which would mutate layout state
+            // and can invalidate the parent ScrollContainer during Draw.
+            _lastMeasuredWidth = Size.X;
+            base.MeasureOverride(new Vector2(Size.X, float.PositiveInfinity));
+        }
 
         _counter.BeginDraw();
         base.Draw(handle);

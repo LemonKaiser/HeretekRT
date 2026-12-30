@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared._WH40K.Npcs;
 using Content.Shared._WH40K.Quests;
 using Content.Shared.Administration.Logs;
 using Content.Shared.CombatMode;
@@ -59,7 +60,8 @@ public abstract partial class SharedStrippableSystem : EntitySystem
 
     private void AddStripVerb(EntityUid uid, StrippableComponent component, GetVerbsEvent<Verb> args)
     {
-        if (args.Hands == null || !args.CanAccess || !args.CanInteract || args.Target == args.User)
+        if (args.Hands == null || !args.CanAccess || !args.CanInteract || args.Target == args.User ||
+            HasComp<Wh40kNpcProtectionComponent>(uid))
             return;
 
         Verb verb = new()
@@ -74,7 +76,8 @@ public abstract partial class SharedStrippableSystem : EntitySystem
 
     private void AddStripExamineVerb(EntityUid uid, StrippableComponent component, GetVerbsEvent<ExamineVerb> args)
     {
-        if (args.Hands == null || !args.CanAccess || !args.CanInteract || args.Target == args.User)
+        if (args.Hands == null || !args.CanAccess || !args.CanInteract || args.Target == args.User ||
+            HasComp<Wh40kNpcProtectionComponent>(uid))
             return;
 
         ExamineVerb verb = new()
@@ -705,6 +708,9 @@ public abstract partial class SharedStrippableSystem : EntitySystem
 
     public bool TryOpenStrippingUi(EntityUid user, Entity<StrippableComponent> target, bool openInCombat = false)
     {
+        if (HasComp<Wh40kNpcProtectionComponent>(target.Owner))
+            return false;
+
         if (!openInCombat && TryComp<CombatModeComponent>(user, out var mode) && mode.IsInCombatMode)
             return false;
 
@@ -719,6 +725,7 @@ public abstract partial class SharedStrippableSystem : EntitySystem
     {
         var val = uid == args.User &&
                   HasComp<StrippableComponent>(args.Dragged) &&
+                  !HasComp<Wh40kNpcProtectionComponent>(args.Dragged) &&
                   HasComp<HandsComponent>(args.User) &&
                   HasComp<StrippingComponent>(args.User);
         args.Handled |= val;
@@ -728,6 +735,7 @@ public abstract partial class SharedStrippableSystem : EntitySystem
     private void OnCanDrop(EntityUid uid, StrippableComponent component, ref CanDropDraggedEvent args)
     {
         args.CanDrop |= args.Target == args.User &&
+                        !HasComp<Wh40kNpcProtectionComponent>(uid) &&
                         HasComp<StrippingComponent>(args.User) &&
                         HasComp<HandsComponent>(args.User);
 

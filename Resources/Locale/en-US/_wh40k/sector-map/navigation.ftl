@@ -92,3 +92,5 @@ koronus-body-footfall-dead-world-description = A lifeless volcanic world scorche
 koronus-body-footfall-asteroid-name = Altar-Templum-Calixis-Ex-17
 koronus-body-footfall-asteroid-description = An airless asteroid housing an Adeptus Mechanicus temple and a prepared landing site.
 koronus-grid-casus-fiedi-name = Casus Fiedi
+koronus-grid-casus-fiedi-subtext = Kasballica Mission outpost
+koronus-grid-casus-fiedi-description = A quiet Kasballica station anchored in the Palatium Stellos system. Mission associates muster here, handle discreet cargo, and launch runs into the Koronus Expanse.

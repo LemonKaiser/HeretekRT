@@ -177,7 +177,8 @@ public partial class SharedBodySystem
                     args.Origin,
                     args.ArmorPenetration,
                     args.Tool,
-                    args.ImpactCoordinates)
+                    args.ImpactCoordinates,
+                    args.OriginFlag)
                 && args.CanEvade)
             {
                 if (_net.IsServer)
@@ -226,7 +227,8 @@ public partial class SharedBodySystem
         EntityUid? origin,
         float armorPenetration,
         EntityUid? tool,
-        MapCoordinates? impactCoordinates)
+        MapCoordinates? impactCoordinates,
+        DamageableSystem.DamageOriginFlag? originFlag = null)
     {
         var landed = false;
         var targets = SharedTargetingSystem.GetValidParts();
@@ -250,6 +252,7 @@ public partial class SharedBodySystem
                     canSever: canSever,
                     targetPart: target,
                     tool: tool,
+                    originFlag: originFlag,
                     impactCoordinates: impactCoordinates);
                 if (damageResult != null && damageResult.GetTotal() != 0)
                     landed = true;

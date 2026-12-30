@@ -1,4 +1,5 @@
 using Content.Server.Administration.Logs;
+using Content.Server._WH40K.SectorMap.Systems;
 using Content.Server.Doors.Systems;
 using Content.Shared.Electrocution;
 using Content.Server.Power.EntitySystems;
@@ -21,6 +22,7 @@ namespace Content.Shared.Remotes
         [Dependency] private ExamineSystemShared _examine = default!;
         [Dependency] private SharedElectrocutionSystem _electrify = default!;
         [Dependency] private SharedAudioSystem _audio = default!;
+        [Dependency] private KoronusSafetyPolicySystem _safety = default!;
 
         public override void Initialize()
         {
@@ -48,6 +50,12 @@ namespace Content.Shared.Remotes
             }
 
             args.Handled = true;
+
+            if (entity.Comp.Mode != OperatingMode.OpenClose && _safety.ShouldBlockWireModification(args.User, args.Target.Value))
+            {
+                Popup.PopupEntity(Loc.GetString("koronus-safety-device-controls-blocked"), args.User, args.User);
+                return;
+            }
 
             if (!this.IsPowered(args.Target.Value, EntityManager))
             {

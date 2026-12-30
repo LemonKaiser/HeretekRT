@@ -10,6 +10,7 @@ using Content.Shared._WH40K.SectorMap.Components;
 using Content.Shared._WH40K.SectorMap.Events;
 using Content.Shared._WH40K.SectorMap.Prototypes;
 using Content.Shared.GameTicking;
+using Content.Shared.Localizations;
 using Content.Shared.Popups;
 using Content.Shared.Shuttles.BUIStates;
 using Content.Shared.Shuttles.Components;
@@ -33,6 +34,7 @@ public sealed partial class ShuttleConsoleSystem
     [Dependency] private KoronusSectorResidencySystem _koronusResidency = default!;
     [Dependency] private KoronusActivityDirectorSystem _koronusActivities = default!;
     [Dependency] private KoronusWarpEncounterSystem _koronusWarp = default!;
+    [Dependency] private LocalizedEntityNameSystem _displayNames = default!;
     [Dependency] private IRobustRandom _random = default!;
 
     private const float ShuttleFTLRange = 768f;
@@ -198,7 +200,11 @@ public sealed partial class ShuttleConsoleSystem
             // Can't travel to same map (yet)
             var destXform = _xformQuery.GetComponent(destUid);
             beacons ??= new List<ShuttleBeaconObject>();
-            beacons.Add(new ShuttleBeaconObject(GetNetEntity(destUid), GetNetCoordinates(destXform.Coordinates), name));
+            beacons.Add(new ShuttleBeaconObject(
+                GetNetEntity(destUid),
+                GetNetCoordinates(destXform.Coordinates),
+                name,
+                _displayNames.GetNameKey(destUid, meta)));
         }
     }
 
