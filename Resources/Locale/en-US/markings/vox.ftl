@@ -63,7 +63,6 @@ marking-VoxTailShortAnimated-vox_tail_small = Vox Tail (Short)
 marking-VoxTailShortAnimated = Vox Tail (Short, Animated)
 
 marking-VoxTailBigAnimated = Vox Tail (Big, Animated)
-
 marking-VoxTailSpikesAnimated = Vox Tail (Spiked, Animated)
 
 marking-VoxTailDockedAnimated-vox_tail_docked = Vox Tail (Vestigial)

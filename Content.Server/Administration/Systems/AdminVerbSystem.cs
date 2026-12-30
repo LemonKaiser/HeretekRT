@@ -10,8 +10,10 @@ using Content.Server.Mind;
 using Content.Server.Prayer;
 using Content.Server.Silicons.Laws;
 using Content.Server.Station.Systems;
-using Content.Server.Xenoarchaeology.XenoArtifacts;
-using Content.Server.Xenoarchaeology.XenoArtifacts.Triggers.Components;
+// Mono Start
+using Content.Server.Xenoarchaeology.Artifact;
+using Content.Shared.Xenoarchaeology.Artifact.Components;
+// Mono End
 using Content.Shared.Administration;
 using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Chemistry.EntitySystems;
@@ -43,6 +45,7 @@ using System.Linq;
 using static Content.Shared.Configurable.ConfigurationComponent;
 using Robust.Shared.Containers;
 using Content.Shared.Storage.EntitySystems;
+using Content.Shared.Hands.Components;
 using Content.Shared.PDA;
 
 namespace Content.Server.Administration.Systems
@@ -55,7 +58,6 @@ namespace Content.Server.Administration.Systems
         [Dependency] private IConGroupController _groupController = default!;
         [Dependency] private IConsoleHost _console = default!;
         [Dependency] private IAdminManager _adminManager = default!;
-        [Dependency] private IAdminHierarchyManager _adminHierarchyManager = default!;
         [Dependency] private IGameTiming _gameTiming = default!;
         [Dependency] private SharedMapSystem _map = default!;
         [Dependency] private IPrototypeManager _prototypeManager = default!;
@@ -64,7 +66,10 @@ namespace Content.Server.Administration.Systems
         [Dependency] private EuiManager _euiManager = default!;
         [Dependency] private GameTicker _ticker = default!;
         [Dependency] private GhostRoleSystem _ghostRoleSystem = default!;
-        [Dependency] private ArtifactSystem _artifactSystem = default!;
+        // Mono Start
+        [Dependency] private XenoArtifactSystem _artifactSystem = default!;
+        [Dependency] private IAdminLogManager _adminLog = default!;
+        // Mono End
         [Dependency] private UserInterfaceSystem _uiSystem = default!;
         [Dependency] private PrayerSystem _prayerSystem = default!;
         [Dependency] private MindSystem _mindSystem = default!;
@@ -90,14 +95,6 @@ namespace Content.Server.Administration.Systems
 
         private void GetVerbs(GetVerbsEvent<Verb> ev)
         {
-            if (TryComp(ev.User, out ActorComponent? actor)
-                && TryComp(ev.Target, out ActorComponent? targetActor)
-                && _adminManager.IsAdmin(actor.PlayerSession)
-                && !_adminHierarchyManager.CanManageAdmin(actor.PlayerSession, targetActor.PlayerSession).Allowed)
-            {
-                return;
-            }
-
             AddAdminVerbs(ev);
             AddDebugVerbs(ev);
             AddSmiteVerbs(ev);
@@ -107,7 +104,7 @@ namespace Content.Server.Administration.Systems
 
         private void AddAdminVerbs(GetVerbsEvent<Verb> args)
         {
-            if (!TryComp(args.User, out ActorComponent? actor))
+            if (!EntityManager.TryGetComponent(args.User, out ActorComponent? actor))
                 return;
 
             var player = actor.PlayerSession;
@@ -124,9 +121,6 @@ namespace Content.Server.Administration.Systems
 
                 if (TryComp(args.Target, out ActorComponent? targetActor))
                 {
-                    if (!_adminHierarchyManager.CanManageAdmin(player, targetActor.PlayerSession).Allowed)
-                        return;
-
                     // AdminHelp
                     Verb verb = new();
                     verb.Text = Loc.GetString("ahelp-verb-get-data-text");
@@ -234,17 +228,6 @@ namespace Content.Server.Administration.Systems
                         Act = () => _console.ExecuteCommand(player, $"playerpanel \"{targetActor.PlayerSession.UserId}\""),
                         Impact = LogImpact.Low
                     });
-
-                    if (_groupController.CanCommand(player, "mutepanel"))
-                    {
-                        args.Verbs.Add(new Verb
-                        {
-                            Text = Loc.GetString("admin-player-actions-mute"),
-                            Category = VerbCategory.Admin,
-                            Act = () => _console.ExecuteCommand(player, $"mutepanel \"{targetActor.PlayerSession.UserId}\""),
-                            Impact = LogImpact.Low
-                        });
-                    }
                 }
 
                 if (_mindSystem.TryGetMind(args.Target, out _, out var mind) && mind.UserId != null)
@@ -461,7 +444,7 @@ namespace Content.Server.Administration.Systems
 
         private void AddDebugVerbs(GetVerbsEvent<Verb> args)
         {
-            if (!TryComp(args.User, out ActorComponent? actor))
+            if (!EntityManager.TryGetComponent(args.User, out ActorComponent? actor))
                 return;
 
             var player = actor.PlayerSession;
@@ -474,7 +457,7 @@ namespace Content.Server.Administration.Systems
                     Text = Loc.GetString("delete-verb-get-data-text"),
                     Category = VerbCategory.Debug,
                     Icon = new SpriteSpecifier.Texture(new ("/Textures/Interface/VerbIcons/delete_transparent.svg.192dpi.png")),
-                    Act = () => Del(args.Target),
+                    Act = () => EntityManager.DeleteEntity(args.Target),
                     Impact = LogImpact.Medium,
                     ConfirmationPopup = true
                 };
@@ -515,24 +498,19 @@ namespace Content.Server.Administration.Systems
             }
 
             // XenoArcheology
-            if (_adminManager.IsAdmin(player) && TryComp<ArtifactComponent>(args.Target, out var artifact))
+            // Mono
+            if (_adminManager.IsAdmin(player) && TryComp<XenoArtifactComponent>(args.Target, out var artifact))
             {
-                // make artifact always active (by adding timer trigger)
-                args.Verbs.Add(new Verb()
-                {
-                    Text = Loc.GetString("artifact-verb-make-always-active"),
-                    Category = VerbCategory.Debug,
-                    Act = () => AddComp<ArtifactTimerTriggerComponent>(args.Target),
-                    Disabled = HasComp<ArtifactTimerTriggerComponent>(args.Target),
-                    Impact = LogImpact.High
-                });
-
-                // force to activate artifact ignoring timeout
                 args.Verbs.Add(new Verb()
                 {
                     Text = Loc.GetString("artifact-verb-activate"),
                     Category = VerbCategory.Debug,
-                    Act = () => _artifactSystem.ForceActivateArtifact(args.Target, component: artifact),
+                    Act = () =>
+                    {
+                        var activated = _artifactSystem.TryActivateXenoArtifact((args.Target, artifact), args.User, null, Transform(args.Target).Coordinates, false);
+                        _adminLog.Add(LogType.ArtifactNode, LogImpact.High,
+                            $"{player:actor} debug activation of {ToPrettyString(args.Target)}: {(activated ? "activated" : "blocked")}");
+                    },
                     Impact = LogImpact.High
                 });
             }
@@ -540,7 +518,7 @@ namespace Content.Server.Administration.Systems
             // Make Sentient verb
             if (_groupController.CanCommand(player, "makesentient") &&
                 args.User != args.Target &&
-                !HasComp<MindContainerComponent>(args.Target))
+                !EntityManager.HasComponent<MindContainerComponent>(args.Target))
             {
                 Verb verb = new()
                 {
@@ -606,7 +584,7 @@ namespace Content.Server.Administration.Systems
 
             // Get Disposal tube direction verb
             if (_groupController.CanCommand(player, "tubeconnections") &&
-                TryComp(args.Target, out DisposalTubeComponent? tube))
+                EntityManager.TryGetComponent(args.Target, out DisposalTubeComponent? tube))
             {
                 Verb verb = new()
                 {
@@ -625,15 +603,14 @@ namespace Content.Server.Administration.Systems
                 Verb verb = new();
                 verb.Text = Loc.GetString("make-ghost-role-verb-get-data-text");
                 verb.Category = VerbCategory.Debug;
-                // TODO VERB ICON add ghost icon
-                // Where is the national park service icon for haunted forests?
+                verb.Icon = new SpriteSpecifier.Rsi(new ResPath("/Textures/Mobs/Ghosts/ghost_human.rsi"), "icon"); // Mono
                 verb.Act = () => _ghostRoleSystem.OpenMakeGhostRoleEui(player, args.Target);
                 verb.Impact = LogImpact.Medium;
                 args.Verbs.Add(verb);
             }
 
             if (_groupController.CanAdminMenu(player) &&
-                TryComp(args.Target, out ConfigurationComponent? config))
+                EntityManager.TryGetComponent(args.Target, out ConfigurationComponent? config))
             {
                 Verb verb = new()
                 {
@@ -647,7 +624,7 @@ namespace Content.Server.Administration.Systems
 
             // Add verb to open Solution Editor
             if (_groupController.CanCommand(player, "addreagent") &&
-                HasComp<SolutionContainerManagerComponent>(args.Target))
+                EntityManager.HasComponent<SolutionContainerManagerComponent>(args.Target))
             {
                 Verb verb = new()
                 {
@@ -724,7 +701,7 @@ namespace Content.Server.Administration.Systems
                     var prototypeId = MetaData(item).EntityPrototype?.ID;
                     if (string.IsNullOrEmpty(prototypeId))
                         continue;
-                    var cloneItem = SpawnAttachedTo(prototypeId, Transform(target).Coordinates);
+                    var cloneItem = Spawn(prototypeId, Transform(target).Coordinates);
                     if (_inventorySystem.TryEquip(target, cloneItem, slot.Name, silent: true, force: true, inventory: targetInv))
                     {
                         // Recursively copy items from containers (backpacks, etc.)
@@ -744,7 +721,7 @@ namespace Content.Server.Administration.Systems
                     var prototypeId = MetaData(hand.HeldEntity.Value).EntityPrototype?.ID;
                     if (string.IsNullOrEmpty(prototypeId))
                         continue;
-                    var cloneItem = SpawnAttachedTo(prototypeId, Transform(target).Coordinates);
+                    var cloneItem = Spawn(prototypeId, Transform(target).Coordinates);
 
                     if (_handsSystem.TryPickupAnyHand(target, cloneItem, checkActionBlocker: false, handsComp: targetHands))
                     {
@@ -778,7 +755,7 @@ namespace Content.Server.Administration.Systems
                     var prototypeId = MetaData(contained).EntityPrototype?.ID;
                     if (string.IsNullOrEmpty(prototypeId))
                         continue;
-                    var cloneItem = SpawnAttachedTo(prototypeId, Transform(target).Coordinates);
+                    var cloneItem = Spawn(prototypeId, Transform(target).Coordinates);
 
                     if (_container.Insert(cloneItem, targetContainer))
                     {

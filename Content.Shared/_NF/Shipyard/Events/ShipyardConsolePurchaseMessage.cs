@@ -11,6 +11,8 @@ public sealed class ShipyardConsolePurchaseMessage : BoundUserInterfaceMessage
     public string Vessel; //vessel prototype ID
     public int Price;
 
+    public NetEntity? PreferredDock; // Mono
+
     public ShipyardConsolePurchaseMessage(string vessel, int price)
     {
         Vessel = vessel;

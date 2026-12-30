@@ -1,4 +1,6 @@
 using Content.Client.Shuttles.UI;
+using Content.Shared._Mono.Drill; // Mono
+using Content.Shared._Mono.Sensors;
 using Content.Shared.Shuttles.BUIStates;
 using Content.Shared.Shuttles.Events;
 using Content.Shared._WH40K.SectorMap.Events;
@@ -45,6 +47,7 @@ public sealed partial class ShuttleConsoleBoundUserInterface : BoundUserInterfac
         _window.ToggleAutoDockRequest += OnToggleAutoDockRequest;
 
         // Mono
+        _window.GunneryMessage += msg => SendMessage(msg);
         _window.Sensors.OnEmcon += msg => SendMessage(msg);
         _window.Sensors.OnArc += msg => SendMessage(msg);
         _window.Sensors.OnDatalink += msg => SendMessage(msg);
@@ -57,7 +60,10 @@ public sealed partial class ShuttleConsoleBoundUserInterface : BoundUserInterfac
         _window.VoxAccessPanel.AccessMessage += SendMessage;
 
         NfOpen(); // Frontier
+
+        _window.EnableSurvey(msg => SendMessage(msg)); // Mono
     }
+
 
     private void OnToggleFTLLockRequest(List<NetEntity> dockEntities, bool enabled)
     {
@@ -161,7 +167,9 @@ public sealed partial class ShuttleConsoleBoundUserInterface : BoundUserInterfac
     {
         base.ReceiveMessage(message);
 
-        if (message is Wh40kShipAccessSnapshot snapshot)
+        if (message is SurveyUpdate survey)
+            _window?.ShowSurvey(survey);
+        else if (message is Wh40kShipAccessSnapshot snapshot)
             _window?.VoxAccessPanel.UpdateAccess(snapshot);
         else if (message is Wh40kShipFuelMessage fuel)
             _window?.SetFuelReading(fuel.Reading);

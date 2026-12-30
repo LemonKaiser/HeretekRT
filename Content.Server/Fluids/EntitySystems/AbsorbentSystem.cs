@@ -1,6 +1,10 @@
 using System.Numerics;
 using Content.Server._WH40K.BloodTrail;
 using Content.Server.Particles;
+// Mono Start
+using Content.Server._Goob.Footprints;
+using Content.Shared._Goob.Footprints;
+// Mono End
 using Content.Server.Popups;
 using Content.Shared._WH40K.Quests;
 using Content.Shared.Chemistry.Components;
@@ -28,6 +32,7 @@ public sealed partial class AbsorbentSystem : SharedAbsorbentSystem
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private PopupSystem _popups = default!;
     [Dependency] private PuddleSystem _puddleSystem = default!;
+    [Dependency] private FootprintSystem _footprints = default!; // Mono
     [Dependency] private SharedMeleeWeaponSystem _melee = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainerSystem = default!;
@@ -319,11 +324,20 @@ public sealed partial class AbsorbentSystem : SharedAbsorbentSystem
     }
 
     /// <summary>
-    ///     Logic for an absorbing entity interacting with a puddle.
+    ///     Mono - Logic for an absorbing entity interacting with a puddle.
     /// </summary>
     private bool TryPuddleInteract(EntityUid user, EntityUid used, EntityUid target, AbsorbentComponent absorber, UseDelayComponent? useDelay, Entity<SolutionComponent> absorberSoln)
     {
-        if (!TryComp(target, out PuddleComponent? puddle))
+        Entity<SolutionComponent>? source;
+        Solution? puddleSolution;
+        if (TryComp(target, out PuddleComponent? puddle))
+        {
+            if (!_solutionContainerSystem.ResolveSolution(target, puddle.SolutionName, ref puddle.Solution, out puddleSolution))
+                return false;
+            source = puddle.Solution;
+        }
+        else if (!HasComp<FootprintComponent>(target) ||
+                 !_solutionContainerSystem.TryGetSolution(target, FootprintComponent.SolutionName, out source, out puddleSolution))
             return false;
 
         var attempt = new PuddleMopAttemptEvent(user);
@@ -331,7 +345,7 @@ public sealed partial class AbsorbentSystem : SharedAbsorbentSystem
         if (attempt.Cancelled)
             return true;
 
-        if (!_solutionContainerSystem.ResolveSolution(target, puddle.SolutionName, ref puddle.Solution, out var puddleSolution) || puddleSolution.Volume <= 0)
+        if (puddleSolution.Volume <= 0)
             return false;
 
         // Check if the puddle has any non-evaporative reagents
@@ -361,7 +375,7 @@ public sealed partial class AbsorbentSystem : SharedAbsorbentSystem
         // Do tile reactions first
         var transform = Transform(target);
         var gridUid = transform.GridUid;
-        if (!puddle.Isolated && TryComp(gridUid, out MapGridComponent? mapGrid))
+        if (puddle?.Isolated != true && TryComp(gridUid, out MapGridComponent? mapGrid))
         {
             var tileRef = _mapSystem.GetTileRef(gridUid.Value, mapGrid, transform.Coordinates);
             _puddleSystem.DoTileReactions(tileRef, absorberSplit);
@@ -372,16 +386,18 @@ public sealed partial class AbsorbentSystem : SharedAbsorbentSystem
             }
         }
 
-        if (puddle.Isolated)
+        if (puddle?.Isolated == true)
         {
-            _solutionContainerSystem.UpdateChemicals(puddle.Solution.Value);
+            _solutionContainerSystem.UpdateChemicals(source.Value);
             _solutionContainerSystem.UpdateChemicals(absorberSoln);
         }
         else
         {
-            _solutionContainerSystem.AddSolution(puddle.Solution.Value, absorberSplit);
+            _solutionContainerSystem.AddSolution(source.Value, absorberSplit);
             _solutionContainerSystem.AddSolution(absorberSoln, puddleSplit);
         }
+        if (puddle == null)
+            _footprints.RequestConversion(target);
 
         _audio.PlayPvs(absorber.PickupSound, target);
         if (useDelay != null)
@@ -394,7 +410,7 @@ public sealed partial class AbsorbentSystem : SharedAbsorbentSystem
 
         _melee.DoLunge(user, used, Angle.Zero, localPos, null, false);
 
-        if (puddle.Isolated && puddleSplit.Volume > FixedPoint2.Zero)
+        if (puddle?.Isolated == true && puddleSplit.Volume > FixedPoint2.Zero)
         {
             _particles.Spawn(target, "HrtWaterSplash");
 

@@ -34,6 +34,10 @@ namespace Content.Shared.Preferences
         private static readonly Regex RestrictedNameRegex = new(@"[^A-Za-z\u00C0-\u017F\u0400-\u04FF '\-]");
         private static readonly Regex ICNameCaseRegex = new(@"^(?<word>\w)|\b(?<word>\w)(?=\w*$)");
 
+        // Mono
+        [NonSerialized]
+        public Guid CharacterKey;
+
         public const int MaxNameLength = 32;
         public const int MaxLoadoutNameLength = 32;
         public const int MaxDescLength = 2048; // Mono 512<2048
@@ -333,6 +337,7 @@ namespace Content.Shared.Preferences
             ShareOocFlavorText = other.ShareOocFlavorText;
             ShareLinksFlavorText = other.ShareLinksFlavorText;
             SharePreferencesFlavorText = other.SharePreferencesFlavorText;
+            CharacterKey = other.CharacterKey; // Mono
         }
 
         /// <summary>
@@ -977,7 +982,7 @@ namespace Content.Shared.Preferences
 
             foreach (var (roleName, loadouts) in _loadouts)
             {
-                if (!prototypeManager.HasIndex<RoleLoadoutPrototype>(roleName))
+                if (loadouts.Role != roleName || !prototypeManager.HasIndex<RoleLoadoutPrototype>(roleName)) // Mono
                 {
                     toRemove.Add(roleName);
                     continue;

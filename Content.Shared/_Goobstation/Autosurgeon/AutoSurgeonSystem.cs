@@ -16,14 +16,14 @@ namespace Content.Shared._Goobstation.Autosurgeon;
 
 // There might be some goidacode inside, I warned you.
 // It should also maybe be in _Shitmed instead of here, but who cares.
-public sealed partial class AutoSurgeonSystem : EntitySystem
+public sealed partial class AutoSurgeonSystem : EntitySystem // Mono
 {
-    [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private SharedBodySystem _body = default!;
-    [Dependency] private IComponentFactory _componentFactory = default!;
-    [Dependency] private SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private INetManager _netManager = default!;
-    [Dependency] private ISerializationManager _serializationManager = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly SharedBodySystem _body = default!;
+    [Dependency] private readonly IComponentFactory _componentFactory = default!;
+    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private readonly INetManager _netManager = default!;
+    [Dependency] private readonly ISerializationManager _serializationManager = default!;
 
     public override void Initialize()
     {
@@ -78,7 +78,12 @@ public sealed partial class AutoSurgeonSystem : EntitySystem
             return;
         }
 
+        // Mono Start
+        if (_netManager.IsClient)
+            return;
+
         var isBodyPart = ent.Comp.TargetOrgan == null;
+        // Mono End
 
         // Handle replacing the part
         if (ent.Comp.NewPartProto != null)
@@ -90,11 +95,12 @@ public sealed partial class AutoSurgeonSystem : EntitySystem
             if (!parent.Valid
             || !TryComp<BodyPartComponent>(parent, out var parentComp))
             {
+                InstallationFailed(ent, args.Target.Value); // Mono
                 _audio.Stop(ent.Comp.ActiveSound);
                 return;
             }
 
-            var newPart = SpawnAttachedTo(ent.Comp.NewPartProto, Transform(args.Target.Value).Coordinates);
+            var newPart = SpawnAtPosition(ent.Comp.NewPartProto, Transform(args.Target.Value).Coordinates); // Mono
 
             if (isBodyPart)
             {
@@ -115,26 +121,15 @@ public sealed partial class AutoSurgeonSystem : EntitySystem
 
                 _body.AttachPart(parent, _body.GetSlotFromBodyPart(newPartComp), newPart);
             }
-            else
+            // Mono Start
+            else if (!InstallOrgan(ent, args.Target.Value, (parent, parentComp), newPart))
             {
-                if (!TryComp<OrganComponent>(newPart, out var newOrganComp)
-                || !_body.CanInsertOrgan(parent, newOrganComp.SlotId))
-                {
-                    Del(newPart);
-                    _audio.Stop(ent.Comp.ActiveSound);
-                    return;
-                }
-
-                var oldOrgan = _body.GetPartOrgans(parent)
-                    .FirstOrDefault(organ => organ.Component.SlotId == newOrganComp.SlotId)
-                    .Id;
-
-                if (!_body.AddOrganToFirstValidSlot(parent, newPart) && oldOrgan.Valid)
-                {
-                    _body.RemoveOrgan(oldOrgan);
-                    _body.InsertOrgan(parent, newPart, newOrganComp.SlotId);
-                }
+                Del(newPart);
+                InstallationFailed(ent, args.Target.Value);
+                _audio.Stop(ent.Comp.ActiveSound);
+                return;
             }
+            // Mono End
 
             _audio.Stop(ent.Comp.ActiveSound);
 
@@ -240,8 +235,13 @@ public sealed partial class AutoSurgeonSystem : EntitySystem
             organEffectComp.Active.TryAdd(name, data);
     }
 
-    private void OnExamined(Entity<AutoSurgeonComponent> ent, ref ExaminedEvent args) =>
+    // Mono Start
+    private void OnExamined(Entity<AutoSurgeonComponent> ent, ref ExaminedEvent args)
+    {
         args.PushMarkup(ent.Comp.Used ? Loc.GetString("gun-cartridge-spent") : Loc.GetString("gun-cartridge-unspent")); // Yes gun locale, and?
+        ExamineSlot(ent, args);
+    }
+    // Mono End
 
     private ComponentRegistry? AddComponents(EntityUid ent, ComponentRegistry? comps) // Returns actually added components
     {
@@ -256,9 +256,10 @@ public sealed partial class AutoSurgeonSystem : EntitySystem
             if (HasComp(ent, newComp.GetType()))
                 continue;
 
+            newComp.Owner = ent;
             object? temp = newComp;
             _serializationManager.CopyTo(data.Component, ref temp);
-            AddComp(ent, (Component)temp!);
+            EntityManager.AddComponent(ent, (Component)temp!);
 
             result.Add(name, data);
         }

@@ -47,6 +47,11 @@ public sealed partial class MonoCVars
         CVarDef.Create("mono.long_run.trend.worldgen_chunk_warning_per_hour", 512f, CVar.SERVERONLY);
 
     #endregion
+    public static readonly CVarDef<bool> NativeHangarContacts =
+        CVarDef.Create("mono.hangar_native_contacts", true, CVar.SERVERONLY);
+
+    public static readonly CVarDef<bool> SectorCharacterStorage =
+        CVarDef.Create("mono.sector.character_storage", false, CVar.SERVERONLY);
 
     #region Cleanup
 

@@ -560,7 +560,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         var hitEvent = new MeleeHitEvent(new List<EntityUid> { target.Value }, user, meleeUid, damage, null);
         RaiseLocalEvent(meleeUid, hitEvent);
 
-        if (hitEvent.Handled)
+        if (hitEvent.Handled || TerminatingOrDeleted(target.Value)) // Mono - WizDen #42340
             return;
 
         var targets = new List<EntityUid>(1)
@@ -580,6 +580,10 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         // For stuff that cares about it being attacked.
         var attackedEvent = new AttackedEvent(meleeUid, user, targetXform.Coordinates);
         RaiseLocalEvent(target.Value, attackedEvent);
+        // Mono Start - WizDen #42340
+        if (TerminatingOrDeleted(target.Value))
+            return;
+        // Mono End
 
         var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
         var damageResult = Damageable.TryChangeDamage(
@@ -589,6 +593,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             tool: meleeUid,
             armorPenetration: component.ArmorPenetration,
             partMultiplier: component.ClickPartDamageMultiplier,
+            impactDirection: TransformSystem.GetWorldPosition(targetXform) - TransformSystem.GetWorldPosition(user),
             impactCoordinates: TransformSystem.ToMapCoordinates(GetCoordinates(ev.Coordinates))); // Shitmed Change
 
         if (damageResult is {Empty: false})
@@ -691,7 +696,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         // Validate client
         for (var i = entities.Count - 1; i >= 0; i--)
         {
-            if (ArcRaySuccessful(entities[i],
+            if (!TerminatingOrDeleted(entities[i]) && ArcRaySuccessful(entities[i], // Mono - WizDen #42340
                     userPos,
                     direction.ToWorldAngle(),
                     component.Angle,
@@ -739,7 +744,10 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
             // If the user is using a long-range weapon, this probably shouldn't be happening? But I'll interpret melee as a
             // somewhat messy scuffle. See also, light attacks.
-            Interaction.DoContactInteraction(user, target);
+            // Mono Start - WizDen #42340
+            if (!TerminatingOrDeleted(target))
+                Interaction.DoContactInteraction(user, target);
+            // Mono End
         }
 
         var appliedDamage = new DamageSpecifier();
@@ -752,7 +760,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             // primarily because this was an untargeted wideswing: if a subscriber to that event cared about
             // the potential target (such as for pacifism), they need to be made aware of the target here.
             // In that case, just continue.
-            if (!Blocker.CanAttack(user, entity, (weapon, component)))
+            if (TerminatingOrDeleted(entity) || !Blocker.CanAttack(user, entity, (weapon, component))) // Mono - WizDen #42340
             {
                 targets.RemoveAt(i);
                 continue;
@@ -760,6 +768,13 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
             var attackedEvent = new AttackedEvent(meleeUid, user, clickLocation);
             RaiseLocalEvent(entity, attackedEvent);
+            // Mono Start - WizDen #42340
+            if (TerminatingOrDeleted(entity))
+            {
+                targets.RemoveAt(i);
+                continue;
+            }
+            // Mono End
             var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
             var impactCoordinates = GetHeavyAttackContact(entity, origin);
 
@@ -770,6 +785,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
                 tool: meleeUid,
                 armorPenetration: component.ArmorPenetration,
                 partMultiplier: component.HeavyPartDamageMultiplier,
+                impactDirection: TransformSystem.GetWorldPosition(entity) - userPos,
                 impactCoordinates: impactCoordinates); // Shitmed Change
 
             if (damageResult != null && damageResult.GetTotal() > FixedPoint2.Zero)
@@ -808,20 +824,28 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             _meleeSound.PlayHitSound(target, playerUid, GetHighestDamageSound(appliedDamage, _protoManager), hitEvent.HitSoundOverride, component);
         }
 
-        if (appliedDamage.GetTotal() > FixedPoint2.Zero &&
-            targets.Count != 0 &&
-            TryComp(targets[0], out TransformComponent? targetXform))
+        // Mono Start - WizDen #42340
+        var hitCount = targets.Count;
+        if (appliedDamage.GetTotal() > FixedPoint2.Zero)
         {
-            DoDamageEffect(targets, playerUid, targetXform);
+            for (var i = targets.Count - 1; i >= 0; i--)
+            {
+                if (TerminatingOrDeleted(targets[i]))
+                    targets.RemoveAt(i);
+            }
+
+            if (targets.Count > 0)
+                DoDamageEffect(targets, playerUid, Transform(targets[0]));
         }
+        // Mono End
 
         // goob edit - stunmeta
         if (TryComp<StaminaComponent>(user, out var stamina))
         {
-            var staminaCost = new GetHeavyMeleeStaminaCostEvent(meleeUid, component.HeavyStaminaCost, user, targets.Count);
+            var staminaCost = new GetHeavyMeleeStaminaCostEvent(meleeUid, component.HeavyStaminaCost, user, hitCount);
             RaiseLocalEvent(meleeUid, ref staminaCost);
             // Make it not immediate to prevent annoying stamcrits. Cost remains per additional target.
-            _stamina.TakeStaminaDamage(user, Math.Max(0f, staminaCost.Cost) * (targets.Count - 1), stamina, visual: false, immediate: false);
+            _stamina.TakeStaminaDamage(user, Math.Max(0f, staminaCost.Cost) * (hitCount - 1), stamina, visual: false, immediate: false);
         }
 
         return true;

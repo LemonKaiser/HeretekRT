@@ -13,7 +13,6 @@ using Robust.Shared.Map;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
 using Content.Shared.Localizations;
-using Content.Shared.Station.Components;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
 using Robust.Shared.Utility;
@@ -155,7 +154,7 @@ public sealed partial class SalvageSystem
         station.CanFinish = false; // Frontier
 
         // Check if any shuttles remain.
-        var query = EntityQueryEnumerator<ShuttleComponent, TransformComponent>();
+        var query = AllEntityQuery<ShuttleComponent, TransformComponent>(); // Mono
 
         while (query.MoveNext(out _, out var xform))
         {

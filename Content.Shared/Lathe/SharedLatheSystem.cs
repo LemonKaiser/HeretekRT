@@ -104,7 +104,8 @@ public abstract partial class SharedLatheSystem : EntitySystem
             foreach (var (material, needed) in recipe.Materials)
             {
                 var adjustedAmount = AdjustMaterial(needed, recipe.MaterialDiscountScale, ent.Comp.FinalMaterialUseMultiplier);
-                currentMaterial[material] -= adjustedAmount * (batch.ItemsRequested - batch.ItemsPrinted);
+                currentMaterial[material] = currentMaterial.GetValueOrDefault(material) -
+                    adjustedAmount * (batch.ItemsRequested - batch.ItemsPrinted);
             }
         }
         return currentMaterial;
@@ -235,6 +236,11 @@ public abstract partial class SharedLatheSystem : EntitySystem
                 .Select(p => Loc.GetString("lathe-menu-result-reagent-display", ("reagent", _proto.Index(p.Key).LocalizedName), ("amount", p.Value)))
                 .ToList());
         }
+
+        // Mono Start
+        if (proto.MaterialResult.Count == 1 && _proto.TryIndex(proto.MaterialResult.First().Key, out var material))
+            return Loc.GetString(material.Name);
+        // Mono End
 
         return string.Empty;
     }

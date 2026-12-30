@@ -89,8 +89,7 @@ public sealed partial class NavScreen : BoxContainer
         _audio = _entManager.System<SharedAudioSystem>();
         _shuttles = _entManager.System<ShuttleSystem>();
         _xformSystem = _entManager.System<SharedTransformSystem>();
-        NavRadar.ForcePannable = true;
-
+        SetNavRadar(new ShuttleNavControl()); // Mono
         var navigationModeGroup = new ButtonGroup();
         NavSubModeButton.Group = navigationModeGroup;
         BssSubModeButton.Group = navigationModeGroup;
@@ -118,16 +117,12 @@ public sealed partial class NavScreen : BoxContainer
                 PlanetaryLandingRequest?.Invoke(body, null);
         };
         PlanetaryLaunchButton.OnPressed += _ => PlanetaryLaunchRequest?.Invoke();
-        NavRadar.PlanetSelected += OnPlanetSelected;
-        NavRadar.PlanetSelectionCleared += ClosePlanetaryDetails;
-        NavRadar.OnRadarClick += OnNavigationTargetSelected;
 
         BssFTLBar.ForegroundStyleBoxOverride = _ftlStyle;
         MarkersToggle.OnToggled += OnMarkersTogglePressed; // Mono
         MarkersToggle.Pressed = NavRadar.ShowMarkers; // Mono
 
         NfInitialize(); // Frontier Initialization for the NavScreen
-        Wh40kEnableWaypoints();
     }
 
     private void SetNavigationMode(bool bssMode)

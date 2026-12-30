@@ -84,3 +84,5 @@ salvage-dungeon-mod-snowy-labs = Снежные лаборатории
 salvage-dungeon-mod-experiment = Эксперимент
 salvage-dungeon-mod-haunted = Призрачный
 salvage-dungeon-mod-mineshaft = Шахты
+
+salvage-expedition-mission-failed = Экспедиция провалена!

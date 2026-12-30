@@ -10,7 +10,7 @@ namespace Content.Server.Ghost.Roles.Components;
 public sealed partial class ToggleableGhostRoleComponent : Component
 {
     /// <summary>
-    /// Keeps the wipe verb available without using item activation to start a ghost role.
+    /// Mono - Allow wiping an existing mind without starting a ghost role on use.
     /// </summary>
     [DataField]
     public bool WipeOnly;

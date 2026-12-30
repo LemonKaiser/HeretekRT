@@ -50,7 +50,6 @@
     delay: 1
   - type: ThermalVision
     isEquipment: true
-    lightRadius: 15
 
 - type: entity
   parent: [WH40KDurableHelmet, ClothingHeadHelmetBasic]
@@ -104,7 +103,6 @@
     delay: 1
   - type: ThermalVision
     isEquipment: true
-    lightRadius: 15
 #   type: UserInterface
 #    interfaces:
 #      enum.StoreUiKey.Key:
@@ -182,7 +180,6 @@
     delay: 1
   - type: ThermalVision
     isEquipment: true
-    lightRadius: 15
 #   type: UserInterface
 #    interfaces:
 #      enum.StoreUiKey.Key:

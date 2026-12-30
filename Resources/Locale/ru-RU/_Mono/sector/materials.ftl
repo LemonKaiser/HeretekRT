@@ -1,0 +1,16 @@
+strategic-mat-title = Хранилище материалов
+strategic-mat-capacity-label = Ёмкость:
+strategic-mat-capacity-value = {$used} / {$max}
+strategic-mat-upkeep-label = Содержание:
+strategic-mat-balance-label = Баланс:
+strategic-mat-deposit-hint = Нажмите на терминал листами материала для внесения.
+strategic-mat-withdraw = Изъять
+strategic-mat-deposited = Внесено {$amount}.
+strategic-mat-withdrew = Изъято {$amount} {$material}.
+strategic-mat-full = Хранилище заполнено.
+strategic-mat-not-allowed = Этот материал здесь не принимается.
+strategic-mat-insufficient = Недостаточно этого материала.
+strategic-mat-no-stack = Для материала отсутствует прототип стопки.
+strategic-mat-no-grid = Терминал не на сетке.
+strategic-mat-no-storage = У аванпоста нет компонента хранилища материалов.
+strategic-mat-not-material = У предмета нет пригодных для хранения материалов.

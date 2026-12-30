@@ -1,7 +1,7 @@
 using System.Linq;
 using Content.Server.Construction.Components;
 using Content.Server.Storage.Components;
-using Content.Server.Xenoarchaeology.XenoArtifacts;
+using Content.Shared.Xenoarchaeology.Artifact.Components;
 using Content.Shared._NF.Trade;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Construction.Components;
@@ -68,7 +68,7 @@ public sealed partial class MaterialMarketSystem
         else if (saleMaterialValue <= 0 && !prototype.TryComp<MaterialStorageComponent>(out _, _factory) &&
                  prototype.TryComp<StaticPriceComponent>(out var price, _factory) && double.IsFinite(price.Price) && price.Price > 0 &&
                  CanUseStaticCargoPrice(prototype.ID, prototype.TryComp<StackComponent>(out _, _factory),
-                     prototype.TryComp<ConstructionComponent>(out _, _factory) && !prototype.TryComp<ArtifactComponent>(out _, _factory)))
+                     prototype.TryComp<ConstructionComponent>(out _, _factory) && !prototype.TryComp<XenoArtifactComponent>(out _, _factory)))
         {
             fixedValue = price.Price;
         }

@@ -1,4 +1,4 @@
-﻿silicon-law-ui-verb = Manage laws
+silicon-law-ui-verb = Manage laws
 silicon-law-ui-title = Silicon laws
 silicon-law-ui-new-law = New law
 silicon-law-ui-save = Save changes
@@ -11,3 +11,5 @@ silicon-law-ui-placeholder = Type here to change law text...
 silicon-law-print-error = { silicon-law-error }
 
 silicon-laws-updated = Updated laws
+# Mono
+circuit-holder = law board

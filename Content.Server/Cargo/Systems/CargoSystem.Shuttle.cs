@@ -121,6 +121,10 @@ public sealed partial class CargoSystem
         if (TryComp<MarketModifierComponent>(uid, out var marketModifier) && !marketModifier.Buy)
             otherMultiplier = marketModifier.Mod;
 
+        // Mono Start
+        if (uid.Comp.ApplyMarketModifierToTotal)
+            tradeCrateMultiplier *= otherMultiplier;
+        // Mono End
         if (viewer != null && toSell.Count > 0)
         {
             var allGoods = new HashSet<EntityUid>(toSell);
@@ -520,6 +524,7 @@ public sealed partial class CargoSystem
                 double multiplier = 1;
 
                 if (owner != EntityUid.Invalid
+                    && !consoleUid.Comp.ApplyMarketModifierToTotal
                     && !HasComp<TradeCrateWildcardDestinationComponent>(owner)
                     && TryComp<MarketModifierComponent>(consoleUid, out var marketModifier)
                     && !HasComp<IgnoreMarketModifierComponent>(ent)
@@ -579,6 +584,15 @@ public sealed partial class CargoSystem
                 // End Mono
             }
         }
+
+        // Mono Start
+        if (consoleUid.Comp.ApplyMarketModifierToTotal &&
+            TryComp<MarketModifierComponent>(consoleUid, out var rate) && !rate.Buy)
+        {
+            amount *= rate.Mod;
+            noMultiplierAmount *= rate.Mod;
+        }
+        // Mono End
     }
 
     private bool CanSell(EntityUid uid, TransformComponent xform)
@@ -662,8 +676,7 @@ public sealed partial class CargoSystem
         }
 
         // Faction currency injections
-        foreach (var injection in currencyInjections)
-            _currencyInjection.InjectCurrency(injection);
+        _currencyInjection.InjectCurrency(currencyInjections);
         // Mono End
         var stackPrototype = _protoMan.Index<StackPrototype>(component.CashType);
         _stack.Spawn((int)price, stackPrototype, xform.Coordinates);

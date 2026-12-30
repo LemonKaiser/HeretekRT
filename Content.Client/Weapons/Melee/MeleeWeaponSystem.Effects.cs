@@ -338,7 +338,8 @@ public sealed partial class MeleeWeaponSystem
         var query = EntityQueryEnumerator<TrackUserComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var arcComponent, out var xform))
         {
-            if (arcComponent.User == null)
+            // Mono
+            if (arcComponent.User == null || Deleted(arcComponent.User))
                 continue;
 
             if (TerminatingOrDeleted(arcComponent.User.Value) ||

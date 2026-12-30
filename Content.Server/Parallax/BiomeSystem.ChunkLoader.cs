@@ -113,13 +113,14 @@ public sealed partial class BiomeSystem
             if (!IsInsideGenerationBounds(indices, generationBounds))
                 return;
 
-            if (_mapSystem.TryGetTileRef(gridUid, grid, indices, out var tileRef) && !tileRef.Tile.IsEmpty)
+            if (_mapSystem.TryGetTile(grid, indices, out var tile) && !tile.IsEmpty)
                 return;
 
-            if (TryGetBiomeTile(indices, component.Layers, seed, (gridUid, grid), out var biomeTile))
+            if (TryGetTile(indices, component.Layers, seed, (gridUid, grid), out var biomeTile))
             {
                 _chunkLoaderTiles.Add((indices, biomeTile.Value));
             }
+            // Mono End
         });
 
         if (_chunkLoaderTiles.Count > 0) // Don't need to call setTiles if there's nothing to load
@@ -324,7 +325,7 @@ public sealed partial class BiomeSystem
             }
 
             if (!TryGetBiomeTile(indices, component.Layers, seed, null, out var biomeTile) ||
-                _mapSystem.TryGetTileRef(gridUid, grid, indices, out var tileRef) && tileRef.Tile != biomeTile.Value)
+                _mapSystem.TryGetTile(grid, indices, out var tile) && tile != biomeTile.Value) // Mono
             {
                 modified.Add(indices);
                 return;

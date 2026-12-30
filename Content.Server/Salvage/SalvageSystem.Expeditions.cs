@@ -24,6 +24,7 @@ using Content.Server.Weather;
 using Content.Shared.Weather;
 using Robust.Shared.Random;
 using Robust.Shared.Map;
+using Content.Shared.Shuttles.Components; // Frontier
 using Robust.Shared.Configuration; // Frontier
 
 namespace Content.Server.Salvage;
@@ -57,6 +58,7 @@ public sealed partial class SalvageSystem
         // SubscribeLocalEvent<SalvageExpeditionDataComponent, EntityUnpausedEvent>(OnDataUnpaused); // Frontier
 
         SubscribeLocalEvent<SalvageExpeditionComponent, ComponentShutdown>(OnExpeditionShutdown);
+        SubscribeLocalEvent<FTLComponent, ComponentRemove>(OnOutboundFtlRemoved); // Mono
         // SubscribeLocalEvent<SalvageExpeditionComponent, EntityUnpausedEvent>(OnExpeditionUnpaused); // Frontier
         SubscribeLocalEvent<SalvageExpeditionComponent, ComponentGetState>(OnExpeditionGetState);
 
@@ -116,9 +118,28 @@ public sealed partial class SalvageSystem
         component.SelectedSong = _audio.ResolveSound(component.Sound);
     }
 
+    // Mono
+    private void OnOutboundFtlRemoved(Entity<FTLComponent> ent, ref ComponentRemove args)
+    {
+        var map = ent.Comp.TargetCoordinates.EntityId;
+        if (!TryComp<SalvageExpeditionComponent>(map, out var expedition) || expedition.OutboundShuttle != ent.Owner
+            || expedition.Stage != ExpeditionStage.Added || !TerminatingOrDeleted(ent) && Transform(ent).MapUid == map)
+            return;
+
+        QueueDel(map);
+    }
+
     private void OnExpeditionShutdown(EntityUid uid, SalvageExpeditionComponent component, ComponentShutdown args)
     {
         component.Stream = _audio.Stop(component.Stream);
+
+        // Mono
+        if (component.OutboundShuttle != null && component.Stage == ExpeditionStage.Added)
+        {
+            if (!TerminatingOrDeleted(component.Station))
+                RaiseLocalEvent(component.Station, new ExpeditionSpawnCompleteEvent(component.Station, false, component.MissionParams.Index));
+            return;
+        }
 
         foreach (var (job, cancelToken) in _salvageJobs.ToArray())
         {
@@ -171,12 +192,8 @@ public sealed partial class SalvageSystem
             if (comp.NextOffer > currentTime || comp.Claimed)
                 continue;
 
-            // Do not start a new offer timer while the owner cannot launch an expedition.
-            // Otherwise a short FTL trip can leave the console on cooldown for the entire offer interval.
-            if (!TryGetExpeditionGrid(uid, out var grid) || IsFtlActive(grid))
-                continue;
-
-            comp.Cooldown = false;
+            if (!HasComp<FTLComponent>(_station.GetLargestGrid((uid, Comp<StationDataComponent>(uid))))) // Frontier
+                comp.Cooldown = false;
             //comp.NextOffer += TimeSpan.FromSeconds(_cooldown); // Frontier
             comp.NextOffer = currentTime + TimeSpan.FromSeconds(_cooldown); // Frontier
             GenerateMissions(comp);
@@ -184,8 +201,10 @@ public sealed partial class SalvageSystem
         }
     }
 
+    // Mono
     private void FinishExpedition(SalvageExpeditionDataComponent component, EntityUid uid, SalvageExpeditionComponent expedition, EntityUid? shuttle)
     {
+        component.NextOffer = _timing.CurTime + TimeSpan.FromSeconds(_cooldown);
         // Finish mission cleanup.
         switch (expedition.MissionParams.MissionType)
         {
@@ -217,7 +236,7 @@ public sealed partial class SalvageSystem
         {
             Log.Debug($"Completed mission {expedition.MissionParams.MissionType} with seed {expedition.MissionParams.Seed}");
             component.NextOffer = _timing.CurTime + TimeSpan.FromSeconds(_cooldown);
-            Announce(uid, Loc.GetString("salvage-expedition-mission-completed"));
+            Announce(uid, Loc.GetString("salvage-expedition-completed"));
             GiveRewards(expedition);
         }
         else
@@ -230,7 +249,6 @@ public sealed partial class SalvageSystem
 
         component.ActiveMission = 0;
         component.Cooldown = true;
-        component.CanFinish = false;
         if (shuttle != null) // Frontier
             UpdateConsoles(shuttle.Value, component); // Frontier
     }
@@ -356,10 +374,10 @@ public sealed partial class SalvageSystem
             return;
 
         var palletList = new List<EntityUid>();
-        var pallets = EntityQueryEnumerator<SalvageExpeditionConsoleComponent, TransformComponent>(); // Frontier CargoPalletComponent<SalvageExpeditionConsoleComponent
-        while (pallets.MoveNext(out var pallet, out _, out _))
+        var pallets = EntityQueryEnumerator<SalvageExpeditionConsoleComponent>(); // Frontier CargoPalletComponent<SalvageExpeditionConsoleComponent
+        while (pallets.MoveNext(out var pallet, out var palletComp))
         {
-            if (TryGetExpeditionOwner(pallet, out var owner, out _, out _) && owner == comp.Station)
+            if (_station.GetOwningStation(pallet) == comp.Station)
             {
                 palletList.Add(pallet);
             }
@@ -370,8 +388,7 @@ public sealed partial class SalvageSystem
 
         foreach (var reward in comp.Rewards)
         {
-            // Keep the reward parented to the owner's grid while it is travelling through FTL.
-            SpawnAttachedTo(reward, Transform(_random.Pick(palletList)).Coordinates);
+            Spawn(reward, (Transform(_random.Pick(palletList)).MapPosition));
         }
     }
 
@@ -381,8 +398,8 @@ public sealed partial class SalvageSystem
         if (component.ActiveMission == ev.MissionIndex && !ev.Success)
         {
             component.ActiveMission = 0;
+            component.CanFinish = false; // Mono
             component.Cooldown = false;
-            component.CanFinish = false;
             UpdateConsoles(uid, component);
         }
     }

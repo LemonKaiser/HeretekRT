@@ -31,11 +31,11 @@ public sealed partial class Wh40kChaosTacticsSystem
     {
         SubscribeLocalEvent<Wh40kChaosTacticsComponent, DamageChangedEvent>(OnThreatDamage);
         SubscribeLocalEvent<Wh40kChaosTacticsComponent, AttackedEvent>(OnThreatMelee);
-        SubscribeLocalEvent<GunComponent, GunShotEvent>(OnHeardGunShot);
-        SubscribeLocalEvent<GunComponent, ComponentShutdown>(OnNoiseSourceShutdown);
+        SubscribeLocalEvent<GunShotEvent>(OnHeardGunShot);
+        SubscribeLocalEvent<GunComponent, EntityTerminatingEvent>(OnNoiseSourceShutdown);
     }
 
-    private void OnNoiseSourceShutdown(EntityUid uid, GunComponent comp, ComponentShutdown args)
+    private void OnNoiseSourceShutdown(EntityUid uid, GunComponent comp, EntityTerminatingEvent args)
     {
         _nextHeardShot.Remove(uid);
     }
@@ -52,8 +52,11 @@ public sealed partial class Wh40kChaosTacticsSystem
             StartDodge(uid, args.User, comp);
     }
 
-    private void OnHeardGunShot(Entity<GunComponent> gun, ref GunShotEvent args)
+    private void OnHeardGunShot(ref GunShotEvent args)
     {
+        if (!TryComp<GunComponent>(args.Gun, out var gunComponent))
+            return;
+        var gun = new Entity<GunComponent>(args.Gun, gunComponent);
         if (_nextHeardShot.TryGetValue(gun, out var next) && _timing.CurTime < next)
             return;
         _nextHeardShot[gun] = _timing.CurTime + HearingCooldown;

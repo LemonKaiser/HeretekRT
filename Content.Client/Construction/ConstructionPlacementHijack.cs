@@ -1,8 +1,7 @@
 using System.Linq;
 using Content.Shared.Construction.Prototypes;
-using Robust.Client.GameObjects;
-using Robust.Client.Graphics;
 using Robust.Client.Placement;
+using Robust.Client.Utility;
 using Robust.Shared.Map;
 
 namespace Content.Client.Construction
@@ -46,11 +45,10 @@ namespace Content.Client.Construction
         }
 
         /// <inheritdoc />
-        public override void StartHijack(PlacementSystem manager)
+        public override void StartHijack(PlacementSystem manager) // Mono
         {
             base.StartHijack(manager);
-            var spriteSystem = IoCManager.Resolve<IEntityManager>().System<SpriteSystem>();
-            manager.CurrentTextures = _prototype?.Layers.Select(sprite => (IDirectionalTextureProvider) spriteSystem.RsiStateLike(sprite)).ToList();
+            manager.CurrentTextures = _prototype?.Layers.Select(sprite => sprite.DirFrame0()).ToList();
         }
     }
 }

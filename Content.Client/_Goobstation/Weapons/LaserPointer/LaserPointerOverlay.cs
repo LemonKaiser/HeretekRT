@@ -1,3 +1,7 @@
+// Mono Start
+using Robust.Shared.Utility;
+using Content.Shared.Chemistry.Components;
+// Mono End
 using Content.Shared._Goobstation.Weapons.SmartGun;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -8,10 +12,8 @@ using DrawDepth = Content.Shared.DrawDepth.DrawDepth;
 
 namespace Content.Client._Goobstation.Weapons.LaserPointer;
 
-public sealed class LaserPointerOverlay : Overlay
+public sealed partial class LaserPointerOverlay : Overlay // Mono
 {
-    private static readonly ProtoId<ShaderPrototype> UnshadedShaderId = "unshaded";
-
     public override OverlaySpace Space => OverlaySpace.WorldSpaceEntities;
     private readonly IEntityManager _entManager;
 
@@ -27,18 +29,29 @@ public sealed class LaserPointerOverlay : Overlay
 
         _transform = entManager.System<TransformSystem>();
 
-        _unshadedShader = prototype.Index(UnshadedShaderId).Instance();
+        // Mono Start
+        _unshadedShader = prototype.Index(Unshaded).Instance();
+        _beamShader = prototype.Index(Beam).Instance();
+        _light = entManager.System<SpriteSystem>().Frame0(new SpriteSpecifier.Rsi(new ResPath("_Scp/Effects/LightMasks/64.rsi"), "light_point"));
+        _maps = entManager.System<SharedMapSystem>();
+        _smoke = entManager.GetEntityQuery<SmokeComponent>();
+        _occluders = entManager.GetEntityQuery<OccluderComponent>();
+        // Mono End
     }
 
     protected override void Draw(in OverlayDrawArgs args)
     {
         var handle = args.WorldHandle;
-        var bounds = args.WorldAABB;
+        // Mono Start
+        var pixel = (args.Viewport.Eye?.Zoom.X ?? 1f) / (args.Viewport.RenderScale.X * EyeManager.PixelsPerMeter);
+        var bounds = args.WorldAABB.Enlarged(12f * pixel);
+        _glows.Clear();
+        // Mono End
         var currentMapId = args.MapId;
 
         var xformQuery = _entManager.GetEntityQuery<TransformComponent>();
         var query = _entManager.EntityQueryEnumerator<LaserPointerManagerComponent>();
-        handle.UseShader(_unshadedShader);
+        handle.UseShader(_beamShader); // Mono
         while (query.MoveNext(out var manager))
         {
             foreach (var (netEnt, data) in manager.Data)
@@ -64,10 +77,11 @@ public sealed class LaserPointerOverlay : Overlay
                 if (!bounds.Intersects(new Box2(left, bottom, right, top)))
                     continue;
 
-                handle.DrawLine(start, end, data.Color);
+                DrawSight(handle, xform.GridUid, start, end, data.Color, pixel); // Mono
             }
         }
 
+        DrawGlows(handle); // Mono
         handle.UseShader(null);
     }
 

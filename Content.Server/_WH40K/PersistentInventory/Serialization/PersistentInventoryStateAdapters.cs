@@ -280,6 +280,8 @@ public sealed class PersistentInventoryDerivedStateSanitizer : IPersistentInvent
     {
         "Content.Server.Xenoarchaeology.XenoArtifacts.Effects.Components",
         "Content.Server.Xenoarchaeology.XenoArtifacts.Triggers.Components",
+        "Content.Server.Xenoarchaeology.Artifact.XAE.Components",
+        "Content.Server.Xenoarchaeology.Artifact.XAT.Components",
     };
 
     private static readonly HashSet<string> DerivedComponents = new(StringComparer.Ordinal)

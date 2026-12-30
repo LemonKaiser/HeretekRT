@@ -1,6 +1,8 @@
 using System.Numerics;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Threading;
+using Timer = Robust.Shared.Timing.Timer;
 using Content.Server.DoAfter;
 using Content.Server.EUI;
 using Content.Server.GameTicking;
@@ -21,6 +23,7 @@ using Content.Shared.DoAfter;
 using Content.Shared.DragDrop;
 using Content.Shared.Examine;
 using Content.Shared.GameTicking;
+using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs.Components;
@@ -49,6 +52,7 @@ using Content.Server._WH40K.OperationalDomain;
 using Content.Shared.CCVar;
 using Robust.Shared.Asynchronous;
 using Content.Server._Mono.CryoSleep.Components;
+using Content.Server._Mono.Sector.Persistence;
 
 namespace Content.Server._NF.CryoSleep;
 
@@ -80,7 +84,7 @@ public sealed partial class CryoSleepSystem : SharedCryoSleepSystem
     [Dependency] private PersistentInventorySaveSystem _persistentInventorySave = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
-    private readonly Dictionary<NetUserId, StoredBody?> _storedBodies = new();
+    private Dictionary<NetUserId, StoredBody> _storedBodies = new();
     private EntityUid? _storageMap;
 
     public override void Initialize()
@@ -90,12 +94,14 @@ public sealed partial class CryoSleepSystem : SharedCryoSleepSystem
         SubscribeLocalEvent<CryoSleepComponent, ComponentStartup>(OnInit);
         SubscribeLocalEvent<CryoSleepComponent, GetVerbsEvent<InteractionVerb>>(AddInsertOtherVerb);
         SubscribeLocalEvent<CryoSleepComponent, GetVerbsEvent<AlternativeVerb>>(AddAlternativeVerbs);
+        SubscribeLocalEvent<CryoSleepComponent, InteractHandEvent>(OnInteractHand);
         SubscribeLocalEvent<CryoSleepComponent, SuicideEvent>(OnSuicide);
         SubscribeLocalEvent<CryoSleepComponent, ExaminedEvent>(OnExamine);
         SubscribeLocalEvent<CryoSleepComponent, DestructionEventArgs>((e,c,_) => EjectBody(e, c));
         SubscribeLocalEvent<CryoSleepComponent, CryoStoreDoAfterEvent>(OnAutoCryoSleep);
         SubscribeLocalEvent<CryoSleepComponent, DragDropTargetEvent>(OnEntityDragDropped);
-        SubscribeLocalEvent<RoundEndedEvent>(OnRoundEnded);
+        SubscribeLocalEvent<RoundEndedEvent>(_ => ClearStoredBodies());
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => ClearStoredBodies());
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawnComplete);
         SubscribeLocalEvent<RoleAddedEvent>(OnRoleAdded);
 
@@ -145,6 +151,15 @@ public sealed partial class CryoSleepSystem : SharedCryoSleepSystem
             };
             args.Verbs.Add(verb);
         }
+    }
+
+    private void OnInteractHand(Entity<CryoSleepComponent> ent, ref InteractHandEvent args)
+    {
+        if (args.Handled || IsOccupied(ent.Comp) || !_actionBlocker.CanMove(args.User) ||
+            !EntityManager.System<SectorCharacterCustodySystem>().StorageEnabled)
+            return;
+
+        args.Handled = InsertBody(args.User, ent.Owner, ent.Comp, false);
     }
 
     private void AddAlternativeVerbs(EntityUid uid, CryoSleepComponent component, GetVerbsEvent<AlternativeVerb> args)
@@ -276,7 +291,8 @@ public sealed partial class CryoSleepSystem : SharedCryoSleepSystem
 
         if (success && session != null)
         {
-            _euiManager.OpenEui(new CryoSleepEui(toInsert.Value,  cryopod, this), session);
+            _euiManager.OpenEui(new CryoSleepEui(toInsert.Value, cryopod, this,
+                EntityManager.System<SectorCharacterCustodySystem>()), session);
         }
 
         if (success)
@@ -456,10 +472,11 @@ public sealed partial class CryoSleepSystem : SharedCryoSleepSystem
             return;
 
         NetUserId? id = null;
+        var admission = new StoredBody(bodyId, cryopod);
         var characterName = "Unknown";
         string? jobTitle = null;
 
-        if (_mind.TryGetMind(bodyId, out var mindEntity, out var mind) && mind.CurrentEntity is { Valid : true } body)
+        if (_mind.TryGetMind(bodyId, out var mindEntity, out var mind) && mind.CurrentEntity is { Valid : true })
         {
             var argMind = mind;
             RaiseLocalEvent(bodyId, new CryosleepBeforeMindRemovedEvent(cryopod, argMind?.UserId), true);
@@ -468,7 +485,8 @@ public sealed partial class CryoSleepSystem : SharedCryoSleepSystem
             id = mind.UserId;
             if (id != null)
             {
-                _storedBodies[id.Value] = new StoredBody() { Body = body, Cryopod = cryopod };
+                ResetCryosleepState(id.Value);
+                _storedBodies.Add(id.Value, admission);
 
                 // Get the player's current job prototype, first from mind, then from component
                 string? currentJobPrototype = null;
@@ -576,12 +594,16 @@ public sealed partial class CryoSleepSystem : SharedCryoSleepSystem
         // Start a timer. When it ends, the body needs to be deleted.
         Timer.Spawn(TimeSpan.FromSeconds(_configurationManager.GetCVar(NFCCVars.CryoExpirationTime)), () =>
         {
-            if (id != null)
-                ResetCryosleepState(id.Value);
+            if (id is { } userId)
+            {
+                if (_storedBodies.GetValueOrDefault(userId) == admission)
+                    ResetCryosleepState(userId);
+                return;
+            }
 
-            if (!Deleted(bodyId) && Transform(bodyId).ParentUid == _storageMap)
+            if (TryComp<TransformComponent>(bodyId, out var xform) && xform.ParentUid == storage)
                 QueueDel(bodyId);
-        });
+        }, admission.Expiration.Token);
     }
 
     /// <param name="body">If not null, will not eject if the stored body is different from that parameter.</param>
@@ -614,9 +636,13 @@ public sealed partial class CryoSleepSystem : SharedCryoSleepSystem
         return component.BodyContainer.ContainedEntity != null;
     }
 
-    private void OnRoundEnded(RoundEndedEvent args)
+    private void ClearStoredBodies()
     {
+        foreach (var stored in _storedBodies.Values)
+            stored.Expiration.Cancel();
         _storedBodies.Clear();
+        _storageMap = null;
+        _cryoCoords = Vector2.Zero;
     }
 
     private void OnPlayerSpawnComplete(PlayerSpawnCompleteEvent ev)
@@ -665,9 +691,10 @@ public sealed partial class CryoSleepSystem : SharedCryoSleepSystem
         }
     }
 
-    private struct StoredBody
+    private sealed class StoredBody(EntityUid body, EntityUid cryopod)
     {
-        public EntityUid Body;
-        public EntityUid Cryopod;
+        public EntityUid Body = body;
+        public EntityUid Cryopod = cryopod;
+        public CancellationTokenSource Expiration = new();
     }
 }

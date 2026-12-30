@@ -2,7 +2,7 @@ shuttle-console-designation = Назначение:
 shuttle-console-designation-unknown = Неизвестно
 shuttle-console-maximum-iff-distance = Максимальная дистанция
 shuttle-console-iff-search = Поиск на карте
-shuttle-console-map-search-placeholder = Фильтр по имени или сектору; Enter — к ближайшему
+shuttle-console-map-search-placeholder = Фильтр по имени или сектору; Enter - к ближайшему
 shuttle-console-shield-label = Состояние щита
 shuttle-console-inertia-dampener-off = Дрейф
 shuttle-console-inertia-dampener-dampen = Ход
@@ -22,3 +22,6 @@ shuttle-console-set-target-description = Устанавливает целеву
 shuttle-console-hide-target-description = Переключает видимость целевой точки на консоли управления шаттлом.
 shuttle-console-target-name = Цель
 shuttle-console-map-track = ⌖
+
+shuttle-console-signature-radar-lock = { $label } ({ $strength }%)
+shuttle-console-signature-em = ЭМ-сигнатура

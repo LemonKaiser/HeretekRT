@@ -71,6 +71,7 @@
   - TrayGoggles # Delta-V
   - Fulton
   - FultonBeacon
+  - PacketNetworkConfigurator # Mono
 
 - type: latheRecipePack
   id: AtmosTools

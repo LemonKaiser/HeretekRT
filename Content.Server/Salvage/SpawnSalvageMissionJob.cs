@@ -122,6 +122,7 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
         _missionParams = missionParams;
     }
 
+    // Mono
     protected override async Task<bool> Process()
     {
         // Frontier: gracefully handle expedition failures
@@ -130,9 +131,8 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
         {
             success = await InternalProcess();
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (Cancellation.IsCancellationRequested)
         {
-            throw;
         }
         catch (Exception e)
         {
@@ -146,13 +146,18 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
                 _entManager.EventBus.RaiseLocalEvent(Station, ev);
             }
 
-            if (!success)
+            if (!success && _entManager.EntityExists(mapUid))
             {
                 // Invalidate station, expedition cancellation will be handled by task handler
                 if (_entManager.TryGetComponent<SalvageExpeditionComponent>(mapUid, out var salvage))
                     salvage.Station = EntityUid.Invalid;
 
                 _entManager.QueueDeleteEntity(mapUid);
+            }
+            if (_entManager.EntityExists(Station))
+            {
+                ExpeditionSpawnCompleteEvent ev = new(Station, success, _missionParams.Index);
+                _entManager.EventBus.RaiseLocalEvent(Station, ev);
             }
         }
         return success;
@@ -280,14 +285,12 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
             var dungeons = await WaitAsyncTask(_dungeon.GenerateDungeonAsync(dungeonConfig, dungeonConfig.ID, mapUid, grid, (Vector2i) dungeonOffset, // Frontier: add dungeonConfig.ID
                     _missionParams.Seed));
 
-            dungeon = dungeons.First();
-
             // Aborty
-            if (dungeon.Rooms.Count == 0)
-            {
+            // Mono
+            if (dungeons.FirstOrDefault() is not { } generated || generated.Rooms.Count == 0)
                 return false;
-            }
 
+            dungeon = generated; // Mono
             expedition.DungeonLocation = dungeonOffset;
         }
 
@@ -391,6 +394,7 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
             return false;
         }
 
+        expedition.OutboundShuttle = shuttleGrid;
         return true;
     }
 

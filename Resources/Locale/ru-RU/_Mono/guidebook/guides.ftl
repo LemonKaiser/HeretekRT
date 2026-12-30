@@ -54,3 +54,8 @@ guide-entry-monolith-faction-caelestinus = Целестинус
 guide-entry-monolith-faction-underground = Подпольный чёрный рынок
 guide-entry-monolith-economy-introduction = Введение
 guide-entry-monolith-precision-assembler-recipes = Рецепты прецизионного сборщика
+
+guide-entry-strat = Стратегическое управление
+guide-entry-strat-c = Контроль
+guide-entry-strat-d = Сухие доки
+guide-entry-strat-s = Запасы

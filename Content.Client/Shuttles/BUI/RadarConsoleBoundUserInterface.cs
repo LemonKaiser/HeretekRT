@@ -33,6 +33,6 @@ public sealed class RadarConsoleBoundUserInterface : BoundUserInterface
             return;
 
         _window?.UpdateState(cState.State);
-        _window?.SensorsTab.UpdateState(cState.Sensors);
+        _window?.SensorsTab.UpdateState(cState.Sensors, cState.State.Lock);
     }
 }

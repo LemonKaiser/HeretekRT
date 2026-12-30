@@ -10,9 +10,9 @@ using Content.Shared.Inventory;
 using Content.Shared.PDA;
 using Content.Shared.Sandbox;
 using Robust.Server.Console;
+using Robust.Shared.Placement; // Mono
 using Robust.Server.Player;
 using Robust.Shared.Enums;
-using Robust.Shared.Placement;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
@@ -21,7 +21,7 @@ namespace Content.Server.Sandbox
     public sealed partial class SandboxSystem : SharedSandboxSystem
     {
         [Dependency] private IPlayerManager _playerManager = default!;
-        [Dependency] private IConGroupController _conGroupController = default!;
+        [Dependency] private IConGroupController _conGroupController = default!; // Mono
         [Dependency] private IServerConsoleHost _host = default!;
         [Dependency] private SharedAccessSystem _access = default!;
         [Dependency] private InventorySystem _inventory = default!;
@@ -54,19 +54,21 @@ namespace Content.Server.Sandbox
 
             _playerManager.PlayerStatusChanged += OnPlayerStatusChanged;
 
+            // Mono Start
             SubscribeLocalEvent<PlacementRequestAttemptEvent>(OnPlacementAttempt);
         }
 
-        private void OnPlacementAttempt(ref PlacementRequestAttemptEvent args)
+        private void OnPlacementAttempt(ref PlacementRequestAttemptEvent ev)
         {
-            if (!IsSandboxEnabled && !_conGroupController.CanAdminPlace(args.Session))
-                args.Cancelled = true;
+            if (!IsSandboxEnabled && !_conGroupController.CanAdminPlace(ev.Session))
+                ev.Cancelled = true;
         }
+        // Mono End
 
         public override void Shutdown()
         {
             base.Shutdown();
-            _playerManager.PlayerStatusChanged -= OnPlayerStatusChanged;
+            _playerManager.PlayerStatusChanged -= OnPlayerStatusChanged; // Mono
         }
 
         private void GameTickerOnOnRunLevelChanged(GameRunLevelChangedEvent obj)
@@ -150,7 +152,7 @@ namespace Content.Server.Sandbox
 
             EntityUid CreateFreshId()
             {
-                var card = SpawnAttachedTo("CaptainIDCard", Transform(attached).Coordinates);
+                var card = Spawn("CaptainIDCard", Transform(attached).Coordinates);
                 UpgradeId(card);
 
                 Comp<IdCardComponent>(card).FullName = MetaData(attached).EntityName;

@@ -10,17 +10,13 @@ public sealed partial class BankSystem
     {
         if (state.Deposit >= 0 && player is { } body && _playerManager.TryGetSessionByEntity(body, out var session))
         {
-            var deposit = state.Deposit;
-            foreach (var coefficient in component.TaxAccounts.Values)
-            {
-                if (float.IsFinite(coefficient) && coefficient > 0)
-                    deposit -= (int) Math.Floor(state.Deposit * coefficient);
-            }
+            var deposit = GetNetDeposit(component, state.Deposit);
             GetTaxedDepositAmount(Math.Max(0, deposit), state.Balance, out var personal, out _);
             state.FactionTax = GetFactionIncomeTax(session.UserId, personal, out var faction);
             state.FactionName = faction != null && _prototypeManager.TryIndex<CompanyPrototype>(faction, out var prototype) ? prototype.Name : null;
             state.NetDeposit = personal - state.FactionTax;
         }
-        _uiSystem.SetUiState(uid, key, state);
+        if (player is { } actor)
+            _uiSystem.ServerSendUiMessage(uid, key, state, actor);
     }
 }

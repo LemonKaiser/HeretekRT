@@ -6,6 +6,7 @@ using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Popups;
 using Content.Shared.Verbs;
+using Robust.Shared.Utility; // Mono
 
 namespace Content.Server.Ghost.Roles;
 
@@ -32,7 +33,7 @@ public sealed partial class ToggleableGhostRoleSystem : EntitySystem
 
     private void OnUseInHand(EntityUid uid, ToggleableGhostRoleComponent component, UseInHandEvent args)
     {
-        if (args.Handled || component.WipeOnly)
+        if (args.Handled || component.WipeOnly) // Mono
             return;
 
         args.Handled = true;
@@ -44,7 +45,7 @@ public sealed partial class ToggleableGhostRoleSystem : EntitySystem
     // Goobstation
     private void OnActivateInWorld(EntityUid uid, ToggleableGhostRoleComponent component, ActivateInWorldEvent args)
     {
-        if (args.Handled || component.WipeOnly)
+        if (args.Handled || component.WipeOnly) // Mono
             return;
 
         args.Handled = true;
@@ -54,7 +55,7 @@ public sealed partial class ToggleableGhostRoleSystem : EntitySystem
 
     private void OnExamined(EntityUid uid, ToggleableGhostRoleComponent component, ExaminedEvent args)
     {
-        if (!args.IsInDetailsRange)
+        if (!args.IsInDetailsRange || component.WipeOnly) // Mono
             return;
 
         if (TryComp<MindContainerComponent>(uid, out var mind) && mind.HasMind)
@@ -100,6 +101,10 @@ public sealed partial class ToggleableGhostRoleSystem : EntitySystem
             ActivationVerb verb = new()
             {
                 Text = Loc.GetString(component.WipeVerbText),
+                // Mono Start
+                Icon = new SpriteSpecifier.Texture(new("/Textures/Interface/VerbIcons/delete.svg.192dpi.png")),
+                Priority = component.WipeOnly ? -1 : 0,
+                // Mono End
                 Act = () =>
                 {
                     if (!_mind.TryGetMind(uid, out var mindId, out var mind))
@@ -112,7 +117,7 @@ public sealed partial class ToggleableGhostRoleSystem : EntitySystem
             };
             args.Verbs.Add(verb);
         }
-        else if (HasComp<GhostTakeoverAvailableComponent>(uid))
+        else if (!component.WipeOnly && HasComp<GhostTakeoverAvailableComponent>(uid)) // Mono
         {
             ActivationVerb verb = new()
             {
@@ -135,9 +140,6 @@ public sealed partial class ToggleableGhostRoleSystem : EntitySystem
     // Goobstation
     public void TryActivate(EntityUid uid, ToggleableGhostRoleComponent component, EntityUid user)
     {
-        if (component.WipeOnly)
-            return;
-
         // check if a mind is present
         if (TryComp<MindContainerComponent>(uid, out var mind) && mind.HasMind)
         {

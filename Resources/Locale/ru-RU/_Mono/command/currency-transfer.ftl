@@ -1,0 +1,13 @@
+cmd-currency-transfer-desc = Перевести сбережения другому игроку в сети.
+cmd-currency-transfer-help = Использование: {$command} <игрок> <сумма>
+cmd-currency-transfer-invalid = Сумма должна быть целым числом.
+cmd-currency-transfer-positive = Сумма должна быть положительной.
+cmd-currency-transfer-player-only = Команда доступна только игрокам.
+cmd-currency-transfer-not-found = Игрок '{$player}' не найден или не в сети.
+cmd-currency-transfer-self = Нельзя перевести средства себе.
+cmd-currency-transfer-insufficient = Недостаточно средств. У вас ₮{$balance}, невозможно перевести ₮{$amount}.
+cmd-currency-transfer-rejected = Перевод отклонён! Сбережения не отправлены.
+cmd-currency-transfer-error = Не удалось подтвердить перевод. Проверьте баланс перед повтором!
+cmd-currency-transfer-sent = Переведено ₮{$amount} игроку {$player}. Новый баланс: ₮{$balance}
+cmd-currency-transfer-received = Получено ₮{$amount} от {$player}. Новый баланс: ₮{$balance}
+cmd-currency-transfer-amount = Сумма

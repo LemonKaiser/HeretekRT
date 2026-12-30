@@ -16,6 +16,10 @@
     - NewsReaderCartridge
     - BountyContractsCartridge
     - AstroNavCartridge
+    - AppraisalCartridge #Mono
+    - MedTekCartridge #Mono
+    - NetProbeCartridge #Mono
+    - LogProbeCartridge #Mono
   - type: Sprite
     sprite: _WH40K/Objects/Devices/pda.rsi
     layers:
@@ -143,6 +147,8 @@
     - LogProbeCartridge
     - AstroNavCartridge
     - MailMetricsCartridge # Frontier
+    - AppraisalCartridge #Mono
+    - NetProbeCartridge #Mono
   - type: Geiger # Mono
     showExamine: true
     showControl: true
@@ -166,6 +172,10 @@
     - NewsReaderCartridge
     - BountyContractsCartridge
     - AstroNavCartridge
+    - AppraisalCartridge #Mono
+    - MedTekCartridge #Mono
+    - NetProbeCartridge #Mono
+    - LogProbeCartridge #Mono
   - type: Sprite
     sprite: _WH40K/Objects/Devices/pda.rsi
     layers:
@@ -237,6 +247,10 @@
     - NewsReaderCartridge
     - BountyContractsCartridge
     - AstroNavCartridge
+    - AppraisalCartridge #Mono
+    - MedTekCartridge #Mono
+    - NetProbeCartridge #Mono
+    - LogProbeCartridge #Mono
   - type: PdaBorderColor
     borderColor: "#533980"
   - type: Icon
@@ -267,6 +281,10 @@
     - NewsReaderCartridge
     - BountyContractsCartridge
     - AstroNavCartridge
+    - AppraisalCartridge #Mono
+    - MedTekCartridge #Mono
+    - NetProbeCartridge #Mono
+    - LogProbeCartridge #Mono
   - type: PdaBorderColor
     borderColor: "#533980"
   - type: Icon
@@ -297,6 +315,10 @@
     - NewsReaderCartridge
     - BountyContractsCartridge
     - AstroNavCartridge
+    - AppraisalCartridge #Mono
+    - MedTekCartridge #Mono
+    - NetProbeCartridge #Mono
+    - LogProbeCartridge #Mono
   - type: PdaBorderColor
     borderColor: "#533980"
   - type: Icon
@@ -331,6 +353,10 @@
     - NewsReaderCartridge
     - BountyContractsCartridge
     - AstroNavCartridge
+    - AppraisalCartridge #Mono
+    - MedTekCartridge #Mono
+    - NetProbeCartridge #Mono
+    - LogProbeCartridge #Mono
   - type: PdaBorderColor
     borderColor: "#EEEEEE"
   - type: Icon
@@ -420,6 +446,10 @@
     - NewsReaderCartridge
     - BountyContractsCartridge
     - AstroNavCartridge
+    - AppraisalCartridge #Mono
+    - MedTekCartridge #Mono
+    - NetProbeCartridge #Mono
+    - LogProbeCartridge #Mono
   - type: Sprite
     sprite: _WH40K/Objects/Devices/pda.rsi
     layers:
@@ -506,6 +536,10 @@
     - NewsReaderCartridge
     - BountyContractsCartridge
     - AstroNavCartridge
+    - AppraisalCartridge #Mono
+    - MedTekCartridge #Mono
+    - NetProbeCartridge #Mono
+    - LogProbeCartridge #Mono
   - type: Sprite
     sprite: _WH40K/Objects/Devices/pda.rsi
     layers:
@@ -565,6 +599,10 @@
     - BountyContractsCartridge
     - AstroNavCartridge
     - LedgerCartridge
+    - AppraisalCartridge #Mono
+    - MedTekCartridge #Mono
+    - NetProbeCartridge #Mono
+    - LogProbeCartridge #Mono
   - type: Pda
     id: MieyoLiasonIDCard
 

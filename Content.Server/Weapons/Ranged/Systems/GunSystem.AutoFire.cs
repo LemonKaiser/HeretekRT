@@ -38,9 +38,24 @@ public sealed partial class GunSystem
             {
                 var parent = _transform.GetParentUid(uid);
                 if (_damageableQuery.HasComp(parent))
-                    AttemptShoot(parent, uid, gun, gun.ShootCoordinates ?? new EntityCoordinates(uid, gun.DefaultDirection));
+                    AttemptShoot(parent, uid, gun, gun.ShootCoordinates ?? new EntityCoordinates(uid, gun.DefaultDirection), gun.PhaseProjectiles); // Mono
                 else
                     AttemptShoot(uid, uid, gun);
+
+                // Mono Start
+                if (!gun.BurstActivated && _autoShootGunQuery.TryComp(uid, out var timed))
+                {
+                    if (timed.RemainingTime <= TimeSpan.Zero)
+                        gun.PhaseProjectiles = false;
+
+                    if (timed.ClearAimAfterBurst)
+                    {
+                        timed.ClearAimAfterBurst = false;
+                        if (!timed.Enabled && timed.RemainingTime <= TimeSpan.Zero)
+                            gun.ShootCoordinates = null;
+                    }
+                }
+                // Mono End
             }
             else if (_autoShootGunQuery.TryComp(uid, out var autoShoot))
             {
@@ -53,6 +68,10 @@ public sealed partial class GunSystem
                 }
                 else
                 {
+                    if (!autoShoot.Enabled && gun.SelectedMode == SelectiveFire.FullAuto &&
+                        gun.ShotCounter == 0 && gun.NextFire < Timing.CurTime)
+                        gun.NextFire = Timing.CurTime;
+
                     autoShoot.RemainingTime -= TimeSpan.FromSeconds(frameTime);
                     shooter = autoShoot.Shooter ?? uid;
                 }
@@ -61,8 +80,36 @@ public sealed partial class GunSystem
 
                 if (autoShoot.RemainingTime <= TimeSpan.Zero)
                     autoShoot.Shooter = null;
+
+                if (autoShoot.RemainingTime <= TimeSpan.Zero && !gun.BurstActivated)
+                    gun.PhaseProjectiles = false;
+
+                if (autoShoot.RemainingTime <= TimeSpan.Zero && !autoShoot.Enabled)
+                {
+                    autoShoot.RemainingTime = TimeSpan.Zero;
+                    if (gun.BurstActivated)
+                    {
+                        autoShoot.ClearAimAfterBurst = true;
+                        continue;
+                    }
+
+                    gun.ShootCoordinates = null;
+                    if (gun.ShotCounter != 0)
+                    {
+                        gun.ShotCounter = 0;
+                        Dirty(uid, gun);
+                    }
+                }
+                // Mono End
             }
         }
+    }
+
+    // Mono
+    public bool CanRefreshTimedFire(EntityUid uid, GunComponent gun)
+    {
+        return gun.SelectedMode == SelectiveFire.FullAuto && gun.ShotCounter > 0 &&
+               _autoShootGunQuery.TryComp(uid, out var auto) && !auto.Enabled && auto.RemainingTime > TimeSpan.Zero;
     }
 
     // New Frontiers - Shuttle Gun Power Draw - makes shuttle guns require power if they

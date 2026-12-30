@@ -82,3 +82,6 @@ crocus-vendor-entry-magazine9x19mmpistolfmj = { ent-Magazine9x19mmPistolFMJ }
 crocus-vendor-entry-gunattachmentrkr40 = { ent-GunAttachmentRKR40 }
 crocus-vendor-entry-cmvendorbundleriflemanapparel = { ent-CMVendorBundleRiflemanApparel }
 crocus-vendor-entry-cmvendorbundleriflemanapparelnofurry = { ent-CMVendorBundleRiflemanApparelNoFurry }
+
+crocus-vendor-entry-35mmgrenadesmoke = 35-мм дымовая граната (подствольная)
+crocus-vendor-entry-35mmgrenadeillumination = 35-мм осветительная граната (подствольная)

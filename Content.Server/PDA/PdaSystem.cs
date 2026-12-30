@@ -21,7 +21,7 @@ using Robust.Shared.Configuration; // DeltaV - PDA date
 using Robust.Shared.Containers;
 using Robust.Shared.Player;
 using Robust.Shared.Utility;
-using Content.Shared._NF.Bank.Components; // Frontier
+using Content.Shared._NF.Bank.Components;
 using Content.Shared._NF.Shipyard.Components; // Frontier
 using Content.Server._NF.Shipyard.Systems; // Frontier
 using Content.Shared._Mono.Company;
@@ -88,7 +88,7 @@ namespace Content.Server.PDA
             {
                 if (_ui.IsUiOpen(uid, PdaUiKey.Key, args.Entity))
                 {
-                    UpdatePdaUi(uid, pda, args.Entity);
+                    UpdatePdaUi(uid, pda); // Mono
                 }
             }
         }
@@ -200,9 +200,9 @@ namespace Content.Server.PDA
         }
 
         /// <summary>
-        /// Send new UI state to clients, call if you modify something like uplink.
+        /// Mono - Send new UI state to clients, call if you modify something like uplink.
         /// </summary>
-        public void UpdatePdaUi(EntityUid uid, PdaComponent? pda = null, EntityUid? actor_uid = null) // Frontier
+        public void UpdatePdaUi(EntityUid uid, PdaComponent? pda = null, EntityUid? actor_uid = null)
         {
             if (!Resolve(uid, ref pda, false))
                 return;
@@ -241,18 +241,11 @@ namespace Content.Server.PDA
             // Get company information from ID card
             string? companyName = null;
             Color companyColor = Color.White;
-            if (id?.CompanyName != null && !string.IsNullOrWhiteSpace(id.CompanyName) && id.CompanyName != "None")
+            if (id?.CompanyName.Id is not (null or "None") && // Mono
+                _prototypeManager.TryIndex<CompanyPrototype>(id.CompanyName, out var companyProto))
             {
-                if (_prototypeManager.TryIndex<CompanyPrototype>(id.CompanyName, out var companyProto))
-                {
-                    companyName = companyProto.Name; // Use the display name, not the ID
-                    companyColor = companyProto.Color;
-                }
-                else
-                {
-                    // Fallback to ID if prototype not found
-                    companyName = id.CompanyName;
-                }
+                companyName = companyProto.Name; // Use the display name, not the ID
+                companyColor = companyProto.Color;
             }
 
             var state = new PdaUpdateState(
@@ -288,7 +281,7 @@ namespace Content.Server.PDA
             if (!PdaUiKey.Key.Equals(args.UiKey))
                 return;
 
-            UpdatePdaUi(ent.Owner, ent.Comp, args.Actor); // Frontier
+            UpdatePdaUi(ent.Owner, ent.Comp, args.Actor); // Mono
         }
 
         private void OnUiMessage(EntityUid uid, PdaComponent pda, PdaRequestUpdateInterfaceMessage msg)

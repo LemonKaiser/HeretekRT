@@ -135,13 +135,17 @@ public sealed partial class ShipSteeringSystem : EntitySystem
         }
         else if (ent.Comp.LeadingEnabled && _physQuery.TryComp(targetGrid ?? targetUid, out var targetBody))
         {
-            targetVel = targetBody.LinearVelocity;
+            targetVel = ent.Comp.ApproachSpeed != null
+                ? _physics.GetLinearVelocity(targetUid, target.Position, targetBody, targetXform)
+                : targetBody.LinearVelocity;
         }
         var relVel = linVel - targetVel;
 
         // get the actual destination we will move to
         var (destMapPos, inRange) = adaptive
             ? (mapTarget, distance <= ent.Comp.Range + (ent.Comp.RangeTolerance ?? 0f))
+            : ent.Comp.ApproachSpeed != null && ent.Comp.NoFinish
+                ? (mapTarget, false)
             : ResolveDestination(ent.Comp, mapTarget, shipPos, shipNorthAngle, toTargetVec, distance, relVel, angVel);
 
         // ResolveDestination says we're all good
@@ -151,7 +155,7 @@ public sealed partial class ShipSteeringSystem : EntitySystem
         var alignForArrival = ent.Comp.RotateBeforeArrival &&
                               (ent.Comp.RotationAlignmentDistance <= 0f ||
                                distance <= ent.Comp.RotationAlignmentDistance);
-        Angle? targetAngle = (inRange || alignForArrival) && ent.Comp.InRangeRotation is { } rot
+        Angle? targetAngle = (inRange || alignForArrival || ent.Comp.ApproachSpeed != null) && ent.Comp.InRangeRotation is { } rot
             ? rot
             : ent.Comp.AlwaysFaceTarget
                 ? toTargetVec.ToWorldAngle()
@@ -228,7 +232,7 @@ public sealed partial class ShipSteeringSystem : EntitySystem
             ref context,
             config.MaxArrivedVel,
             ent.Comp.AutopilotAccelerationMultiplier);
-        args.Input = ProcessMovement(ref context, config, brakeContext);
+        args.Input = ProcessMovement(ref context, config, brakeContext, ent.Comp.ApproachSpeed);
         args.AccelMul = ent.Comp.AutopilotAccelerationMultiplier;
         args.SetMaxVelocity = GetRequestedMaxVelocity(
             ent.Comp,
@@ -351,14 +355,16 @@ public sealed partial class ShipSteeringSystem : EntitySystem
     private ShuttleInput ProcessMovement(
         ref SteeringContext ctx,
         in SteeringConfig config,
-        in BrakeContext brakeCtx)
+        in BrakeContext brakeCtx, float? approachSpeed = null)
     {
         // A waypoint that was selected on an earlier tick is already known to be our active
         // destination. Apply it before scanning so we do not query the same grids first along the
         // obsolete direct course and then along the waypoint course on every frame.
         var followingAvoidanceWaypoint = config.ForwardFlight &&
                                          TryApplyAvoidanceWaypoint(ref ctx, config, createIfMissing: false);
-        var navVec = CalculateNavigationVector(ref ctx, brakeCtx);
+        var navVec = approachSpeed is { } speed
+            ? CalculateApproachVector(ref ctx, speed)
+            : CalculateNavigationVector(ref ctx, brakeCtx);
 
         // check obstacle avoidance
         ScanForObstacles(ref ctx, config, brakeCtx, navVec);
@@ -410,7 +416,7 @@ public sealed partial class ShipSteeringSystem : EntitySystem
         }
 
         // process brake input
-        var brakeInput = CalculateBrake(ref ctx, config, wishInputVec, rotControl, brakeCtx, avoidanceRes.AllBad);
+        var brakeInput = approachSpeed != null && avoidanceVec == null ? 0f : CalculateBrake(ref ctx, config, wishInputVec, rotControl, brakeCtx, avoidanceRes.AllBad);
         if (brakeInput > 0f && !avoidanceRes.AllBad)
         {
             // MoverController already converts brake input into thrust opposite to the current
@@ -715,6 +721,9 @@ public sealed partial class ShipSteeringSystem : EntitySystem
         in BrakeContext brake,
         Vector2 wishDir)
     {
+        if (_avoidEnts.Count == 0)
+            return new(null, false, null);
+
         var shipPos = ctx.ShipPos.Position;
         var shipVel = ctx.ShipBody.LinearVelocity;
         // we have to take radius so that if we rotate it doesn't clip us into the obstacle
@@ -891,6 +900,16 @@ public sealed partial class ShipSteeringSystem : EntitySystem
             NormalizedOrZero(chosen.Input) * chosen.Scale,
             closestSector == null,
             wishSector.ImpactTime);
+    }
+
+    private Vector2 CalculateApproachVector(ref SteeringContext ctx, float maxSpeed)
+    {
+        var offset = ctx.DestMapPos.Position - ctx.ShipPos.Position;
+        var desiredVelocity = ctx.TargetVel + NormalizedOrZero(offset) * MathF.Min(offset.Length(), maxSpeed);
+        var correction = desiredVelocity - ctx.ShipBody.LinearVelocity;
+        var accel = _mover.GetWorldDirectionAccel(correction, ctx.Shuttle, ctx.ShipBody, ctx.ShipXform).Length();
+        var maxCorrection = accel * ctx.FrameTime;
+        return maxCorrection > 0f ? correction / MathF.Max(maxCorrection, correction.Length()) : Vector2.Zero;
     }
 
     // navigation for if we aren't avoiding a collision

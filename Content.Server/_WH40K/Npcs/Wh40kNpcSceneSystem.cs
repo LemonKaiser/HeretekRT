@@ -144,7 +144,7 @@ public sealed partial class Wh40kNpcSceneSystem : EntitySystem
             var lieAngle = worldFacing - MathF.PI;
             _rotationVisuals.SetHorizontalAngle(uid, lieAngle);
             if (!_standing.IsDown(uid))
-                _standing.Down(uid, playSound: false, dropHeldItems: false);
+                _standing.Down(uid, playSound: false);
             return;
         }
 

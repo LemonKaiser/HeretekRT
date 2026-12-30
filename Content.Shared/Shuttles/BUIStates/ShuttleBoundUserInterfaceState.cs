@@ -1,3 +1,4 @@
+using Content.Shared._Mono.FireControl; // Mono
 using Content.Shared._Mono.Sensors;
 using Content.Shared.Shuttles.UI.MapObjects;
 using Content.Shared._WH40K.SectorMap.BUI;
@@ -10,24 +11,25 @@ public sealed class ShuttleBoundUserInterfaceState : BoundUserInterfaceState
 {
     public NavInterfaceState NavState;
     public ShuttleMapInterfaceState MapState;
-    public DockingInterfaceState DockState;
+    public bool AutoDockEnabled;
+    public GunneryWeaponsState? Gunnery;
     public KoronusSectorInterfaceState SectorState;
     public KoronusPlanetaryInterfaceState PlanetaryState;
-    public SensorsBuiState? Sensors;
+    public SensorsBuiState? Sensors => NavState.Sensors;
 
     public ShuttleBoundUserInterfaceState(
         NavInterfaceState navState,
         ShuttleMapInterfaceState mapState,
-        DockingInterfaceState dockState,
+        bool autoDockEnabled,
         KoronusSectorInterfaceState sectorState,
         KoronusPlanetaryInterfaceState planetaryState,
-        SensorsBuiState? sensors = null)
+        GunneryWeaponsState? gunnery = null)
     {
         NavState = navState;
         MapState = mapState;
-        DockState = dockState;
+        AutoDockEnabled = autoDockEnabled;
         SectorState = sectorState;
         PlanetaryState = planetaryState;
-        Sensors = sensors;
+        Gunnery = gunnery;
     }
 }

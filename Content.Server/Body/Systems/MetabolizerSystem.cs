@@ -1,3 +1,4 @@
+using Content.Server._Mono.Body; // Mono
 using Content.Server.Body.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Administration.Logs;
@@ -24,6 +25,7 @@ namespace Content.Server.Body.Systems
         [Dependency] private IRobustRandom _random = default!;
         [Dependency] private ISharedAdminLogManager _adminLogger = default!;
         [Dependency] private MobStateSystem _mobStateSystem = default!;
+        [Dependency] private CirculatoryLinkSystem _circulation = default!; // Mono
         [Dependency] private SharedSolutionContainerSystem _solutionContainerSystem = default!;
         [Dependency] private Content.Server._WH40K.WolfChem.Purity.Wh40kPuritySystem _wh40kPurity = default!;
 
@@ -147,6 +149,7 @@ namespace Content.Server.Body.Systems
             var list = solution.Contents.ToArray();
             _random.Shuffle(list);
 
+            bool? perfused = null; // Mono
             int reagents = 0;
             foreach (var (reagent, quantity) in list)
             {
@@ -187,8 +190,14 @@ namespace Content.Server.Body.Systems
                     // still remove reagents
                     if (TryComp<MobStateComponent>(solutionEntityUid.Value, out var state))
                     {
+                        // Mono Start
                         if (!proto.WorksOnTheDead && _mobStateSystem.IsDead(solutionEntityUid.Value, state))
-                            continue;
+                        {
+                            if (!ent.Comp1.SolutionOnBody || group.Id != "Medicine" ||
+                                !(perfused ??= _circulation.IsPerfused(solutionEntityUid.Value)))
+                                continue;
+                        }
+                        // Mono End
                     }
 
                     var actualEntity = ent.Comp2?.Body ?? solutionEntityUid.Value;

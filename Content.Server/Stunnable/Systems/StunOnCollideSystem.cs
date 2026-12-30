@@ -28,10 +28,12 @@ namespace Content.Server.Stunnable
 
             if (TryComp<StatusEffectsComponent>(target, out var status))
             {
-                _stunSystem.TryStun(target, TimeSpan.FromSeconds(component.StunAmount), true, status);
+                // Mono Start
+                var stunned = _stunSystem.TryStun(target, TimeSpan.FromSeconds(component.StunAmount), true, status);
 
                 _stunSystem.TryKnockdown(target, TimeSpan.FromSeconds(component.KnockdownAmount), true,
-                    status);
+                    status, dropHeldItems: !stunned);
+                // Mono End
 
                 var slowdownDuration = TimeSpan.FromSeconds(component.SlowdownAmount);
                 if (HasComp<ProjectileComponent>(uid))

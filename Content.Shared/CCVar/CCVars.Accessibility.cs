@@ -1,4 +1,4 @@
-﻿using Robust.Shared.Configuration;
+using Robust.Shared.Configuration;
 
 namespace Content.Shared.CCVar;
 
@@ -87,6 +87,14 @@ public sealed partial class CCVars
         CVarDef.Create("accessibility.ui_window_opacity", 0.95f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     /// <summary>
+    ///     Monolith
+    ///     Damage overlay shader intensity slider controls the strength of the damage overlay shader.
+    ///     Goes from 0.1 (10%) to 2.0 (200%). Default is 1.0 (100%).
+    /// </summary>
+    public static readonly CVarDef<float> DamageOverlayIntensity =
+        CVarDef.Create("accessibility.damage_overlay_intensity", 1f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
     ///     A generic toggle for various visual effects that are color sensitive.
     ///     As of 2/16/24, only applies to progress bar colors.
     /// </summary>
@@ -120,10 +128,5 @@ public sealed partial class CCVars
     public static readonly CVarDef<float> SpeechBubbleBackgroundOpacity =
         CVarDef.Create("accessibility.speech_bubble_background_opacity", 0.75f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
-    /// <summary>
-    ///     Toggles fading-out screen effects and camera sway when the local body is badly injured or critical.
-    /// </summary>
-    public static readonly CVarDef<bool> DyingScreenEffects =
-        CVarDef.Create("accessibility.dying_screen_effects", false, CVar.CLIENTONLY | CVar.ARCHIVE);
 
 }

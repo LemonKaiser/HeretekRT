@@ -1,3 +1,5 @@
+using Content.Server._Mono.Armor; // Mono
+using Content.Server._Mono.Clothing; // Mono
 using Content.Server.Body.Components;
 using Content.Server.EntityEffects.Effects;
 using Content.Server.Fluids.EntitySystems;
@@ -52,6 +54,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
     [Dependency] private PopupSystem _popupSystem = default!;
     [Dependency] private PuddleSystem _puddleSystem = default!;
     [Dependency] private MobStateSystem _mobStateSystem = default!;
+    [Dependency] private ArmorTraumaSystem _armorTrauma = default!; // Mono
     [Dependency] private SharedDrunkSystem _drunkSystem = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainerSystem = default!;
     [Dependency] private SharedStutteringSystem _stutteringSystem = default!;
@@ -60,6 +63,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
     [Dependency] private ParticleSpawnSystem _particles = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private ClothingStainSystem _clothingStains = default!; // Mono
 
     public override void Initialize()
     {
@@ -164,9 +168,15 @@ public sealed partial class BloodstreamSystem : EntitySystem
             if (bloodstream.BleedAmount > 0)
             {
                 // Blood is removed from the bloodstream at a 1-1 rate with the bleed amount
-                TryModifyBloodLevel(uid, (-bloodstream.BleedAmount), bloodstream);
+                var holding = _armorTrauma.Holding(uid);
+                if (!holding)
+                    TryModifyBloodLevel(uid, -bloodstream.BleedAmount, bloodstream);
                 // Bleed rate is reduced by the bleed reduction amount in the bloodstream component.
                 TryModifyBleedAmount(uid, -bloodstream.BleedReductionAmount, bloodstream);
+                // Mono Start
+                if (!holding)
+                    _armorTrauma.TickLining((uid, bloodstream));
+                // Mono End
             }
 
             // deal bloodloss damage if their blood level is below a threshold.
@@ -258,6 +268,8 @@ public sealed partial class BloodstreamSystem : EntitySystem
 
         if (bloodloss.Empty)
             return;
+
+        _armorTrauma.ApplyGel(ent, bloodloss); // Mono
 
         // Does the calculation of how much bleed rate should be added/removed, then applies it
         var oldBleedAmount = ent.Comp.BleedAmount;
@@ -481,6 +493,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
         // since we also wanna handle moving it to the temporary solution
         // and then spilling it if necessary.
         var newSol = _solutionContainerSystem.SplitSolution(component.BloodSolution.Value, -amount);
+        _clothingStains.OnBloodSpill(uid, newSol);
 
         if (!_solutionContainerSystem.ResolveSolution(uid, component.BloodTemporarySolutionName, ref component.TemporarySolution, out var tempSolution))
             return true;
@@ -489,6 +502,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
 
         if (tempSolution.Volume > component.BleedPuddleThreshold)
         {
+
             // Pass some of the chemstream into the spilled blood.
             if (_solutionContainerSystem.ResolveSolution(uid, component.ChemicalSolutionName, ref component.ChemicalSolution))
             {

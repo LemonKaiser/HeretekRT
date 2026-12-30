@@ -29,8 +29,8 @@ public sealed partial class ShipyardVoucherSystem : EntitySystem
 
         if (remainingTime >= TimeSpan.FromSeconds(60))
             args.PushMarkup(Loc.GetString("voucher-current-cooldown-minutes", ("cooldown", remainingTime.TotalMinutes)));
-        else if (remainingTime >= TimeSpan.FromSeconds(0))
-            args.PushMarkup(Loc.GetString("voucher-current-cooldown-seconds", ("cooldown", remainingTime.TotalSeconds)));
+        else if (remainingTime > TimeSpan.Zero)
+            args.PushMarkup(Loc.GetString("voucher-current-cooldown-seconds", ("cooldown", Math.Ceiling(remainingTime.TotalSeconds))));
 
         if (ent.Comp.OwnerUserId != null)
             args.PushMarkup(Loc.GetString("wh40k-story-voucher-personal-examine"));

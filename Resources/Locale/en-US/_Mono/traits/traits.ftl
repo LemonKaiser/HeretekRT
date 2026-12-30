@@ -58,7 +58,7 @@ trait-self-aware-name = Self-Aware
 trait-self-aware-desc = You possess a keen intuition of your body and senses. You can accurately examine the severity of your wounds and burns like a health analyzer, and can gauge if you have toxin or airloss damage.
 
 trait-liquor-lifeline-name = Liquor Lifeline
-trait-liquor-lifeline-desc = Forget the doctor — just hit the bar for your "ethanol prescription"! While drunk, you slowly heal Brute, Heat, Shock, and Cold damage, scaling with how drunk you are. Your liver is replaced with a sturdy dwarven one, granting the benefits of alcohol tolerance.
+trait-liquor-lifeline-desc = Forget the doctor - just hit the bar for your "ethanol prescription"! While drunk, you slowly heal Brute, Heat, Shock, and Cold damage, scaling with how drunk you are. Your liver is replaced with a sturdy dwarven one, granting the benefits of alcohol tolerance.
 
 trait-redshirt-name = Redshirt
 trait-redshirt-desc = "They said this air would be breathable. Get in, get out again, and no one gets hurt. Something is pulling me up the hill. I look down in my red shirt. I look down in my red shirt." Reduces your damage threshold for becoming Dead by 100 points.
@@ -73,7 +73,7 @@ trait-dermal-armor-name = Dermal Armor
 trait-dermal-armor-desc = Your skin has been replaced with a flexible, yet sturdy, hard-polymer shell wrapped in a layer of synthetic flesh. Provides 3.5 flat reduction to Blunt, Slash, and Piercing damage, but you take 25% more Shock damage.
 
 trait-ironman-name = Ironman
-trait-ironman-desc = You live strictly on hard cash. You can't withdraw from your bank account, but you start the shift with a Baeg Voucher to make your way.
+trait-ironman-desc = You live strictly on hard cash. You can't withdraw from your bank account, but you start the shift with a Ship LPC to make your way.
 
 trait-temperature-tolerance-name = Temperature Tolerance
 trait-temperature-tolerance-desc = You have a notable tolerance for lower temperatures. You can stand for extended periods in conditions just below freezing, like a walk-in fridge or the sunlit slopes of Glacier.
@@ -82,13 +82,15 @@ trait-alcohol-tolerance-name = Alcohol Tolerance
 trait-alcohol-tolerance-desc = Your body shrugs off the visual effects of booze. Drinks blur your vision far less, but this does not affect alcohol poisoning or how drunk you become.
 
 trait-platelet-factories-name = Platelet Factories
-trait-platelet-factories-desc = Your body has been augmented with a series of bio-tailored organs that enhance long-term survivability. These organs attempt to keep you alive even in the face of advanced trauma, all the way up until—but not including—death. Your natural healing slowly repairs burn and brute damage types.
+trait-platelet-factories-desc = Your body has been augmented with a series of bio-tailored organs that enhance long-term survivability. These organs attempt to keep you alive even in the face of advanced trauma, all the way up until-but not including-death. Your natural healing slowly repairs burn and brute damage types.
 
 trait-nanite-repair-drones-name = Nanite Repair Drones
-trait-nanite-repair-drones-desc = Your Chassis has Nanite Repair Drones coursing through it that respond to physical trauma. While not as quick as manual repair, these will cut down significantly on day to day maintainance.
+trait-nanite-repair-drones-desc = Your Chassis has Nanite Repair Drones coursing through it that respond to physical trauma. While not as quick as manual repair, these will cut down significantly on day-to-day maintenance.
 
 trait-hardened-lymphocytes-name = Hardened Lymphocytes
 trait-hardened-lymphocytes-desc = Your marrow has been treated with melanocyte-hardened stem cells that abate harm from radiation exposure. Effective up to 1 rad; suitable for light salvage and mining operations.
 
 trait-helmsmanship-name = Helmsmanship
 trait-helmsmanship-desc = Engines and stabilizers rumble in harmony under your yoke. Ships under your control turn and accelerate 10% faster.
+trait-mobility-training-name = Mobility Training
+trait-mobility-training-desc = You know how to throw yourself where you want to be. Standing and climbing take 33% less time. Crawling is 25% faster. 10% minimum crawl speed while your hands are fully occupied.

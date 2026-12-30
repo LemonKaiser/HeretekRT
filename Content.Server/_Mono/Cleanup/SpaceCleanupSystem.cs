@@ -5,6 +5,7 @@ using Content.Shared._Mono.CCVar;
 using Content.Shared.GameTicking;
 using Content.Shared.Mind.Components;
 using Content.Shared.Buckle.Components;
+using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Physics;
 using Robust.Shared.Configuration;
@@ -41,6 +42,7 @@ public sealed partial class SpaceCleanupSystem : BaseCleanupSystem<PhysicsCompon
     private EntityQuery<ActorComponent> _actorQuery;
     private EntityQuery<BuckleComponent> _buckleQuery;
     private EntityQuery<CleanupPlayerProtectedComponent> _playerProtectedQuery;
+    private EntityQuery<ContainedSolutionComponent> _solutionQuery;
     private EntityQuery<ContainerManagerComponent> _containerQuery;
     private EntityQuery<CleanupImmuneComponent> _immuneQuery;
     private EntityQuery<HTNComponent> _htnQuery;
@@ -66,6 +68,7 @@ public sealed partial class SpaceCleanupSystem : BaseCleanupSystem<PhysicsCompon
         _actorQuery = GetEntityQuery<ActorComponent>();
         _buckleQuery = GetEntityQuery<BuckleComponent>();
         _playerProtectedQuery = GetEntityQuery<CleanupPlayerProtectedComponent>();
+        _solutionQuery = GetEntityQuery<ContainedSolutionComponent>();
         _containerQuery = GetEntityQuery<ContainerManagerComponent>();
         _immuneQuery = GetEntityQuery<CleanupImmuneComponent>();
         _htnQuery = GetEntityQuery<HTNComponent>();
@@ -90,8 +93,6 @@ public sealed partial class SpaceCleanupSystem : BaseCleanupSystem<PhysicsCompon
         var xform = Transform(uid);
 
         var isStuck = false;
-
-        var price = 0f;
 
         if (xform.MapID == MapId.Nullspace ||
             _gridQuery.HasComp(uid) ||
@@ -118,21 +119,25 @@ public sealed partial class SpaceCleanupSystem : BaseCleanupSystem<PhysicsCompon
                 return RejectPeriodicCandidate(uid);
         }
 
-        price = (float)_pricing.GetPrice(uid);
-        if (price > _maxPrice)
+        var price = (float)_pricing.GetPrice(uid);
+        if (!float.IsFinite(price) || !float.IsFinite(_maxPrice) || price > _maxPrice)
             return RejectPeriodicCandidate(uid);
 
         var valueFactor = _maxPrice <= 0f
             ? 1f
             : Math.Clamp(MathF.Sqrt(MathF.Max(price, 0f) / _maxPrice), 0.1f, 1f);
-        var playerDistance = MathF.Max(30f, _maxDistance * aggression * valueFactor);
+        var playerDistance = aggression <= 0f
+            ? 0f
+            : MathF.Max(30f, _maxDistance * aggression * valueFactor);
 
         if (_cleanup.HasNearbyPlayers(xform.Coordinates, playerDistance))
             return RejectPeriodicCandidate(uid);
 
         if (!isStuck)
         {
-            var gridDistance = MathF.Max(10f, _maxGridDistance * aggression * valueFactor);
+            var gridDistance = aggression <= 0f
+                ? 0f
+                : MathF.Max(10f, _maxGridDistance * aggression * valueFactor);
             if (_cleanup.HasNearbyGrids(xform.Coordinates, gridDistance))
                 return RejectPeriodicCandidate(uid);
         }
@@ -164,12 +169,15 @@ public sealed partial class SpaceCleanupSystem : BaseCleanupSystem<PhysicsCompon
         return false;
     }
 
-    private static bool HasContents(ContainerManagerComponent manager)
+    private bool HasContents(ContainerManagerComponent manager)
     {
         foreach (var container in manager.Containers.Values)
         {
-            if (container.ContainedEntities.Count != 0)
-                return true;
+            foreach (var entity in container.ContainedEntities)
+            {
+                if (!_solutionQuery.HasComp(entity))
+                    return true;
+            }
         }
 
         return false;
@@ -223,6 +231,9 @@ public sealed partial class SpaceCleanupSystem : BaseCleanupSystem<PhysicsCompon
     public void QueueSweep(EntityCoordinates coordinates, TimeSpan time, float radius, float aggression)
     {
         if (!_cleanupEnabled)
+            return;
+
+        if (!float.IsFinite(radius) || radius <= 0f || !float.IsFinite(aggression) || aggression < 0f)
             return;
 
         const int maxPendingSweeps = 128;

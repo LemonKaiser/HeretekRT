@@ -5,13 +5,13 @@ using Content.Server.Preferences.Managers;
 using Content.Server.GameTicking;
 using Content.Shared._NF.Bank;
 using Content.Shared._NF.Bank.Components;
+using Content.Shared._NF.Bank.Events;
 using Content.Shared.Preferences;
 using Robust.Shared.Player;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 using Content.Shared._Mono.CCVar; // Mono
 using Content.Shared._Mono.Traits.Physical;
-using Content.Shared._NF.Bank.Events;
 using Content.Shared.GameTicking;
 using Robust.Shared.Network;
 
@@ -52,6 +52,7 @@ public sealed partial class BankSystem : SharedBankSystem
 
     public void OnCleanup(RoundRestartCleanupEvent _)
     {
+        _atmViews.Clear();
         CleanupLedger();
     }
 
@@ -107,45 +108,7 @@ public sealed partial class BankSystem : SharedBankSystem
             return false;
         }
 
-        if (!TryComp<BankAccountComponent>(mobUid, out var bank))
-        {
-            _log.Info($"TryBankWithdraw: {mobUid} has no bank account");
-            return false;
-        }
-
-        // Mono
-        if (HasComp<IronmanComponent>(mobUid))
-        {
-            _log.Info($"TryBankWithdraw: {mobUid} is blocked from withdrawals (Ironman)");
-            return false;
-        }
-
-        if (!_playerManager.TryGetSessionByEntity(mobUid, out var session))
-        {
-            _log.Info($"TryBankWithdraw: {mobUid} has no attached session");
-            return false;
-        }
-
-        if (!_prefsManager.TryGetCachedPreferences(session.UserId, out var prefs))
-        {
-            _log.Info($"TryBankWithdraw: {mobUid} has no cached prefs");
-            return false;
-        }
-
-        if (prefs.SelectedCharacter is not HumanoidCharacterProfile profile)
-        {
-            _log.Info($"TryBankWithdraw: {mobUid} has the wrong prefs type");
-            return false;
-        }
-
-        if (TryBankWithdraw(session, prefs, profile, amount, out var newBalance))
-        {
-            bank.Balance = newBalance.Value;
-            Dirty(mobUid, bank);
-            _log.Info($"{mobUid} withdrew {amount}");
-            return true;
-        }
-        return false;
+        return TrySettleNow(PreparePayment(mobUid, -amount));
     }
 
     /// <summary>
@@ -169,50 +132,7 @@ public sealed partial class BankSystem : SharedBankSystem
             return false;
         }
 
-        if (!TryComp<BankAccountComponent>(mobUid, out var bank))
-        {
-            _log.Info($"TryBankDeposit: {mobUid} has no bank account");
-            return false;
-        }
-
-        if (!_playerManager.TryGetSessionByEntity(mobUid, out var session))
-        {
-            _log.Info($"TryBankDeposit: {mobUid} has no attached session");
-            return false;
-        }
-
-        if (!_prefsManager.TryGetCachedPreferences(session.UserId, out var prefs))
-        {
-            _log.Info($"TryBankDeposit: {mobUid} has no cached prefs");
-            return false;
-        }
-
-        if (prefs.SelectedCharacter is not HumanoidCharacterProfile profile)
-        {
-            _log.Info($"TryBankDeposit: {mobUid} has the wrong prefs type");
-            return false;
-        }
-
-        int toSector = amount;
-        int toLongTerm = 0;
-        if (tax)
-        {
-            GetTaxedDepositAmount(amount, bank.Balance, out var afterTax, out var taxedAway);
-            toSector = afterTax;
-            toLongTerm = taxedAway;
-        }
-
-        if (TryBankDeposit(session, prefs, profile, toSector, out var newBalance, factionTax))
-        {
-            if (toLongTerm > 0)
-                _ = _coins.AddMonoCoinsAsync(session.UserId, toLongTerm);
-            bank.Balance = newBalance.Value;
-            Dirty(mobUid, bank);
-            _log.Info($"{mobUid} deposited {amount} (sector: {toSector}, savings: {toLongTerm})");
-            return true;
-        }
-
-        return false;
+        return TrySettleNow(PreparePayment(mobUid, amount, tax, factionTax));
     }
 
     /// <summary>
@@ -227,27 +147,7 @@ public sealed partial class BankSystem : SharedBankSystem
             return false;
         }
 
-        if (!TryComp<BankAccountComponent>(mobUid, out var bank))
-        {
-            _log.Info($"TryBankCredit: {mobUid} has no bank account");
-            return false;
-        }
-
-        if (!_playerManager.TryGetSessionByEntity(mobUid, out var session)
-            || !_prefsManager.TryGetCachedPreferences(session.UserId, out var prefs)
-            || prefs.SelectedCharacter is not HumanoidCharacterProfile profile)
-        {
-            _log.Info($"TryBankCredit: {mobUid} has no active character preferences");
-            return false;
-        }
-
-        if (!TryBankDeposit(session, prefs, profile, amount, out var newBalance, factionTax))
-            return false;
-
-        bank.Balance = newBalance.Value;
-        Dirty(mobUid, bank);
-        _log.Info($"{mobUid} received a scripted bank credit of {amount}");
-        return true;
+        return TrySettleNow(PreparePayment(mobUid, amount, tax: false, factionTax: factionTax, requireDepositsEnabled: false));
     }
 
     /// <summary>
@@ -269,12 +169,11 @@ public sealed partial class BankSystem : SharedBankSystem
             return false;
 
         var clamped = Math.Clamp(newBalance, HumanoidCharacterProfile.MinBankBalance, int.MaxValue);
-        var updated = profile.WithBankBalance(clamped);
-        _prefsManager.SetProfile(session.UserId, index, updated);
-        bank.Balance = clamped;
-        Dirty(mobUid, bank);
-        RaiseLocalEvent(new BalanceChangedEvent(session, clamped));
-        return true;
+        if (profile.BankBalance == clamped)
+            return true;
+        var change = new BankChange(session.UserId.UserId, index, profile.BankBalance, clamped, AllowDebt: true);
+        return TrySettleNow(new Payment(session, mobUid, change, false));
+
     }
 
     /// <summary>
@@ -314,42 +213,12 @@ public sealed partial class BankSystem : SharedBankSystem
             return false;
         }
 
-        int balance = profile.BankBalance;
-        long totalBalance = balance;
-
-        if (spendLongTerm)
-        {
-            var longTermBank = _coins.GetMonoCoinsBalance(session.UserId);
-            totalBalance += longTermBank ?? 0l;
-        }
-
-        if (totalBalance < amount)
-        {
-            _log.Info($"TryBankWithdraw: {session.UserId} tried to withdraw {amount}, but has insufficient funds ({balance})");
+        var savings = spendLongTerm ? (int) Math.Min(_coins.GetMonoCoinsBalance(session.UserId) ?? 0L, amount) : 0;
+        var payment = PreparePayment(session, prefs, profile, savings - amount, -savings);
+        if (payment == null || !TrySettleNow(payment))
             return false;
-        }
 
-        int leftoverAmount = amount;
-        if (spendLongTerm)
-        {
-            var longTermBalance = totalBalance - balance;
-            var toSpend = (int)Math.Min(longTermBalance, (long)leftoverAmount);
-            leftoverAmount -= toSpend;
-            _ = _coins.AddMonoCoinsAsync(session.UserId, -toSpend);
-        }
-        balance -= leftoverAmount;
-
-        var newProfile = profile.WithBankBalance(balance);
-        var index = prefs.IndexOfCharacter(profile);
-        if (index == -1)
-        {
-            _log.Info($"TryBankWithdraw: {session.UserId} tried to adjust the balance of {profile.Name}, but they were not in the user's character set.");
-            return false;
-        }
-        _prefsManager.SetProfile(session.UserId, index, newProfile);
-        newBalance = balance;
-        // Update any active admin UI with new balance
-        RaiseLocalEvent(new BalanceChangedEvent(session, newBalance.Value));
+        newBalance = payment.Change.After;
         return true;
     }
 
@@ -373,23 +242,11 @@ public sealed partial class BankSystem : SharedBankSystem
             return false;
         }
 
-        var index = prefs.IndexOfCharacter(profile);
-        if (index == -1)
-        {
-            _log.Info($"{session.UserId} tried to adjust the balance of {profile.Name}, but they were not in the user's character set.");
+        var payment = PreparePayment(session, prefs, profile, amount, 0, factionTax: factionTax);
+        if (!_cfg.GetCVar(MonoCVars.DepositEnabled) || payment == null || !TrySettleNow(payment))
             return false;
-        }
-        if (!PrepareFactionIncome(session.UserId, session.Name, profile.BankBalance, amount,
-                factionTax && session.Channel.AuthType.HasStaticUserId(), out var net, out var mutation))
-            return false;
-        newBalance = profile.BankBalance + net;
-        var newProfile = profile.WithBankBalance(newBalance.Value);
-        if (mutation != null)
-            TrackFactionIncome(mutation, _prefsManager.SetFactionBankProfileAsync(session.UserId, index, newProfile, mutation));
-        else
-            _prefsManager.SetProfile(session.UserId, index, newProfile);
-        // Update any active admin UI with new balance
-        RaiseLocalEvent(new BalanceChangedEvent(session, newBalance.Value));
+
+        newBalance = payment.Change.After;
         return true;
     }
 
@@ -410,37 +267,7 @@ public sealed partial class BankSystem : SharedBankSystem
             return false;
         }
 
-        int balance = profile.BankBalance;
-
-        if (balance < amount)
-        {
-            _log.Info($"TryBankWithdrawOffline: {userId} tried to withdraw {amount}, but has insufficient funds ({balance})");
-            return false;
-        }
-
-        balance -= amount;
-
-        var newProfile = profile.WithBankBalance(balance);
-        var index = prefs.IndexOfCharacter(profile);
-        if (index == -1)
-        {
-            _log.Info($"TryBankWithdrawOffline: {userId} tried to adjust the balance of {profile.Name}, but they were not in the user's character set.");
-            return false;
-        }
-
-        // Update preferences in cache if the player data exists
-        if (_prefsManager.TryGetCachedPreferences(userId, out var cachedPrefs))
-        {
-            _prefsManager.SetProfile(userId, index, newProfile);
-        }
-        else
-        {
-            // If not in cache, save directly to database
-            await _db.SaveCharacterSlotAsync(userId, newProfile, index);
-        }
-
-        _log.Info($"Offline player {userId} withdrew {amount}");
-        return true;
+        return await AdjustOfflineAsync(userId, prefs, profile, -amount);
     }
 
     /// <summary>
@@ -475,35 +302,38 @@ public sealed partial class BankSystem : SharedBankSystem
             return false;
         }
 
-        var index = prefs.IndexOfCharacter(profile);
-        if (index == -1)
-        {
-            _log.Info($"TryBankDepositOffline: {userId} tried to adjust the balance of {profile.Name}, but they were not in the user's character set.");
+        var slot = prefs.IndexOfCharacter(profile);
+        if (slot < 0 || !_cfg.GetCVar(MonoCVars.DepositEnabled))
             return false;
-        }
+        using var reservation = _prefsManager.TryLockBankAccount(userId, slot);
+        if (reservation == null || !PrepareFactionIncome(userId, userId.ToString(), profile.BankBalance,
+                amount, true, out var net, out var mutation))
+            return false;
 
-        if (!PrepareFactionIncome(userId, userId.ToString(), profile.BankBalance, amount, true, out var net, out var mutation))
+        var change = new BankChange(userId.UserId, slot, profile.BankBalance, profile.BankBalance + net, Faction: mutation);
+        if (_settlementTick != _bankTiming.CurTick)
+        {
+            _settlementTick = _bankTiming.CurTick;
+            _settlementWait = TimeSpan.Zero;
+        }
+        if (_settlementWait >= _bankTiming.TickPeriod)
             return false;
-        var newProfile = profile.WithBankBalance(profile.BankBalance + net);
-        // Update preferences in cache if the player data exists
-        if (_prefsManager.TryGetCachedPreferences(userId, out var cachedPrefs))
+
+        var task = PrepareSettlementAsync(change, null, true);
+        if (!task.IsCompletedSuccessfully || task.GetAwaiter().GetResult() is not { } transaction)
+            return false;
+        try
         {
+            transaction.Commit();
+            PublishBalance(userId, slot, change.After, true);
             if (mutation != null)
-                write = _prefsManager.SetFactionBankProfileAsync(userId, index, newProfile, mutation);
-            else
-                write = _prefsManager.SetProfile(userId, index, newProfile);
+                PublishFactionIncome(mutation);
+            return true;
         }
-        else
+        finally
         {
-            // If not in cache, save directly to database
-            if (mutation != null)
-                write = _db.SaveFactionBankProfileAsync(userId, newProfile, index, mutation);
-            else
-                write = _db.SaveCharacterSlotAsync(userId, newProfile, index);
+            write = ReleaseSettlementAsync(transaction);
         }
-        if (mutation != null)
-            TrackFactionIncome(mutation, write);
-        return true;
     }
 
     /// <summary>

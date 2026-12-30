@@ -55,7 +55,7 @@ public sealed partial class AddWhitelistCommand : LocalizedCommands
 
             _jobWhitelist.AddGlobalWhitelist(guid);
 
-            shell.WriteLine(Loc.GetString("command-whitelistadd-added", ("username", data.Username)));
+            shell.WriteLine(Loc.GetString("cmd-whitelistadd-added", ("username", data.Username))); // Mono
             return;
         }
 
@@ -117,7 +117,7 @@ public sealed partial class RemoveWhitelistCommand : LocalizedCommands
 
             _jobWhitelist.RemoveGlobalWhitelist(guid);
 
-            shell.WriteLine(Loc.GetString("command-whitelistremove-removed", ("username", data.Username)));
+            shell.WriteLine(Loc.GetString("cmd-whitelistremove-removed", ("username", data.Username))); // Mono
             return;
         }
 
@@ -165,7 +165,7 @@ public sealed partial class KickNonWhitelistedCommand : LocalizedCommands
 
             if (!await db.GetWhitelistStatusAsync(session.UserId))
             {
-                net.DisconnectChannel(session.Channel, Loc.GetString("whitelist-not-whitelisted"));
+                net.DisconnectChannel(session.Channel, Loc.GetString("whitelist-manual")); // Mono
             }
         }
     }

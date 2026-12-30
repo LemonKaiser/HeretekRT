@@ -192,7 +192,7 @@ public sealed partial class Wh40kPlayerResetSystem : EntitySystem
             _progress.Remove(userId);
             _classes.Remove(userId);
             _inventory.Remove(userId);
-            _coins.InvalidateCachedBalance(userId);
+            await _coins.InvalidateCachedBalance(userId).WaitAsync(timeout.Token);
             EntityManager.System<GhostPermissionSystem>().ForgetPlayer(userId);
             EntityManager.System<Wh40kQuestSystem>().ForgetPlayer(userId);
             shuttles.ForgetPlayer(userId);

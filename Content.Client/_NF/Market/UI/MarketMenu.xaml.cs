@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using Content.Client.UserInterface.Controls;
 using Content.Shared._NF.Market;
 using Content.Shared._NF.Market.BUI;
@@ -49,12 +49,6 @@ public sealed partial class MarketMenu : FancyWindow
         }
     }
 
-    public void SetUiEnabled(bool enabled)
-    {
-        SearchText.Editable = enabled;
-        PurchaseCart.Disabled = !enabled;
-    }
-
     private void OnSearchTextChanged(string text)
     {
         _searchText = text;
@@ -77,8 +71,8 @@ public sealed partial class MarketMenu : FancyWindow
         CartBalanceLabel.Text = _loc.GetString("market-cart-balance", ("cost", uiState.CartBalance), ("cratecost", uiState.TransactionCost));
         PurchaseCart.Text = _loc.GetString("market-purchase-cart-button",
             ("cost", uiState.CartBalance + uiState.TransactionCost));
-        SetUiEnabled(uiState.Enabled);
-        PurchaseCart.Disabled = uiState.CartDataList.Count <= 0;
+        SearchText.Editable = uiState.Enabled;
+        PurchaseCart.Disabled = !uiState.Enabled || uiState.CartDataList.Count == 0;
     }
 
     private void Populate(List<MarketData> data, List<MarketData> cartData, float marketModifier, bool enabled = true)
@@ -100,7 +94,7 @@ public sealed partial class MarketMenu : FancyWindow
                 continue; // Skip this iteration if the prototype was not found
             }
 
-            if (!IsWithinSearchQuery(prototype))
+            if (!isCart && !IsWithinSearchQuery(prototype))
                 continue;
 
             if (!prototype.TryComp<SpriteComponent>(out var sprite, _compFactory))

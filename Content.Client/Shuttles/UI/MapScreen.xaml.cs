@@ -644,6 +644,13 @@ public sealed partial class MapScreen : BoxContainer
 
         gridButton.OnPressed += args =>
         {
+            // Mono
+            if (mapObj is GridMapObject grid && !_entManager.EntityExists(grid.Entity))
+            {
+                gridButton.Disabled = true;
+                return;
+            }
+
             OnMapObjectPress(mapObj);
         };
 

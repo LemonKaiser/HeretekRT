@@ -29,19 +29,17 @@ public sealed partial class HitscanSpawnEntitySystem : EntitySystem
 
         foreach (var hitEntity in args.HitEntities)
         {
-            if (TryComp<ShipShieldComponent>(hitEntity, out var shield))
-            {
-                if (shield.Source is { } source)
-                {
-                    var shieldHit = new ShieldDeflectedHitscanExplosionEvent(ent.Comp.SpawnedEntity);
-                    RaiseLocalEvent(source, ref shieldHit);
+            if (TryComp<ShipShieldComponent>(hitEntity, out var shield)){
+                if (shield.Source is { } source){
+                    if (HasComp<HitscanBasicDamageComponent>(ent.Owner))
+                        continue;
+                    var ev = new ShieldDeflectedHitscanEvent(new DamageSpecifier(), args.FromCoordinates,
+                        args.ShotDirection * args.DistanceTried, ent.Comp.SpawnedEntity); //make shield register the damage of the hitscan's explosion like it does for projectiles
+                    RaiseLocalEvent(source, ref ev); // raise on emitter, not shield cause our damage logic is there
+                    continue;
                 }
-
-                // Shield coordinates can point at the ship's center.
-                continue;
             }
-
-            SpawnAttachedTo(ent.Comp.SpawnedEntity, Transform(hitEntity).Coordinates);
+            Spawn(ent.Comp.SpawnedEntity, Transform(hitEntity).Coordinates);
         }
     }
 }

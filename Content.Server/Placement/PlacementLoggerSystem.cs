@@ -31,6 +31,7 @@ public sealed partial class PlacementLoggerSystem : EntitySystem
             _ => LogType.Action
         };
 
+        // Mono Start
         var action = ev.PlacementEventAction.ToString().ToLowerInvariant();
         foreach (var (entity, coordinates) in ev.Entities)
         {
@@ -42,8 +43,9 @@ public sealed partial class PlacementLoggerSystem : EntitySystem
                     $"{actor:actor} used placement system to {action} {ToPrettyString(entity):subject} at {coordinates}");
             else
                 _adminLogger.Add(logType, LogImpact.High,
-                    $"Placement system {action}ed {ToPrettyString(entity):subject} at {coordinates}");
+                    $"Placement system {action}d {ToPrettyString(entity):subject} at {coordinates}");
         }
+        // Mono End
     }
 
     private void OnTilePlacement(PlacementTileEvent ev)
@@ -51,22 +53,23 @@ public sealed partial class PlacementLoggerSystem : EntitySystem
         _player.TryGetSessionById(ev.PlacerNetUserId, out var actor);
         var actorEntity = actor?.AttachedEntity;
 
-        var tileName = _tileDefinitionManager[ev.Tile.TypeId].Name;
-        foreach (var (grid, _, indices) in ev.Grids)
+        // Mono Start
+        var tile = _tileDefinitionManager[ev.Tile.TypeId].Name;
+        foreach (var grid in ev.Grids)
         {
-            var gridName = ToPrettyString(grid);
-            foreach (var index in indices)
+            foreach (var index in grid.Indices)
             {
                 if (actorEntity != null)
                     _adminLogger.Add(LogType.Tile, LogImpact.High,
-                        $"{ToPrettyString(actorEntity.Value):actor} used placement system to set tile {tileName} at {index} on {gridName:grid}");
+                        $"{ToPrettyString(actorEntity.Value):actor} used placement system to set tile {tile} at {index} on {ToPrettyString(grid.Grid)}");
                 else if (actor != null)
                     _adminLogger.Add(LogType.Tile, LogImpact.High,
-                        $"{actor} used placement system to set tile {tileName} at {index} on {gridName:grid}");
+                        $"{actor} used placement system to set tile {tile} at {index} on {ToPrettyString(grid.Grid)}");
                 else
                     _adminLogger.Add(LogType.Tile, LogImpact.High,
-                        $"Placement system set tile {tileName} at {index} on {gridName:grid}");
+                        $"Placement system set tile {tile} at {index} on {ToPrettyString(grid.Grid)}");
             }
         }
+        // Mono End
     }
 }

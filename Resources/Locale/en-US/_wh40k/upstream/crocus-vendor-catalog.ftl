@@ -82,3 +82,6 @@ crocus-vendor-entry-magazine9x19mmpistolfmj = 19-round magazine (9x19mm)
 crocus-vendor-entry-gunattachmentrkr40 = RKR/40 UBGL (Vympel only)
 crocus-vendor-entry-cmvendorbundleriflemanapparel = cat captain furry
 crocus-vendor-entry-cmvendorbundleriflemanapparelnofurry = cat captain but not a furry
+
+crocus-vendor-entry-35mmgrenadesmoke = 35mm smoke grenade (UBGL)
+crocus-vendor-entry-35mmgrenadeillumination = 35mm illumination round (UBGL)

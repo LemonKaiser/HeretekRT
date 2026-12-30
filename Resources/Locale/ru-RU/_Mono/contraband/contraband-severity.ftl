@@ -9,3 +9,9 @@ contraband-examine-text-faction-gear-3 = [color=#ff55ff]Этот предмет 
 contraband-examine-text-monolith-loot-1 = [color=#b83afc]Этот предмет связан с Монолитной аномалией и представляет некоторый технологический интерес.
 contraband-examine-text-monolith-loot-2 = [color=#b83afc]Этот предмет связан с Монолитной аномалией и представляет значительный технологический интерес.
 contraband-examine-text-monolith-loot-3 = [color=#b83afc]Этот предмет связан с Монолитной аномалией и представляет огромный технологический интерес.
+
+contraband-examine-text-FactionGearTSFMC = [color=#047ABD]Этот предмет принадлежит морской пехоте Транссолярной Федерации. Несанкционированное владение запрещено ТСФ.[/color]
+contraband-examine-text-FactionGearCaelestinus = [color=#279659]Этот предмет принадлежит Целестинусу и может иметь ограничения на владение.[/color]
+contraband-examine-text-FactionGearSDR = [color=#B01340]Этот предмет принадлежал Союзу Советских Социалистических Планет.[/color]
+contraband-examine-text-FactionGearMieyo = [color=#EEEEEE]Это изделие Миё. Владение без квитанции может считаться кражей.[/color]
+contraband-examine-text-FactionGearViper = [color=#B82121]Этот предмет принадлежит группе «Вайпер». Несанкционированное владение может считаться кражей.[/color]

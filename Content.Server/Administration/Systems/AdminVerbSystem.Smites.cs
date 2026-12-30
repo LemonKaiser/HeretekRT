@@ -1,6 +1,7 @@
 using System.Threading;
 using Content.Server.Administration.Commands;
 using Content.Server.Administration.Components;
+using Content.Server._Mono.Administration.Toolshed; // Mono
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
@@ -67,6 +68,8 @@ public sealed partial class AdminVerbSystem
     private static readonly ProtoId<DamageTypePrototype> BluntId = "Blunt";
 
     [Dependency] private IRobustRandom _random = default!;
+    // Mono
+    [Dependency] private KillSignSystem _killSigns = default!;
     [Dependency] private BloodstreamSystem _bloodstreamSystem = default!;
     [Dependency] private BodySystem _bodySystem = default!;
     [Dependency] private CreamPieSystem _creamPieSystem = default!;
@@ -587,10 +590,7 @@ public sealed partial class AdminVerbSystem
                 Text = killSignName,
                 Category = VerbCategory.Smite,
                 Icon = new SpriteSpecifier.Rsi(new ("/Textures/Objects/Misc/killsign.rsi"), "icon"),
-                Act = () =>
-                {
-                    EnsureComp<KillSignComponent>(args.Target);
-                },
+                Act = () => _killSigns.Set(args.Target, KillSignType.Kill), // Mono
                 Impact = LogImpact.Extreme,
                 Message = string.Join(": ", killSignName, Loc.GetString("admin-smite-kill-sign-description"))
             };

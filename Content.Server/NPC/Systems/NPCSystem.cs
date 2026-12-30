@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Server._WH40K.Quests;
+using Content.Server._Mono.Drone.Components; // Mono
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Shared.CCVar;
@@ -117,7 +118,7 @@ namespace Content.Server.NPC.Systems
         /// </summary>
         public void WakeNPC(EntityUid uid, HTNComponent? component = null)
         {
-            if (!Resolve(uid, ref component, false))
+            if (HasComp<DroneBerthingComponent>(uid) || !Resolve(uid, ref component, false)) // Mono
             {
                 return;
             }
@@ -199,6 +200,9 @@ namespace Content.Server.NPC.Systems
 
             while (npcQuery.MoveNext(out var npcUid, out var htn, out var npcTransform))
             {
+                if (htn.IgnorePlayerDistance || HasComp<DroneBerthingComponent>(npcUid)) // Mono
+                    continue;
+
                 // Skip NPCs that are players or have minds.
                 if (HasComp<ActorComponent>(npcUid) ||
                     (TryComp<MindContainerComponent>(npcUid, out var mindContainer) && mindContainer.HasMind))

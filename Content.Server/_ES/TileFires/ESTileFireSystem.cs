@@ -1,3 +1,4 @@
+using Content.Server._Mono.Crocus; // Mono
 using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Spreader;
@@ -31,6 +32,7 @@ public sealed partial class ESTileFireSystem : ESSharedTileFireSystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private KoronusSafetyPolicySystem _koronusSafety = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private CrocusFireSystem _crocusFire = default!;
 
     private static EntProtoId _stage1Fire = "ESTileFire";
 
@@ -99,6 +101,7 @@ public sealed partial class ESTileFireSystem : ESSharedTileFireSystem
         }
         _atmos.TryAddBurntDecalsToTile(grid, tile.GridIndices, _random.Next(1, 3));
 
+        _crocusFire.ConfigureFire(xform.MapUid, tile, ent.Comp); // Mono
         ent.Comp.SmolderTime = _timing.CurTime + _random.Next(ent.Comp.MinSmolderTime, ent.Comp.MaxSmolderTime);
     }
 
@@ -107,6 +110,7 @@ public sealed partial class ESTileFireSystem : ESSharedTileFireSystem
         if (!TryComp<FlammableComponent>(ent, out var flammable))
             return;
 
+        _crocusFire.FilterSpread(ent, ref args, out var crocusMap); // Mono
         if (args.NeighborFreeTiles.Count == 0)
         {
             RemCompDeferred<ActiveEdgeSpreaderComponent>(ent);
@@ -124,8 +128,9 @@ public sealed partial class ESTileFireSystem : ESSharedTileFireSystem
         Dictionary<EntityCoordinates, float> weights = new(args.NeighborFreeTiles.Count);
         foreach (var neighbor in args.NeighborFreeTiles)
         {
-            var grid = neighbor.Tile.GridUid;
-            if (!TryComp<GridAtmosphereComponent>(grid, out var gridComp))
+            // not updating the spreader api to get rid of this .owner sorry too many breakchanges for me
+            var grid = neighbor.Grid.Owner;
+            if (!TryComp<GridAtmosphereComponent>(grid, out var gridComp) && crocusMap == null) // Mono
                 continue;
 
             var tileDef = _turf.GetContentTileDefinition(neighbor.Tile);
@@ -135,7 +140,7 @@ public sealed partial class ESTileFireSystem : ESSharedTileFireSystem
             var score = tileDef.Flammability;
 
             // no atmosphere = definitely dont score this tile (shouldnt be possible anyway afaik)
-            if (_atmos.GetTileMixture((grid, gridComp, null), null, neighbor.Tile.GridIndices) is not { } mixture)
+            if (_atmos.GetTileMixture((grid, gridComp, null), crocusMap, neighbor.Tile.GridIndices) is not { } mixture) // Mono
                 continue;
 
             if (mixture.Temperature > Atmospherics.FireMinimumTemperatureToSpread)
@@ -210,7 +215,13 @@ public sealed partial class ESTileFireSystem : ESSharedTileFireSystem
         if (xform.GridUid is not { } grid || !TryComp<MapGridComponent>(grid, out var mapGrid))
             return false;
 
-        var tile = MapSys.GetTileRef((grid, mapGrid), coords).GridIndices;
+        // Mono Start
+        var tile = TryComp<CrocusFireComponent>(xform.MapUid, out var crocus)
+            ? MapSys.TileIndicesFor((grid, mapGrid), coords)
+            : XformSys.GetGridTilePositionOrDefault((coords.EntityId, xform), mapGrid);
+        if (crocus != null && crocus.Scorched.Contains((grid, tile)))
+            return false;
+        // Mono End
 
         if (_atmos.IsTileAirBlocked(grid, tile, mapGridComp: mapGrid))
             return false;

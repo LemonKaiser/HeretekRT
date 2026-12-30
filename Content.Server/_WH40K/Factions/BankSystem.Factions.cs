@@ -80,9 +80,14 @@ public sealed partial class BankSystem
         net = split.Net;
         mutation = new FactionBankMutation(faction, new FactionBankEntry(Guid.NewGuid(), FactionBankEntryKind.Income,
             user.UserId, user.UserId, name, gross, split.Tax, "", DateTime.UtcNow), split.Remainder);
-        _factionBalances[faction] = _factionBalances.GetValueOrDefault(faction) + split.Tax;
-        _factionTaxRemainders[(faction, user.UserId)] = split.Remainder;
         return true;
+    }
+
+    private void PublishFactionIncome(FactionBankMutation mutation)
+    {
+        _factionBalances[mutation.Faction] = _factionBalances.GetValueOrDefault(mutation.Faction) + mutation.Entry.Amount;
+        _factionTaxRemainders[(mutation.Faction, mutation.Entry.Actor)] = mutation.Remainder;
+        TrackFactionIncome(mutation, Task.CompletedTask);
     }
 
     private void TrackFactionIncome(FactionBankMutation mutation, Task write)
@@ -194,8 +199,6 @@ public sealed partial class BankSystem
             return Wh40kFactionUiOperationStatus.BankUnavailable;
 
         var reserved = false;
-        var credited = false;
-        var slot = -1;
         try
         {
             var offlinePrefs = _prefsManager.TryGetCachedPreferences(recipient, out var cached) ? null
@@ -211,6 +214,16 @@ public sealed partial class BankSystem
             if (!FactionBankRules.CanManage(_factions.GetRole(actor, faction)) || !_factions.IsMember(recipient, faction))
                 return Wh40kFactionUiOperationStatus.NotAuthorized;
 
+            var slot = prefs.IndexOfCharacter(profile);
+            if (slot < 0)
+                return Wh40kFactionUiOperationStatus.RecipientUnavailable;
+            // Reject a payout while the recipient's account is being settled.
+            using (var probe = _prefsManager.TryLockBankAccount(recipient, slot))
+            {
+                if (probe == null)
+                    return Wh40kFactionUiOperationStatus.BankUnavailable;
+            }
+
             var entry = new FactionBankEntry(payout.RequestId, FactionBankEntryKind.Payout, actor.UserId, recipient.UserId,
                 _factions.GetCompanyMember(faction, recipient)?.LastSeenUserName ?? recipient.ToString(),
                 payout.Amount, payout.Amount, payout.Memo.Trim(), DateTime.UtcNow, !online);
@@ -219,12 +232,8 @@ public sealed partial class BankSystem
             reserved = true;
             if (online)
             {
-                slot = prefs.IndexOfCharacter(profile);
-                var write = _prefsManager.SetFactionBankProfileAsync(recipient, slot, profile.WithBankBalance(profile.BankBalance + payout.Amount), mutation);
-                credited = _prefsManager.TryGetCachedPreferences(recipient, out var updated) &&
-                    updated.Characters.TryGetValue(slot, out var changed) && changed is HumanoidCharacterProfile changedProfile &&
-                    changedProfile.BankBalance == profile.BankBalance + payout.Amount;
-                await write;
+                await _prefsManager.SetFactionBankProfileAsync(recipient, slot,
+                    profile.WithBankBalance(profile.BankBalance + payout.Amount), mutation);
                 SynchronizeFactionRecipient(session!);
             }
             else
@@ -237,12 +246,6 @@ public sealed partial class BankSystem
         {
             if (reserved)
                 _factionBalances[faction] += payout.Amount;
-            if (credited && _prefsManager.TryGetCachedPreferences(recipient, out var prefs) &&
-                prefs.Characters.TryGetValue(slot, out var current) && current is HumanoidCharacterProfile humanoid)
-            {
-                try { await _prefsManager.SetProfile(recipient, slot, humanoid.WithBankBalance(Math.Max(0, humanoid.BankBalance - payout.Amount))); }
-                catch (Exception rollback) { _log.Error($"Faction payout rollback failed: {rollback}"); }
-            }
             _log.Error($"Faction payout to {recipient} failed: {e}");
             return Wh40kFactionUiOperationStatus.Failed;
         }

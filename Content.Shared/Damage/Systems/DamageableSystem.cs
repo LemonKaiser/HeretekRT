@@ -21,6 +21,7 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Utility;
 using System.Linq;
+using System.Numerics; // Mono
 using static Content.Shared.Damage.DamageableSystem;
 
 namespace Content.Shared.Damage
@@ -40,6 +41,36 @@ namespace Content.Shared.Damage
         private EntityQuery<AppearanceComponent> _appearanceQuery;
         private EntityQuery<DamageableComponent> _damageableQuery;
 
+        // Mono Start
+        private Dictionary<DamageContainerPrototype, EmptyDamage> _emptyDamage = new();
+
+        private sealed class EmptyDamage(DamageContainerPrototype container, DamageableComponent component,
+            IReadOnlyDictionary<string, DamageGroupPrototype> definitions)
+        {
+            public ProtoId<DamageTypePrototype>[] Types = component.Damage.DamageDict.Keys.ToArray();
+            public ProtoId<DamageGroupPrototype>[] Groups = component.DamagePerGroup.Keys.ToArray();
+            private ProtoId<DamageTypePrototype>[] _types = container.SupportedTypes.ToArray();
+            private ProtoId<DamageGroupPrototype>[] _groups = container.SupportedGroups.ToArray();
+            private (DamageGroupPrototype Group, ProtoId<DamageTypePrototype>[] Types)[] _members = definitions.Values
+                .Select(group => (group, group.DamageTypes.ToArray())).ToArray();
+
+            public bool Matches(DamageContainerPrototype current, IPrototypeManager prototypes)
+            {
+                if (!ReferenceEquals(definitions, prototypes.GetInstances<DamageGroupPrototype>()) ||
+                    !current.SupportedTypes.SequenceEqual(_types) || !current.SupportedGroups.SequenceEqual(_groups))
+                    return false;
+
+                foreach (var (group, types) in _members)
+                {
+                    if (!group.DamageTypes.SequenceEqual(types))
+                        return false;
+                }
+
+                return true;
+            }
+        }
+        // Mono End
+
         public float UniversalAllDamageModifier { get; private set; } = 1f;
         public float UniversalAllHealModifier { get; private set; } = 1f;
         public float UniversalMeleeDamageModifier { get; private set; } = 1f;
@@ -58,6 +89,7 @@ namespace Content.Shared.Damage
             SubscribeLocalEvent<DamageableComponent, ComponentGetState>(DamageableGetState);
             SubscribeLocalEvent<DamageableComponent, OnIrradiatedEvent>(OnIrradiated);
             SubscribeLocalEvent<DamageableComponent, RejuvenateEvent>(OnRejuvenate);
+            SubscribeLocalEvent<PrototypesReloadedEventArgs>(_ => _emptyDamage.Clear()); // Mono
 
             _appearanceQuery = GetEntityQuery<AppearanceComponent>();
             _damageableQuery = GetEntityQuery<DamageableComponent>();
@@ -103,10 +135,37 @@ namespace Content.Shared.Damage
         /// </summary>
         private void DamageableInit(EntityUid uid, DamageableComponent component, ComponentInit _)
         {
+            DamageContainerPrototype? cache = null; // Mono
             if (component.DamageContainerID != null &&
                 _prototypeManager.TryIndex<DamageContainerPrototype>(component.DamageContainerID,
                 out var damageContainerPrototype))
             {
+                // Mono Start
+                var damage = component.Damage.DamageDict;
+                var groups = component.DamagePerGroup;
+                if (damage.Count == 0 && groups.Count == 0 &&
+                    damage.Comparer == EqualityComparer<ProtoId<DamageTypePrototype>>.Default &&
+                    groups.Comparer == EqualityComparer<ProtoId<DamageGroupPrototype>>.Default)
+                {
+                    if (_emptyDamage.TryGetValue(damageContainerPrototype, out var empty) &&
+                        empty.Matches(damageContainerPrototype, _prototypeManager))
+                    {
+                        damage.EnsureCapacity(empty.Types.Length);
+                        foreach (var type in empty.Types)
+                            damage.Add(type, FixedPoint2.Zero);
+
+                        groups.EnsureCapacity(empty.Groups.Length);
+                        foreach (var group in empty.Groups)
+                            groups.Add(group, FixedPoint2.Zero);
+
+                        component.TotalDamage = FixedPoint2.Zero;
+                        return;
+                    }
+
+                    cache = damageContainerPrototype;
+                }
+                // Mono End
+
                 // Initialize damage dictionary, using the types and groups from the damage
                 // container prototype
                 foreach (var type in damageContainerPrototype.SupportedTypes)
@@ -137,6 +196,11 @@ namespace Content.Shared.Damage
 
             component.Damage.GetDamagePerGroup(_prototypeManager, component.DamagePerGroup);
             component.TotalDamage = component.Damage.GetTotal();
+
+            // Mono Start
+            if (cache != null)
+                _emptyDamage[cache] = new EmptyDamage(cache, component, _prototypeManager.GetInstances<DamageGroupPrototype>());
+            // Mono End
         }
 
         /// <summary>
@@ -153,7 +217,7 @@ namespace Content.Shared.Damage
         }
 
         /// <summary>
-        ///     If the damage in a DamageableComponent was changed, this function should be called.
+        ///     Mono - If the damage in a DamageableComponent was changed, this function should be called.
         /// </summary>
         /// <remarks>
         ///     This updates cached damage information, flags the component as dirty, and raises a damage changed event.
@@ -161,7 +225,8 @@ namespace Content.Shared.Damage
         /// </remarks>
         public void DamageChanged(EntityUid uid, DamageableComponent component, DamageSpecifier? damageDelta = null,
             bool interruptsDoAfters = true, EntityUid? origin = null, bool? canSever = null, float armorPenetration = 0f,
-            TargetBodyPart? targetPart = null, MapCoordinates? impactCoordinates = null, EntityUid? tool = null) // Shitmed Change
+            TargetBodyPart? targetPart = null, MapCoordinates? impactCoordinates = null, EntityUid? tool = null,
+            Vector2? impactDirection = null, EntityUid? spreadSource = null) // Shitmed Change
         {
             component.Damage.GetDamagePerGroup(_prototypeManager, component.DamagePerGroup);
             component.TotalDamage = component.Damage.GetTotal();
@@ -180,7 +245,11 @@ namespace Content.Shared.Damage
                 canSever ?? true,
                 targetPart,
                 impactCoordinates,
-                tool)); // Shitmed Change
+                tool)
+            {
+                ImpactDirection = impactDirection,
+                SpreadSource = spreadSource,
+            });
         }
 
         // Mono: damage origin flags for if we can't or don't want to discern by UID
@@ -191,7 +260,7 @@ namespace Content.Shared.Damage
         }
 
         /// <summary>
-        ///     Applies damage specified via a <see cref="DamageSpecifier"/>.
+        ///     Mono - Applies damage specified via a <see cref="DamageSpecifier"/>.
         /// </summary>
         /// <remarks>
         ///     <see cref="DamageSpecifier"/> is effectively just a dictionary of damage types and damage values. This
@@ -209,7 +278,7 @@ namespace Content.Shared.Damage
             bool? canSever = true, bool? canEvade = false, float? partMultiplier = 1.00f, TargetBodyPart? targetPart = null, EntityUid? tool = null,
             // Mono: arg to ID indirect damage sources
             DamageOriginFlag? originFlag = null,
-            MapCoordinates? impactCoordinates = null)
+            MapCoordinates? impactCoordinates = null, Vector2? impactDirection = null, EntityUid? spreadSource = null)
         {
             if (!uid.HasValue || !_damageableQuery.Resolve(uid.Value, ref damageable, false))
             {
@@ -224,7 +293,7 @@ namespace Content.Shared.Damage
             }
 
             var before = new BeforeDamageChangedEvent(damage, origin, targetPart, //Shitmed Change
-                false, originFlag, tool) // Mono: originFlag, shield-breaking ammunition
+                false, originFlag, tool, armorPenetration, impactDirection) // Mono: originFlag, shield-breaking ammunition
             {
                 IgnoreResistances = ignoreResistances,
                 InterruptsDoAfters = interruptsDoAfters,
@@ -336,7 +405,8 @@ namespace Content.Shared.Damage
                         canSever,
                         targetPart: partDamage.ResolvedTargetPart,
                         impactCoordinates: impactCoordinates,
-                        tool: tool); // Shitmed Change
+                        tool: tool,
+                        impactDirection: impactDirection, spreadSource: spreadSource); // Shitmed Change
                 }
 
                 return delta;
@@ -550,11 +620,15 @@ namespace Content.Shared.Damage
         TargetBodyPart? TargetPart = null, // Shitmed Change
         bool Cancelled = false,
         DamageOriginFlag? OriginFlag = null,
-        EntityUid? Tool = null) : IInventoryRelayEvent // Mono: early shield interception
+        // Mono Start
+        EntityUid? Tool = null, // Mono: early shield interception
+        float ArmorPenetration = 0f,
+        Vector2? ImpactDirection = null) : IInventoryRelayEvent
+        // Mono End
     {
         public bool IgnoreResistances;
         public bool InterruptsDoAfters;
-        public float ArmorPenetration;
+        public float ArmorPenetration = ArmorPenetration;
         public float? PartMultiplier;
         public DamageSpecifier? Applied;
 
@@ -714,6 +788,11 @@ namespace Content.Shared.Damage
         ///     Shitmed Change: Can this damage event sever parts?
         /// </summary>
         public readonly bool CanSever;
+
+        // Mono Start
+        public Vector2? ImpactDirection { get; init; }
+        public EntityUid? SpreadSource { get; init; }
+        // Mono End
 
         public DamageChangedEvent(
             DamageableComponent damageable,

@@ -1,5 +1,7 @@
-﻿using System.Linq;
+using System.Linq;
 using Content.Client._NF.LateJoin.Controls;
+using Content.Client._Mono.Sector;
+using Content.Shared._Mono.Sector.Persistence;
 using Content.Client._NF.LateJoin.Interfaces;
 using Content.Client.GameTicking.Managers;
 using Content.Client.Lobby;
@@ -36,6 +38,10 @@ public sealed partial class PickerWindow : FancyWindow
     public record PickerTab(PickerType Type, PickerControl Control);
 
     private PickerTab? _currentTab;
+    private SectorCustodySystem _custody;
+    private CustodyStatus? _storage;
+    private (NetEntity Station, string Job)? _alternate;
+    private bool HasStorage => _storage is { Locked: true } || _storage is { } status && status.Ticket != Guid.Empty;
 
     public PickerWindow()
     {
@@ -43,6 +49,14 @@ public sealed partial class PickerWindow : FancyWindow
         IoCManager.InjectDependencies(this);
         _gameTicker = _entitySystem.GetEntitySystem<ClientGameTicker>();
         _sawmill = Logger.GetSawmill("latejoin");
+        _custody = _entitySystem.GetEntitySystem<SectorCustodySystem>();
+        ForfeitButton.OnPressed += _ =>
+        {
+            if (_storage == null || _alternate is not { } choice)
+                return;
+            _custody.Choose(_storage.Ticket, choice.Station, choice.Job);
+            Close();
+        };
 
         CrewTabButton.OnPressed += _ =>
         {
@@ -66,7 +80,7 @@ public sealed partial class PickerWindow : FancyWindow
         // This is the place to change the default tab.
         if (_currentTab == null)
         {
-            SetCurrentTab(PickerType.StationOrCrewLarge);
+            SetCurrentTab(HasStorage ? PickerType.Station : PickerType.StationOrCrewLarge);
         }
     }
 
@@ -75,6 +89,13 @@ public sealed partial class PickerWindow : FancyWindow
         base.EnteredTree();
         _gameTicker.LobbyJobsAvailableUpdated += UpdateUi;
         _preferences.OnServerDataLoaded += RefreshJobs;
+        _custody.StatusChanged += ShowStorage;
+        _storage = null;
+        _alternate = null;
+        ForfeitButton.Visible = false;
+        if (_currentTab?.Control is StationPickerControl station)
+            station.ShowStorage(null);
+        _custody.Request();
     }
 
     protected override void ExitedTree()
@@ -82,6 +103,18 @@ public sealed partial class PickerWindow : FancyWindow
         base.ExitedTree();
         _gameTicker.LobbyJobsAvailableUpdated -= UpdateUi;
         _preferences.OnServerDataLoaded -= RefreshJobs;
+        _custody.StatusChanged -= ShowStorage;
+    }
+
+    private void ShowStorage(CustodyStatus status)
+    {
+        _storage = status;
+        _alternate = null;
+        ForfeitButton.Visible = false;
+        if (HasStorage && _currentTab?.Type == PickerType.StationOrCrewLarge)
+            SetCurrentTab(PickerType.Station);
+        if (_currentTab?.Control is StationPickerControl station)
+            station.ShowStorage(status);
     }
 
     private void RefreshJobs()
@@ -110,8 +143,8 @@ public sealed partial class PickerWindow : FancyWindow
             .ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
 
         StationTabLabel.Text = _loc.GetString("frontier-lobby-station-title") + stationJobs.GetJobSumCountString();
-        StationTabButton.Disabled = !StationJobInformationExtensions.IsAnyStationAvailable(availableJobs) ||
-                                    _currentTab?.Type == PickerType.Station;
+        StationTabButton.Disabled = _currentTab?.Type == PickerType.Station ||
+                                    !HasStorage && !StationJobInformationExtensions.IsAnyStationAvailable(availableJobs);
 
         CrewTabLabel.Text = _loc.GetString("frontier-lobby-crew-title") + crewJobs.GetJobSumCountString();
         CrewTabButton.Disabled = !StationJobInformationExtensions.IsAnyCrewJobAvailable(availableJobs) ||
@@ -128,6 +161,8 @@ public sealed partial class PickerWindow : FancyWindow
             return;
         }
 
+        _alternate = null;
+        ForfeitButton.Visible = false;
         ContentContainer.RemoveAllChildren();
 
         switch (pickerType)
@@ -147,6 +182,14 @@ public sealed partial class PickerWindow : FancyWindow
                 var stationPickerControl = new StationPickerControl();
                 _currentTab = new PickerTab(pickerType, stationPickerControl);
                 stationPickerControl.OnJobJoined ??= JoinGame;
+                stationPickerControl.OnWake = () =>
+                {
+                    if (_storage is not { Location: not null } status)
+                        return;
+                    _custody.Choose(status.Ticket);
+                    Close();
+                };
+                stationPickerControl.ShowStorage(_storage);
                 break;
             default:
                 throw new ArgumentOutOfRangeException(); // This will never happen. Trust.
@@ -158,6 +201,17 @@ public sealed partial class PickerWindow : FancyWindow
 
     private void JoinGame(NetEntity stationEntity, string jobId)
     {
+        if (_storage is not { Locked: false } status)
+            return;
+        if (status.Ticket != Guid.Empty)
+        {
+            if (!_gameTicker.StationJobInformationList.TryGetValue(stationEntity, out var station))
+                return;
+            _alternate = (stationEntity, jobId);
+            ForfeitButton.Text = _loc.GetString("strategic-return-forfeit", ("site", station.StationName));
+            ForfeitButton.Visible = true;
+            return;
+        }
         _sawmill.Info($"Late joining as ID: {jobId}");
         _consoleHost.ExecuteCommand(
             $"joingame {CommandParsing.Escape(jobId)} {stationEntity}"

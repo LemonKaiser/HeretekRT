@@ -1,6 +1,9 @@
+using Content.Client._Mono.Shipyard;
+using Content.Client._Mono.Shipyard.UI; // Mono
 using Content.Client._NF.Shipyard.UI;
 using Content.Client._WH40K.ShipPreview.UI;
 using Content.Shared.Containers.ItemSlots;
+using Content.Shared._Mono.Shipyard;
 using Content.Shared._NF.Shipyard.BUI;
 using Content.Shared._NF.Shipyard.Events;
 using static Robust.Client.UserInterface.Controls.BaseButton;
@@ -12,6 +15,12 @@ public sealed class ShipyardConsoleBoundUserInterface : BoundUserInterface
     private ShipyardConsoleMenu? _menu;
     private ShipyardRulesPopup? _rulesWindow;
     private Wh40kShipPreviewWindow? _previewWindow;
+    // Mono Start
+    private ShipyardDockPickerWindow? _dockPicker;
+    private NetEntity? _preferredDock;
+    private uint _dockRequestId;
+    // Mono End
+    [Dependency] private ShipyardPreviewSystem _preview = default!;
     public int Balance { get; private set; }
 
     public int? ShipSellValue { get; private set; }
@@ -39,11 +48,52 @@ public sealed class ShipyardConsoleBoundUserInterface : BoundUserInterface
         _menu.OnClose += Close;
         _menu.OnOrderApproved += ApproveOrder;
         _menu.OnSellShip += SellShip;
+        _menu.OnRepair += quote => SendMessage(new ShipyardRepairMessage { Quote = quote });
         _menu.OnUnassignDeed += UnassignDeed;
         _menu.OnRenameShip += RenameShip;
         _menu.TargetIdButton.OnPressed += _ => SendMessage(new ItemSlotButtonPressedEvent("ShipyardConsole-targetId"));
         _menu.OnPreviewShip += PreviewShip;
+        _menu.OnPickDock += OpenDockPicker; // Mono
     }
+
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
+    {
+        base.ReceiveMessage(message);
+        if (message is ShipyardRepairMessage { Quote: { } quote })
+            _menu?.ShowRepairQuote(quote);
+        // Mono Start
+        if (message is ShipyardDockPickerSnapshot snapshot && snapshot.RequestId == _dockRequestId &&
+            _dockPicker is { IsOpen: true } picker)
+            SetPreferredDock(picker.ShowDocks(snapshot.Grids, _preferredDock));
+        // Mono End
+    }
+
+    // Mono Start
+    private void OpenDockPicker()
+    {
+        if (_dockPicker is { IsOpen: true })
+        {
+            _dockPicker.MoveToFront();
+            return;
+        }
+
+        if (_dockPicker == null)
+        {
+            _dockPicker = new ShipyardDockPickerWindow();
+            _dockPicker.OnSelected += SetPreferredDock;
+        }
+
+        _dockPicker.ShowLoading(_preferredDock != null);
+        _dockPicker.OpenCentered();
+        SendMessage(new ShipyardDockPickerRequest(++_dockRequestId));
+    }
+
+    private void SetPreferredDock(ShipyardDockChoice? choice)
+    {
+        _preferredDock = choice?.Dock;
+        _menu?.ShowPreferredDock(choice?.Number, choice?.Label);
+    }
+    // Mono End
 
     private void Populate(List<string> availablePrototypes, List<string> unavailablePrototypes, bool freeListings, bool validId)
     {
@@ -76,7 +126,8 @@ public sealed class ShipyardConsoleBoundUserInterface : BoundUserInterface
 
         if (!disposing) return;
 
-        _menu?.Orphan();
+        _dockPicker?.Dispose(); // Mono
+        _menu?.Dispose();
         _menu = null;
         _previewWindow?.Close();
         _previewWindow = null;
@@ -90,7 +141,12 @@ public sealed class ShipyardConsoleBoundUserInterface : BoundUserInterface
         }
 
         var vesselId = row.Vessel.ID;
-        SendMessage(new ShipyardConsolePurchaseMessage(vesselId, row.PurchasePrice));
+        // Mono Start
+        SendMessage(new ShipyardConsolePurchaseMessage(vesselId, row.PurchasePrice)
+        {
+            PreferredDock = _preferredDock,
+        });
+        // Mono End
     }
 
     private void SellShip(ButtonEventArgs args)

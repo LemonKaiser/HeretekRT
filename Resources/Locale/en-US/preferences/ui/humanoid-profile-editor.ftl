@@ -73,7 +73,7 @@ humanoid-profile-editor-saved-items-header = Your character has the following it
 humanoid-profile-editor-saved-item-sticky = This item is sticky and will remain saved after spawning.
 humanoid-profile-editor-saved-item-round-end = This item will be saved again if you still have it at round end.
 
-humanoid-profile-editor-trait-count-hint = Points Available: [{$current}/{$max}]
+humanoid-profile-editor-trait-count-hint = Points Available: [{TOSTRING($current, "0.##")}/{$max}]
 humanoid-profile-editor-traits-expand-all = Expand All
 humanoid-profile-editor-traits-collapse-all = Collapse All
 humanoid-profile-editor-company-no-description = No description available

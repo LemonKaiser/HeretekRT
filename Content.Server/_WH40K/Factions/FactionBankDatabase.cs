@@ -15,7 +15,7 @@ public sealed record FactionBankData(FactionBankAccount[] Accounts, FactionBankT
 public partial interface IServerDbManager
 {
     Task<FactionBankData> GetFactionBankDataAsync();
-    Task SaveFactionBankProfileAsync(NetUserId user, ICharacterProfile profile, int slot, FactionBankMutation mutation);
+    Task SaveFactionBankProfileAsync(NetUserId user, ICharacterProfile profile, int slot, FactionBankMutation mutation, Guid? expectedKey = null);
     Task QueueFactionBankPayoutAsync(FactionBankMutation mutation);
     Task CreditFactionCaptureRewardAsync(FactionBankMutation mutation);
     Task<FactionBankDelivery?> DeliverFactionBankPayoutsAsync(NetUserId user);
@@ -39,8 +39,8 @@ public sealed partial class ServerDbManager
 
     public Task<FactionBankData> GetFactionBankDataAsync() => RunDbCommand(() => _db.GetFactionBankDataAsync());
     public Task<FactionBankTransaction?> GetFactionBankEntryAsync(Guid id) => RunDbCommand(() => _db.GetFactionBankEntryAsync(id));
-    public Task SaveFactionBankProfileAsync(NetUserId user, ICharacterProfile profile, int slot, FactionBankMutation mutation)
-        => SerializeProfileWrite(() => RunDbCommand(() => _db.SaveCharacterSlotAsync(user, profile, slot, mutation)));
+    public Task SaveFactionBankProfileAsync(NetUserId user, ICharacterProfile profile, int slot, FactionBankMutation mutation, Guid? expectedKey = null)
+        => SerializeProfileWrite(() => RunDbCommand(() => _db.SaveCharacterSlotAsync(user, profile, slot, mutation, expectedKey)));
     public Task QueueFactionBankPayoutAsync(FactionBankMutation mutation)
         => SerializeProfileWrite(() => RunDbCommand(() => _db.QueueFactionBankPayoutAsync(mutation)));
     public Task CreditFactionCaptureRewardAsync(FactionBankMutation mutation)

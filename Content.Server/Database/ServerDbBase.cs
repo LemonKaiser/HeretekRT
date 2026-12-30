@@ -33,6 +33,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Server.Database
 {
+    // Mono
     public abstract partial class ServerDbBase
     {
         private const int Wh40kMutationRetryLimit = 8;
@@ -106,13 +107,13 @@ namespace Content.Server.Database
         }
 
         public async Task SaveCharacterSlotAsync(NetUserId userId, ICharacterProfile? profile, int slot,
-            FactionBankMutation? factionBank = null)
+            FactionBankMutation? factionBank = null, Guid? expectedKey = null)
         {
             await using var db = await GetDb();
 
             if (profile is null)
             {
-                await DeleteCharacterSlot(db.DbContext, userId, slot);
+                await DeleteCharacterSlot(db.DbContext, userId, slot, expectedKey); // Mono
                 await db.DbContext.SaveChangesAsync();
                 return;
             }
@@ -137,6 +138,13 @@ namespace Content.Server.Database
                 .AsSplitQuery()
                 .SingleOrDefault(h => h.Slot == slot);
 
+            // Mono Start
+            if (expectedKey != null && (oldProfile?.CharacterKey ?? Guid.Empty) != expectedKey)
+                throw new InvalidOperationException("Character slot changed before save.");
+            if (oldProfile != null && await db.DbContext.SectorCharacterCustody.AnyAsync(c => c.CharacterKey == oldProfile.CharacterKey))
+                throw new InvalidOperationException("Stored character profiles are locked.");
+            // Mono End
+
             var newProfile = ConvertProfiles(humanoid, slot, oldProfile);
             if (oldProfile == null)
             {
@@ -153,7 +161,7 @@ namespace Content.Server.Database
             await db.DbContext.SaveChangesAsync();
         }
 
-        private static async Task DeleteCharacterSlot(ServerDbContext db, NetUserId userId, int slot)
+        private static async Task DeleteCharacterSlot(ServerDbContext db, NetUserId userId, int slot, Guid? expectedKey) // Mono
         {
             var profile = await db.Profile.Include(p => p.Preference)
                 .Where(p => p.Preference.UserId == userId.UserId && p.Slot == slot)
@@ -164,6 +172,10 @@ namespace Content.Server.Database
                 return;
             }
 
+            // Mono
+            if (expectedKey != null && profile.CharacterKey != expectedKey)
+                throw new InvalidOperationException("Character slot changed before deletion.");
+
             db.Profile.Remove(profile);
         }
 
@@ -171,7 +183,11 @@ namespace Content.Server.Database
         {
             await using var db = await GetDb();
 
-            var profile = ConvertProfiles((HumanoidCharacterProfile) defaultProfile, 0);
+            // Mono Start
+            var humanoid = (HumanoidCharacterProfile) defaultProfile;
+            humanoid.CharacterKey = Guid.NewGuid();
+            var profile = ConvertProfiles(humanoid, 0);
+            // Mono End
             var prefs = new Preference
             {
                 UserId = userId.UserId,
@@ -198,11 +214,11 @@ namespace Content.Server.Database
             return new PlayerPreferences(new[] {new KeyValuePair<int, ICharacterProfile>(0, defaultProfile)}, 0, Color.FromHex(prefs.AdminOOCColor));
         }
 
-        public async Task DeleteSlotAndSetSelectedIndex(NetUserId userId, int deleteSlot, int newSlot)
+        public async Task DeleteSlotAndSetSelectedIndex(NetUserId userId, int deleteSlot, int newSlot, Guid expectedKey) // Mono
         {
             await using var db = await GetDb();
 
-            await DeleteCharacterSlot(db.DbContext, userId, deleteSlot);
+            await DeleteCharacterSlot(db.DbContext, userId, deleteSlot, expectedKey); // Mono
             await SetSelectedCharacterSlotAsync(userId, newSlot, db.DbContext);
 
             await db.DbContext.SaveChangesAsync();
@@ -275,6 +291,7 @@ namespace Content.Server.Database
                 var loadout = new RoleLoadout(role.RoleName)
                 {
                     EntityName = role.EntityName,
+                    InventoryLayout = role.InventoryLayout == null ? [] : JsonSerializer.Deserialize<List<LoadoutPlacement>>(role.InventoryLayout) ?? [], // Mono
                 };
 
                 foreach (var group in role.Groups)
@@ -353,7 +370,10 @@ namespace Content.Server.Database
                 loadouts,
                 company,
                 wh40kBuild,
-                customSpeciesName: profile.CustomSpeciesName ?? string.Empty)
+                profile.Flags,
+                profile.Components.Select(component => new PersistentProfileComponent(component.Data, component.Sticky)),
+                profile.Items.Select(item => new PersistentProfileItem(item.Data, item.Sticky)),
+                customSpeciesName: profile.CustomSpeciesName ?? string.Empty) { CharacterKey = profile.CharacterKey }
                 .WithVoice(voice)
                 .WithBarkVoice(barkVoice)
                 .WithSpeechStyle(speechStyle)
@@ -372,7 +392,12 @@ namespace Content.Server.Database
 
         private static Profile ConvertProfiles(HumanoidCharacterProfile humanoid, int slot, Profile? profile = null)
         {
-            profile ??= new Profile();
+            // Mono
+            profile ??= new Profile
+            {
+                BankBalance = humanoid.BankBalance,
+                CharacterKey = humanoid.CharacterKey == Guid.Empty ? Guid.NewGuid() : humanoid.CharacterKey,
+            };
             var appearance = (HumanoidCharacterAppearance) humanoid.CharacterAppearance;
             List<string> markingStrings = new();
             foreach (var marking in appearance.Markings)
@@ -400,7 +425,6 @@ namespace Content.Server.Database
             profile.Age = humanoid.Age;
             profile.Sex = humanoid.Sex.ToString();
             profile.Gender = humanoid.Gender.ToString();
-            profile.BankBalance = humanoid.BankBalance;
             profile.HairName = appearance.HairStyleId;
             profile.HairColor = appearance.HairColor.ToHex();
             profile.FacialHairName = appearance.FacialHairStyleId;
@@ -448,6 +472,7 @@ namespace Content.Server.Database
                 {
                     RoleName = role,
                     EntityName = loadouts.EntityName ?? string.Empty,
+                    InventoryLayout = loadouts.InventoryLayout.Count == 0 ? null : JsonSerializer.Serialize(loadouts.InventoryLayout), // Mono
                 };
 
                 foreach (var (group, groupLoadouts) in loadouts.SelectedLoadouts)
@@ -4076,22 +4101,84 @@ namespace Content.Server.Database
             }
         }
 
+        // Mono
         public async Task<long> AddMonoCoinsAsync(NetUserId userId, long amount, CancellationToken cancel = default)
         {
             await using var db = await GetDb(cancel);
-
-            var prefs = await db.DbContext.Preference
-                .SingleOrDefaultAsync(p => p.UserId == userId.UserId, cancel);
-
-            if (prefs != null)
+            var account = db.DbContext.Preference.Where(p => p.UserId == userId.UserId);
+            while (await account.Select(p => (long?) p.MonoCoins).SingleOrDefaultAsync(cancel) is { } before)
             {
-                prefs.MonoCoins += amount;
-                prefs.MonoCoins = Math.Max(0l, prefs.MonoCoins); // Ensure balance is never negative
-                await db.DbContext.SaveChangesAsync(cancel);
-                return prefs.MonoCoins;
+                var after = Math.Max(0L, checked(before + amount)); // Ensure balance is never negative
+                if (await account.Where(p => p.MonoCoins == before)
+                        .ExecuteUpdateAsync(s => s.SetProperty(p => p.MonoCoins, after), cancel) == 1)
+                    return after;
             }
 
             return 0;
+        }
+
+        #endregion
+
+        #region Strategic // Mono
+
+        public async Task<List<SectorPersistentPoi>> GetSectorPersistentPoisAsync(string serverId, CancellationToken cancel = default)
+        {
+            await using var db = await GetDb(cancel);
+            return await db.DbContext.SectorPersistentPoi
+                .AsNoTracking()
+                .Where(p => p.ServerId == serverId)
+                .ToListAsync(cancel);
+        }
+
+        public async Task UpsertSectorPersistentPoiAsync(SectorPersistentPoi row, CancellationToken cancel = default)
+        {
+            await using var db = await GetDb(cancel);
+
+            await UpsertSectorPersistentPoiAsync(db.DbContext, row, cancel); // Mono
+        }
+
+        // Mono
+        private static async Task UpsertSectorPersistentPoiAsync(ServerDbContext context, SectorPersistentPoi row, CancellationToken cancel)
+        {
+            var updated = await context.SectorPersistentPoi
+                .Where(p => p.ServerId == row.ServerId && p.PersistenceKey == row.PersistenceKey)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(p => p.OwnerCompany, row.OwnerCompany)
+                    .SetProperty(p => p.Balance, row.Balance)
+                    .SetProperty(p => p.BuyEnabled, row.BuyEnabled)
+                    .SetProperty(p => p.SellEnabled, row.SellEnabled)
+                    .SetProperty(p => p.Control, row.Control)
+                    .SetProperty(p => p.DataVersion, row.DataVersion)
+                    .SetProperty(p => p.Payload, row.Payload)
+                    .SetProperty(p => p.UpdatedAt, row.UpdatedAt), cancel);
+            if (updated != 0)
+                return;
+
+            context.SectorPersistentPoi.Add(row);
+            await context.SaveChangesAsync(cancel);
+        }
+
+        // Mono
+        public async Task<(int Pois, int Characters)> WipeSectorPersistentPoiAsync(
+            string serverId,
+            string? persistenceKey,
+            CancellationToken cancel = default)
+        {
+            await using var db = await GetDb(cancel);
+            var context = db.DbContext;
+            await using var transaction = await context.Database.BeginTransactionAsync(cancel);
+            var custody = context.SectorCharacterCustody.Where(c => c.ServerId == serverId);
+            var sites = context.SectorPersistentPoi.Where(p => p.ServerId == serverId);
+            if (persistenceKey != null)
+            {
+                custody = custody.Where(c => c.PersistenceKey == persistenceKey);
+                sites = sites.Where(p => p.PersistenceKey == persistenceKey);
+            }
+
+            var characters = await custody.ExecuteDeleteAsync(cancel);
+            var pois = await sites.ExecuteDeleteAsync(cancel);
+            await transaction.CommitAsync(cancel);
+            return (pois, characters);
         }
 
         #endregion
@@ -4813,11 +4900,55 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                 try
                 {
                     await using var db = await GetDb();
-                    db.DbContext.AdminLog.AddRange(logs);
-                    await db.DbContext.SaveChangesAsync();
+                    // Mono Start - WizDen #33278
+                    var context = db.DbContext;
+                    context.AdminLog.AddRange(logs);
+                    try
+                    {
+                        await context.SaveChangesAsync();
+                    }
+                    catch (DbUpdateException ex) when (ex.InnerException is
+                        Npgsql.PostgresException { SqlState: Npgsql.PostgresErrorCodes.UniqueViolation } or
+                        Microsoft.Data.Sqlite.SqliteException { SqliteExtendedErrorCode: 1555 or 2067 })
+                    {
+                        context.ChangeTracker.Clear();
+                        var precision = context is PostgresServerDbContext ? TimeSpan.TicksPerMicrosecond : 1;
+                        foreach (var group in logs.GroupBy(log => log.RoundId))
+                        {
+                            var pending = group.ToDictionary(log => log.Id);
+                            var ids = pending.Keys.ToArray();
+                            var saved = context.AdminLog.AsNoTracking()
+                                .Include(log => log.Players)
+                                .Where(log => log.RoundId == group.Key && ids.Contains(log.Id));
+                            await foreach (var row in saved.AsAsyncEnumerable())
+                            {
+                                using var json = row.Json;
+                                var log = pending[row.Id];
+                                if (row.Type != log.Type || row.Impact != log.Impact || row.Message != log.Message ||
+                                    row.Date.Ticks / precision != log.Date.Ticks / precision ||
+                                    !JsonElement.DeepEquals(json.RootElement, log.Json.RootElement) ||
+                                    row.Players.Count != log.Players.Count ||
+                                    !row.Players.All(p => log.Players.Any(player => player.PlayerUserId == p.PlayerUserId)))
+                                    throw;
+
+                                pending.Remove(row.Id);
+                            }
+                            context.AdminLog.AddRange(pending.Values);
+                        }
+                        await context.SaveChangesAsync();
+                    }
+                    // Mono End
                     _opsLog.Debug($"Successfully saved {logs.Count} admin logs.");
                     break;
                 }
+                // Mono Start - WizDen #33278
+                catch (DbUpdateException ex) when (ex.InnerException is Microsoft.Data.Sqlite.SqliteException { SqliteErrorCode: 19 } ||
+                                                   ex.InnerException is Npgsql.PostgresException pg &&
+                                                   (pg.SqlState.StartsWith("22") || pg.SqlState.StartsWith("23")))
+                {
+                    throw new System.IO.InvalidDataException("The database rejected an admin log.", ex);
+                }
+                // Mono End
                 catch (Exception ex)
                 {
                     attempt += 1;
@@ -4826,7 +4957,7 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                     if (attempt >= maxRetryAttempts)
                     {
                         _opsLog.Error($"Max retry attempts reached. Failed to save {logs.Count} admin logs.");
-                        return;
+                        throw; // Mono - WizDen #33278
                     }
 
                     _opsLog.Warning($"Retrying in {retryDelay.TotalSeconds} seconds...");
@@ -6214,7 +6345,8 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
 
         #region Wayfarer Safety Deposit Box
 
-        public async Task<WayfarerSafetyDepositBox> PurchaseSafetyDepositBox(
+        // Mono
+        public async Task<WayfarerSafetyDepositBox> ReserveSafetyDepositBox(
             Guid ownerUserId,
             int characterIndex,
             string ownerName,
@@ -6222,6 +6354,8 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
             CancellationToken cancel = default)
         {
             await using var db = await GetDb(cancel);
+
+            var reserved = DateTime.UtcNow;
             var box = new WayfarerSafetyDepositBox
             {
                 BoxId = Guid.NewGuid(),
@@ -6229,19 +6363,52 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                 CharacterIndex = characterIndex,
                 OwnerName = ownerName,
                 ProtoId = boxSize,
-                PurchaseDate = DateTime.UtcNow
+                PurchaseDate = reserved,
+                LastWithdrawn = reserved,
             };
             db.DbContext.WayfarerSafetyDepositBox.Add(box);
             await db.DbContext.SaveChangesAsync(cancel);
             return box;
         }
 
-        public async Task<List<WayfarerSafetyDepositBox>> GetPlayerSafetyDepositBoxes(Guid ownerUserId, int characterIndex, CancellationToken cancel = default)
+        // Mono
+        private static IQueryable<WayfarerSafetyDepositBox> PendingSafetyDepositBox(ServerDbContext db, WayfarerSafetyDepositBox reservation)
+        {
+            return db.WayfarerSafetyDepositBox.Where(b => b.Id == reservation.Id && b.BoxId == reservation.BoxId &&
+                b.OwnerUserId == reservation.OwnerUserId && b.CharacterIndex == reservation.CharacterIndex &&
+                b.ProtoId == reservation.ProtoId && b.LastWithdrawnRoundId == null &&
+                b.LastWithdrawn == b.PurchaseDate && !b.Items.Any());
+        }
+
+        // Mono
+        public async Task<bool> CompleteSafetyDepositBoxPurchase(WayfarerSafetyDepositBox reservation, int? issueRound, CancellationToken cancel = default)
+        {
+            await using var db = await GetDb(cancel);
+            DateTime? withdrawn = issueRound.HasValue ? DateTime.UtcNow : null;
+            return await PendingSafetyDepositBox(db.DbContext, reservation)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(b => b.LastWithdrawn, withdrawn)
+                    .SetProperty(b => b.LastWithdrawnRoundId, issueRound), cancel) == 1;
+        }
+
+        // Mono
+        public async Task<bool> CancelSafetyDepositBoxPurchase(WayfarerSafetyDepositBox reservation, CancellationToken cancel = default)
+        {
+            await using var db = await GetDb(cancel);
+            return await PendingSafetyDepositBox(db.DbContext, reservation).ExecuteDeleteAsync(cancel) == 1;
+        }
+
+        // Mono
+        public async Task<List<WayfarerSafetyDepositBox>> GetPlayerSafetyDepositBoxes(
+            Guid ownerUserId,
+            int characterIndex,
+            CancellationToken cancel = default)
         {
             await using var db = await GetDb(cancel);
             return await db.DbContext.WayfarerSafetyDepositBox
-                .Include(box => box.Items)
-                .Where(box => box.OwnerUserId == ownerUserId && box.CharacterIndex == characterIndex)
+                .Include(b => b.Items)
+                .Where(b => b.OwnerUserId == ownerUserId && b.CharacterIndex == characterIndex &&
+                            (b.LastWithdrawn == null || b.LastWithdrawnRoundId != null || b.LastWithdrawn != b.PurchaseDate))
                 .ToListAsync(cancel);
         }
 
@@ -6253,80 +6420,126 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                 .FirstOrDefaultAsync(box => box.BoxId == boxId, cancel);
         }
 
-        public async Task DepositSafetyDepositBoxItems(Guid boxId, List<string> entityDataList, CancellationToken cancel = default)
+        // Mono Start
+        public async Task<List<SafetyDepositBoxSummary>> GetPlayerSafetyDepositBoxSummaries(
+            Guid ownerUserId,
+            int? beforeId,
+            CancellationToken cancel = default)
         {
             await using var db = await GetDb(cancel);
-            var box = await db.DbContext.WayfarerSafetyDepositBox
-                .Include(item => item.Items)
-                .FirstOrDefaultAsync(item => item.BoxId == boxId, cancel);
-            if (box == null)
-                return;
 
-            db.DbContext.WayfarerSafetyDepositBoxItem.RemoveRange(box.Items);
-            foreach (var entityData in entityDataList)
+            return await db.DbContext.WayfarerSafetyDepositBox
+                .AsNoTracking()
+                .Where(b => b.OwnerUserId == ownerUserId && (beforeId == null || b.Id < beforeId))
+                .OrderByDescending(b => b.Id)
+                .Take(SafetyDepositBoxSummary.PageSize + 1)
+                .Select(SafetyDepositBoxSummary.Projection)
+                .ToListAsync(cancel);
+        }
+
+        public async Task<SafetyDepositBoxSummary?> GetSafetyDepositBoxSummary(
+            Guid boxId,
+            CancellationToken cancel = default)
+        {
+            await using var db = await GetDb(cancel);
+
+            return await db.DbContext.WayfarerSafetyDepositBox
+                .AsNoTracking()
+                .Where(b => b.BoxId == boxId)
+                .Select(SafetyDepositBoxSummary.Projection)
+                .FirstOrDefaultAsync(cancel);
+        }
+        // Mono End
+
+        // Mono
+        public async Task<bool> DepositSafetyDepositBoxItems(
+            Guid boxId, Guid owner, int characterIndex, string prototype, int roundId,
+            List<string> entityDataList, string? nickname, CancellationToken cancel = default)
+        {
+            await using var db = await GetDb(cancel);
+            var context = db.DbContext;
+            await using var transaction = await context.Database.BeginTransactionAsync(cancel);
+            var boxes = context.WayfarerSafetyDepositBox.Where(b => b.BoxId == boxId && b.OwnerUserId == owner &&
+                b.CharacterIndex == characterIndex && b.ProtoId == prototype);
+            var changed = await boxes.Where(b => b.LastWithdrawn != null && b.LastWithdrawnRoundId == roundId && !b.Items.Any())
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(b => b.LastWithdrawn, (DateTime?) null)
+                    .SetProperty(b => b.LastWithdrawnRoundId, (int?) null)
+                    .SetProperty(b => b.Nickname, b => nickname ?? b.Nickname), cancel);
+            if (changed != 1)
+                return false;
+
+            var id = await boxes.Select(b => b.Id).SingleAsync(cancel);
+            var now = DateTime.UtcNow;
+            foreach (var data in entityDataList)
             {
-                box.Items.Add(new WayfarerSafetyDepositBoxItem
+                context.WayfarerSafetyDepositBoxItem.Add(new WayfarerSafetyDepositBoxItem
                 {
-                    BoxId = box.Id,
-                    EntityData = entityData,
-                    DepositDate = DateTime.UtcNow
+                    BoxId = id,
+                    EntityData = data,
+                    DepositDate = now,
                 });
             }
 
-            box.LastWithdrawn = null;
-            box.LastWithdrawnRoundId = null;
-            await db.DbContext.SaveChangesAsync(cancel);
+            await context.SaveChangesAsync(cancel);
+            await transaction.CommitAsync(cancel);
+            return true;
         }
 
-        public async Task UpdateSafetyDepositBoxNickname(Guid boxId, string? nickname, CancellationToken cancel = default)
+        // Mono
+        public async Task<bool> TryWithdrawSafetyDepositBox(
+            WayfarerSafetyDepositBox snapshot, int roundId, Guid? replacementId, CancellationToken cancel = default)
         {
             await using var db = await GetDb(cancel);
-            var box = await db.DbContext.WayfarerSafetyDepositBox.FirstOrDefaultAsync(item => item.BoxId == boxId, cancel);
-            if (box == null)
-                return;
-            box.Nickname = nickname;
-            await db.DbContext.SaveChangesAsync(cancel);
+            var context = db.DbContext;
+            await using var transaction = await context.Database.BeginTransactionAsync(cancel);
+            var boxes = context.WayfarerSafetyDepositBox.Where(b => b.Id == snapshot.Id && b.BoxId == snapshot.BoxId &&
+                b.OwnerUserId == snapshot.OwnerUserId && b.CharacterIndex == snapshot.CharacterIndex && b.ProtoId == snapshot.ProtoId);
+            if (replacementId != null)
+            {
+                boxes = boxes.Where(b => b.LastWithdrawn != null && b.LastWithdrawnRoundId != null &&
+                    b.LastWithdrawnRoundId != roundId && !b.Items.Any());
+            }
+            else
+            {
+                boxes = boxes.Where(b => b.LastWithdrawn == null);
+            }
+
+            var now = DateTime.UtcNow;
+            var id = replacementId ?? snapshot.BoxId;
+            var changed = await boxes.ExecuteUpdateAsync(setters => setters
+                .SetProperty(b => b.BoxId, id)
+                .SetProperty(b => b.LastWithdrawn, now)
+                .SetProperty(b => b.LastWithdrawnRoundId, roundId), cancel);
+            if (changed != 1)
+                return false;
+
+            var items = context.WayfarerSafetyDepositBoxItem.Where(i => i.BoxId == snapshot.Id);
+            var ids = snapshot.Items.Select(item => item.Id).ToHashSet();
+            if (!ids.SetEquals(await items.Select(i => i.Id).ToListAsync(cancel)))
+                return false;
+
+            if (ids.Count != 0 && await items.ExecuteDeleteAsync(cancel) != ids.Count)
+                return false;
+
+            await transaction.CommitAsync(cancel);
+            return true;
         }
 
-        public async Task ClearSafetyDepositBoxItems(Guid boxId, int roundId, CancellationToken cancel = default)
-        {
-            await using var db = await GetDb(cancel);
-            var box = await db.DbContext.WayfarerSafetyDepositBox
-                .Include(item => item.Items)
-                .FirstOrDefaultAsync(item => item.BoxId == boxId, cancel);
-            if (box == null)
-                return;
-
-            db.DbContext.WayfarerSafetyDepositBoxItem.RemoveRange(box.Items);
-            box.LastWithdrawn = DateTime.UtcNow;
-            box.LastWithdrawnRoundId = roundId;
-            await db.DbContext.SaveChangesAsync(cancel);
-        }
-
-        public async Task<int> DeleteStaleSafetyDepositBoxes(int daysStale, CancellationToken cancel = default)
+        // Mono
+        public async Task<int> DeleteStaleSafetyDepositBoxes(
+            int daysStale,
+            CancellationToken cancel = default)
         {
             await using var db = await GetDb(cancel);
             var cutoffDate = DateTime.UtcNow.AddDays(-daysStale);
-            var staleBoxes = await db.DbContext.WayfarerSafetyDepositBox
-                .Include(box => box.Items)
-                .Where(box => box.LastWithdrawn != null && box.LastWithdrawn < cutoffDate && box.Items.Count == 0)
-                .ToListAsync(cancel);
-            var count = staleBoxes.Count;
-            db.DbContext.WayfarerSafetyDepositBox.RemoveRange(staleBoxes);
-            await db.DbContext.SaveChangesAsync(cancel);
-            return count;
-        }
 
-        public async Task DeleteSafetyDepositBox(Guid boxId, CancellationToken cancel = default)
-        {
-            await using var db = await GetDb(cancel);
-            var box = await db.DbContext.WayfarerSafetyDepositBox
-                .Include(item => item.Items)
-                .FirstOrDefaultAsync(item => item.BoxId == boxId, cancel);
-            if (box == null)
-                return;
-            db.DbContext.WayfarerSafetyDepositBox.Remove(box);
-            await db.DbContext.SaveChangesAsync(cancel);
+            // Find boxes that have been withdrawn and have no items for longer than the cutoff period
+            return await db.DbContext.WayfarerSafetyDepositBox
+                .Where(b => b.LastWithdrawn != null &&
+                            b.LastWithdrawn < cutoffDate &&
+                            !b.Items.Any())
+                .ExecuteDeleteAsync(cancel);
         }
 
         #endregion

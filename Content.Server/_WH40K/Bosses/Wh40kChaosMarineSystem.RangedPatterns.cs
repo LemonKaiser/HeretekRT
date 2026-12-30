@@ -58,7 +58,7 @@ public sealed partial class Wh40kChaosMarineSystem
     {
         if (shot.BouncesRemaining <= 0 || projectile.Shooter != shot.Boss || HasComp<MobStateComponent>(target) ||
             !TryComp<PhysicsComponent>(uid, out var body) || !HasComp<PhysicsComponent>(target)) return false;
-        var velocity = projectile.RaycastResetVelocity ?? _physics.GetMapLinearVelocity(uid, component: body);
+        var velocity = _physics.GetMapLinearVelocity(uid, component: body);
         if (velocity.LengthSquared() < .01f) return false;
         var normal = shot.ContactNormal;
         shot.ContactNormal = Vector2.Zero;
@@ -81,7 +81,6 @@ public sealed partial class Wh40kChaosMarineSystem
         shot.BouncePosition = position.Position + normal * Vector2.Dot(support - position.Position, normal);
         shot.BounceIgnoreUntil = Now + TimeSpan.FromSeconds(.08);
         projectile.ImpactCancelled = true;
-        projectile.RaycastResetVelocity = null;
         _transform.SetMapCoordinates(uid, position.Offset(normal * .12f));
         var parentVelocity = _physics.GetMapLinearVelocity(Transform(uid).ParentUid);
         _physics.SetLinearVelocity(uid, reflected - parentVelocity, body: body);

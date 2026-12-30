@@ -3,6 +3,7 @@ using System.Numerics;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Map.Components;
 using System.Threading.Tasks;
+using Content.Server._Mono.Drill; // Mono
 using Content.Server.Salvage.Magnet;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Procedural;
@@ -333,6 +334,7 @@ public sealed partial class SalvageSystem
             if (!_gridQuery.TryGetComponent(mapChild, out var childGrid))
                 continue;
 
+            EnsureComp<SalvageableGridComponent>(mapChild); // Mono
             var childAABB = _transform.GetWorldMatrix(mapChild).TransformBox(childGrid.LocalAABB);
             bounds = bounds?.Union(childAABB) ?? childAABB;
 

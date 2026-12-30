@@ -12,6 +12,7 @@ shipyard-console-leaving = {$owner} shuttle {$vessel} sold by {$player}.
 shipyard-console-docking-secret = Unregistered vessel detected entering your sector.
 shipyard-console-leaving-secret = Unregistered vessel detected leaving your sector.
 shipyard-commands-purchase-desc = Spawns and FTL docks a specified shuttle from a grid file.
+shipyard-commands-purchase-help = {$command} <station ID> <grid file path>
 shipyard-console-no-idcard = No ID card present.
 shipyard-console-already-deeded = ID card already has a Deed.
 shipyard-console-invalid-station = Not a valid station.
@@ -23,7 +24,7 @@ shipyard-console-sale-not-docked = Ship must be docked.
 shipyard-console-sale-organic-aboard = All crew must disembark. {$name} is still aboard.
 # This error message is bad, but if it happens, something awful's happened.
 shipyard-console-sale-invalid-ship = Ship is invalid and cannot be sold.
-shipyard-console-sale-unknown-reason = Ship cannot be sold: {reason}
+shipyard-console-sale-unknown-reason = Can't sell this ship: {$reason}.
 shipyard-console-deed-label = Registered Ship:
 shipyard-console-appraisal-label = Shuttle Resale Value (Taxed):{" "}
 shipyard-console-no-voucher-redemptions = All voucher redemptions have been used.
@@ -47,7 +48,7 @@ shipyard-console-guidebook = Manual
 shipyard-console-unassign-deed = Unassign
 shipyard-console-deed-unassigned = Deed unassigned from ID card successfully.
 shipyard-console-confirm-unassign = Are you sure?
-shipyard-console-unassign-cooldown = Wait {$minutes} minute(s) before unassigning another deed.
+shipyard-console-unassign-cooldown = Wait {$minutes}min before unassigning another deed.
 
 # Keep these in enum order for ease of validation.
 shipyard-console-category-All = All

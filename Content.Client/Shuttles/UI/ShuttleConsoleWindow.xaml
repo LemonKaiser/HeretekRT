@@ -5,6 +5,7 @@
                       xmlns:shipaccess="clr-namespace:Content.Client._WH40K.ShipAccess"
                       xmlns:graphics="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
                       xmlns:ui1="clr-namespace:Content.Client._Mono.Sensors.UI"
+                      xmlns:mono="clr-namespace:Content.Client._Mono.Shuttles.UI"
                       Title="{Loc 'shuttle-console-window-title'}"
                       SetSize="1280 850"
                       MinSize="960 640">
@@ -62,6 +63,13 @@
                     VerticalExpand="True"
                     Text="{Loc 'wh40k-shuttle-console-vox-tab'}"
                     StyleClasses="ButtonSquare"/>
+            <!-- Mono -->
+            <Button Name="SpectrometerModeButton"
+                    ToggleMode="True"
+                    HorizontalExpand="True"
+                    VerticalExpand="True"
+                    Text="{Loc 'prospecting-mode'}"
+                    StyleClasses="ButtonSquare"/>
         </BoxContainer>
         </PanelContainer>
         <!-- Contents box -->
@@ -76,6 +84,7 @@
             <sector:KoronusSectorMapControl Name="SectorContainer" Visible="False" HorizontalExpand="True" VerticalExpand="True"/>
             <ui1:SensorsControl Name="SensorsContainer" Visible="False" HorizontalExpand="True" VerticalExpand="True"/>
             <shipaccess:Wh40kVoxAccessPanel Name="VoxContainer" Visible="False" HorizontalExpand="True" VerticalExpand="True"/>
+            <mono:SpectrometerScreen Name="Spectrometer" Visible="False" HorizontalExpand="True" VerticalExpand="True"/>
         </BoxContainer>
         </BoxContainer>
             </PanelContainer>

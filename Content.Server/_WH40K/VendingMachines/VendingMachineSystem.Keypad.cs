@@ -1,14 +1,12 @@
 using Content.Server.Power.EntitySystems;
 using Content.Shared._WH40K.VendingMachines;
 using Content.Shared.VendingMachines;
-using Robust.Server.GameObjects;
 using Robust.Shared.Audio;
 
 namespace Content.Server.VendingMachines;
 
 public sealed partial class VendingMachineSystem
 {
-    [Dependency] private UserInterfaceSystem _keypadUi = default!;
 
     private void OnKeypadAudio(EntityUid uid, VendingMachineComponent component, VendingMachineKeypadAudioMessage args)
     {

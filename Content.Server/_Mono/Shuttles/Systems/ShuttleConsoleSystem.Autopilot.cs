@@ -152,10 +152,20 @@ public sealed partial class ShuttleConsoleAutopilotSystem : EntitySystem
 
     private void OnAutopilotMessage(Entity<ShuttleConsoleComponent> ent, ref ShuttleConsoleAutopilotPositionMessage args)
     {
+        Autopilot(ent, args.Coordinates, args.Angle);
+    }
+
+    public void Autopilot(Entity<ShuttleConsoleComponent> ent, MapCoordinates coordinates, Angle angle)
+    {
         if (RejectPlanetaryAutopilot(ent) || !CanControlShuttle(ent))
             return;
 
-        if (SetAutopilotTarget(ent, args.Coordinates, args.Angle))
+        var xform = Transform(ent);
+        if (xform.MapID != coordinates.MapId || xform.MapUid is not { } map
+                                                  || TerminatingOrDeleted(map) || EntityManager.IsQueuedForDeletion(map))
+            return;
+
+        if (SetAutopilotTarget(ent, coordinates, angle))
         {
             CancelAutoDock(ent);
             var shuttleGrid = Transform(ent).GridUid;
@@ -458,8 +468,7 @@ public sealed partial class ShuttleConsoleAutopilotSystem : EntitySystem
             shuttleDockUid,
             shuttleDock,
             targetDockUid,
-            targetDock,
-            allowShuttleDeparture: true);
+            targetDock);
         if (selectedConfig == null)
             return null;
 
@@ -478,8 +487,7 @@ public sealed partial class ShuttleConsoleAutopilotSystem : EntitySystem
             targetGrid,
             selectedConfig.Coordinates,
             selectedConfig.Angle,
-            fallback: false,
-            allowShuttleDeparture: true);
+            fallback: false);
         if (expandedConfiguration != null &&
             expandedConfiguration.Docks.Count > selectedConfig.Docks.Count)
         {

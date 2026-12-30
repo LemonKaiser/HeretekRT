@@ -11,11 +11,7 @@
                                           Margin="5 4 10 5"
                                           HorizontalExpand="True"
                                           VerticalExpand="True">
-                    <ui:ShuttleNavControl Name="NavRadar"
-                                     MouseFilter="Stop"
-                                     VerticalAlignment="Stretch"
-                                     VerticalExpand="True"
-                                     HorizontalExpand="True"/>
+                    <controls:LayoutContainer Name="NavRadarHost" HorizontalExpand="True" VerticalExpand="True"/>
                     <controls:Label Name="PlanetaryNoSignal"
                                     Visible="False"
                                     Text="{controls:Loc 'koronus-planetary-nav-no-signal'}"

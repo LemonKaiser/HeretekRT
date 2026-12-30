@@ -1,7 +1,10 @@
 using Content.Server._Mono.FireControl;
+using Content.Server._Mono.Drone.Components;
+using Content.Server._Mono.Drone.EntitySystems;
 using Content.Server._Mono.Projectiles.TargetSeeking;
 using Content.Server._WH40K.Drones.Components;
 using Content.Server._WH40K.SectorMap.Systems;
+using Content.Shared._Mono.Projectiles;
 using Content.Shared.Weapons.Hitscan.Components;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Systems;
@@ -23,6 +26,7 @@ public sealed partial class ShipTargetingSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private TargetSeekingSystem _seeking = default!;
     [Dependency] private KoronusSafetyPolicySystem _safety = default!;
+    [Dependency] private DroneFireSafetySystem _droneSafety = default!;
 
     [Dependency] private EntityQuery<GunComponent> _gunQuery;
     [Dependency] private EntityQuery<PhysicsComponent> _physQuery;
@@ -69,6 +73,13 @@ public sealed partial class ShipTargetingSystem : EntitySystem
                 continue;
 
             var targetGrid = Transform(targetUid).GridUid;
+            EntityUid? droneConsole = null;
+            if (TryComp<DroneWaypointQueueComponent>(uid, out var queue) && queue.Waypoints.TryPeek(out var order))
+            {
+                droneConsole = order.Console;
+                if (_droneSafety.IsFriendly(order.Console, shipUid.Value, targetGrid ?? targetUid))
+                    continue;
+            }
 
             var shipXform = Transform(shipUid.Value);
 
@@ -96,11 +107,12 @@ public sealed partial class ShipTargetingSystem : EntitySystem
                 comp.WeaponCheckAccum += comp.WeaponCheckSpacing;
             }
 
-            FireWeapons(shipUid.Value, comp.Cannons, mapTarget, linVel, comp.CurrentLeadingVelocity);
+            FireWeapons(shipUid.Value, comp.Cannons, mapTarget, linVel, comp.CurrentLeadingVelocity, droneConsole);
         }
     }
 
-    private void FireWeapons(EntityUid shipUid, List<EntityUid> cannons, MapCoordinates destMapPos, Vector2 ourVel, Vector2 otherVel)
+    private void FireWeapons(EntityUid shipUid, List<EntityUid> cannons, MapCoordinates destMapPos, Vector2 ourVel, Vector2 otherVel,
+        EntityUid? droneConsole)
     {
         var shipXform = Transform(shipUid);
         if (!_physQuery.TryComp(shipUid, out var shipBody))
@@ -177,7 +189,7 @@ public sealed partial class ShipTargetingSystem : EntitySystem
 
             var targetMapPos = destMapPos.Offset(leadBy * hitTime);
 
-            _cannon.AttemptFire(uid, uid, _transform.ToCoordinates(targetMapPos), noServer: true);
+            _cannon.AttemptFire(uid, uid, _transform.ToCoordinates(targetMapPos), noServer: true, droneConsole: droneConsole);
         }
     }
 

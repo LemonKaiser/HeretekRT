@@ -30,3 +30,5 @@ marking-slot = Slot {$number}
 markings-category-Special = Особое
 markings-category-UndergarmentTop = Нижнее белье (топ)
 markings-category-UndergarmentBottom = Нижнее белье (низ)
+
+markings-category-TailExtras = Свечение хвоста

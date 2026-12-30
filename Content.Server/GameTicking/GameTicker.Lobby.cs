@@ -5,8 +5,6 @@ using Content.Server.Station.Components;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using System.Text;
-using Content.Server._Battlefield14.FactionTracking;
-using Content.Shared._Mono.CCVar;
 
 namespace Content.Server.GameTicking
 {
@@ -206,18 +204,17 @@ namespace Content.Server.GameTicking
             {
                 return;
             }
-
-            if (ready && CurrentPreset is { AutobalancerEnabled: true } && _cfg.GetCVar(MonoCVars.AutobalanceEnabled))
+            // Mono start
+            if (ready && CurrentPreset != null && CurrentPreset.Autobalancer != null)
             {
-                var factionTracking = EntityManager.System<FactionTrackingSystem>();
-                var faction = factionTracking.GetPlayerFaction(player);
-                if (faction != null && factionTracking.IsFactionOverpopulated(faction, this))
+                if (!_autobalance.CanJoinDepartment(_autobalance.GetPreferredJob(player), CurrentPreset.Autobalancer, out var failureMessage))
                 {
-                    _chatManager.DispatchServerMessage(player, Loc.GetString("autobalance-team-full"));
+                    _chatManager.DispatchServerMessage(player, Loc.GetString(failureMessage));
                     return;
                 }
             }
-
+            // Mono end
+            var status = ready ? PlayerGameStatus.ReadyToPlay : PlayerGameStatus.NotReadyToPlay;
             _playerGameStatuses[player.UserId] = ready ? PlayerGameStatus.ReadyToPlay : PlayerGameStatus.NotReadyToPlay;
             RaiseNetworkEvent(GetStatusMsg(player), player.Channel);
             // update server info to reflect new ready count

@@ -24,6 +24,7 @@ using Content.Shared._WH40K.OperationalDomain;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.Utility;
 using Content.Shared.Doors.Components;
+using Content.Shared.Shuttles.Components;
 using Robust.Shared.Map.Components;
 
 namespace Content.Server._NF.Shipyard.Systems;
@@ -84,6 +85,8 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         SubscribeLocalEvent<ShipyardConsoleComponent, ComponentStartup>(OnShipyardStartup);
         SubscribeLocalEvent<ShipyardConsoleComponent, BoundUIOpenedEvent>(OnConsoleUIOpened);
         SubscribeLocalEvent<ShipyardConsoleComponent, ShipyardConsoleSellMessage>(OnSellMessage);
+        SubscribeLocalEvent<ShipyardConsoleComponent, ShipyardRepairMessage>(OnRepairMessage);
+        SubscribeLocalEvent<ShipyardConsoleComponent, ShipyardDockPickerRequest>(OnDockPickerRequest); // Mono
         SubscribeLocalEvent<ShipyardConsoleComponent, ShipyardConsolePurchaseMessage>(OnPurchaseMessage);
         SubscribeLocalEvent<ShipyardConsoleComponent, ShipyardConsoleUnassignDeedMessage>(OnUnassignDeedMessage);
         SubscribeLocalEvent<ShipyardConsoleComponent, ShipyardConsoleRenameMessage>(OnRenameMessage);
@@ -133,24 +136,87 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
     /// <param name="owner">The station, vessel or console providing the delivery destination.</param>
     /// <param name="shuttlePath">The path to the shuttle file to load. Must be a grid file!</param>
     /// <param name="shuttleEntityUid">The EntityUid of the shuttle that was purchased</param>
-    public bool TryPurchaseShuttle(EntityUid owner, ResPath shuttlePath, [NotNullWhen(true)] out EntityUid? shuttleEntityUid)
+    public bool TryPurchaseShuttle(EntityUid stationUid, ResPath shuttlePath, [NotNullWhen(true)] out EntityUid? shuttleEntityUid,
+        Func<EntityUid, bool>? prepare = null)
     {
-        if (!_operationalDomains.TryResolveOperationalDomain(owner, out var domain)
-            || !TryAddShuttle(shuttlePath, out var shuttleGrid)
-            || !TryComp<ShuttleComponent>(shuttleGrid, out var shuttleComponent))
+        shuttleEntityUid = null;
+        using var pending = new PendingShuttle(this);
+        if (!TryPrepareShuttle(stationUid, shuttlePath, pending, prepare))
+            return false;
+
+        shuttleEntityUid = LaunchShuttle(stationUid, shuttlePath, pending);
+        return true;
+    }
+
+    private sealed class PendingShuttle(ShipyardSystem system) : IDisposable
+    {
+        public EntityUid? Grid;
+        public EntityUid Target;
+        public ShuttleComponent Shuttle = default!;
+        public (EntityUid Dock, Vector2 Position)? PreferredDock; // Mono
+
+        public void Dispose()
         {
-            shuttleEntityUid = null;
+            if (Grid is not { } grid)
+                return;
+
+            Grid = null;
+            system.QueueDel(grid);
+        }
+    }
+
+    private bool TryPrepareShuttle(EntityUid stationUid, ResPath shuttlePath, PendingShuttle pending,
+        Func<EntityUid, bool>? prepare)
+    {
+        if (!_operationalDomains.TryResolveOperationalDomain(stationUid, out var domain) ||
+            !TryAddShuttle(shuttlePath, out var shuttleGrid))
+            return false;
+
+        pending.Grid = shuttleGrid;
+        if (!TryComp<ShuttleComponent>(shuttleGrid, out var shuttleComponent))
+            return false;
+
+        EntityUid? targetGrid = domain.PrimaryGrid;
+        if (!IsLaunchGrid(shuttleGrid.Value) || targetGrid is { } target && !IsLaunchGrid(target))
+        {
             return false;
         }
 
+        // Mono Start
+        if (targetGrid == null)
+            return false;
+
+        pending.Shuttle = shuttleComponent;
+        pending.Target = targetGrid.Value;
+        return prepare == null || prepare(shuttleGrid.Value);
+        // Mono End
+    }
+
+    private bool IsLaunchGrid(EntityUid grid)
+    {
+        return !TerminatingOrDeleted(grid) && !EntityManager.IsQueuedForDeletion(grid) &&
+               TryComp(grid, out TransformComponent? xform) && xform.MapUid is { Valid: true };
+    }
+
+    private EntityUid LaunchShuttle(EntityUid stationUid, ResPath shuttlePath, PendingShuttle pending)
+    {
+        var shuttleGrid = pending.Grid;
+        DebugTools.AssertNotNull(shuttleGrid);
+        pending.Grid = null;
+
         var price = _pricing.AppraiseGrid(shuttleGrid.Value, null);
-        _sawmill.Info($"Shuttle {shuttlePath} was purchased at {ToPrettyString(domain.Owner)} for {price:f2}");
+        _sawmill.Info($"Shuttle {shuttlePath} was purchased at {ToPrettyString(stationUid)} for {price:f2}");
         var ev = new ShipBoughtEvent();
         RaiseLocalEvent(shuttleGrid.Value, ev);
         //can do TryFTLDock later instead if we need to keep the shipyard map paused
-        _shuttle.TryFTLDock(shuttleGrid.Value, shuttleComponent, domain.PrimaryGrid);
-        shuttleEntityUid = shuttleGrid;
-        return true;
+        // Mono Start
+        if (pending.PreferredDock is { } preferred && IsLaunchGrid(pending.Target) &&
+            _docking.GetDockingConfigNear(shuttleGrid.Value, pending.Target, preferred.Dock, preferred.Position) is { } config)
+            _shuttle.FTLDock((shuttleGrid.Value, Transform(shuttleGrid.Value)), config);
+        else
+            _shuttle.TryFTLDock(shuttleGrid.Value, pending.Shuttle, pending.Target);
+        // Mono End
+        return shuttleGrid.Value;
     }
 
     /// <summary>
@@ -177,17 +243,9 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         return true;
     }
 
-    /// <summary>
-    /// Evacuates passengers, preserves tagged items, appraises the shuttle and deletes its grid.
-    /// </summary>
-    /// <param name="stationUid">The ID of the station providing the selling console</param>
-    /// <param name="shuttleUid">The grid ID of the shuttle to be appraised and sold</param>
-    /// <param name="consoleUid">The ID of the console being used to sell the ship</param>
-    public ShipyardSaleResult TrySellShuttle(EntityUid stationUid, EntityUid shuttleUid, EntityUid consoleUid,
-        out int bill, Func<int, bool>? approveSale = null)
+    private ShipyardSaleResult CheckShuttleSale(EntityUid stationUid, EntityUid shuttleUid)
     {
         ShipyardSaleResult result = new ShipyardSaleResult();
-        bill = 0;
 
         if (!_enabled
             || TerminatingOrDeleted(shuttleUid)
@@ -209,6 +267,33 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             return result;
         }
 
+        result.Error = ShipyardSaleError.Success;
+        return result;
+    }
+
+    public ShipyardSaleResult TrySellShuttle(EntityUid stationUid, EntityUid shuttleUid, EntityUid consoleUid,
+        out int bill, Func<int, bool>? approveSale = null)
+    {
+        bill = 0;
+        var result = CheckShuttleSale(stationUid, shuttleUid);
+        if (result.Error != ShipyardSaleError.Success)
+            return result;
+
+        TryComp<ShipyardConsoleComponent>(consoleUid, out var terms);
+        bill = GetShipSaleValue(shuttleUid, terms);
+        var appraisal = bill;
+        if (!_vesselPricing.ApproveMaterialSale(shuttleUid, () => approveSale == null || approveSale(appraisal)))
+        {
+            result.Error = ShipyardSaleError.MessageOverwritten;
+            return result;
+        }
+
+        CompleteShuttleSale(stationUid, shuttleUid, consoleUid, bill);
+        return result;
+    }
+
+    private void CompleteShuttleSale(EntityUid stationUid, EntityUid shuttleUid, EntityUid consoleUid, int bill)
+    {
         EntityCoordinates? passengerDestination = null;
         foreach (var dock in _docking.GetDocks(shuttleUid))
         {
@@ -225,15 +310,6 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
 
         CleanGrid(shuttleUid, consoleUid);
 
-        TryComp<ShipyardConsoleComponent>(consoleUid, out var terms);
-        bill = GetShipSaleValue(shuttleUid, terms);
-        var appraisal = bill;
-        if (!_vesselPricing.ApproveMaterialSale(shuttleUid, () => approveSale == null || approveSale(appraisal)))
-        {
-            result.Error = ShipyardSaleError.MessageOverwritten;
-            return result;
-        }
-
         if (_station.GetOwningStation(shuttleUid) is { Valid: true } shuttleStationUid &&
             shuttleStationUid != stationUid)
             _station.DeleteStation(shuttleStationUid);
@@ -243,9 +319,6 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
 
         // Update all record UI (skip records, no new records)
         _shuttleRecordsSystem.RefreshStateForAll(true);
-
-        result.Error = ShipyardSaleError.Success;
-        return result;
     }
 
     private void CleanGrid(EntityUid grid, EntityUid destination)
@@ -394,7 +467,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
     /// <summary>
     /// Mono: Adds ShipAccessReaderComponent to all doors and lockers on a ship grid.
     /// </summary>
-    private void AddShipAccessToEntities(EntityUid gridUid)
+    private void AddShipAccessToEntities(EntityUid gridUid, EntityUid targetId)
     {
         // Get the grid bounds to find all entities on the grid
         if (!TryComp<MapGridComponent>(gridUid, out var grid))
@@ -404,8 +477,20 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         var gridEntities = new HashSet<EntityUid>();
         _lookup.GetLocalEntitiesIntersecting(gridUid, gridBounds, gridEntities);
 
+        var shuttleId = gridUid.ToString();
         foreach (var entity in gridEntities)
         {
+            // Lock all shuttle consoles on the ship to this deed
+            if (HasComp<ShuttleConsoleComponent>(entity))
+            {
+                // Add lock component and set the shuttle ID
+                var lockComp = EnsureComp<ShuttleConsoleLockComponent>(entity);
+                _shuttleConsoleLock.SetShuttleId(entity, shuttleId, lockComp);
+
+                // Log for debugging
+                Log.Debug("Locked shuttle console {0} to shuttle {1} for deed holder {2}", entity, gridUid, targetId);
+            }
+
             // Add ship access to doors
             if (HasComp<DoorComponent>(entity))
             {

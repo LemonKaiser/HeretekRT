@@ -41,6 +41,10 @@ namespace Content.Shared.Maps
         /// Whether this tile is rendered without lighting.
         /// </summary>
         [DataField("unshaded")] public bool Unshaded { get; private set; }
+        // Mono Start
+        [DataField("underlaySprite")] public ResPath? UnderlaySprite { get; private set; }
+        public ResPath? PreviewSprite => UnderlaySprite ?? Sprite;
+        // Mono End
 
         [DataField("edgeSprites")] public Dictionary<Direction, ResPath> EdgeSprites { get; private set; } = new();
 

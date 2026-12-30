@@ -110,7 +110,7 @@ public sealed partial class ShuttleConsoleLockSystem
 
     private bool CanManageShipAccess(EntityUid console, EntityUid actor, ShuttleConsoleLockComponent lockComponent)
     {
-        return !GetEffectiveLockState(console, lockComponent) && (HasDeedAccess(console, actor, lockComponent) ||
+        return !GetEffectiveLockState(console, lockComponent) && (HasDeedAccess(console, actor) ||
             Transform(console).GridUid is { } grid && HasStoredShuttleOwnerAccess(grid, actor));
     }
 

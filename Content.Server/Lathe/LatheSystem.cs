@@ -139,6 +139,9 @@ namespace Content.Server.Lathe
                     continue;
                 }
 
+                if (comp.PowerLostAt != null)
+                    continue;
+
                 if (_timing.CurTime - comp.StartTime >= comp.ProductionLength)
                     FinishProducing(uid, comp.BulkMaterialPrintMultiplier, lathe); // Mono
             }
@@ -185,7 +188,8 @@ namespace Content.Server.Lathe
                 else if (wasHot && !latheComp.Paused)
                     TryStartProducing(uid, latheComp);
 
-                if (!HasComp<LatheProducingComponent>(uid))
+                // Mono
+                if (!TryComp<LatheProducingComponent>(uid, out var producing) || producing.PowerLostAt != null)
                     continue;
 
                 var heatPerTile = heatComp.EnergyPerSecond / _environments.Count;
@@ -361,7 +365,8 @@ namespace Content.Server.Lathe
             {
                 if (comp.CurrentRecipe.Result is { } resultProto)
                 {
-                    for (var i = 0; i < comp.CurrentRecipe.ResultCount; i++) // mono
+                    // Mono
+                    for (var i = 0; i < comp.CurrentRecipe.ResultCount * multiplier; i++)
                     {
                         var result = SpawnAttachedTo(resultProto, Transform(uid).Coordinates);
 
@@ -516,18 +521,21 @@ namespace Content.Server.Lathe
             _appearance.SetData(uid, LatheVisuals.IsRunning, isRunning);
         }
 
+        // Mono
         private void OnPowerChanged(EntityUid uid, LatheComponent component, ref PowerChangedEvent args)
         {
+            if (component.CurrentRecipe == null || !TryComp<LatheProducingComponent>(uid, out var production))
+                return;
+
             if (!args.Powered)
+                production.PowerLostAt ??= _timing.CurTime;
+            else if (production.PowerLostAt is { } lostAt)
             {
-                RemComp<LatheProducingComponent>(uid);
-                UpdateRunningAppearance(uid, false);
+                production.StartTime += _timing.CurTime - lostAt;
+                production.PowerLostAt = null;
             }
-            else if (component.CurrentRecipe != null)
-            {
-                EnsureComp<LatheProducingComponent>(uid);
-                TryStartProducing(uid, component);
-            }
+
+            UpdateRunningAppearance(uid, args.Powered);
         }
 
         private void OnDatabaseModified(EntityUid uid, LatheComponent component, ref TechnologyDatabaseModifiedEvent args)

@@ -61,7 +61,7 @@ public enum SuitSensorMode : byte
     /// <summary>
     /// Sensor sends vitals status and GPS position
     /// </summary>
-    SensorCords = 3
+    SensorCoordinates = 3 // Monolith: Typo fix
 }
 
 public static class SuitSensorConstants

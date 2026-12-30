@@ -4,6 +4,7 @@
   - USSPHead
   - USSPJumpsuit
   - USSPNeck
+  - USSPMisc
   - USSPGloves
   - USSPBackpack
   - USSPOuterClothing
@@ -13,11 +14,11 @@
   - USSPGlasses
   - USSPBelt
   - USSPEars
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - NfsdBoxSurvival
   - USSPRiflemanPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorTrinkets
@@ -34,6 +35,7 @@
   - USSPHeadOfficer
   - USSPJumpsuitOfficer
   - USSPNeck
+  - USSPMisc
   - USSPGloves
   - USSPBackpack
   - USSPOuterClothingOfficer
@@ -43,11 +45,11 @@
   - USSPGlasses
   - USSPBeltOfficer
   - USSPEarsCommand
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - NfsdBoxSurvival
   - USSPSergeantPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorTrinkets
@@ -64,6 +66,7 @@
   - USSPHeadCommissar
   - USSPJumpsuitOfficer
   - USSPNeck
+  - USSPMisc
   - USSPCommissarGloves
   - USSPBackpack
   - USSPOuterClothingOfficer
@@ -73,11 +76,11 @@
   - USSPGlasses
   - USSPBeltOfficer
   - USSPEarsCommand
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - NfsdBoxSurvival
   - USSPCommissarPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorTrinkets

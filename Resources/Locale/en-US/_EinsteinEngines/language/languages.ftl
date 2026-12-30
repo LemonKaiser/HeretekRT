@@ -35,7 +35,7 @@ language-NovuNederic-name = Novu-Nederic
 language-NovuNederic-description =
     Once the language of seafarers and merchants, now the voice of spacers, terraformers, and pioneers - and great enjoyers of agriculture.
     Spoken in the New-Netherlands, this direct and pragmatic trade language carries the sharp consonants and clipped vowels of its old-world roots.
-    Built on centuries of seafaring, land reclamation, and commerce, it thrives among those who shape entire worlds — just as their ancestors shaped the land from the sea.
+    Built on centuries of seafaring, land reclamation, and commerce, it thrives among those who shape entire worlds - just as their ancestors shaped the land from the sea.
 
 language-NovaCygniBasic-name = Nova-Cygni Basic
 language-NovaCygniBasic-description =
@@ -52,10 +52,10 @@ language-Tradeband-description =
     Descended from latin and romance languages of old Earth - Tradeband remains the main tongue of the upper class of humanity.
     The language sounds elegant and well structured to most ears. It remains in popular use with traders - diplomats - and those seeking to hold onto a piece of a romantic past.
 
-language-Freespeak-name = Asher
+language-Freespeak-name = Pizkian
 language-Freespeak-description =
-    A rarely heard language outside of the colossus sector, developed over time through isolation from the main systems and lost colonies abandoned to die on this edge of civilized space.
-    Usually equated to slurred speach, relying more on tone to have the words mean something.
+    The language of the tormented people of Pizk, now known as the Phaethon Dynasty.
+    Completely unfamiliar to someone who has not lived on the desert moon, the Dynasty attempts to prevent any outsiders from learning their language in order to prevent the heretics opposed to the Sultan from deciphering its meaning.
 
 # Mono - edited to remove mentions of elyran republic, or whatever it was
 language-Elyran-name = Elyran Standard
@@ -189,7 +189,7 @@ language-Shadowmind-description =
     A language spoken by the shadowlings. Not much is known about it, except that Thralls can understand it.
 language-Qiilour-name = Qiilour
 language-Qiilour-description =
-    The native and principal language of the Xelthia, Qiilour is spoken by nearly all members of their species to some degree. It is a refined fusion of several ancient tongues—such as Telenarii, Voskarn, and Old Xelthec—each now lost to history.
+    The native and principal language of the Xelthia, Qiilour is spoken by nearly all members of their species to some degree. It is a refined fusion of several ancient tongues-such as Telenarii, Voskarn, and Old Xelthec-each now lost to history.
 
 # Languages Added here by Mono
 

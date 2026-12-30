@@ -97,7 +97,9 @@ public sealed class PopupUIController : UIController, IOnStateEntered<GameplaySt
             ? preparedWorldPopup.ReservedTextWithRepeatCount
             : displayText;
         var dimensions = handle.GetDimensions(font, measuredText, scale);
-        handle.DrawString(font, updatedPosition - dimensions / 2f, displayText, scale, color.WithAlpha(alpha));
+        var drawPosition = (updatedPosition - dimensions / 2f).Rounded();
+        var outline = TextOutline.Default with { Color = TextOutline.Default.Color.WithAlpha(alpha) };
+        handle.DrawString(font, drawPosition, displayText, scale, color.WithAlpha(alpha), outline);
     }
 
     /// <summary>

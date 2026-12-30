@@ -257,9 +257,12 @@ public sealed partial class SharedArmorPlateSystem : EntitySystem
     }
 
     //Speed tooltip generating method
-    private void AddSpeedDisplay(FormattedMessage msg, string gaitType, float speedCalc)
+    private void AddSpeedDisplay(FormattedMessage msg, string gaitType, double speedCalc)
     {
-        var stringClause = MathF.Sign(speedCalc);
+        if (speedCalc == 0)
+            return;
+
+        var stringClause = Math.Sign(speedCalc);
 
         msg.PushNewline();
         msg.AddMarkupOrThrow(Loc.GetString("armor-plate-speed-display",
@@ -287,12 +290,12 @@ public sealed partial class SharedArmorPlateSystem : EntitySystem
         }
 
         //Speed (if it is affected)
-        var walkModifierCalc = MathF.Round((plate.WalkSpeedModifier - 1.0f) * 100f, 1);
-        var sprintModifierCalc = MathF.Round((plate.SprintSpeedModifier - 1.0f) * 100f, 1);
+        var walkModifierCalc = Math.Round((plate.WalkSpeedModifier - 1.0f) * 100f, 1);
+        var sprintModifierCalc = Math.Round((plate.SprintSpeedModifier - 1.0f) * 100f, 1);
 
         if (!(walkModifierCalc == 0.0f && sprintModifierCalc == 0.0f))
         {
-            if (MathHelper.CloseTo(walkModifierCalc, sprintModifierCalc, 0.5f))
+            if (walkModifierCalc == sprintModifierCalc)
             {
                 AddSpeedDisplay(msg, Loc.GetString("armor-plate-gait-speed"), walkModifierCalc);
             }
@@ -309,7 +312,7 @@ public sealed partial class SharedArmorPlateSystem : EntitySystem
             msg.PushNewline();
 
             var dmgType = Loc.GetString("armor-damage-type-" + type.ToLower());
-            var ratioPercent = MathF.Round(ratio * 100, 1);
+            var ratioPercent = Math.Round(ratio * 100, 1);
 
             var stringClause = MathF.Sign(ratio);
 
@@ -327,7 +330,7 @@ public sealed partial class SharedArmorPlateSystem : EntitySystem
 
             if(multiplier > 0)
             {
-                var multiplierPercent = MathF.Round(multiplier * 100, 1);
+                var multiplierPercent = Math.Round(multiplier * 100, 1);
                 msg.AddMarkupOrThrow(" " + Loc.GetString("armor-plate-multiplier-display",
                     ("multiplier", multiplierPercent),
                     ("dmgType", dmgType)));

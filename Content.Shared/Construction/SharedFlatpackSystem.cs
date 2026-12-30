@@ -1,3 +1,4 @@
+using Content.Shared._Mono.Sector.Datums; // Mono
 using Content.Shared.Construction.Components;
 using Content.Shared._WH40K.Construction;
 using Content.Shared.Administration.Logs;
@@ -105,9 +106,21 @@ public abstract partial class SharedFlatpackSystem : EntitySystem
 
         if (_net.IsServer)
         {
+            // Mono Start
+            var unpackAttempt = new FlatpackUnpackAttemptEvent(args.User, grid);
+            RaiseLocalEvent(uid, ref unpackAttempt);
+            if (unpackAttempt.Cancelled)
+                return;
+            // Mono End
+
             var spawn = SpawnAttachedTo(flatpackEntity, _map.GridTileToLocal(grid, gridComp, buildPos));
             if (TryComp(spawn, out TransformComponent? spawnXform)) // Frontier: rotatable flatpacks
                 _transform.SetLocalRotation(spawn, xform.LocalRotation.GetCardinalDir().ToAngle(), spawnXform); // Frontier: rotatable flatpacks
+
+            // Mono Start
+            var unpacked = new FlatpackUnpackedEvent(spawn, grid);
+            RaiseLocalEvent(uid, ref unpacked);
+            // Mono End
             _adminLogger.Add(LogType.Construction,
                 LogImpact.Low,
                 $"{ToPrettyString(args.User):player} unpacked {ToPrettyString(spawn):entity} at {xform.Coordinates} from {ToPrettyString(uid):entity}");
@@ -121,10 +134,10 @@ public abstract partial class SharedFlatpackSystem : EntitySystem
     {
         if (!args.IsInDetailsRange)
             return;
-    args.PushMarkup(Loc.GetString("flatpack-examine", ("required-quality", ent.Comp.QualityNeeded))); // Mono: Not all packs use multitool
+        args.PushMarkup(Loc.GetString("flatpack-examine", ("required-quality", Loc.GetString(PrototypeManager.Index(ent.Comp.QualityNeeded).ToolName)))); // Mono: Not all packs use multitool
     }
 
-    protected void SetupFlatpack(Entity<FlatpackComponent?> ent, EntProtoId proto, EntityUid board)
+    protected void SetupFlatpack(Entity<FlatpackComponent?> ent, EntProtoId proto, EntityUid? board) // Mono
     {
         if (!Resolve(ent, ref ent.Comp))
             return;
@@ -137,7 +150,11 @@ public abstract partial class SharedFlatpackSystem : EntitySystem
         _metaData.SetEntityDescription(ent, Loc.GetString("flatpack-entity-description", ("name", machinePrototype.Name)), meta);
 
         Dirty(ent, meta);
-        Appearance.SetData(ent, FlatpackVisuals.Machine, MetaData(board).EntityPrototype?.ID ?? string.Empty);
+        // Mono Start
+        Dirty(ent, ent.Comp);
+        if (board is { } boardUid)
+            Appearance.SetData(ent, FlatpackVisuals.Machine, MetaData(boardUid).EntityPrototype?.ID ?? string.Empty);
+        // Mono End
     }
 
     /// <param name="machineBoard">The machine board to pack. If null, this implies we are packing a computer board</param>

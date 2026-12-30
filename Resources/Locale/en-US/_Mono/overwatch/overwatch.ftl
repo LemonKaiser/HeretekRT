@@ -40,13 +40,13 @@ overwatch-member-status-ssd = SSD
 overwatch-member-status-dead = DEAD
 overwatch-member-status-unknown = UNK
 overwatch-member-coordinates = ({ $x }, { $y })
-overwatch-member-coordinates-none = —
+overwatch-member-coordinates-none = -
 
 overwatch-stop-watching-button = STOP WATCHING
 
 overwatch-title-tsf = TSFMC HALCYON
 overwatch-title-tsfhighcomm = TSF HIGH COMMAND
-overwatch-title-pdv = PDV HELIOS
+overwatch-title-pdv = PDV NURAVAR
 overwatch-title-ussp = ST-NAV
 overwatch-title-md = CAELESTINUS MEDICAL
 overwatch-title-colonial = CAELESTINUS COMMAND

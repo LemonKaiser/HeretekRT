@@ -47,3 +47,6 @@ command-description-xenoartifact-printMatrix = Выводит матрицу, о
 command-description-xenoartifact-totalResearch = Показывает всё количество очков исследования, которое можно извлечь из текущего артефакта.
 command-description-xenoartifact-averageResearch = Рассчитывает среднее количество очков исследования, генерируемое артефактом при полной активации.
 command-description-xenoartifact-unlockAllNodes = Разблокирует все узлы артефакта.
+
+command-description-polymorph-proto =
+    Превращает входную сущность в указанный прототип.

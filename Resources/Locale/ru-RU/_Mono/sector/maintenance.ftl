@@ -1,0 +1,17 @@
+machine-maintenance-title = Обслуживание оборудования
+machine-maintenance-condition = Состояние: {$percent}%
+machine-maintenance-stopped = Неисправно!
+machine-maintenance-offline = Требуется обслуживание!
+machine-maintenance-runtime = Осталось {$minutes} мин работы
+machine-maintenance-standby = Ожидание
+machine-maintenance-active = Готово
+machine-maintenance-checking = Проверка...
+machine-maintenance-progress = Шаги: {$hits} / {$total}
+machine-maintenance-wrench = Ремонт
+machine-maintenance-need-wrench = Держите гаечный ключ в активной руке.
+machine-maintenance-idle = Ремонт не требуется
+machine-maintenance-ready = ТРЕБУЕТСЯ ОБСЛУЖИВАНИЕ
+machine-maintenance-hit = Попадание!
+machine-maintenance-early = Слишком рано!
+machine-maintenance-late = Слишком поздно!
+machine-maintenance-complete = Обслуживание завершено!

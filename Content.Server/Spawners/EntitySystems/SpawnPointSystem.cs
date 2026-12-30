@@ -115,12 +115,14 @@ public sealed partial class SpawnPointSystem : EntitySystem
 
         var spawnLoc = _random.Pick(possiblePositions);
 
+        // Mono
         args.SpawnResult = _stationSpawning.SpawnPlayerMob(
             spawnLoc,
             args.Job,
             args.HumanoidCharacterProfile,
             args.Station,
             session: args.Session,
-            loadoutMode: args.LoadoutMode); // Frontier
+            loadoutMode: args.LoadoutMode,
+            roundStart: args.RoundStart);
     }
 }

@@ -181,7 +181,7 @@ public sealed partial class Act1PrologueSystem
         _controlLock.SetBlockMovement(mob, true);
         _controlLock.SetForceLying(mob, true);
         _rotationVisuals.SetHorizontalAngle(mob, Angle.FromDegrees(-90));
-        _standing.Down(mob, playSound: false, dropHeldItems: false);
+        _standing.Down(mob, playSound: false);
 
         SetPhase(mob, prologue, Act1ProloguePhase.CryoAwakening);
         RaiseNetworkEvent(new Act1ProloguePresentationEvent(Act1ProloguePresentationCue.EyeOpen), session.Channel);

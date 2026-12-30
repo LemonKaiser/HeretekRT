@@ -23,7 +23,7 @@ public sealed partial class DockObject : PanelContainer
     {
         var dockLabel = new Label()
         {
-            Text = Loc.GetString("wh40k-shuttle-console-external-airlock"),
+            Text = state.LabelName ?? Loc.GetString("wh40k-shuttle-console-external-airlock"), // Mono
             HorizontalAlignment = HAlignment.Center,
         };
         

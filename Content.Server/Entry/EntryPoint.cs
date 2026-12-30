@@ -1,7 +1,8 @@
 using Content.Server._Mono.Company; // Mono
 using Content.Server._Mono.MonoCoins; // Mono
-  using Content.Server._NF.Auth;
-  using Content.Server._WH40K.Administration.ScreenCheck;
+using Content.Server._Mono.Sector.Persistence; // Mono
+using Content.Server._NF.Auth;
+using Content.Server._WH40K.Administration.ScreenCheck;
 using Content.Server.Acz;
 using Content.Server.Administration;
 using Content.Server.Administration.Logs;
@@ -202,6 +203,7 @@ namespace Content.Server.Entry
 
         protected override void Dispose(bool disposing)
         {
+            _sysMan?.GetEntitySystemOrNull<SectorPoiPersistenceSystem>()?.Flush(); // Mono
             _playTimeTracking?.Shutdown();
             _dbManager?.Shutdown();
             IoCManager.Resolve<ServerApi>().Shutdown();

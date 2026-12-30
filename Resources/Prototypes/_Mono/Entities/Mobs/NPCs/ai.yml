@@ -61,6 +61,10 @@
   - type: PassiveThermalSignature
     signature: 500000 # vibe number
   - type: ThermalSignature
+  - type: RadarBlip
+    radarColor: "#FFFF00"
+    scale: 3
+    shape: hexagon
 
 - type: entity
   id: NpcStationAiApproacher

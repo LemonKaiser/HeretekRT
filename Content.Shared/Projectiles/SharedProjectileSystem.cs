@@ -36,7 +36,6 @@ using Content.Shared._Mono;
 using Content.Shared.Tag;
 using Robust.Shared.Configuration;
 using Content.Shared._Mono.CCVar;
-using Robust.Shared;
 using Content.Shared.BarricadeBlock; // BF14
 using Robust.Shared.Random; // BF14
 
@@ -73,7 +72,6 @@ public abstract partial class SharedProjectileSystem : EntitySystem
     private float _minRaycastVelocity; // Mono
     private bool _adaptiveRaycasting; // Mono
     private const int BasePhysicsTickrate = 60; // Mono
-    private int _physicsTickrate; // Mono
 
     public override void Initialize()
     {
@@ -93,22 +91,17 @@ public abstract partial class SharedProjectileSystem : EntitySystem
 
         Subs.CVar(_cfg, MonoCVars.ProjectileRaycastSpeedThreshold, value => _minRaycastVelocity = value, true);
         Subs.CVar(_cfg, MonoCVars.ProjectileAdaptiveRaycastThreshold, value => _adaptiveRaycasting = value, true);
-        Subs.CVar(_cfg, CVars.TargetMinimumTickrate, value => _physicsTickrate = value, true);
         // Mono End
     }
     /// <summary>
     /// Mono: Handles whether a projectile is raycasted based off projectile speed.
     /// </summary>
-    /// <param name="speed"></param>
-    /// <returns></returns>
-    public bool ShouldRaycastProjectile(float speed)
+    protected bool ShouldRaycastProjectile(float distance, float stepTime, Box2 bounds)
     {
-        if (_adaptiveRaycasting && speed > _minRaycastVelocity * (_physicsTickrate / BasePhysicsTickrate))
-            return true;
-        else if (speed > _minRaycastVelocity)
-            return true;
-
-        return false;
+        var threshold = _adaptiveRaycasting
+            ? MathF.Min(_minRaycastVelocity / BasePhysicsTickrate, MathF.Max(bounds.Width, bounds.Height))
+            : _minRaycastVelocity * stepTime;
+        return distance > 0 && distance + PhysicsConstants.LinearSlop >= threshold;
     }
 
     private void OnStartCollide(EntityUid uid, ProjectileComponent component, ref StartCollideEvent args)
@@ -172,10 +165,13 @@ public abstract partial class SharedProjectileSystem : EntitySystem
             modifiedDamage = _damageableSystem.TryChangeDamage(target,
                 ev.Damage,
                 component.IgnoreResistances,
-                origin: component.Shooter,
+                origin: component.Shooter ?? uid, // Mono - WizDen #36641
                 tool: uid,
-                armorPenetration: component.ArmorPenetration,
-                impactCoordinates: impactCoordinates) ?? new DamageSpecifier();
+                // Mono Start
+                impactDirection: direction,
+                spreadSource: component.SpreadSource,
+                // Mono End
+                armorPenetration: component.ArmorPenetration, impactCoordinates: impactCoordinates) ?? new DamageSpecifier();
         }
         else
         {
@@ -194,24 +190,32 @@ public abstract partial class SharedProjectileSystem : EntitySystem
         var impactFilter = Robust.Shared.Player.Filter.Pvs(coordinates, entityMan: EntityManager);
         var damageFilter = Robust.Shared.Player.Filter.Pvs(coordinates, entityMan: EntityManager);
 
-        if (modifiedDamage is not null && (Exists(component.Shooter) || Exists(component.Weapon)))
+        // Mono Start - WizDen #36641
+        if (modifiedDamage.AnyPositive() && !deleted)
         {
-            if (modifiedDamage.AnyPositive() && !deleted)
-            {
-                // Use damageFilter which includes the shooter so they can see the red damage effect
-                _color.RaiseEffect(Color.Red, new List<EntityUid> { target }, damageFilter);
-            }
-
-            var shooterOrWeapon = Exists(component.Shooter) ? component.Shooter!.Value : component.Weapon!.Value;
-
-            var projectileName = ToPrettyString(uid);
-            var shooterName = ToPrettyString(shooterOrWeapon);
-            var targetName = ToPrettyString(target);
-            var damageAmount = modifiedDamage.GetTotal();
-            _adminLogger.Add(LogType.BulletHit,
-                HasComp<ActorComponent>(target) ? LogImpact.Extreme : LogImpact.High,
-                $"Projectile {projectileName:projectile} shot by {shooterName:source} hit {targetName:target} and dealt {damageAmount:damage} damage");
+            // Use damageFilter which includes the shooter so they can see the red damage effect
+            _color.RaiseEffect(Color.Red, new List<EntityUid> { target }, damageFilter);
         }
+
+        if (_net.IsServer)
+        {
+            var source = Exists(component.Shooter) ? component.Shooter :
+                Exists(component.Weapon) ? component.Weapon : null;
+            var impact = HasComp<ActorComponent>(target) ? LogImpact.Extreme : LogImpact.High;
+            var projectileName = ToPrettyString(uid);
+            var damageAmount = modifiedDamage.GetTotal();
+            if (source is { } sourceUid)
+            {
+                _adminLogger.Add(LogType.BulletHit, impact,
+                    $"Projectile {projectileName:projectile} shot by {ToPrettyString(sourceUid):source} hit {otherName:target} and dealt {damageAmount:damage} damage");
+            }
+            else
+            {
+                _adminLogger.Add(LogType.BulletHit, impact,
+                    $"Projectile {projectileName:projectile} hit {otherName:target} and dealt {damageAmount:damage} damage");
+            }
+        }
+        // Mono End
 
         if (!deleted)
         {
@@ -579,15 +583,21 @@ public abstract partial class SharedProjectileSystem : EntitySystem
         args.Modifier = ent.Comp.LinearDampening;
     }
 
+    // Mono Start - WizDen #36641
     public void SetShooter(EntityUid id, ProjectileComponent component, EntityUid shooterId)
+        => SetSource(id, component, shooterId, component.Weapon);
+
+    internal void SetSource(EntityUid id, ProjectileComponent component, EntityUid? shooter, EntityUid? weapon)
     {
-        if (component.Shooter == shooterId && component.ShotOrigin != null)
+        if (component.Shooter == shooter && component.Weapon == weapon && component.ShotOrigin != null)
             return;
 
-        component.Shooter = shooterId;
+        component.Shooter = shooter;
+        component.Weapon = weapon;
         component.ShotOrigin = _transform.GetMapCoordinates(id);
         Dirty(id, component);
     }
+    // Mono End
 
     [Serializable, NetSerializable]
     public sealed partial class RemoveEmbeddedProjectileEvent : DoAfterEvent

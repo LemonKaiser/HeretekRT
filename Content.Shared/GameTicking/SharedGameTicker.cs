@@ -275,6 +275,7 @@ namespace Content.Shared.GameTicking
 
         public string GamemodeTitle { get; }
         public string RoundEndText { get; }
+        public string OutpostChanges = string.Empty; // Mono
         public TimeSpan RoundDuration { get; }
         public int RoundId { get; }
         public int PlayerCount { get; }

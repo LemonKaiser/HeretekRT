@@ -1,11 +1,17 @@
+// Mono Start
 using System.Numerics;
+using System.Runtime.InteropServices;
 using Content.Server._Mono.Cleanup;
-using Content.Server._NF.Shuttles.Components;
 using Content.Server._WH40K.SectorMap.Systems;
+using Content.Server._Mono.Hangars;
+using Content.Server._Mono.Shuttles.Systems;
+using Content.Server._NF.Shuttles.Components;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Crescent.ShipShields;
 using Content.Shared._Mono;
+using Content.Shared._Mono.Armor; // Mono
 using Content.Shared._Mono.CCVar;
+using Content.Shared._Mono.Hangars;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Audio;
 using Content.Shared.CCVar;
@@ -14,9 +20,7 @@ using Content.Shared.Database;
 using Content.Shared.Maps;
 using Content.Shared.Physics;
 using Content.Shared.Projectiles;
-using Content.Shared.Shuttles.Events;
 using Robust.Shared.Audio;
-using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
@@ -24,75 +28,74 @@ using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Dynamics;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
-using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
-using Robust.Server.Physics;
+using PhysicsTransform = Robust.Shared.Physics.Transform;
+// Mono End
 
 namespace Content.Server.Shuttles.Systems;
 
+// shuttle impact damage ported from Goobstation (AGPLv3) with agreement of all coders involved
 public sealed partial class ShuttleSystem
 {
+    [Dependency] private ArmorResponseSystem _impactArmor = default!; // Mono
     [Dependency] private SpaceCleanupSystem _sweep = default!;
     [Dependency] private KoronusSafetyPolicySystem _koronusSafety = default!;
-    [Dependency] private GridFixtureSystem _gridFixtures = default!;
 
     private bool _enabled;
     private float _minimumImpactInertia;
     private float _minimumImpactVelocity;
     private float _tileBreakEnergyMultiplier;
+    private float _impactRadius; // Mono
     private float _damageMultiplier;
     private float _structuralDamage;
     private float _sparkEnergy;
-    private float _impactRadius;
     private float _impactSlowdown;
     private float _minThrowVelocity;
+    private float _massBias;
     private float _inertiaScaling;
+    // this doesn't update if plating mass is changed but edgecase
     private float _platingMass;
+
+    // Mono
     private float _sweepAggression;
     private float _sweepDelay;
     private float _sweepRadius;
-    private float _contactMergeDistance;
-    private float _throwRadiusPadding;
-    private float _fragmentCleanupAcceleration;
-    private float _fragmentMinimumLifetime;
-    private float _tunnelMinSpeed;
-    private int _maxTilesPerTick;
-    private int _maxGridBatchesPerTick;
-    private int _maxVisualEffects;
-    private int _fragmentCleanupTiles;
 
-    private const float SparkChance = 0.2f;
-    private const float BaseShuttleMass = 50f;
-    private const float MinImpulseVelocity = 0.07f;
+    private const float _sparkChance = 0.2f;
+    // shuttle mass to consider the neutral point for inertia scaling
+    private const float _baseShuttleMass = 50f;
+    // exists primarily for optimisation so not a cvar
+    private const float _minImpulseVelocity = 0.07f;
+    // high-speed collisions tend to be a series of increasingly smaller collisions so don't spam admin logs
     private readonly TimeSpan _adminLogSpacing = TimeSpan.FromSeconds(3);
 
     private readonly SoundCollectionSpecifier _shuttleImpactSound = new("ShuttleImpactSound");
     private readonly ProtoId<ContentTileDefinition> _platingId = "Plating";
+    private readonly EntProtoId _sparkEffect = "EffectSparks";
 
     private EntityQuery<DamageableComponent> _dmgQuery;
     private EntityQuery<ProjectileComponent> _projQuery;
 
-    private readonly Dictionary<ImpactPairKey, List<ImpactCandidate>> _contactClusters = new();
-    private readonly Dictionary<EntityUid, PendingGridDestruction> _pendingDestruction = new();
-    private readonly List<ImpactPairKey> _orderedPairs = new();
-    private readonly List<EntityUid> _orderedGrids = new();
-    private readonly List<EntityUid> _gridsToRemove = new();
-    private readonly List<EntityUid> _gridsToFinalize = new();
-    private readonly List<(Vector2i, Tile)> _tileBatch = new();
-    private readonly List<Entity<PhysicsComponent>> _throwList = new();
-    private readonly HashSet<EntityUid> _throwProcessed = new();
-    private readonly HashSet<EntityUid> _fragmentEntities = new();
-    private readonly HashSet<EntityUid> _impactSplitGrids = new();
-    // FindGridsIntersecting can replace the buffer through its ref parameter.
-    private List<Entity<MapGridComponent>> _tunnelCandidates = new();
-    private readonly Dictionary<EntityUid, TimeSpan> _impactedAt = new();
+    // Mono Start
+    private List<HullContact> _contacts = new();
+    private List<(EntityUid Grid, HullTile Surface)> _brokenTiles = new();
+    private Dictionary<Vector2i, float> _breachTiles = new();
+    private List<(Vector2i Index, Tile Tile)> _tileChanges = new();
+    private bool _applyingImpacts;
+    private HashSet<EntityUid> _looseEntities = new();
+    // Mono End
+    // for _adminLogSpacing
+    private Dictionary<EntityUid, TimeSpan> _impactedAt = new();
 
     private void InitializeImpact()
     {
-        UpdatesAfter.Add(typeof(SharedPhysicsSystem));
         SubscribeLocalEvent<ShuttleComponent, StartCollideEvent>(OnShuttleCollide);
-        SubscribeLocalEvent<PhysicsUpdateBeforeSolveEvent>(OnPhysicsBeforeSolve);
+        // Mono Start
+        SubscribeLocalEvent<HangarImpactEvent>(OnHangarImpact);
+        SubscribeLocalEvent<PhysicsUpdateAfterSolveEvent>(ApplyImpacts, after: [typeof(ServerHangarDeckSystem)]);
+        SubscribeLocalEvent<GridRemovalEvent>(OnImpactGridShutdown);
+        // Mono End
 
         _dmgQuery = GetEntityQuery<DamageableComponent>();
         _projQuery = GetEntityQuery<ProjectileComponent>();
@@ -101,690 +104,482 @@ public sealed partial class ShuttleSystem
         Subs.CVar(_cfg, CCVars.MinimumImpactInertia, value => _minimumImpactInertia = value, true);
         Subs.CVar(_cfg, CCVars.MinimumImpactVelocity, value => _minimumImpactVelocity = value, true);
         Subs.CVar(_cfg, CCVars.TileBreakEnergyMultiplier, value => _tileBreakEnergyMultiplier = value, true);
+        Subs.CVar(_cfg, CCVars.ImpactRadius, value => _impactRadius = value, true); // Mono
         Subs.CVar(_cfg, CCVars.ImpactDamageMultiplier, value => _damageMultiplier = value, true);
         Subs.CVar(_cfg, CCVars.ImpactStructuralDamage, value => _structuralDamage = value, true);
         Subs.CVar(_cfg, CCVars.SparkEnergy, value => _sparkEnergy = value, true);
-        Subs.CVar(_cfg, CCVars.ImpactRadius, value => _impactRadius = value, true);
         Subs.CVar(_cfg, CCVars.ImpactSlowdown, value => _impactSlowdown = value, true);
         Subs.CVar(_cfg, CCVars.ImpactMinThrowVelocity, value => _minThrowVelocity = value, true);
+        Subs.CVar(_cfg, CCVars.ImpactMassBias, value => _massBias = value, true);
         Subs.CVar(_cfg, CCVars.ImpactInertiaScaling, value => _inertiaScaling = value, true);
-        Subs.CVar(_cfg, CCVars.ImpactMaxTilesPerTick, value => _maxTilesPerTick = Math.Max(1, value), true);
-        Subs.CVar(_cfg, CCVars.ImpactMaxGridBatchesPerTick, value => _maxGridBatchesPerTick = Math.Max(1, value), true);
-        Subs.CVar(_cfg, CCVars.ImpactMaxVisualEffects, value => _maxVisualEffects = Math.Max(0, value), true);
-        Subs.CVar(_cfg, CCVars.ImpactContactMergeDistance, value => _contactMergeDistance = Math.Max(0f, value), true);
-        Subs.CVar(_cfg, CCVars.ImpactThrowRadiusPadding, value => _throwRadiusPadding = Math.Max(0f, value), true);
-        Subs.CVar(_cfg, CCVars.ImpactFragmentCleanupTiles, value => _fragmentCleanupTiles = Math.Max(0, value), true);
-        Subs.CVar(_cfg, CCVars.ImpactFragmentCleanupAcceleration, value => _fragmentCleanupAcceleration = Math.Max(0.01f, value), true);
-        Subs.CVar(_cfg, CCVars.ImpactFragmentMinimumLifetime, value => _fragmentMinimumLifetime = Math.Max(0f, value), true);
-        Subs.CVar(_cfg, CCVars.ImpactTunnelMinSpeed, value => _tunnelMinSpeed = Math.Max(0f, value), true);
 
-        Subs.CVar(_cfg, MonoCVars.ImpactSweepAggression, value => _sweepAggression = value, true);
-        Subs.CVar(_cfg, MonoCVars.ImpactSweepDelay, value => _sweepDelay = value, true);
-        Subs.CVar(_cfg, MonoCVars.ImpactSweepRadius, value => _sweepRadius = value, true);
+        // Mono
+        Subs.CVar(_cfg, MonoCVars.ImpactSweepAggression, val => _sweepAggression = val, true);
+        Subs.CVar(_cfg, MonoCVars.ImpactSweepDelay, val => _sweepDelay = val, true);
+        Subs.CVar(_cfg, MonoCVars.ImpactSweepRadius, val => _sweepRadius = val, true);
 
         _platingMass = _protoManager.Index(_platingId).Mass;
     }
 
-    /// <summary>
-    /// Conservative server-side guard for the rare case where a grid moves farther than its hull thickness in one physics substep.
-    /// It intentionally does not replace physics collision or create impact damage: it only prevents a high-speed grid from crossing
-    /// a neighbouring shuttle before the normal contact pipeline can see it.
-    /// </summary>
-    private void OnPhysicsBeforeSolve(ref PhysicsUpdateBeforeSolveEvent args)
+    // Mono Start
+    private void OnImpactGridShutdown(GridRemovalEvent args)
     {
-        if (args.Prediction || _tunnelMinSpeed <= 0f)
-            return;
-
-        var query = EntityQueryEnumerator<ShuttleComponent, MapGridComponent, PhysicsComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out _, out _, out var body, out var xform))
-        {
-            if (body.BodyType != BodyType.Dynamic || body.LinearVelocity.LengthSquared() < _tunnelMinSpeed * _tunnelMinSpeed)
-                continue;
-
-            var currentBounds = _physics.GetWorldAABB(uid, body: body, xform: xform);
-            var predictedBounds = currentBounds.Translated(body.LinearVelocity * args.DeltaTime);
-            var sweptBounds = currentBounds.Union(predictedBounds);
-
-            _tunnelCandidates.Clear();
-            _mapSystem.FindGridsIntersecting(xform.MapID, sweptBounds, ref _tunnelCandidates, approx: true, includeMap: false);
-            foreach (var candidate in _tunnelCandidates)
-            {
-                if (candidate.Owner == uid || !HasComp<ShuttleComponent>(candidate.Owner) ||
-                    !_physicsQuery.TryComp(candidate.Owner, out var candidateBody) ||
-                    !_xformQuery.TryComp(candidate.Owner, out var candidateXform) ||
-                    _dockSystem.AreGridsDocked(uid, candidate.Owner) ||
-                    _koronusSafety.ShouldBlockPlayerShipCollision(uid, candidate.Owner))
-                {
-                    continue;
-                }
-
-                var candidateBounds = _physics.GetWorldAABB(candidate.Owner, body: candidateBody, xform: candidateXform);
-                if (currentBounds.Intersects(candidateBounds) || !sweptBounds.Intersects(candidateBounds))
-                    continue;
-
-                _physics.SetLinearVelocity(uid, Vector2.Zero, body: body);
-                break;
-            }
-        }
+        _impactedAt.Remove(args.EntityUid);
     }
 
     /// <summary>
-    /// Captures a grid contact. Physics emits this event for both participants, but a shuttle impact already affects both grids.
-    /// Resolution is deferred until after physics and performed once for a canonical pair.
+    /// Mono - Handles collision between two shuttles, applying impact damage and effects.
     /// </summary>
     private void OnShuttleCollide(EntityUid uid, ShuttleComponent component, ref StartCollideEvent args)
     {
-        if (args.OurEntity.Id > args.OtherEntity.Id)
+        if (args.PointCount == 0 || !args.OurFixture.Hard || !args.OtherFixture.Hard ||
+            !_gridQuery.HasComp(args.OtherEntity) ||
+            uid.CompareTo(args.OtherEntity) > 0 && HasComp<ShuttleComponent>(args.OtherEntity))
             return;
 
-        if (TerminatingOrDeleted(args.OurEntity) || EntityManager.IsQueuedForDeletion(args.OurEntity) ||
-            TerminatingOrDeleted(args.OtherEntity) || EntityManager.IsQueuedForDeletion(args.OtherEntity) ||
-            !_gridQuery.TryComp(args.OurEntity, out var ourGrid) ||
-            !_gridQuery.TryComp(args.OtherEntity, out var otherGrid))
+        CaptureContact(args.OurFixture, args.OtherFixture, args.WorldNormal, args.WorldPoints);
+    }
+
+    private void OnHangarImpact(ref HangarImpactEvent impact)
+    {
+        if (!HasComp<ShuttleComponent>(impact.Ship.Owner) && !HasComp<ShuttleComponent>(impact.Hangar.Owner))
+            return;
+
+        CaptureContact(impact.Hangar, impact.Ship, impact.Normal, [impact.Point], impact);
+    }
+
+    private bool ImpactAlive(EntityUid uid) => !TerminatingOrDeleted(uid) && !EntityManager.IsQueuedForDeletion(uid);
+
+    private void CaptureContact(Fixture first, Fixture second, Vector2 normal, ReadOnlySpan<Vector2> points,
+        HangarImpactEvent? resolved = null)
+    {
+        var a = first.Owner;
+        var b = second.Owner;
+        var reverse = a.CompareTo(b) > 0;
+        if (_applyingImpacts || a == b || !ImpactAlive(a) || !ImpactAlive(b) ||
+            !_gridQuery.TryComp(a, out var gridA) || !_gridQuery.TryComp(b, out var gridB) ||
+            !_physicsQuery.TryComp(a, out var bodyA) || !_physicsQuery.TryComp(b, out var bodyB))
+            return;
+
+        var xfA = Transform(a);
+        var xfB = Transform(b);
+        if (xfA.MapUid == null || xfA.MapUid != xfB.MapUid)
+            return;
+
+        var poseA = _physics.GetPhysicsTransform(a, xfA);
+        var poseB = _physics.GetPhysicsTransform(b, xfB);
+        var boundsA = first.Shape.ComputeAABB(PhysicsTransform.Empty, 0);
+        var boundsB = second.Shape.ComputeAABB(PhysicsTransform.Empty, 0);
+        if (resolved == null)
+            normal = HullContact.OrientNormal(normal, PhysicsTransform.Mul(poseA, boundsA.Center),
+                PhysicsTransform.Mul(poseB, boundsB.Center));
+
+        foreach (var point in points)
         {
-            return;
-        }
-
-        var ourXform = Transform(args.OurEntity);
-        var otherXform = Transform(args.OtherEntity);
-        if (ourXform.MapUid == null)
-            return;
-
-        var pair = new ImpactPairKey(args.OurEntity, args.OtherEntity);
-        foreach (var worldPoint in args.WorldPoints)
-        {
-            var ourPoint = _transform.ToCoordinates((args.OurEntity, ourXform), new MapCoordinates(worldPoint, ourXform.MapID));
-            var otherPoint = _transform.ToCoordinates((args.OtherEntity, otherXform), new MapCoordinates(worldPoint, otherXform.MapID));
-            var ourVelocity = _physics.GetLinearVelocity(args.OurEntity, ourPoint.Position, args.OurBody, ourXform);
-            var otherVelocity = _physics.GetLinearVelocity(args.OtherEntity, otherPoint.Position, args.OtherBody, otherXform);
-            var relativeVelocity = ourVelocity - otherVelocity;
-            var relativeSpeed = relativeVelocity.Length();
-
-            if (relativeSpeed <= float.Epsilon || float.IsNaN(relativeSpeed))
+            var localA = resolved?.HangarPoint ?? PhysicsTransform.MulT(poseA, point);
+            var localB = resolved?.ShipPoint ?? PhysicsTransform.MulT(poseB, point);
+            var armA = PhysicsTransform.Mul(poseA.Quaternion2D, localA - bodyA.LocalCenter);
+            var armB = PhysicsTransform.Mul(poseB.Quaternion2D, localB - bodyB.LocalCenter);
+            var velocityA = resolved?.HangarVelocity ?? HullContact.PointVelocity(bodyA.LinearVelocity, bodyA.AngularVelocity, armA);
+            var velocityB = resolved?.ShipVelocity ?? HullContact.PointVelocity(bodyB.LinearVelocity, bodyB.AngularVelocity, armB);
+            var speed = Vector2.Dot(velocityA - velocityB, normal);
+            var inverse = HullContact.InverseMass(bodyA.InvMass, bodyA.InvI, armA, normal) +
+                          HullContact.InverseMass(bodyB.InvMass, bodyB.InvI, armB, normal);
+            if (!HullContact.Qualifies(speed, inverse, _minimumImpactVelocity, _minimumImpactInertia))
                 continue;
 
-            var normalSpeed = relativeSpeed * MathF.Abs(Vector2.Dot(relativeVelocity / relativeSpeed, args.WorldNormal.Normalized()));
-            var totalMass = args.OurBody.FixturesMass + args.OtherBody.FixturesMass;
-            if (totalMass <= float.Epsilon)
+            var tileA = HullContact.ContactTile(localA, boundsA, gridA.TileSize);
+            var tileB = HullContact.ContactTile(localB, boundsB, gridB.TileSize);
+            var hit = reverse
+                ? new HullContact(point, -normal, localB, localA, tileB, tileA, speed, 1f / inverse, resolved != null, b, a)
+                : new HullContact(point, normal, localA, localB, tileA, tileB, speed, 1f / inverse, resolved != null, a, b);
+            if (float.IsFinite(hit.Strength) && hit.Strength > 0f)
+                _contacts.Add(hit);
+        }
+    }
+
+    private void ApplyImpacts(ref PhysicsUpdateAfterSolveEvent args)
+    {
+        if (_applyingImpacts || _contacts.Count == 0)
+            return;
+
+        _applyingImpacts = true;
+        try
+        {
+            _contacts.Sort();
+            var contacts = CollectionsMarshal.AsSpan(_contacts);
+            while (!contacts.IsEmpty)
+            {
+                var first = contacts[0];
+                var end = 1;
+                while (end < contacts.Length && contacts[end].GridA == first.GridA && contacts[end].GridB == first.GridB)
+                    end++;
+
+                ProcessGridImpact(first.GridA, first.GridB, contacts[..end]);
+                contacts = contacts[end..];
+            }
+            BreakHullTiles();
+        }
+        finally
+        {
+            _contacts.Clear();
+            _brokenTiles.Clear();
+            _applyingImpacts = false;
+        }
+    }
+
+    private void ProcessGridImpact(EntityUid a, EntityUid b, ReadOnlySpan<HullContact> contacts)
+    {
+        if (!ImpactAlive(a) || !ImpactAlive(b) || !_gridQuery.TryComp(a, out var gridA) ||
+            !_gridQuery.TryComp(b, out var gridB) || !_physicsQuery.TryComp(a, out var bodyA) ||
+            !_physicsQuery.TryComp(b, out var bodyB) || Transform(a).MapUid is not { } map || Transform(b).MapUid != map)
+            return;
+
+        var hit = default(HullContact);
+        var secondary = default(HullContact);
+        var surfaceA = default(HullTile);
+        var surfaceB = default(HullTile);
+        var secondA = default(HullTile);
+        var secondB = default(HullTile);
+        foreach (ref readonly var candidate in contacts)
+        {
+            if (hit.Speed > 0f && hit.SharesTile(candidate) ||
+                !TryHullTile((a, gridA), candidate.TileA, candidate.LocalA, out var faceA) ||
+                !TryHullTile((b, gridB), candidate.TileB, candidate.LocalB, out var faceB))
                 continue;
 
-            var effectiveInertiaMultiplier = args.OurBody.FixturesMass * args.OtherBody.FixturesMass / totalMass;
-            var effectiveInertia = normalSpeed * effectiveInertiaMultiplier;
-            if ((normalSpeed < _minimumImpactVelocity && effectiveInertia < _minimumImpactInertia) || float.IsNaN(effectiveInertia))
+            if (hit.Speed == 0f)
+            {
+                (hit, surfaceA, surfaceB) = (candidate, faceA, faceB);
                 continue;
+            }
 
-            var candidate = new ImpactCandidate(
-                args.OurEntity,
-                args.OtherEntity,
-                ourXform.MapUid.Value,
-                worldPoint,
-                new Vector2i((int)MathF.Floor(ourPoint.X / ourGrid.TileSize), (int)MathF.Floor(ourPoint.Y / ourGrid.TileSize)),
-                new Vector2i((int)MathF.Floor(otherPoint.X / otherGrid.TileSize), (int)MathF.Floor(otherPoint.Y / otherGrid.TileSize)),
-                ourVelocity,
-                otherVelocity,
-                normalSpeed,
-                effectiveInertia,
-                effectiveInertiaMultiplier,
-                args.OurFixture.Density,
-                args.OtherFixture.Density);
-
-            QueueImpactCandidate(pair, candidate);
+            (secondary, secondA, secondB) = (candidate, faceA, faceB);
+            break;
         }
-    }
-
-    private void QueueImpactCandidate(ImpactPairKey pair, ImpactCandidate candidate)
-    {
-        if (!_contactClusters.TryGetValue(pair, out var clusters))
-        {
-            clusters = new List<ImpactCandidate>();
-            _contactClusters.Add(pair, clusters);
-        }
-
-        var mergeDistanceSquared = _contactMergeDistance * _contactMergeDistance;
-        foreach (var cluster in clusters)
-        {
-            if (Vector2.DistanceSquared(cluster.WorldPoint, candidate.WorldPoint) > mergeDistanceSquared)
-                continue;
-
-            if (candidate.EffectiveInertia > cluster.EffectiveInertia)
-                cluster.ReplaceWith(candidate);
-
-            return;
-        }
-
-        clusters.Add(candidate);
-    }
-
-    private void UpdateImpact()
-    {
-        ResolveImpactCandidates();
-        CommitQueuedDestruction();
-    }
-
-    private void ResolveImpactCandidates()
-    {
-        if (_contactClusters.Count == 0)
+        if (hit.Speed == 0f)
             return;
 
-        _orderedPairs.Clear();
-        _orderedPairs.AddRange(_contactClusters.Keys);
-        _orderedPairs.Sort(static (first, second) =>
-        {
-            var firstCompare = first.First.Id.CompareTo(second.First.Id);
-            return firstCompare != 0 ? firstCompare : first.Second.Id.CompareTo(second.Second.Id);
-        });
+        // TODO: Would also be nice to have a continuous sound for scraping.
+        var coordinates = new EntityCoordinates(map, hit.Point);
+        var volume = MathF.Min(10f, MathF.Sqrt(hit.Speed) - 5f);
+        var audioParams = AudioParams.Default.WithVariation(SharedContentAudioSystem.DefaultVariation).WithVolume(volume);
+        _audio.PlayPvs(_shuttleImpactSound, coordinates, audioParams);
 
-        foreach (var pair in _orderedPairs)
-        {
-            var clusters = _contactClusters[pair];
-            clusters.Sort(static (first, second) => first.WorldPoint.X != second.WorldPoint.X
-                ? first.WorldPoint.X.CompareTo(second.WorldPoint.X)
-                : first.WorldPoint.Y.CompareTo(second.WorldPoint.Y));
+        // if we're not enabled, stop after playing sound
+        if (!_enabled || !ImpactAlive(a) || !ImpactAlive(b) || gridA.Deleted || gridB.Deleted || bodyA.Deleted || bodyB.Deleted ||
+            HasComp<GridGodModeComponent>(a) || HasComp<ForceAnchorComponent>(a) ||
+            HasComp<GridGodModeComponent>(b) || HasComp<ForceAnchorComponent>(b) || _dockSystem.HasDockingJoint(a, b) || _koronusSafety.ShouldBlockPlayerShipCollision(a, b))
+            return;
 
-            foreach (var impact in clusters)
-                ResolveImpact(impact);
+        var split = secondary.Speed > 0f;
+        var scale = split ? 0.5f : 1f;
+        var energy = ContactEnergy(hit, (a, gridA), surfaceA, (b, gridB), surfaceB, scale);
+        var otherEnergy = split ? ContactEnergy(secondary, (a, gridA), secondA, (b, gridB), secondB, scale) : default;
+        var extreme = energy.A + energy.B + otherEnergy.A + otherEnergy.B > 2f * _tileBreakEnergyMultiplier * _platingMass;
+        // TODO: would be nice for it to also log who is piloting the grid(s)
+        if (CheckShouldLog(a) && CheckShouldLog(b))
+        {
+            _logger.Add(LogType.ShuttleImpact, extreme ? LogImpact.Extreme : LogImpact.High,
+                $"Shuttle impact of {ToPrettyString(a)} with {ToPrettyString(b)} at {hit.Point}");
+            _impactedAt[a] = _impactedAt[b] = _gameTiming.CurTime;
+        }
+        if (extreme)
+            _sweep.QueueSweep(coordinates, _gameTiming.CurTime + TimeSpan.FromSeconds(_sweepDelay), _sweepRadius, _sweepAggression);
+
+        // Mono Edit - partial credit to https://github.com/Sector-Crescent/Hullrot/pull/692
+        //ShipShieldedComp is removed when shields are broken, reduces both energies when shields are active. ShipShieldsSystem ln 256.
+        var shields = ShieldFactor(a) * ShieldFactor(b);
+        var slowdown = Math.Clamp(_impactSlowdown * TileDensityMultiplier * (bodyA.InvMass + bodyB.InvMass), 0f, 1f);
+        var throwA = bodyA.InvMass * slowdown;
+        var throwB = -bodyB.InvMass * slowdown;
+
+        // slow us down since destroying impacting grid tiles prevents the collision
+        // without this impacts which destroy tiles just make grids slice straight through each other
+        if (!hit.Resolved && slowdown > 0f)
+        {
+            var armA = _transform.GetWorldRotation(a).RotateVec(hit.LocalA - bodyA.LocalCenter);
+            var armB = _transform.GetWorldRotation(b).RotateVec(hit.LocalB - bodyB.LocalCenter);
+            var relative = HullContact.PointVelocity(bodyA.LinearVelocity, bodyA.AngularVelocity, armA) -
+                           HullContact.PointVelocity(bodyB.LinearVelocity, bodyB.AngularVelocity, armB);
+            var remaining = Math.Clamp(Vector2.Dot(relative, hit.Normal), 0f, hit.Speed);
+            var inverse = HullContact.InverseMass(bodyA.InvMass, bodyA.InvI, armA, hit.Normal) +
+                          HullContact.InverseMass(bodyB.InvMass, bodyB.InvI, armB, hit.Normal);
+            if (remaining > 0f && inverse > 0f)
+            {
+                var correction = hit.Normal * (remaining / inverse * slowdown);
+                if (bodyA.InvMass > 0f)
+                    _physics.ApplyLinearImpulse(a, -correction, hit.LocalA, body: bodyA);
+                if (!bodyB.Deleted && bodyB.InvMass > 0f && ImpactAlive(b))
+                    _physics.ApplyLinearImpulse(b, correction, hit.LocalB, body: bodyB);
+            }
         }
 
-        _contactClusters.Clear();
+        var impulse = hit.Normal * (hit.Speed * hit.Mass);
+        DamageHull((a, gridA), surfaceA, energy.A * shields, impulse * throwA);
+        DamageHull((b, gridB), surfaceB, energy.B * shields, impulse * throwB);
+        if (split)
+        {
+            var otherImpulse = secondary.Normal * (secondary.Speed * secondary.Mass);
+            DamageHull((a, gridA), secondA, otherEnergy.A * shields, otherImpulse * throwA);
+            DamageHull((b, gridB), secondB, otherEnergy.B * shields, otherImpulse * throwB);
+        }
+
+        DamageThroughBreach((a, gridA), surfaceA, energy.A * shields, split ? secondA : null, otherEnergy.A * shields);
+        DamageThroughBreach((b, gridB), surfaceB, energy.B * shields, split ? secondB : null, otherEnergy.B * shields);
     }
 
-    private void ResolveImpact(ImpactCandidate impact)
+    private float ShieldFactor(EntityUid uid)
     {
-        if (TerminatingOrDeleted(impact.OurGrid) || TerminatingOrDeleted(impact.OtherGrid) ||
-            !_gridQuery.TryComp(impact.OurGrid, out var ourGrid) ||
-            !_gridQuery.TryComp(impact.OtherGrid, out var otherGrid) ||
-            !_physicsQuery.TryComp(impact.OurGrid, out var ourBody) ||
-            !_physicsQuery.TryComp(impact.OtherGrid, out var otherBody))
-        {
-            return;
-        }
-
-        var ourXform = Transform(impact.OurGrid);
-        var otherXform = Transform(impact.OtherGrid);
-        PlayImpactSound(impact);
-
-        if (!_enabled ||
-            HasComp<GridGodModeComponent>(impact.OurGrid) || HasComp<ForceAnchorComponent>(impact.OurGrid) ||
-            HasComp<GridGodModeComponent>(impact.OtherGrid) || HasComp<ForceAnchorComponent>(impact.OtherGrid) ||
-            _dockSystem.AreGridsDocked(impact.OurGrid, impact.OtherGrid) ||
-            _koronusSafety.ShouldBlockPlayerShipCollision(impact.OurGrid, impact.OtherGrid))
-        {
-            return;
-        }
-
-        var ourData = BuildImpactGridData(impact.OurGrid, ourGrid, impact.OurTile);
-        var otherData = BuildImpactGridData(impact.OtherGrid, otherGrid, impact.OtherTile);
-        if (ourData.TileCount == 0 || otherData.TileCount == 0)
-            return;
-
-        var energyMultiplier = MathF.Pow(impact.NormalSpeed, 2) / 2f;
-        var ourMassDamageReduction = MathF.Max(otherData.Mass / ourData.Mass, 1f);
-        var otherMassDamageReduction = MathF.Max(ourData.Mass / otherData.Mass, 1f);
-        var inertiaMultiplier = MathF.Pow(impact.EffectiveInertiaMultiplier / BaseShuttleMass, _inertiaScaling);
-        var toUsEnergy = otherData.Mass * energyMultiplier * inertiaMultiplier * ourMassDamageReduction;
-        var toOtherEnergy = ourData.Mass * energyMultiplier * inertiaMultiplier * otherMassDamageReduction;
-
-        var shieldFactor = GetShieldCollisionFactor(impact.OurGrid) * GetShieldCollisionFactor(impact.OtherGrid);
-        toUsEnergy *= shieldFactor;
-        toOtherEnergy *= shieldFactor;
-
-        var logImpact = LogImpact.High;
-        if (toUsEnergy + toOtherEnergy > 2f * _tileBreakEnergyMultiplier * _platingMass)
-        {
-            logImpact = LogImpact.Extreme;
-            var sweepPoint = new EntityCoordinates(impact.MapUid, impact.WorldPoint);
-            _sweep.QueueSweep(sweepPoint, TimeSpan.FromSeconds(_sweepDelay), _sweepRadius, _sweepAggression);
-        }
-
-        if (CheckShouldLog(impact.OurGrid) && CheckShouldLog(impact.OtherGrid))
-        {
-            _logger.Add(LogType.ShuttleImpact, logImpact,
-                $"Shuttle impact of {ToPrettyString(impact.OurGrid)} with {ToPrettyString(impact.OtherGrid)} at {impact.WorldPoint}; " +
-                $"our mass: {ourData.Mass}, other: {otherData.Mass}, velocity {impact.NormalSpeed}");
-        }
-
-        _impactedAt[impact.OurGrid] = _gameTiming.CurTime;
-        _impactedAt[impact.OtherGrid] = _gameTiming.CurTime;
-
-        var inelasticVelocity = (impact.OurVelocity * ourData.Mass + impact.OtherVelocity * otherData.Mass) /
-                                (ourData.Mass + otherData.Mass);
-
-        DoGridImpact((impact.OurGrid, ourGrid, ourXform, ourBody), impact.OurFixtureDensity,
-            inelasticVelocity, impact.OurVelocity, ourData, toUsEnergy);
-        DoGridImpact((impact.OtherGrid, otherGrid, otherXform, otherBody), impact.OtherFixtureDensity,
-            inelasticVelocity, impact.OtherVelocity, otherData, toOtherEnergy);
-    }
-
-    private float GetShieldCollisionFactor(EntityUid grid)
-    {
-        return TryComp<ShipShieldedComponent>(grid, out var shielded) &&
-               TryComp<ShipShieldEmitterComponent>(shielded.Source, out var emitter)
+        return TryComp<ShipShieldedComponent>(uid, out var shield) &&
+               TryComp<ShipShieldEmitterComponent>(shield.Source, out var emitter)
             ? emitter.CollisionResistanceMultiplier
             : 1f;
     }
 
-    private void PlayImpactSound(ImpactCandidate impact)
+    private record struct HullTile(Vector2i Index, Vector2 Face, int Type, float FloorMass, float Mass, EntityUid? Blocker);
+
+    private bool TryHullTile(Entity<MapGridComponent> grid, Vector2i index, Vector2 point, out HullTile surface)
     {
-        var volume = MathF.Min(10f, MathF.Pow(impact.NormalSpeed, 0.5f) - 5f);
-        var parameters = AudioParams.Default.WithVariation(SharedContentAudioSystem.DefaultVariation).WithVolume(volume);
-        _audio.PlayPvs(_shuttleImpactSound, new EntityCoordinates(impact.MapUid, impact.WorldPoint), parameters);
+        surface = default;
+        var tile = _mapSystem.GetTileRef(grid, index).Tile;
+        if (tile.IsEmpty)
+            return false;
+
+        var def = _turf.GetContentTileDefinition(tile);
+        var origin = (Vector2) index * grid.Comp.TileSize;
+        var bounds = new Box2(origin, origin + new Vector2(grid.Comp.TileSize));
+        var face = bounds.Enlarged(-2f * PhysicsConstants.PolygonRadius).ClosestPoint(point);
+        var blocker = FindBlocker(grid, index, face, out var mass);
+        if (def.ID == HangarDeckSystem.DeckTileId && blocker == null)
+            return false;
+
+        surface = new HullTile(index, face, tile.TypeId, def.Mass, def.Mass + mass, blocker);
+        return true;
     }
 
-    private ImpactGridData BuildImpactGridData(EntityUid uid, MapGridComponent grid, Vector2i centerTile)
+    private EntityUid? FindBlocker(Entity<MapGridComponent> grid, Vector2i index, Vector2 face, out float mass)
     {
-        var data = new ImpactGridData(centerTile);
-        foreach (var tileRef in _mapSystem.GetLocalTilesIntersecting(uid, grid, new Circle(centerTile, _impactRadius)))
+        mass = 0f;
+        EntityUid? blocker = null;
+        var anchors = _mapSystem.GetAnchoredEntities(grid, index);
+        while (anchors.MoveNext(out var uid))
         {
-            var distance = Vector2.Distance(centerTile, tileRef.GridIndices);
-            var tileData = new ImpactTileData(tileRef.GridIndices, distance, _turf.GetContentTileDefinition(tileRef).Mass);
-            data.Tiles.Add(tileData.Tile, tileData);
-            data.Mass += tileData.Mass;
-        }
-
-        if (data.Tiles.Count == 0)
-            return data;
-
-        var tileSize = grid.TileSize;
-        var minimum = new Vector2(centerTile.X * tileSize, centerTile.Y * tileSize);
-        var maximum = minimum + new Vector2(tileSize, tileSize);
-        var area = new Box2(minimum, maximum).Enlarged(_impactRadius * tileSize);
-        _lookup.GetLocalEntitiesIntersecting(uid, area, data.Entities, LookupFlags.All);
-
-        foreach (var entity in data.Entities)
-        {
-            if (entity == uid || !_physicsQuery.TryComp(entity, out var physics) ||
-                !_xformQuery.TryComp(entity, out var xform) || xform.GridUid != uid)
-            {
+            if (!_physicsQuery.TryComp(uid, out var body) || !body.CanCollide || !body.Hard ||
+                (body.CollisionLayer & (int) CollisionGroup.MobMask) == 0 || !ImpactAlive(uid.Value) ||
+                !TryComp<FixturesComponent>(uid, out var fixtures) || !_xformQuery.TryComp(uid, out var xform) ||
+                xform.ParentUid != grid.Owner)
                 continue;
+
+            var pose = new PhysicsTransform(xform.LocalPosition, xform.LocalRotation);
+            foreach (var fixture in fixtures.Fixtures.Values)
+            {
+                if (!fixture.Hard || (fixture.CollisionLayer & (int) CollisionGroup.MobMask) == 0 ||
+                    !_fixtures.TestPoint(fixture.Shape, pose, face))
+                    continue;
+
+                var fixtureMass = FixtureSystem.GetMassData(fixture.Shape, fixture.Density).Mass;
+                if (blocker == null || fixtureMass > mass || fixtureMass == mass && uid.Value.CompareTo(blocker.Value) < 0)
+                {
+                    mass = fixtureMass;
+                    blocker = uid;
+                }
             }
-
-            var tile = GetTileAtPosition(xform.Coordinates.Position, tileSize);
-            if (data.Tiles.ContainsKey(tile))
-                data.Mass += physics.FixturesMass;
         }
-
-        return data;
+        return blocker;
     }
 
-    private void DoGridImpact(
-        Entity<MapGridComponent, TransformComponent, PhysicsComponent> entity,
-        float fixtureDensity,
-        Vector2 inelasticVelocity,
-        Vector2 velocity,
-        ImpactGridData data,
-        float energy)
+    private float GetImpactMass(Entity<MapGridComponent> grid, HullTile surface)
     {
-        var (_, grid, _, body) = entity;
-        var radius = Math.Min(_impactRadius, MathF.Sqrt(energy / _tileBreakEnergyMultiplier / _platingMass));
-        var slowdown = MathF.Min(1f, _impactSlowdown * data.TileCount * fixtureDensity / body.FixturesMass);
-        var postImpactVelocity = Vector2.Lerp(velocity, inelasticVelocity, slowdown);
-        var deltaVelocity = -velocity + postImpactVelocity;
-        _physics.ApplyLinearImpulse(entity, deltaVelocity * body.FixturesMass, body: body);
+        var mass = surface.Mass;
+        if (_impactRadius <= 0f || !float.IsFinite(_impactRadius))
+            return mass;
 
-        ProcessImpactZone(entity.Owner, grid, data, energy, deltaVelocity.Normalized(), radius);
+        var halfTile = new Vector2(grid.Comp.TileSize * 0.5f);
+        var center = (Vector2) surface.Index * grid.Comp.TileSize + halfTile;
+        var extent = new Vector2(_impactRadius);
+        var radiusSquared = _impactRadius * _impactRadius;
+        foreach (var tile in _mapSystem.GetLocalTilesIntersecting(grid.Owner, grid.Comp, new Box2(center - extent, center + extent)))
+        {
+            var tileCenter = (Vector2) tile.GridIndices * grid.Comp.TileSize + halfTile;
+            if (tile.GridIndices == surface.Index || Vector2.DistanceSquared(tileCenter, center) > radiusSquared)
+                continue;
 
-        if (deltaVelocity.Length() > MinImpulseVelocity)
-            ThrowEntitiesOnGrid(entity.Owner, -deltaVelocity, data.CenterTile, radius);
+            FindBlocker(grid, tile.GridIndices, tileCenter, out var blockerMass);
+            mass += blockerMass;
+        }
+        return mass;
     }
 
-    private void ProcessImpactZone(
-        EntityUid gridUid,
-        MapGridComponent grid,
-        ImpactGridData data,
-        float energy,
-        Vector2 throwDirection,
-        float radius)
+    private (float A, float B) ContactEnergy(HullContact hit, Entity<MapGridComponent> gridA, HullTile a,
+        Entity<MapGridComponent> gridB, HullTile b, float scale)
     {
-        var blockedTiles = new HashSet<Vector2i>();
-        var damage = new DamageSpecifier { DamageDict = { ["Blunt"] = 0, ["Structural"] = 0 } };
-        var halfTile = grid.TileSize / 2f;
-
-        foreach (var entity in data.Entities)
-        {
-            if (!_xformQuery.TryComp(entity, out var xform) || xform.GridUid != gridUid)
-                continue;
-
-            var entityTile = GetTileAtPosition(xform.Coordinates.Position, grid.TileSize);
-            if (!data.Tiles.TryGetValue(entityTile, out var tileData) || tileData.Distance > radius)
-                continue;
-
-            var tileCenter = (new Vector2(entityTile.X, entityTile.Y) + new Vector2(0.5f, 0.5f)) * grid.TileSize;
-            var toCenter = tileCenter - xform.Coordinates.Position;
-            if (MathF.Abs(toCenter.X) > halfTile || MathF.Abs(toCenter.Y) > halfTile)
-                continue;
-
-            var distanceFactor = 1f - tileData.Distance / (radius + 1f);
-            var scaledDamage = energy * distanceFactor * _damageMultiplier;
-            if (_dmgQuery.TryComp(entity, out var damageable))
-            {
-                damage.DamageDict["Blunt"] = scaledDamage;
-                damage.DamageDict["Structural"] = scaledDamage * _structuralDamage;
-                _damageSys.TryChangeDamage(entity, damage, damageable: damageable);
-            }
-
-            if (TerminatingOrDeleted(entity) || EntityManager.IsQueuedForDeletion(entity) ||
-                !_physicsQuery.TryComp(entity, out var physics))
-            {
-                continue;
-            }
-
-            if ((physics.BodyType & BodyType.Static) != 0 &&
-                (physics.CollisionLayer & (int)CollisionGroup.Impassable) != 0)
-            {
-                blockedTiles.Add(entityTile);
-                continue;
-            }
-
-            var direction = Wh40kCapImpactThrow(throwDirection * distanceFactor);
-            _throwing.TryThrow(entity, direction, physics, xform, _projQuery, direction.Length(), playSound: false);
-        }
-
-        var sparks = _maxVisualEffects > 0 ? new List<NetCoordinates>(_maxVisualEffects) : null;
-        foreach (var tileData in data.Tiles.Values)
-        {
-            if (tileData.Distance > radius || blockedTiles.Contains(tileData.Tile))
-                continue;
-
-            var distanceFactor = 1f - tileData.Distance / (radius + 1f);
-            var tileEnergy = energy * distanceFactor;
-            if (tileEnergy > tileData.Mass * _tileBreakEnergyMultiplier)
-                QueueBrokenTile(gridUid, tileData.Tile);
-
-            if (sparks != null && sparks.Count < _maxVisualEffects && tileEnergy > _sparkEnergy &&
-                distanceFactor > 0.7f && _random.Prob(SparkChance))
-            {
-                sparks.Add(GetNetCoordinates(_mapSystem.GridTileToLocal(gridUid, grid, tileData.Tile)));
-            }
-        }
-
-        if (sparks is { Count: > 0 })
-            RaiseNetworkEvent(new ShuttleImpactEffectsEvent(sparks), Filter.Pvs(gridUid));
+        // E = MV^2/2
+        var inertia = MathF.Pow(hit.Mass / _baseShuttleMass, _inertiaScaling);
+        return HullContact.Transfer(hit.Speed * hit.Speed * 0.5f * inertia * scale,
+            GetImpactMass(gridA, a), GetImpactMass(gridB, b), _massBias);
     }
 
-    private void QueueBrokenTile(EntityUid gridUid, Vector2i tile)
+    private void DamageHull(Entity<MapGridComponent> grid, HullTile surface, float energy, Vector2 throwDirection)
     {
-        if (!_pendingDestruction.TryGetValue(gridUid, out var pending))
-        {
-            pending = new PendingGridDestruction();
-            _pendingDestruction.Add(gridUid, pending);
-
-            // Tile collision is regenerated immediately, but splitting is delayed until every queued tile for
-            // this impact batch has been committed. This avoids repeatedly splitting the same hull.
-            if (_gridQuery.TryComp(gridUid, out var grid) && grid.CanSplit)
-            {
-                grid.CanSplit = false;
-                pending.SplitDeferred = true;
-            }
-        }
-
-        if (!pending.KnownTiles.Add(tile))
+        if (energy <= 0f || !float.IsFinite(energy) || !ImpactAlive(grid.Owner) || grid.Comp.Deleted ||
+            _mapSystem.GetTileRef(grid, surface.Index).Tile.TypeId != surface.Type)
             return;
 
-        pending.Tiles.Enqueue(tile);
-    }
+        if (surface.Blocker is { } wall && ImpactAlive(wall) && _dmgQuery.TryComp(wall, out var damageable) &&
+            _xformQuery.TryComp(wall, out var xform) && xform.Anchored && xform.ParentUid == grid.Owner &&
+            _mapSystem.LocalToTile(grid.Owner, grid.Comp, xform.Coordinates) == surface.Index)
+        {
+            var blunt = energy * _damageMultiplier;
+            var structural = blunt * _structuralDamage;
+            if (blunt > 0f && float.IsFinite(blunt) && float.IsFinite(structural))
+            {
+                const float limit = int.MaxValue / 200;
+                var spec = new DamageSpecifier
+                {
+                    DamageDict = { ["Blunt"] = Math.Min(blunt, limit), ["Structural"] = Math.Clamp(structural, 0f, limit) },
+                };
+                _damageSys.TryChangeDamage(wall, spec, damageable: damageable);
+            }
+        }
+        else if (surface.Blocker == null && throwDirection.LengthSquared() > _minImpulseVelocity * _minImpulseVelocity)
+        {
+            ThrowAtContact(grid, surface.Index, throwDirection);
+        }
 
-    private void CommitQueuedDestruction()
-    {
-        if (_pendingDestruction.Count == 0)
+        if (!ImpactAlive(grid.Owner) || grid.Comp.Deleted || _mapSystem.GetTileRef(grid, surface.Index).Tile.TypeId != surface.Type)
             return;
 
-        CommitQueuedDestructionInternal();
+        if (energy > _sparkEnergy && _random.Prob(_sparkChance))
+            SpawnAttachedTo(_sparkEffect, _mapSystem.GridTileToLocal(grid.Owner, grid.Comp, surface.Index));
+
+        if (energy > surface.FloorMass * _tileBreakEnergyMultiplier)
+            _brokenTiles.Add((grid.Owner, surface));
     }
 
-    private void CommitQueuedDestructionInternal()
+    private void DamageThroughBreach(Entity<MapGridComponent> grid, HullTile primary, float energy,
+        HullTile? secondary, float secondaryEnergy)
     {
+        if (_impactRadius < grid.Comp.TileSize || !float.IsFinite(_impactRadius) || grid.Comp.Deleted || !ImpactAlive(grid.Owner))
+            return;
 
-        _orderedGrids.Clear();
-        _orderedGrids.AddRange(_pendingDestruction.Keys);
-        _orderedGrids.Sort(static (first, second) => first.Id.CompareTo(second.Id));
+        _breachTiles.Clear();
+        CollectBreachTiles(grid, primary, energy, secondary?.Index);
+        if (secondary is { } second)
+            CollectBreachTiles(grid, second, secondaryEnergy, primary.Index);
 
-        var tileBudget = _maxTilesPerTick;
-        var gridBudget = _maxGridBatchesPerTick;
-        _gridsToRemove.Clear();
-        _gridsToFinalize.Clear();
-
-        foreach (var gridUid in _orderedGrids)
+        foreach (var (index, tileEnergy) in _breachTiles)
         {
-            if (tileBudget <= 0 || gridBudget <= 0)
+            if (grid.Comp.Deleted || !ImpactAlive(grid.Owner))
                 break;
 
-            if (TerminatingOrDeleted(gridUid) || !_gridQuery.TryComp(gridUid, out var grid))
-            {
-                _gridsToRemove.Add(gridUid);
-                continue;
-            }
-
-            var pending = _pendingDestruction[gridUid];
-            _tileBatch.Clear();
-            var batchSize = Math.Min(tileBudget, pending.Tiles.Count);
-            for (var i = 0; i < batchSize; i++)
-            {
-                var tile = pending.Tiles.Dequeue();
-                pending.KnownTiles.Remove(tile);
-                _tileBatch.Add((tile, Tile.Empty));
-            }
-
-            if (_tileBatch.Count == 0)
-            {
-                _gridsToRemove.Add(gridUid);
-                continue;
-            }
-
-            _mapSystem.SetTiles(gridUid, grid, _tileBatch);
-            var committed = _tileBatch.Count;
-            tileBudget -= committed;
-            gridBudget--;
-
-            if (pending.Tiles.Count == 0)
-                _gridsToFinalize.Add(gridUid);
+            var center = (Vector2) index * grid.Comp.TileSize + grid.Comp.TileSizeHalfVector;
+            if (TryHullTile(grid, index, center, out var surface))
+                DamageHull(grid, surface, tileEnergy, Vector2.Zero);
         }
-
-        foreach (var gridUid in _gridsToFinalize)
-        {
-            if (!_pendingDestruction.TryGetValue(gridUid, out var pending))
-                continue;
-
-            if (pending.SplitDeferred && _gridQuery.TryComp(gridUid, out var grid) && !TerminatingOrDeleted(gridUid))
-            {
-                grid.CanSplit = true;
-                _impactSplitGrids.Add(gridUid);
-                try
-                {
-                    _gridFixtures.CheckSplits(gridUid);
-                }
-                finally
-                {
-                    _impactSplitGrids.Remove(gridUid);
-                }
-
-            }
-
-            _gridsToRemove.Add(gridUid);
-        }
-
-        foreach (var gridUid in _gridsToRemove)
-            _pendingDestruction.Remove(gridUid);
     }
 
-    private void OnImpactGridSplit(ref GridSplitEvent args)
+    private void CollectBreachTiles(Entity<MapGridComponent> grid, HullTile surface, float energy, Vector2i? otherContact)
     {
-        if (!_impactSplitGrids.Contains(args.Grid))
+        if (!float.IsFinite(energy) || energy <= 0f || energy <= surface.FloorMass * _tileBreakEnergyMultiplier ||
+            surface.Blocker is not { } blocker || ImpactAlive(blocker) ||
+            FindBlocker(grid, surface.Index, surface.Face, out _) != null)
             return;
 
-        foreach (var gridUid in args.NewGrids)
-        {
-            if (_fragmentCleanupTiles <= 0 ||
-                !_gridQuery.TryComp(gridUid, out var grid) ||
-                _mapSystem.GetFilledTileCount((gridUid, grid)) > _fragmentCleanupTiles ||
-                !IsEmptyImpactFragment(gridUid, grid))
-            {
-                continue;
-            }
-
-            var aggressiveTiles = Math.Max(1, _cfg.GetCVar(MonoCVars.GridCleanupAggressiveTiles));
-            var scale = Math.Clamp(_mapSystem.GetFilledTileCount((gridUid, grid)) / (float) aggressiveTiles, 0.1f, 1f);
-            var cleanupDuration = _cfg.GetCVar(MonoCVars.GridCleanupDuration);
-            var maximumAcceleration = _fragmentMinimumLifetime <= 0f
-                ? _fragmentCleanupAcceleration
-                : cleanupDuration * scale / _fragmentMinimumLifetime;
-            var state = EnsureComp<GridCleanupGridComponent>(gridUid);
-            // A split can inherit a cleanup component from an old grid. Do not let an accumulated timer erase a
-            // freshly-created fragment before its guaranteed lifetime has elapsed.
-            state.CleanupAccumulator = TimeSpan.Zero;
-            state.LastEvaluation = TimeSpan.Zero;
-            state.EligibilityActive = false;
-            state.CleanupAcceleration = Math.Min(_fragmentCleanupAcceleration, maximumAcceleration);
-        }
-    }
-
-    private bool IsEmptyImpactFragment(EntityUid gridUid, MapGridComponent grid)
-    {
-        _fragmentEntities.Clear();
-        _lookup.GetLocalEntitiesIntersecting(gridUid, grid.LocalAABB, _fragmentEntities, LookupFlags.All);
-        foreach (var entity in _fragmentEntities)
-        {
-            if (entity != gridUid && _xformQuery.TryComp(entity, out var xform) && xform.GridUid == gridUid)
-                return false;
-        }
-
-        return true;
-    }
-
-    private void ThrowEntitiesOnGrid(EntityUid gridUid, Vector2 direction, Vector2i centerTile, float impactRadius)
-    {
-        if (direction.LengthSquared() <= _minThrowVelocity * _minThrowVelocity ||
-            !TryComp<BroadphaseComponent>(gridUid, out var lookup) ||
-            !_gridQuery.TryComp(gridUid, out var grid))
-        {
+        var radius = MathF.Min(_impactRadius, MathF.Sqrt(energy / (_tileBreakEnergyMultiplier * _platingMass)));
+        var size = grid.Comp.TileSize;
+        if (radius < size || !float.IsFinite(radius))
             return;
-        }
 
-        _throwList.Clear();
-        _throwProcessed.Clear();
-        var state = (_throwList, _throwProcessed, _physicsQuery);
-        var radius = MathF.Max(0f, impactRadius) + _throwRadiusPadding;
-        var center = (new Vector2(centerTile.X, centerTile.Y) + new Vector2(0.5f, 0.5f)) * grid.TileSize;
-        var queryBounds = new Box2(center - new Vector2(radius, radius), center + new Vector2(radius, radius));
-        lookup.DynamicTree.QueryAabb(ref state, GridQueryCallback, queryBounds, true);
-
-        var knockdownTime = TimeSpan.FromSeconds(5);
-        foreach (var entity in _throwList)
+        var center = (Vector2) surface.Index * size + grid.Comp.TileSizeHalfVector;
+        var bounds = Box2.CenteredAround(center, new Vector2(2f * radius));
+        foreach (var tile in _mapSystem.GetLocalTilesIntersecting(grid.Owner, grid.Comp, bounds))
         {
-            if (_buckle.IsBuckled(entity, _buckleQuery.CompOrNull(entity)) ||
-                _movedByPressureQuery.TryComp(entity, out var movedByPressure) && !movedByPressure.Enabled)
-            {
+            var index = tile.GridIndices;
+            if (index == surface.Index || index == otherContact)
                 continue;
-            }
 
-            _stuns.TryKnockdown(entity.Owner, knockdownTime, true);
-            var cappedDirection = Wh40kCapImpactThrow(direction);
-            _throwing.TryThrow(entity, cappedDirection, entity.Comp, Transform(entity), _projQuery, cappedDirection.Length(), playSound: false);
+            var distance = ((Vector2) (index - surface.Index) * size).Length();
+            if (distance > radius)
+                continue;
+
+            var incoming = energy * (1f - distance / (radius + size));
+            ref var stored = ref CollectionsMarshal.GetValueRefOrAddDefault(_breachTiles, index, out _);
+            stored = MathF.Max(stored, incoming);
         }
     }
 
-    private static bool GridQueryCallback(
-        ref (List<Entity<PhysicsComponent>> List, HashSet<EntityUid> Processed, EntityQuery<PhysicsComponent> PhysicsQuery) state,
-        in EntityUid uid)
+    private void BreakHullTiles()
     {
-        if (state.Processed.Add(uid) && state.PhysicsQuery.TryComp(uid, out var body))
-            state.List.Add((uid, body));
+        _brokenTiles.Sort(static (left, right) => (left.Grid, left.Surface.Index.X, left.Surface.Index.Y)
+            .CompareTo((right.Grid, right.Surface.Index.X, right.Surface.Index.Y)));
+        for (var i = 0; i < _brokenTiles.Count;)
+        {
+            var uid = _brokenTiles[i].Grid;
+            var start = i++;
+            while (i < _brokenTiles.Count && _brokenTiles[i].Grid == uid)
+                i++;
 
-        return true;
+            if (!ImpactAlive(uid) || !_gridQuery.TryComp(uid, out var grid))
+                continue;
+
+            _tileChanges.Clear();
+            for (var j = start; j < i; j++)
+            {
+                var surface = _brokenTiles[j].Surface;
+                // no breaking tiles under walls that haven't been destroyed
+                if ((_tileChanges.Count == 0 || _tileChanges[^1].Index != surface.Index) &&
+                    _mapSystem.GetTileRef((uid, grid), surface.Index).Tile.TypeId == surface.Type &&
+                    FindBlocker((uid, grid), surface.Index, surface.Face, out _) == null)
+                    _tileChanges.Add((surface.Index, Tile.Empty));
+            }
+            _mapSystem.SetTiles((uid, grid), _tileChanges);
+        }
     }
 
-    private static bool GridQueryCallback(
-        ref (List<Entity<PhysicsComponent>> List, HashSet<EntityUid> Processed, EntityQuery<PhysicsComponent> PhysicsQuery) state,
-        in FixtureProxy proxy)
+    private void ThrowAtContact(Entity<MapGridComponent> grid, Vector2i index, Vector2 direction)
     {
-        var owner = proxy.Entity;
-        return GridQueryCallback(ref state, in owner);
+        var speed = direction.Length();
+        _looseEntities.Clear();
+        _lookup.GetLocalEntitiesIntersecting(grid.Owner, index, _looseEntities,
+            flags: LookupFlags.Dynamic | LookupFlags.Sundries | LookupFlags.Approximate, gridComp: grid.Comp);
+        foreach (var uid in _looseEntities)
+        {
+            if (!ImpactAlive(grid.Owner) || grid.Comp.Deleted)
+                break;
+            if (!ImpactAlive(uid) || !_xformQuery.TryComp(uid, out var xform) || xform.Anchored ||
+                xform.ParentUid != grid.Owner || _mapSystem.LocalToTile(grid.Owner, grid.Comp, xform.Coordinates) != index ||
+                !_physicsQuery.TryComp(uid, out var body) || body.InvMass <= 0f)
+                continue;
+
+            // don't throw if buckled
+            if (_buckle.IsBuckled(uid, _buckleQuery.CompOrNull(uid)))
+                continue;
+
+            // don't throw them if they have magboots
+            if (TryComp<MovedByPressureComponent>(uid, out var moved) && !moved.Enabled)
+                continue;
+
+            if (speed > _minThrowVelocity)
+            {
+                _stuns.TryKnockdown(uid, _impactArmor.ImpactDuration(uid, TimeSpan.FromSeconds(5)), true); // Mono
+                if (ImpactAlive(uid) && !body.Deleted && !xform.Deleted)
+                    _throwing.TryThrow(uid, direction, body, xform, _projQuery, speed, playSound: false);
+            }
+            else
+            {
+                _physics.ApplyLinearImpulse(uid, direction * body.Mass, body: body);
+            }
+        }
     }
 
-    private static Vector2i GetTileAtPosition(Vector2 position, ushort tileSize)
-    {
-        return new Vector2i((int)MathF.Floor(position.X / tileSize), (int)MathF.Floor(position.Y / tileSize));
-    }
-
+    /// <summary>
+    /// Mono - Check whether this impact should be logged to admins.
+    /// Used to prevent spamming logs.
+    /// </summary>
     private bool CheckShouldLog(EntityUid uid)
     {
-        return !_impactedAt.TryGetValue(uid, out var impactedAt) ||
-               _gameTiming.CurTime >= impactedAt + _adminLogSpacing;
+        return !_impactedAt.TryGetValue(uid, out var previous) || _gameTiming.CurTime >= previous + _adminLogSpacing;
     }
-
-    private readonly record struct ImpactPairKey(EntityUid First, EntityUid Second);
-
-    private sealed class ImpactCandidate
-    {
-        public EntityUid OurGrid;
-        public EntityUid OtherGrid;
-        public EntityUid MapUid;
-        public Vector2 WorldPoint;
-        public Vector2i OurTile;
-        public Vector2i OtherTile;
-        public Vector2 OurVelocity;
-        public Vector2 OtherVelocity;
-        public float NormalSpeed;
-        public float EffectiveInertia;
-        public float EffectiveInertiaMultiplier;
-        public float OurFixtureDensity;
-        public float OtherFixtureDensity;
-        public ImpactCandidate(EntityUid ourGrid, EntityUid otherGrid, EntityUid mapUid, Vector2 worldPoint,
-            Vector2i ourTile, Vector2i otherTile, Vector2 ourVelocity, Vector2 otherVelocity, float normalSpeed,
-            float effectiveInertia, float effectiveInertiaMultiplier, float ourFixtureDensity, float otherFixtureDensity)
-        {
-            OurGrid = ourGrid;
-            OtherGrid = otherGrid;
-            MapUid = mapUid;
-            WorldPoint = worldPoint;
-            OurTile = ourTile;
-            OtherTile = otherTile;
-            OurVelocity = ourVelocity;
-            OtherVelocity = otherVelocity;
-            NormalSpeed = normalSpeed;
-            EffectiveInertia = effectiveInertia;
-            EffectiveInertiaMultiplier = effectiveInertiaMultiplier;
-            OurFixtureDensity = ourFixtureDensity;
-            OtherFixtureDensity = otherFixtureDensity;
-        }
-
-        public void ReplaceWith(ImpactCandidate other)
-        {
-            OurGrid = other.OurGrid;
-            OtherGrid = other.OtherGrid;
-            MapUid = other.MapUid;
-            WorldPoint = other.WorldPoint;
-            OurTile = other.OurTile;
-            OtherTile = other.OtherTile;
-            OurVelocity = other.OurVelocity;
-            OtherVelocity = other.OtherVelocity;
-            NormalSpeed = other.NormalSpeed;
-            EffectiveInertia = other.EffectiveInertia;
-            EffectiveInertiaMultiplier = other.EffectiveInertiaMultiplier;
-            OurFixtureDensity = other.OurFixtureDensity;
-            OtherFixtureDensity = other.OtherFixtureDensity;
-        }
-    }
-
-    private readonly record struct ImpactTileData(Vector2i Tile, float Distance, float Mass);
-
-    private sealed class ImpactGridData
-    {
-        public readonly Dictionary<Vector2i, ImpactTileData> Tiles = new();
-        public readonly HashSet<EntityUid> Entities = new();
-        public readonly Vector2i CenterTile;
-        public float Mass;
-        public int TileCount => Tiles.Count;
-
-        public ImpactGridData(Vector2i centerTile)
-        {
-            CenterTile = centerTile;
-        }
-    }
-
-    private sealed class PendingGridDestruction
-    {
-        public readonly Queue<Vector2i> Tiles = new();
-        public readonly HashSet<Vector2i> KnownTiles = new();
-        public bool SplitDeferred;
-    }
+    // Mono End
 }

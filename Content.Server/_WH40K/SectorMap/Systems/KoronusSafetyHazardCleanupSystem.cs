@@ -1,4 +1,4 @@
-using Content.Server.Xenoarchaeology.XenoArtifacts;
+using Content.Shared.Xenoarchaeology.Artifact.Components;
 using Content.Server.NPC.HTN;
 using Content.Server._WH40K.Quests;
 using Content.Shared.NPC.Components;
@@ -44,7 +44,7 @@ public sealed partial class KoronusSafetyHazardCleanupSystem : EntitySystem
 
     private void UpdateArtifacts(TimeSpan now)
     {
-        var artifacts = EntityQueryEnumerator<ArtifactComponent>();
+        var artifacts = EntityQueryEnumerator<XenoArtifactComponent>();
         while (artifacts.MoveNext(out var uid, out _))
         {
             if (_safety.HasRule(uid, KoronusSafetyRule.ArtifactAutoCleanup))
@@ -54,7 +54,7 @@ public sealed partial class KoronusSafetyHazardCleanupSystem : EntitySystem
         foreach (var (uid, cleanupAt) in _artifactCleanupAt.ToArray())
         {
             if (TerminatingOrDeleted(uid) ||
-                !HasComp<ArtifactComponent>(uid) ||
+                !HasComp<XenoArtifactComponent>(uid) ||
                 !_safety.HasRule(uid, KoronusSafetyRule.ArtifactAutoCleanup))
             {
                 _artifactCleanupAt.Remove(uid);

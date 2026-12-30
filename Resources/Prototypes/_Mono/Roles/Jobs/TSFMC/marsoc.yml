@@ -59,5 +59,6 @@
     pocket2: RadioHandheldNF
     belt: ClothingBeltWebbingsNormalTSFMC
     neck: ClothingNeckIFFCyan
+    misc2: ClothingNeckWearableCameraTSF
   inhand:
   - UndeterminedTSFMarsocKit

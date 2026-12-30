@@ -447,7 +447,10 @@
     - Wall
   components:
   - type: Occluder
-    enabled: false
+    polygon:
+    - "-0.5,-0.5"
+    - "0.5,0.5"
+    - "0.5,-0.5"
   - type: RCDDeconstructable # Frontier
     deconstructable: false # Frontier
   - type: StaticPrice
@@ -506,6 +509,11 @@
     price: 50 # Mono
   - type: ArmorThickness
     canBePierced: false
+  - type: Occluder # Mono: Opaque corners
+    polygon:
+    - "-0.5,-0.5"
+    - "0.5,0.5"
+    - "0.5,-0.5"
 
 - type: entity
   parent: BaseWallTierTwo # Mono
@@ -604,6 +612,9 @@
   - type: Icon
     sprite: Structures/Walls/reinforced_diagonal.rsi
     state: state0
+  # Mono
+  - type: ArmorThickness
+    predictedBreachDamage: 1100
   - type: Destructible # Mono - override HP stats from parent: WallShuttleDiagonal, matches reinforced wall
     thresholds:
     - trigger:
@@ -730,7 +741,10 @@
     key: walls
     base: state
   - type: Occluder
-    enabled: false
+    polygon:
+    - "-0.5,-0.5"
+    - "0.5,0.5"
+    - "0.5,-0.5"
   - type: Icon
     sprite: Structures/Walls/shuttle_diagonal.rsi
     state: state0
@@ -888,6 +902,9 @@
   - type: Icon
     sprite: Structures/Walls/solid_diagonal.rsi
     state: state0
+  # Mono
+  - type: ArmorThickness
+    predictedBreachDamage: 600
   - type: Destructible # Mono - override HP stats from parent: WallShuttleDiagonal
     thresholds:
     - trigger:
@@ -1131,6 +1148,7 @@
     fx: EffectRCDDeconstruct8 #Frontier
   - type: ArmorThickness
     thickness: 1
+    predictedBreachDamage: 30 # Mono
 
 
 # Lavalend Walls
@@ -1399,3 +1417,77 @@
   - type: IconSmooth
     key: cobblebricks
     base: cobblebrick
+
+- type: entity
+  parent: BaseWall
+  id: WallMarbleIndestructible
+  name: marble wall
+  suffix: indestructible
+  components:
+  - type: Sprite
+    sprite: Structures/Walls/marble.rsi
+  - type: Icon
+    sprite: Structures/Walls/marble.rsi
+  - type: IconSmooth
+    key: walls-marble
+    base: wall
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+        density: 9000
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: StructuralMetallicStrong
+  - type: RadiationBlocker
+    resistance: 5
+  - type: StaticPrice
+    price: 250
+  - type: ArmorThickness
+    canBePierced: false
+
+- type: entity
+  parent: [BaseWallTierTwo, WallMarbleIndestructible]
+  id: WallMarble
+  name: marble wall
+  suffix: ""
+  components:
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 2750
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+    - trigger:
+        !type:DamageTrigger
+        damage: 3250
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+      - !type:ChangeConstructionNodeBehavior
+        node: girder
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+        density: 2000

@@ -60,11 +60,17 @@
       - id: 40mmGrenadeFlash
         name: crocus-vendor-entry-40mmgrenadeflash
       - id: Cartridge35mmGrenadeHEDP
-        max: 2
+        choices: { CrocusHEDP: 2 }
         recommended: true
         name: crocus-vendor-entry-35mmgrenadehedp
       - id: Cartridge35mmGrenadeFlash
+        choices: { CrocusFlashbang: 2 }
         name: crocus-vendor-entry-35mmgrenadeflash
+      - id: Cartridge35mmGrenadeSmoke
+        choices: { CrocusSmoke: 3 }
+        name: crocus-vendor-entry-35mmgrenadesmoke
+      - id: Cartridge35mmGrenadeIllumination
+        name: crocus-vendor-entry-35mmgrenadeillumination
       - id: Cartridge35mmGrenadeBaton
         name: crocus-vendor-entry-35mmgrenadebaton
       - id: Cartridge35mmGrenadeEMP
@@ -103,6 +109,10 @@
       - id: GunAttachmentQLG20
         name: crocus-vendor-entry-gunattachmentqlg20
         points: 1
+    - name: crocus-vendor-navigation
+      choices: { CrocusMap: 1 }
+      entries:
+      - id: CrocusTacticalMap
     - name: crocus-vendor-section-utilities
       choices: { Utilities: 3 }
       entries:
@@ -111,13 +121,16 @@
         points: 1
         recommended: true
       - id: ExGrenade
+        choices: { CrocusExplosive: 1 }
         name: crocus-vendor-entry-exgrenade
         recommended: true
         points: 1
       - id: GrenadeFlashBang
+        choices: { CrocusFlashbang: 2 }
         name: crocus-vendor-entry-grenadeflashbang
         recommended: true
       - id: SmokeGrenade
+        choices: { CrocusSmoke: 3 }
         name: crocus-vendor-entry-smokegrenade
         recommended: true
       - id: FireExtinguisherBluespace
@@ -254,11 +267,17 @@
       - id: 40mmGrenadeFlash
         name: crocus-vendor-entry-40mmgrenadeflash
       - id: Cartridge35mmGrenadeHEDP
-        max: 2
+        choices: { CrocusHEDP: 2 }
         recommended: true
         name: crocus-vendor-entry-35mmgrenadehedp
       - id: Cartridge35mmGrenadeFlash
+        choices: { CrocusFlashbang: 2 }
         name: crocus-vendor-entry-35mmgrenadeflash
+      - id: Cartridge35mmGrenadeSmoke
+        choices: { CrocusSmoke: 3 }
+        name: crocus-vendor-entry-35mmgrenadesmoke
+      - id: Cartridge35mmGrenadeIllumination
+        name: crocus-vendor-entry-35mmgrenadeillumination
       - id: Cartridge35mmGrenadeBaton
         name: crocus-vendor-entry-35mmgrenadebaton
       - id: Cartridge35mmGrenadeEMP
@@ -297,6 +316,10 @@
       - id: GunAttachmentRKR40
         name: crocus-vendor-entry-gunattachmentrkr40
         points: 1
+    - name: crocus-vendor-navigation
+      choices: { CrocusMap: 1 }
+      entries:
+      - id: CrocusTacticalMap
     - name: crocus-vendor-section-utilities
       choices: { Utilities: 3 }
       entries:
@@ -305,13 +328,16 @@
         points: 1
         recommended: true
       - id: ExGrenade
+        choices: { CrocusExplosive: 1 }
         name: crocus-vendor-entry-exgrenade
         recommended: true
         points: 1
       - id: GrenadeFlashBang
+        choices: { CrocusFlashbang: 2 }
         name: crocus-vendor-entry-grenadeflashbang
         recommended: true
       - id: SmokeGrenade
+        choices: { CrocusSmoke: 3 }
         name: crocus-vendor-entry-smokegrenade
         recommended: true
       - id: FireExtinguisherBluespace

@@ -1,5 +1,5 @@
 using System.Linq;
-using Content.Server.Xenoarchaeology.XenoArtifacts;
+using Content.Shared.Xenoarchaeology.Artifact.Components;
 using Content.Server.Construction.Components;
 using Content.Server.Cargo.Components;
 using Content.Server.Cargo.Systems;
@@ -191,7 +191,7 @@ public sealed partial class MaterialMarketSystem
     {
         if (!TryComp<StaticPriceComponent>(entity, out var price) || !double.IsFinite(price.Price) || price.Price <= 0 ||
             !CanUseStaticCargoPrice(prototype?.ID, HasComp<StackComponent>(entity),
-                HasComp<ConstructionComponent>(entity) && !HasComp<ArtifactComponent>(entity)))
+                HasComp<ConstructionComponent>(entity) && !HasComp<XenoArtifactComponent>(entity)))
             return 0;
 
         // A filled container that could normally be sold for materials must keep its contents.

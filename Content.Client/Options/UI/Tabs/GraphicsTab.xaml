@@ -14,6 +14,7 @@
                 <!-- Quality -->
                 <Label Text="{Loc 'ui-options-quality-label'}" StyleClasses="Wh40kSectionHeading"/>
                 <ui:OptionDropDown Name="DropDownLightingQuality" Title="{Loc 'ui-options-lighting-label'}" />
+                <heritage:Wh40kToggleSwitch Name="ClassicExplosionsCheckBox" Text="{Loc 'mono-options-classic-explosions'}" />
                 <ui:OptionDropDown Name="DropDownParticleQuality" Title="{Loc 'ui-options-particles-label'}" />
                 <heritage:Wh40kToggleSwitch Name="ViewportLowResCheckBox" Text="{Loc 'ui-options-vp-low-res'}" />
                 <heritage:Wh40kToggleSwitch Name="ParallaxLowQualityCheckBox" Text="{Loc 'ui-options-parallax-low-quality'}" />

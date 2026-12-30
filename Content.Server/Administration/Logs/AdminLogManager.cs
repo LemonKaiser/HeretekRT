@@ -1,4 +1,4 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -82,6 +82,10 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
     private int _savingLogs;
     // 1 when the per-tick async update is running, 0 otherwise
     private int _updateRunning;
+    // Mono Start - WizDen #33278
+    private Task _currentSave = Task.CompletedTask;
+    private TimeSpan _retryAfter;
+    // Mono End
     private int _logsDropped;
 
     public void Initialize()
@@ -113,10 +117,11 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
 
     public async Task Shutdown()
     {
+        // Mono Start - WizDen #33278
+        await _currentSave;
         if (!_logQueue.IsEmpty)
-        {
-            await SaveLogs();
-        }
+            await TrySaveLogs(force: true);
+        // Mono End
     }
 
     public void Update()
@@ -177,33 +182,46 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
         var preRoundCount = _preRoundLogQueue.Count;
         PreRoundQueue.Set(preRoundCount);
 
-        if (preRoundCount < _preRoundQueueMax)
+        // Mono Start - WizDen #33278
+        if (preRoundCount >= _preRoundQueueMax)
         {
-            return;
+            if (_metricsEnabled)
+                PreRoundQueueCapReached.Inc();
+
+            _sawmill.Error($"Dropping {preRoundCount} pre-round logs. Current cap: {_preRoundQueueMax}");
+            _preRoundLogQueue.Clear();
+            PreRoundQueue.Set(0);
         }
 
-        if (_metricsEnabled)
-        {
-            PreRoundQueueCapReached.Inc();
-        }
-
-        await TrySaveLogs();
+        if (!_logQueue.IsEmpty && _timing.RealTime >= _nextUpdateTime)
+            await TrySaveLogs();
+        // Mono End
     }
 
-    private async Task TrySaveLogs()
+    // Mono Start - WizDen #33278
+    private Task TrySaveLogs(bool force = false)
     {
-        if (Interlocked.Exchange(ref _savingLogs, 1) == 1)
-            return;
+        if (!force && _timing.RealTime < _retryAfter)
+            return Task.CompletedTask;
 
-        try
+        if (Interlocked.Exchange(ref _savingLogs, 1) == 1)
+            return force ? _currentSave : Task.CompletedTask;
+
+        return _currentSave = SaveAndRelease();
+
+        async Task SaveAndRelease()
         {
-            await SaveLogs();
-        }
-        finally
-        {
-            Interlocked.Exchange(ref _savingLogs, 0);
+            try
+            {
+                await SaveLogs();
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _savingLogs, 0);
+            }
         }
     }
+    // Mono End
 
     private async Task SaveLogs()
     {
@@ -246,22 +264,65 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
         Queue.Set(_logQueue.Count);
         PreRoundQueue.Set(_preRoundLogQueue.Count);
 
-        var task = _db.AddAdminLogs(copy);
+        // Mono Start - WizDen #33278
+        if (copy.Count == 0)
+            return;
 
         _sawmill.Debug($"Saving {copy.Count} admin logs.");
-
-        if (_metricsEnabled)
+        var splitsLeft = 16;
+        var saved = 0;
+        var savedLogs = new HashSet<AdminLog>();
+        try
         {
-            LogsSent.Inc(copy.Count);
-
-            using (DatabaseUpdateTime.NewTimer())
-            {
-                await task;
-                return;
-            }
+            using var timer = _metricsEnabled ? DatabaseUpdateTime.NewTimer() : null;
+            await SaveBatch(copy);
+        }
+        catch (Exception ex)
+        {
+            _sawmill.Warning($"Couldn't save admin logs: {ex.Message}");
         }
 
-        await task;
+        if (saved < copy.Count)
+        {
+            _retryAfter = _timing.RealTime + _queueSendDelay;
+            foreach (var log in copy)
+                if (!savedLogs.Contains(log))
+                    _logQueue.Enqueue(log);
+            _sawmill.Warning($"Keeping {copy.Count - saved} admin logs queued for retry.");
+        }
+
+        Queue.Set(_logQueue.Count);
+        if (_metricsEnabled)
+            LogsSent.Inc(saved);
+
+        async Task SaveBatch(List<AdminLog> batch)
+        {
+            try
+            {
+                await _db.AddAdminLogs(batch);
+            }
+            catch (System.IO.InvalidDataException ex)
+            {
+                if (batch.Count > 1)
+                {
+                    if (splitsLeft-- == 0)
+                        throw;
+
+                    var half = batch.Count / 2;
+                    await SaveBatch(batch.GetRange(0, half));
+                    await SaveBatch(batch.GetRange(half, batch.Count - half));
+                    return;
+                }
+
+                _sawmill.Error($"Database rejected admin log {batch[0].RoundId}/{batch[0].Id}: {ex.InnerException?.Message}");
+                return;
+            }
+
+            foreach (var log in batch)
+                savedLogs.Add(log);
+            saved += batch.Count;
+        }
+        // Mono End
     }
 
     private static void DrainQueue(ConcurrentQueue<AdminLog> queue, List<AdminLog>? destination)
@@ -279,6 +340,25 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
     public void RunLevelChanged(GameRunLevel level)
     {
         _runLevel = level;
+
+        // Mono Start - WizDen #33278
+        if (level == GameRunLevel.InRound)
+        {
+            while (_preRoundLogQueue.TryDequeue(out var log))
+            {
+                if (_logQueue.Count >= _dropThreshold)
+                {
+                    Interlocked.Increment(ref _logsDropped);
+                    continue;
+                }
+
+                log.RoundId = _currentRoundId;
+                _logQueue.Enqueue(log);
+                CacheLog(log);
+            }
+            PreRoundQueue.Set(0);
+        }
+        // Mono End
 
         if (level == GameRunLevel.PreRoundLobby)
         {

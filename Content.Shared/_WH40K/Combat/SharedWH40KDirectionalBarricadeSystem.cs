@@ -58,7 +58,7 @@ public sealed partial class SharedWH40KDirectionalBarricadeSystem : EntitySystem
                 if (shooterMap.MapId == barricadeMap.MapId)
                     origin = shooterMap.Position;
             }
-            var velocity = projectile.RaycastResetVelocity ?? _physics.GetMapLinearVelocity(projectileUid);
+            var velocity = _physics.GetMapLinearVelocity(projectileUid);
             pass = ShouldPass(ent, barricadeMap, origin, velocity);
             cached.Results[ent.Owner] = pass;
         }

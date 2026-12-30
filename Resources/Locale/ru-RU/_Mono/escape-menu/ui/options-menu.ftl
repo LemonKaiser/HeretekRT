@@ -31,3 +31,7 @@ ui-options-function-open-outer-clothing = Открыть карманы брон
 ui-options-general-area-echo = Эхо помещений
 ui-options-area-echo-enabled = Применять эхо к звуку в больших открытых пространствах
 ui-options-area-echo-highres = Использовать улучшенные, но более медленные вычисления для эха помещений, если они включены
+
+ui-options-function-toggle-weapon-light = Переключить фонарь оружия
+ui-options-function-toggle-weapon-laser = Переключить лазерный прицел
+ui-options-damage-overlay-intensity = Интенсивность эффекта урона

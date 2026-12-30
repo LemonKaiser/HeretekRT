@@ -49,6 +49,7 @@
   equipment:
     pocket1: HyperlinkBookSpaceLaw
     pocket2: BoxFolderClipboardPal
+    misc2: ClothingNeckWearableCameraTSF # Mono
   storage:
     back:
     - Flash

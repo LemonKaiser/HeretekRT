@@ -30,5 +30,3 @@ wh40k-options-dark-flash = Darken bright flashes
 wh40k-options-dark-flash-tooltip = Replaces spinning flash after-images with a still fade from black.
 wh40k-options-soundtrack-mute = Silence background music near a jukebox or instrument
 wh40k-options-crit-heartbeat = Heartbeat sound while critical
-wh40k-options-dying-effects = Dying screen effects
-wh40k-options-dying-effects-tooltip = Adds desaturation, double vision, tunnel vision, brief blackouts, and subtle camera sway when badly injured or critical.

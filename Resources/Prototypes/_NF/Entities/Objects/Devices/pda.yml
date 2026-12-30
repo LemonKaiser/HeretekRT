@@ -155,6 +155,10 @@
     - AstroNavCartridge
     - WantedListCartridge
     - LedgerCartridge
+    - AppraisalCartridge #Mono
+    - MedTekCartridge #Mono
+    - NetProbeCartridge #Mono
+    - LogProbeCartridge #Mono
 
 - type: entity
   parent: BaseSecurityPDA
@@ -329,6 +333,10 @@
     - AstroNavCartridge
     - LedgerCartridge
     - MailMetricsCartridge
+    - AppraisalCartridge #Mono
+    - MedTekCartridge #Mono
+    - NetProbeCartridge #Mono
+    - LogProbeCartridge #Mono
 
 - type: entity
   parent: PassengerPDA

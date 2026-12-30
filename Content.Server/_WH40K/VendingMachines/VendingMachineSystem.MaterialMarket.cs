@@ -12,6 +12,8 @@ public sealed partial class VendingMachineSystem
 
     public int GetActualPrice(EntityUid uid, VendingMachineComponent component, EntityPrototype prototype)
     {
+        if (component.Inventory.TryGetValue(prototype.ID, out var entry) && entry.Price is { } priceOverride)
+            return priceOverride;
         if (!component.RequiresCash)
             return 0;
         var price = _pricing.GetEstimatedPrice(prototype);

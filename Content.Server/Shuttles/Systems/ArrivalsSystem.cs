@@ -371,7 +371,8 @@ public sealed partial class ArrivalsSystem : EntitySystem
             ev.HumanoidCharacterProfile,
             ev.Station,
             session: ev.Session,
-            loadoutMode: ev.LoadoutMode); // Frontier
+            loadoutMode: ev.LoadoutMode,
+            roundStart: ev.RoundStart);
 
         EnsureComp<PendingClockInComponent>(ev.SpawnResult.Value);
         EnsureComp<AutoOrientComponent>(ev.SpawnResult.Value);

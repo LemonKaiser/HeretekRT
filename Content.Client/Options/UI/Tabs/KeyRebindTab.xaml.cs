@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._Mono.Weapons.Ranged.Systems; // Mono
 using Content.Client.Stylesheets;
 using Content.Shared.CCVar;
 using Content.Shared.Input;
@@ -119,6 +120,10 @@ namespace Content.Client.Options.UI.Tabs
                 _deferCommands.Add(() =>
                 {
                     _inputManager.ResetAllBindings();
+                    // Mono Start
+                    foreach (var control in _keyControls.Values)
+                        UpdateKeyControl(control);
+                    // Mono End
                     _inputManager.SaveToUserData();
                 });
             };
@@ -201,6 +206,10 @@ namespace Content.Client.Options.UI.Tabs
 
             AddHeader("ui-options-header-interaction-adv");
             AddButton(ContentKeyFunctions.ToggleUnderbarrel); // Mono
+            // Mono Start
+            AddButton(WeaponSwitchSystem.LightCommand);
+            AddButton(WeaponSwitchSystem.LaserCommand);
+            // Mono End
             AddButton(ContentKeyFunctions.SmartEquipBackpack);
             AddButton(ContentKeyFunctions.SmartEquipBelt);
             AddButton(ContentKeyFunctions.SmartEquipPocket1);
@@ -303,6 +312,7 @@ namespace Content.Client.Options.UI.Tabs
             AddButton(ContentKeyFunctions.ShuttleRotateRight);
             AddButton(ContentKeyFunctions.ShuttleBrake);
             AddButton(Content.Shared._WH40K.ShipFacing.Wh40kShipFacingKeys.Wh40kShuttleFaceCursor);
+            AddButton(ContentKeyFunctions.RotateShield);
 
             AddHeader("ui-options-header-map-editor");
             AddButton(EngineKeyFunctions.EditorPlaceObject);
@@ -556,6 +566,7 @@ namespace Content.Client.Options.UI.Tabs
                     parent._deferCommands.Add(() =>
                     {
                         parent._inputManager.ResetBindingsFor(function);
+                        parent.UpdateKeyControl(this); // Mono
                         parent._inputManager.SaveToUserData();
                     });
                 };

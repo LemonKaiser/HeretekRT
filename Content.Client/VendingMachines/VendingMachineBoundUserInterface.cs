@@ -72,8 +72,8 @@ public sealed partial class VendingMachineBoundUserInterface : BoundUserInterfac
             return false;
 
         var item = _inventory[index];
-        var expected = EntMan.TryGetComponent<VendingMachineComponent>(Owner, out var vending) &&
-                       vending.MarketPrices.TryGetValue(item.ID, out var price) ? (int?) price : null;
+        var expected = item.Price ?? (EntMan.TryGetComponent<VendingMachineComponent>(Owner, out var vending) &&
+                       vending.MarketPrices.TryGetValue(item.ID, out var price) ? (int?) price : null);
         SendMessage(new VendingMachineEjectMessage(item.Type, item.ID) { ExpectedPrice = expected });
         return true;
     }

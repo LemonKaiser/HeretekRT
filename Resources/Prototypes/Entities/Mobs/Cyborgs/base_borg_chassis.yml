@@ -7,6 +7,7 @@
   abstract: true
   components:
   - type: SurgerySpeedModifier # Mono
+    SpeedModifier: 1.75
   - type: Stripping # Mono
   - type: SurgeryTarget # Mono
   - type: Sanitized # Mono
@@ -37,6 +38,9 @@
   - type: MovementSpeedModifier
     baseWalkSpeed : 2.5
     baseSprintSpeed : 4.5
+    baseWeightlessAcceleration: 1.15
+    baseWeightlessFriction: 0.05
+    baseWeightlessModifier: 2.4
   - type: Sprite
     sprite: Mobs/Silicon/chassis.rsi
   - type: RotationVisuals
@@ -55,7 +59,7 @@
       Alive: BorgHealth
       Critical: BorgCrit
       Dead: BorgDead
-    showOverlays: false
+    showOverlays: true # Mono
     allowRevives: true
   - type: HealthExaminable
     examinableTypes:
@@ -137,6 +141,7 @@
     group: Silicon
   - type: ContainerContainer
     containers:
+      key_slots: !type:Container { } #Mono
       borg_brain: !type:ContainerSlot { }
       cell_slot: !type:ContainerSlot { }
       borg_module: !type:Container { }

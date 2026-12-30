@@ -82,17 +82,13 @@ public sealed partial class MindSystem : SharedMindSystem
             Log.Warning($"Entity \"{ToPrettyString(uid)}\" for {mind.CharacterName} was deleted, and no applicable spawn location is available.");
     }
 
+    // Mono
     public override bool TryGetMind(NetUserId user, [NotNullWhen(true)] out EntityUid? mindId, [NotNullWhen(true)] out MindComponent? mind)
     {
-        if (base.TryGetMind(user, out mindId, out mind))
-        {
-            DebugTools.Assert(!_players.TryGetPlayerData(user, out var playerData) ||
-                playerData.ContentData() is not { } data || data.Mind == mindId);
-            return true;
-        }
-
-        DebugTools.Assert(!_players.TryGetPlayerData(user, out var disconnectedData) || disconnectedData.ContentData()?.Mind == null);
-        return false;
+        var found = base.TryGetMind(user, out mindId, out mind);
+        DebugTools.Assert(!_players.TryGetPlayerData(user, out var player) ||
+                          player.ContentData() is not { } data || data.Mind == mindId);
+        return found;
     }
 
     public override void WipeAllMinds()

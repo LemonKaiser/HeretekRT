@@ -29,7 +29,7 @@
                 <Label Text="{Loc 'vending-machine-menu-cash-slot-label'}"
                        StyleClasses="LabelKeyText" />
                 <Label Name="CashSlotLabel"
-                       Text="$0" />
+                       Text="₮0" />
             </BoxContainer>
         </BoxContainer>
         <BoxContainer Orientation="Vertical">
@@ -80,6 +80,8 @@
                           StyleClasses="ButtonSquare"
                           Margin="2 2 2 2"
                           HorizontalExpand="True" />
+            <!-- Mono -->
+            <Button Name="DockPicker" Text="{Loc shipyard-console-dock-auto-button}" StyleClasses="ButtonSquare" Margin="2 2 2 2" />
                     </BoxContainer>
                 </PanelContainer>
             </PanelContainer>
@@ -138,6 +140,11 @@
             <Button Name="RenameButton"
                     Text="{Loc 'shipyard-console-rename-button'}"
                     Disabled="True" />
+            <Button Name="QuoteButton" Text="{Loc shipyard-repair-quote}" StyleClasses="ButtonSquare" HorizontalExpand="True" HorizontalAlignment="Right"/>
+        </BoxContainer>
+        <BoxContainer Name="RepairQuoteRow" Orientation="Horizontal" Visible="False" Margin="2 0 2 0">
+            <Label Name="RepairDetails" HorizontalExpand="True" VerticalAlignment="Center" Modulate="#edb96a"/>
+            <Button Name="RepairButton" StyleClasses="ButtonSquare"/>
         </BoxContainer>
 
         <!-- Footer -->

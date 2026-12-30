@@ -49,17 +49,21 @@ public sealed partial class HitscanBasicDamageSystem : EntitySystem
                 ItemRarityStatMath.CombineArmorPenetration(ent.Comp.ArmorPenetration, weaponArmorPenetration));
             RaiseLocalEvent(ent, ref modify);
 
-            if (TryComp<ShipShieldComponent>(hitEntity, out var shield) && shield.Source is { } source)
-            {
-                var shieldHit = new ShieldDeflectedHitscanEvent(modify.Damage);
-                RaiseLocalEvent(source, ref shieldHit);
-                continue;
-            }
+            if(TryComp<ShipShieldComponent>(hitEntity, out var shield)){ //Mono start - separate shield damage logic
+                if (shield.Source is { } source)
+                {
+                    var spawned = CompOrNull<HitscanSpawnEntityComponent>(ent.Owner)?.SpawnedEntity; // Mono
+                    var ev = new ShieldDeflectedHitscanEvent(modify.Damage, args.FromCoordinates, args.ShotDirection * args.DistanceTried, spawned); // Mono
+                    RaiseLocalEvent(source, ref ev); // raise on emitter, not shield itself cause our damage logic is there
+                    continue;
+                }
+            } // Mono end
 
             var damageDealt = _damage.TryChangeDamage(hitEntity,
                 modify.Damage,
                 origin: args.Shooter ?? args.Gun,
                 tool: args.Gun,
+                impactDirection: args.ShotDirection,
                 armorPenetration: modify.ArmorPenetration,
                 ignoreResistances: ent.Comp.IgnoreResistances,
                 impactCoordinates: impactCoordinates); // Mono - AP

@@ -401,6 +401,7 @@ namespace Content.Client.Chat.UI
             var label = new RichTextLabel
             {
                 MaxWidth = SpeechMaxWidth,
+                OutlineColorOverride = TextOutline.Default.Color, // Mono - WizDen #44848
             };
 
             SetTypewriterContent(label, ChatEmojiRichText.ReplaceEmojiText(
@@ -434,7 +435,10 @@ namespace Content.Client.Chat.UI
             {
                 var label = new RichTextLabel
                 {
-                    MaxWidth = SpeechMaxWidth
+                    // Mono Start - WizDen #44848
+                    MaxWidth = SpeechMaxWidth,
+                    OutlineColorOverride = TextOutline.Default.Color,
+                    // Mono End
                 };
 
                 SetTypewriterContent(label, ChatEmojiRichText.ReplaceEmojiText(
@@ -455,14 +459,20 @@ namespace Content.Client.Chat.UI
             var bubbleHeader = new RichTextLabel
             {
                 ModulateSelfOverride = Color.White.WithAlpha(ConfigManager.GetCVar(CCVars.SpeechBubbleSpeakerOpacity)),
-                Margin = new Thickness(1, 1, 1, 1),
+                // Mono Start - WizDen #44848
+                Margin = new Thickness(2, 0, 2, 0),
+                OutlineColorOverride = TextOutline.Default.Color,
+                // Mono End
             };
 
             var bubbleContent = new RichTextLabel
             {
                 ModulateSelfOverride = Color.White.WithAlpha(ConfigManager.GetCVar(CCVars.SpeechBubbleTextOpacity)),
                 MaxWidth = SpeechMaxWidth,
-                Margin = new Thickness(2, 6, 2, 2),
+                // Mono Start - WizDen #44848
+                Margin = new Thickness(2, 0, 2, 0),
+                OutlineColorOverride = TextOutline.Default.Color,
+                // Mono End
                 StyleClasses = { "bubbleContent" },
             };
 
@@ -486,7 +496,7 @@ namespace Content.Client.Chat.UI
                 ModulateSelfOverride = Color.White.WithAlpha(ConfigManager.GetCVar(CCVars.SpeechBubbleBackgroundOpacity)),
                 HorizontalAlignment = HAlignment.Center,
                 VerticalAlignment = VAlignment.Bottom,
-                Margin = new Thickness(4, 14, 4, 2)
+                Margin = new Thickness(4, 20, 4, 2) // Mono - WizDen #44848
             };
 
             var headerPanel = new PanelContainer

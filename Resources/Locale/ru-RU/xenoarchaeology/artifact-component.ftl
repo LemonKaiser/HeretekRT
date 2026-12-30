@@ -18,3 +18,10 @@ artifact-node-class-3 = [color=#a9ff38]Пневматический[/color]
 artifact-node-class-4 = [color=#2bfff8]Влаственный[/color]
 artifact-node-class-5 = [color=#7883ff]Светящийся[/color]
 artifact-node-class-6 = [color=#be78ff]Создатель[/color]
+
+cmd-unlocknode-desc = Разблокирует узел указанного артефакта
+cmd-unlocknode-help = unlocknode <artifact uid> <node uid>
+cmd-unlocknode-artifact-hint = UID артефакта
+cmd-unlocknode-node-hint = UID узла
+cmd-parse-failure-unlocknode-invalid-entity = Введите UID артефакта, а затем UID одного из его узлов.
+cmd-unlocknode-blocked = Сетка защищена от срабатывания артефактов!

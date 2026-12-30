@@ -7,6 +7,7 @@ using Content.Shared.Decals;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
+using Robust.Client.Placement; // Mono
 using Robust.Shared.Input;
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Map;
@@ -22,6 +23,7 @@ public sealed partial class DecalPlacementSystem : EntitySystem
     [Dependency] private IOverlayManager _overlay = default!;
     [Dependency] private IPrototypeManager _protoMan = default!;
     [Dependency] private InputSystem _inputSystem = default!;
+    [Dependency] private PlacementSystem _placement = default!; // Mono
     [Dependency] private MetaDataSystem _metaData = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SpriteSystem _sprite = default!;
@@ -35,7 +37,6 @@ public sealed partial class DecalPlacementSystem : EntitySystem
 
     private bool _active;
     private bool _placing;
-    private bool _erasing;
     private bool _eraseMode;
     private bool _pickMode;
     private bool _autoRotate;
@@ -71,7 +72,8 @@ public sealed partial class DecalPlacementSystem : EntitySystem
                 }
                 if (_eraseMode)
                 {
-                    RaiseNetworkEvent(new RequestDecalRemovalEvent(GetNetCoordinates(coords)));
+                    if (coords.IsValid(EntityManager) && _transform.GetGrid(coords) != null)
+                        RaiseNetworkEvent(new RequestDecalRemovalEvent(GetNetCoordinates(coords)));
                     return true;
                 }
                 if (_brush != 0)
@@ -106,30 +108,26 @@ public sealed partial class DecalPlacementSystem : EntitySystem
                 _placing = false;
                 return true;
             }, true))
-            .Bind(EngineKeyFunctions.EditorCancelPlace, new PointerStateInputCmdHandler(
-            (session, coords, uid) =>
-            {
-                if (!_active || _erasing)
-                    return false;
-
-                _erasing = true;
-                if (_strokeStart != null || _pickMode)
+            // Mono Start
+            .BindBefore(EngineKeyFunctions.EditorCancelPlace, new PointerInputCmdHandler(
+                (session, coords, uid) =>
                 {
-                    _strokeStart = null;
+                    if (!_active || _placement.IsActive)
+                        return false;
+
+                    if (_strokeStart != null || _pickMode)
+                    {
+                        _strokeStart = null;
+                        return true;
+                    }
+
+                    if (coords.IsValid(EntityManager) && _transform.GetGrid(coords) != null)
+                        RaiseNetworkEvent(new RequestDecalRemovalEvent(GetNetCoordinates(coords)));
+
                     return true;
-                }
-
-                RaiseNetworkEvent(new RequestDecalRemovalEvent(GetNetCoordinates(coords)));
-
-                return true;
-            }, (session, coords, uid) =>
-            {
-                if (!_active)
-                    return false;
-                _erasing = false;
-
-                return true;
-            }, true)).Register<DecalPlacementSystem>();
+                }, outsidePrediction: true), typeof(PlacementSystem))
+            .Register<DecalPlacementSystem>();
+            // Mono End
 
         SubscribeLocalEvent<FillActionSlotEvent>(OnFillSlot);
         SubscribeLocalEvent<PlaceDecalActionEvent>(OnPlaceDecalAction);
@@ -297,7 +295,6 @@ public sealed partial class DecalPlacementSystem : EntitySystem
     {
         _active = active;
         _placing = false;
-        _erasing = false;
         _strokeStart = null;
         if (_active)
             _inputManager.Contexts.SetActiveContext("editor");

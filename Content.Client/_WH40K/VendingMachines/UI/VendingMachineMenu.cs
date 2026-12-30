@@ -135,8 +135,8 @@ public sealed partial class VendingMachineMenu
             var entry = inventory[i];
             _prototypeManager.TryIndex(entry.ID, out var prototype);
             _slots[i].SetAmount(entry.Amount, entry.Amount == 0);
-            var price = serverPrices != null && serverPrices.TryGetValue(entry.ID, out var actual)
-                ? actual : GetPrice(entry, prototype, priceModifier);
+            var price = entry.Price ?? (serverPrices != null && serverPrices.TryGetValue(entry.ID, out var actual)
+                ? actual : GetPrice(entry, prototype, priceModifier));
             _slots[i].SetPrice(requiresCash ? price : 0, _available);
         }
 

@@ -22,7 +22,7 @@ public sealed partial class LatheSystem
 
         foreach (var stored in storage.Contents.ContainedEntities)
         {
-            if (_fabricationSilo.IsRecipePart(stored, prototype))
+            if (!EntityManager.IsQueuedForDeletion(stored) && _fabricationSilo.IsRecipePart(stored, prototype))
                 count += _stackQuery.TryComp(stored, out var stack) ? stack.Count : 1;
         }
 
@@ -36,7 +36,7 @@ public sealed partial class LatheSystem
         {
             foreach (var stored in storage.Contents.ContainedEntities.ToArray())
             {
-                if (!_fabricationSilo.IsRecipePart(stored, prototype))
+                if (EntityManager.IsQueuedForDeletion(stored) || !_fabricationSilo.IsRecipePart(stored, prototype))
                     continue;
 
                 _stackQuery.TryComp(stored, out var stack);

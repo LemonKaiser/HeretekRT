@@ -1,7 +1,6 @@
 using System.Linq;
 using System.Numerics;
-using Content.Client._WH40K.Construction;
-using Content.Client._WH40K.UserInterface;
+using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Systems.MenuBar.Widgets;
 using Content.Shared.Construction.Prototypes;
 using Content.Shared.Whitelist;
@@ -28,10 +27,9 @@ namespace Content.Client.Construction.UI
         [Dependency] private EntityManager _entManager = default!;
         [Dependency] private IEntitySystemManager _systemManager = default!;
         [Dependency] private IPrototypeManager _prototypeManager = default!;
+        private PlacementSystem _placementManager; // Mono
         [Dependency] private IUserInterfaceManager _uiManager = default!;
         [Dependency] private IPlayerManager _playerManager = default!;
-
-        private PlacementSystem _placementManager => _entManager.System<PlacementSystem>();
 
         private readonly IConstructionMenuView _constructionView;
         private readonly EntityWhitelistSystem _whitelistSystem;
@@ -40,7 +38,7 @@ namespace Content.Client.Construction.UI
         private ConstructionSystem? _constructionSystem;
         private ConstructionPrototype? _selected;
         private List<ConstructionPrototype> _favoritedRecipes = [];
-        private Dictionary<string, ContainerButton> _recipeButtons = new();
+        private Dictionary<string, TextureButton> _recipeButtons = new();
         private string _selectedCategory = string.Empty;
         private string _favoriteCatName = "construction-category-favorites";
         private string _forAllCategoryName = "construction-category-all";
@@ -88,6 +86,7 @@ namespace Content.Client.Construction.UI
             // This is a lot easier than a factory
             IoCManager.InjectDependencies(this);
             _constructionView = new ConstructionMenu();
+            _placementManager = _entManager.System<PlacementSystem>(); // Mono
             _whitelistSystem = _entManager.System<EntityWhitelistSystem>();
             _spriteSystem = _entManager.System<SpriteSystem>();
 
@@ -98,8 +97,7 @@ namespace Content.Client.Construction.UI
             _systemManager.SystemLoaded += OnSystemLoaded;
             _systemManager.SystemUnloaded += OnSystemUnloaded;
 
-            if (_systemManager.TryGetEntitySystem<PlacementSystem>(out var placementSystem))
-                placementSystem.PlacementChanged += OnPlacementChanged;
+            _placementManager.PlacementChanged += OnPlacementChanged;
 
             _constructionView.OnClose += () => _uiManager.GetActiveUIWidget<GameTopMenuBar>().CraftingButton.Pressed = false;
             _constructionView.ClearAllGhosts += (_, _) => _constructionSystem?.ClearAllGhosts();
@@ -115,7 +113,6 @@ namespace Content.Client.Construction.UI
             };
 
             _constructionView.RecipeFavorited += (_, _) => OnViewFavoriteRecipe();
-            _constructionView.CraftRepeatPressed += (_, count) => OnCraftRepeat(count);
 
             PopulateCategories();
             OnViewPopulateRecipes(_constructionView, (string.Empty, string.Empty));
@@ -135,8 +132,7 @@ namespace Content.Client.Construction.UI
             _systemManager.SystemLoaded -= OnSystemLoaded;
             _systemManager.SystemUnloaded -= OnSystemUnloaded;
 
-            if (_systemManager.TryGetEntitySystem<PlacementSystem>(out var placementSystem))
-                placementSystem.PlacementChanged -= OnPlacementChanged;
+            _placementManager.PlacementChanged -= OnPlacementChanged;
         }
 
         private void OnPlacementChanged(object? sender, EventArgs e)
@@ -197,7 +193,7 @@ namespace Content.Client.Construction.UI
 
                 if (!string.IsNullOrEmpty(search))
                 {
-                    if (!recipe.LocalizedName.ToLowerInvariant().Contains(search.Trim().ToLowerInvariant()))
+                    if (!recipe.Name.ToLowerInvariant().Contains(search.Trim().ToLowerInvariant()))
                         continue;
                 }
 
@@ -219,14 +215,13 @@ namespace Content.Client.Construction.UI
                 recipes.Add(recipe);
             }
 
-            recipes.Sort((a, b) => string.Compare(a.LocalizedName, b.LocalizedName, StringComparison.InvariantCulture));
+            recipes.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.InvariantCulture));
 
             var recipesList = _constructionView.Recipes;
             recipesList.Clear();
 
             var recipesGrid = _constructionView.RecipesGrid;
             recipesGrid.RemoveAllChildren();
-            _recipeButtons.Clear();
 
             _constructionView.RecipesGridScrollContainer.Visible = _constructionView.GridViewButtonPressed;
             _constructionView.Recipes.Visible = !_constructionView.GridViewButtonPressed;
@@ -235,20 +230,20 @@ namespace Content.Client.Construction.UI
             {
                 foreach (var recipe in recipes)
                 {
-                    var itemButton = new ContainerButton
+                    var itemButton = new TextureButton
                     {
-                        SetSize = new Vector2(40),
-                        Name = recipe.ID,
-                        ToolTip = recipe.LocalizedName,
+                        TextureNormal = _spriteSystem.Frame0(recipe.Icon),
+                        VerticalAlignment = Control.VAlignment.Center,
+                        Name = recipe.Name,
+                        ToolTip = recipe.Name,
+                        Scale = new Vector2(1.35f),
                         ToggleMode = true,
                     };
-                    itemButton.AddChild(new TextureRect
+                    var itemButtonPanelContainer = new PanelContainer
                     {
-                        Texture = _spriteSystem.Frame0(recipe.Icon),
-                        CanShrink = true,
-                        Stretch = TextureRect.StretchMode.KeepAspectCentered,
-                        MouseFilter = Control.MouseFilterMode.Ignore,
-                    });
+                        PanelOverride = new StyleBoxFlat { BackgroundColor = StyleNano.ButtonColorDefault },
+                        Children = { itemButton },
+                    };
 
                     itemButton.OnToggled += buttonToggledEventArgs =>
                     {
@@ -256,7 +251,7 @@ namespace Content.Client.Construction.UI
 
                         if (buttonToggledEventArgs.Pressed &&
                             _selected != null &&
-                            _recipeButtons.TryGetValue(_selected.ID, out var oldButton) && oldButton != itemButton)
+                            _recipeButtons.TryGetValue(_selected.Name, out var oldButton))
                         {
                             oldButton.Pressed = false;
                             SelectGridButton(oldButton, false);
@@ -265,8 +260,8 @@ namespace Content.Client.Construction.UI
                         OnGridViewRecipeSelected(this, buttonToggledEventArgs.Pressed ? recipe : null);
                     };
 
-                    recipesGrid.AddChild(itemButton);
-                    _recipeButtons[recipe.ID] = itemButton;
+                    recipesGrid.AddChild(itemButtonPanelContainer);
+                    _recipeButtons[recipe.Name] = itemButton;
                     var isCurrentButtonSelected = _selected == recipe;
                     itemButton.Pressed = isCurrentButtonSelected;
                     SelectGridButton(itemButton, isCurrentButtonSelected);
@@ -281,9 +276,14 @@ namespace Content.Client.Construction.UI
             }
         }
 
-        private void SelectGridButton(ContainerButton button, bool select)
+        private void SelectGridButton(TextureButton button, bool select)
         {
-            button.StyleBoxOverride = Wh40kInterfaceTheme.BitmapSurface(select ? "button-selected" : "button", 4, 4);
+            if (button.Parent is not PanelContainer buttonPanel)
+                return;
+
+            button.Modulate = select ? Color.Green : Color.White;
+            var buttonColor = select ? StyleNano.ButtonColorDefault : Color.Transparent;
+            buttonPanel.PanelOverride = new StyleBoxFlat { BackgroundColor = buttonColor };
         }
 
         private void PopulateCategories(string? selectCategory = null)
@@ -337,7 +337,7 @@ namespace Content.Client.Construction.UI
             _constructionView.ClearRecipeInfo();
 
             _constructionView.SetRecipeInfo(
-                prototype.LocalizedName, prototype.LocalizedDescription, _spriteSystem.Frame0(prototype.Icon),
+                prototype.Name, prototype.Description, _spriteSystem.Frame0(prototype.Icon),
                 prototype.Type != ConstructionType.Item,
                 !_favoritedRecipes.Contains(prototype));
 
@@ -375,10 +375,10 @@ namespace Content.Client.Construction.UI
             return new(itemList)
             {
                 Metadata = recipe,
-                Text = recipe.LocalizedName,
+                Text = recipe.Name,
                 Icon = _spriteSystem.Frame0(recipe.Icon),
                 TooltipEnabled = true,
-                TooltipText = recipe.LocalizedDescription,
+                TooltipText = recipe.Description,
             };
         }
 
@@ -416,12 +416,6 @@ namespace Content.Client.Construction.UI
             _constructionView.BuildButtonPressed = pressed;
         }
 
-        private void OnCraftRepeat(int count)
-        {
-            if (_selected is { Type: ConstructionType.Item } recipe)
-                _entManager.System<Wh40kCraftRepeatSystem>().Request(recipe.ID, count);
-        }
-
         private void UpdateGhostPlacement()
         {
             if (_selected == null)
@@ -446,18 +440,12 @@ namespace Content.Client.Construction.UI
 
         private void OnSystemLoaded(object? sender, SystemChangedArgs args)
         {
-            if (args.System is ConstructionSystem system)
-                SystemBindingChanged(system);
-            else if (args.System is PlacementSystem placementSystem)
-                placementSystem.PlacementChanged += OnPlacementChanged;
+            if (args.System is ConstructionSystem system) SystemBindingChanged(system);
         }
 
         private void OnSystemUnloaded(object? sender, SystemChangedArgs args)
         {
-            if (args.System is ConstructionSystem)
-                SystemBindingChanged(null);
-            else if (args.System is PlacementSystem placementSystem)
-                placementSystem.PlacementChanged -= OnPlacementChanged;
+            if (args.System is ConstructionSystem) SystemBindingChanged(null);
         }
 
         private void OnViewFavoriteRecipe()

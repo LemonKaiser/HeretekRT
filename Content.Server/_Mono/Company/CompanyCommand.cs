@@ -50,7 +50,6 @@ public sealed partial class CompanyCommand : ToolshedCommand
         {
             ctx.WriteLine(Loc.GetString("cmd-company-memberadd-already-whitelisted",
                 ("player", username),
-                ("companyId", company.Id),
                 ("companyName", companyPrototype.Name)));
             return;
         }
@@ -92,7 +91,6 @@ public sealed partial class CompanyCommand : ToolshedCommand
             return;
         ctx.WriteLine(Loc.GetString("cmd-company-memberadd-added",
             ("player", username),
-            ("companyId", company.Id),
             ("companyName", companyPrototype.Name)));
     }
 
@@ -116,7 +114,9 @@ public sealed partial class CompanyCommand : ToolshedCommand
             return;
         }
 
-        var whitelists = _company.GetPlayerCompanies(lookup.UserId);
+        var whitelists = _company.GetPlayerCompanies(lookup.UserId)
+            .Select(id => _prototypes.TryIndex(id, out var proto) ? proto.Name : null)
+            .OfType<string>();
         ctx.WriteLine(Loc.GetString("cmd-company-playercompanies-whitelisted-for",
             ("player", username),
             ("companies", string.Join(", ", whitelists))));
@@ -148,7 +148,7 @@ public sealed partial class CompanyCommand : ToolshedCommand
         var owners = whitelisted.Where(w => w.Owner).Select(m => m.LastSeenUserName);
 
         ctx.WriteLine(Loc.GetString("cmd-company-members-whitelisted-for",
-            ("company", company),
+            ("company", companyPrototype.Name),
             ("players", string.Join(", ", members)),
             ("owners", string.Join(", ", owners))));
     }
@@ -188,7 +188,6 @@ public sealed partial class CompanyCommand : ToolshedCommand
         {
             ctx.WriteLine(Loc.GetString("cmd-company-was-not-whitelisted",
                 ("player", username),
-                ("companyId", company.Id),
                 ("companyName", companyPrototype.Name)));
             return;
         }
@@ -247,7 +246,6 @@ public sealed partial class CompanyCommand : ToolshedCommand
         {
             ctx.WriteLine(Loc.GetString("cmd-company-was-not-whitelisted",
                 ("player", username),
-                ("companyId", company.Id),
                 ("companyName", companyPrototype.Name)));
             return;
         }
@@ -271,7 +269,6 @@ public sealed partial class CompanyCommand : ToolshedCommand
         }
         ctx.WriteLine(Loc.GetString("cmd-company-memberremove-removed",
             ("player", username),
-            ("companyId", company.Id),
             ("companyName", companyPrototype.Name)));
     }
 }

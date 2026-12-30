@@ -16,9 +16,10 @@ namespace Content.Shared.PDA
         public bool HasUplink;
         public bool CanPlayMusic;
         public string? Address;
-        public int Balance; // Frontier
+        public int Balance;
         public string? OwnedShipName; // Frontier
 
+        // Mono
         public PdaUpdateState(
             List<NetEntity> programs,
             NetEntity? activeUI,
@@ -26,7 +27,7 @@ namespace Content.Shared.PDA
             bool hasPen,
             bool hasPai,
             PdaIdInfoText pdaOwnerInfo,
-            int balance, // Frontier
+            int balance,
             string? ownedShipName, // Frontier
             string? stationName,
             bool hasUplink = false,
@@ -42,7 +43,7 @@ namespace Content.Shared.PDA
             CanPlayMusic = canPlayMusic;
             StationName = stationName;
             Address = address;
-            Balance = balance; // Frontier
+            Balance = balance;
             OwnedShipName = ownedShipName; // Frontier
         }
     }

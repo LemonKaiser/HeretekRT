@@ -90,6 +90,7 @@ public abstract partial class SharedMoverController : VirtualController
         base.Initialize();
 
         MoverQuery = GetEntityQuery<InputMoverComponent>();
+        _armoredHullQuery = GetEntityQuery<_Mono.ArmoredVehicle.ArmoredHullComponent>(); // Mono
         MobMoverQuery = GetEntityQuery<MobMoverComponent>();
         ModifierQuery = GetEntityQuery<MovementSpeedModifierComponent>();
         RelayTargetQuery = GetEntityQuery<MovementRelayTargetComponent>();
@@ -234,6 +235,14 @@ public abstract partial class SharedMoverController : VirtualController
         UsedMobMovement[uid] = true;
 
         var moveSpeedComponent = ModifierQuery.CompOrNull(uid);
+
+        // Mono Start
+        if (_armoredHullQuery.TryComp(uid, out var hull))
+        {
+            HandleWheeledMovement(entity, hull, physicsComponent, xform, moveSpeedComponent, weightless, frameTime);
+            return;
+        }
+        // Mono End
 
         float friction;
         float accel;
@@ -389,11 +398,7 @@ public abstract partial class SharedMoverController : VirtualController
 
     public void SetWishDir(Entity<InputMoverComponent> mover, Vector2 wishDir)
     {
-        if (mover.Comp.WishDir.Equals(wishDir))
-            return;
-
-        mover.Comp.WishDir = wishDir;
-        Dirty(mover);
+        mover.Comp.WishDir = wishDir; // Mono - WizDen #47313
     }
 
     public void LerpRotation(EntityUid uid, InputMoverComponent mover, float frameTime)

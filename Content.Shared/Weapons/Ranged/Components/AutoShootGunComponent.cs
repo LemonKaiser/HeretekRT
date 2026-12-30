@@ -46,4 +46,6 @@ public sealed partial class AutoShootGunComponent : Component
     /// ship fire attributable to the actual actor instead of the gun entity.
     /// </summary>
     public EntityUid? Shooter;
+    // Mono
+    public bool ClearAimAfterBurst;
 }
