@@ -140,3 +140,6 @@ gunnery-emcon-lock-failed = НЕ УДАЛОСЬ ЗАХВАТИТЬ ЦЕЛЬ
 gunnery-emcon-emitter = Радар: { $name }
 
 gunnery-hardpoint-not-mounted = Для этого оружия требуется совместимая точка крепления!
+gunnery-mode = ОРУДИЯ
+gunnery-server-examine-pacifist-grid = [color=crimson]Грид, к которому закреплена консоль, не может использовать корабельное вооружение![/color]
+gunnery-hardpoint-examine-detail = Для работы требуется точка крепления типа [color={$sizeColor}]{$size}[/color] [color={$typeColor}]{$type}[/color].

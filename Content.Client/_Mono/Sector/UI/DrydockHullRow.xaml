@@ -5,7 +5,7 @@
                 MinHeight="110"
                 Margin="0 0 0 2">
     <PanelContainer.PanelOverride>
-        <gfx:StyleBoxFlat BorderThickness="3" BorderColor="#101010" BackgroundColor="#242424"/>
+        <gfx:StyleBoxFlat BorderThickness="3" BorderColor="#56452D" BackgroundColor="#211A12"/>
     </PanelContainer.PanelOverride>
     <BoxContainer Orientation="Vertical" HorizontalExpand="True">
         <BoxContainer Orientation="Horizontal" HorizontalExpand="True" Margin="5 2 5 0">

@@ -88,7 +88,7 @@ public sealed class ShipShieldOverlay : Overlay
         // Mono Update: Just use transform.Position for world position already for corners
 
         var along = 0f; // Mono
-        for (int i = 1; i < chain.Vertices.Length; i++) // Mono
+        for (var i = 0; i < chain.Count; i++) // Mono
         {
             // top left corner
             var leftVertex = VertexToWorldPos(chain.Vertices[i], transform);

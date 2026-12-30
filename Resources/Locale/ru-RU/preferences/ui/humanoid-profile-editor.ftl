@@ -66,3 +66,7 @@ humanoid-profile-editor-trait-tooltip-excluded-species = Нельзя быть �
 trait-category-disabilities = Ограничения
 trait-category-speech = Акцент
 trait-category-quirks = Причуды
+humanoid-profile-editor-saved-items-tab = Сохранение
+humanoid-profile-editor-saved-items-header = У вашего персонажа сохранены следующие предметы:
+humanoid-profile-editor-saved-item-sticky = Этот предмет закреплён и останется сохранённым после спавна.
+humanoid-profile-editor-saved-item-round-end = Этот предмет сохранится снова, если останется при вас в конце раунда.

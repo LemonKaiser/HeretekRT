@@ -4,7 +4,7 @@
                       Title="{Loc 'casino-reserve-title'}" SetSize="458 154" Resizable="False">
     <PanelContainer Margin="4 6 4 4">
         <PanelContainer.PanelOverride>
-            <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#35434d" BackgroundColor="#191919"/>
+            <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#75613D" BackgroundColor="#18140F"/>
         </PanelContainer.PanelOverride>
         <BoxContainer Name="SetupPanel" Orientation="Vertical" Visible="False" Margin="8" SeparationOverride="6">
             <Label Text="{Loc 'casino-reserve-card'}" StyleClasses="LabelKeyText"/>
@@ -13,7 +13,7 @@
         <BoxContainer Name="TransferPanel" Orientation="Vertical" Visible="False" Margin="8" SeparationOverride="5">
             <PanelContainer>
                 <PanelContainer.PanelOverride>
-                    <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#262626" BackgroundColor="#111111"/>
+                    <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#56452D" BackgroundColor="#100D0A"/>
                 </PanelContainer.PanelOverride>
                 <BoxContainer Margin="7 3" SeparationOverride="6">
                     <Label Text="{Loc 'casino-reserve-label'}" StyleClasses="LabelKeyText"/>

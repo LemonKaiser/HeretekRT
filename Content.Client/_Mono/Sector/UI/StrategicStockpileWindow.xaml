@@ -8,7 +8,7 @@
     <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="4">
         <PanelContainer HorizontalExpand="True">
             <PanelContainer.PanelOverride>
-                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#141414"/>
+                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#56452D" BackgroundColor="#100D0A"/>
             </PanelContainer.PanelOverride>
             <BoxContainer Orientation="Vertical" Margin="6 4 6 4" SeparationOverride="2">
                 <Label Name="NameLabel" StyleClasses="LabelHeading"/>
@@ -29,7 +29,7 @@
 
         <PanelContainer HorizontalExpand="True" VerticalExpand="True">
             <PanelContainer.PanelOverride>
-                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#141414"/>
+                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#56452D" BackgroundColor="#100D0A"/>
             </PanelContainer.PanelOverride>
             <ScrollContainer VerticalExpand="True" MinHeight="120" Margin="5 0 0 0">
                 <BoxContainer Name="OfferList" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="2"/>

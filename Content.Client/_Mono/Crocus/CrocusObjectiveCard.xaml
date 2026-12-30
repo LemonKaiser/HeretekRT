@@ -2,7 +2,7 @@
                 xmlns:g="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
                 HorizontalExpand="True">
     <PanelContainer.PanelOverride>
-        <g:StyleBoxFlat BackgroundColor="#191919" BorderThickness="1" BorderColor="#383838" />
+        <g:StyleBoxFlat BackgroundColor="#18140F" BorderThickness="1" BorderColor="#75613D" />
     </PanelContainer.PanelOverride>
     <BoxContainer Orientation="Vertical" Margin="8 3" SeparationOverride="1">
         <BoxContainer>
@@ -14,7 +14,7 @@
         <Label Name="Status" Visible="False" />
         <ProgressBar Name="Progress" Visible="False" SetHeight="5" Margin="0 2" MaxValue="1">
             <ProgressBar.BackgroundStyleBoxOverride>
-                <g:StyleBoxFlat BackgroundColor="#383838" />
+                <g:StyleBoxFlat BackgroundColor="#56452D" />
             </ProgressBar.BackgroundStyleBoxOverride>
         </ProgressBar>
     </BoxContainer>

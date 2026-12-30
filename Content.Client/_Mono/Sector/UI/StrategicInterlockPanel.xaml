@@ -1,7 +1,7 @@
 <PanelContainer xmlns="https://spacestation14.io"
                 xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client">
     <PanelContainer.PanelOverride>
-        <gfx:StyleBoxFlat BorderThickness="3" BorderColor="#45433a" BackgroundColor="#101210"/>
+        <gfx:StyleBoxFlat BorderThickness="3" BorderColor="#75613D" BackgroundColor="#100D0A"/>
     </PanelContainer.PanelOverride>
     <BoxContainer Orientation="Vertical" Margin="6 5" SeparationOverride="5">
         <BoxContainer Orientation="Horizontal" Margin="4 2" SeparationOverride="4">

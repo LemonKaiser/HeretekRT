@@ -76,7 +76,7 @@ public sealed class VesselLayout : Control
     protected override void Draw(DrawingHandleScreen handle)
     {
         base.Draw(handle);
-        handle.DrawRect(new UIBox2(Vector2.Zero, PixelSize), new Color(17, 17, 17));
+        handle.DrawRect(new UIBox2(Vector2.Zero, PixelSize), new Color(16, 13, 10));
         if (_extent == Vector2.Zero)
             return;
 

@@ -8,7 +8,7 @@
             <Label Text="{Loc drydock-equipment}" StyleClasses="LabelHeading"/>
             <PanelContainer VerticalExpand="True">
                 <PanelContainer.PanelOverride>
-                    <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#141414"/>
+                    <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#56452D" BackgroundColor="#100D0A"/>
                 </PanelContainer.PanelOverride>
                 <ScrollContainer Name="TargetScroll" HScrollEnabled="False" Margin="4">
                     <BoxContainer Name="TargetRows" Orientation="Vertical" SeparationOverride="2"/>
@@ -33,7 +33,7 @@
             </BoxContainer>
             <PanelContainer VerticalExpand="True">
                 <PanelContainer.PanelOverride>
-                    <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#141414"/>
+                    <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#56452D" BackgroundColor="#100D0A"/>
                 </PanelContainer.PanelOverride>
                 <ScrollContainer Name="OfferScroll" HScrollEnabled="False" Margin="4">
                     <BoxContainer Name="OfferRows" Orientation="Vertical" SeparationOverride="2"/>
@@ -64,7 +64,7 @@
     </BoxContainer>
     <PanelContainer>
         <PanelContainer.PanelOverride>
-            <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#111111"/>
+            <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#56452D" BackgroundColor="#100D0A"/>
         </PanelContainer.PanelOverride>
         <BoxContainer Margin="6 4" SeparationOverride="4">
             <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalAlignment="Center">

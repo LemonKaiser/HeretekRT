@@ -5,7 +5,7 @@
                       Title="{Loc machine-maintenance-title}" Resizable="False" MinWidth="480">
     <PanelContainer Margin="5">
         <PanelContainer.PanelOverride>
-            <gfx:StyleBoxFlat BorderThickness="3" BorderColor="#454545" BackgroundColor="#191919"/>
+            <gfx:StyleBoxFlat BorderThickness="3" BorderColor="#75613D" BackgroundColor="#18140F"/>
         </PanelContainer.PanelOverride>
         <BoxContainer Orientation="Vertical" Margin="5" SeparationOverride="5">
             <controls:StripeBack>
@@ -16,7 +16,7 @@
             </controls:StripeBack>
             <PanelContainer>
                 <PanelContainer.PanelOverride>
-                    <gfx:StyleBoxFlat BorderThickness="3" BorderColor="#212121" BackgroundColor="#111111"/>
+                    <gfx:StyleBoxFlat BorderThickness="3" BorderColor="#56452D" BackgroundColor="#100D0A"/>
                 </PanelContainer.PanelOverride>
                 <BoxContainer Orientation="Vertical" Margin="5" SeparationOverride="5">
                     <local:MaintenanceGauge Name="Gauge" SetHeight="40"/>

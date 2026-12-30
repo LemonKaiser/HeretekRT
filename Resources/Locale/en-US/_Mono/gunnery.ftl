@@ -30,6 +30,7 @@ gunnery-emcon-sensors = HARDWARE
 gunnery-emcon-contacts = CONTACTS
 gunnery-emcon-datalink = DATALINK
 gunnery-emcon-datalink-placeholder = CODES
+gunnery-mode = GUNNERY
 gunnery-sensors-tab = Sensors
 gunnery-sensors-mode = SENSORS
 gunnery-emcon-mode = EMCON

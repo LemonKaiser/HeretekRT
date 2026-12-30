@@ -8,16 +8,16 @@
                       Title="{Loc vessel-reference-title}" SetSize="1080 700" MinSize="880 510">
     <PanelContainer Margin="0 8 0 2">
         <PanelContainer.PanelOverride>
-            <gfx:StyleBoxFlat BorderThickness="7" BorderColor="#252525" BackgroundColor="#3d474d" />
+            <gfx:StyleBoxFlat BorderThickness="7" BorderColor="#56452D" BackgroundColor="#100D0A" />
         </PanelContainer.PanelOverride>
         <PanelContainer Margin="4">
             <PanelContainer.PanelOverride>
-                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#181818" />
+                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#75613D" BackgroundColor="#18140F" />
             </PanelContainer.PanelOverride>
             <BoxContainer Orientation="Vertical" Margin="5" SeparationOverride="5">
                 <PanelContainer>
                     <PanelContainer.PanelOverride>
-                        <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#121212" />
+                        <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#56452D" BackgroundColor="#100D0A" />
                     </PanelContainer.PanelOverride>
                     <BoxContainer Name="ModeButtons" Orientation="Horizontal" Margin="4" SeparationOverride="2">
                         <Button Name="VesselsTab" ToggleMode="True" HorizontalExpand="True" StyleClasses="ButtonSquare"
@@ -39,7 +39,7 @@
                                Text="{Loc vessel-reference-no-selection}" />
                         <PanelContainer VerticalExpand="True" SizeFlagsStretchRatio="0.8">
                             <PanelContainer.PanelOverride>
-                                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#262626" BackgroundColor="#111111" />
+                                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#56452D" BackgroundColor="#100D0A" />
                             </PanelContainer.PanelOverride>
                             <ScrollContainer Name="DetailsScroll" HScrollEnabled="False" Margin="8 4">
                                 <BoxContainer Name="StatsBox" Orientation="Vertical" SeparationOverride="2" />
@@ -48,7 +48,7 @@
                         <Label Text="{Loc vessel-reference-equipment}" StyleClasses="LabelHeading" />
                         <PanelContainer VerticalExpand="True">
                             <PanelContainer.PanelOverride>
-                                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#141414" />
+                                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#56452D" BackgroundColor="#100D0A" />
                             </PanelContainer.PanelOverride>
                             <ScrollContainer Name="EquipmentScroll" HScrollEnabled="False" Margin="4">
                                 <BoxContainer Name="EquipmentBox" Orientation="Vertical" SeparationOverride="2" />
@@ -62,7 +62,7 @@
                         <Label Name="EquipmentCount" StyleClasses="LabelSubText" />
                         <PanelContainer VerticalExpand="True">
                             <PanelContainer.PanelOverride>
-                                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#141414" />
+                                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#56452D" BackgroundColor="#100D0A" />
                             </PanelContainer.PanelOverride>
                             <ScrollContainer Name="CatalogScroll" HScrollEnabled="False" Margin="4">
                                 <BoxContainer Name="CatalogRows" Orientation="Vertical" SeparationOverride="2" />
@@ -74,7 +74,7 @@
                         <ref:VesselLayout Name="LayoutView" VerticalExpand="True" SizeFlagsStretchRatio="0.8" />
                         <PanelContainer VerticalExpand="True">
                             <PanelContainer.PanelOverride>
-                                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#262626" BackgroundColor="#111111" />
+                                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#56452D" BackgroundColor="#100D0A" />
                             </PanelContainer.PanelOverride>
                             <ScrollContainer Name="CardScroll" HScrollEnabled="False" Margin="8 4">
                                 <BoxContainer Name="CardBox" Orientation="Vertical" SeparationOverride="3" />

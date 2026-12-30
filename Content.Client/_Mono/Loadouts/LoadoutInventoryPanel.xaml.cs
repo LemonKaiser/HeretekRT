@@ -52,10 +52,10 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
     private List<Target> _targets = new();
     private List<Target> _highlight = new();
 
-    private static Color Muted => Color.FromHex("#b8b8b8");
-    private static Color Tile => Color.FromHex("#303030");
-    private static Color Empty => Color.FromHex("#212121");
-    private static Color Selected => Color.FromHex("#646464");
+    private static Color Muted => Color.FromHex("#C9BC9E");
+    private static Color Tile => Color.FromHex("#241D15");
+    private static Color Empty => Color.FromHex("#17120D");
+    private static Color Selected => Color.FromHex("#56452D");
 
     private bool CanRotate => _selected?.Item != null && _inventory.Grids.Values.Any(grid => !grid.Owner.Removed);
     public long Cost => _inventory?.Cost ?? 0;
@@ -409,14 +409,14 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
             grid.Occupied.TryGetValue(pos, out var item);
             if (item != null)
                 indices.TryAdd(item, indices.Count);
-            var color = item == null ? Empty : Color.FromHex(indices[item] % 2 == 0 ? "#404040" : "#484848");
+            var color = item == null ? Empty : Color.FromHex(indices[item] % 2 == 0 ? "#2E251A" : "#382D20");
             var cell = MakeTarget(item, color);
             cell.Grid = grid;
             cell.Surface = surface;
             cell.CellSize = size;
             cell.Cell = pos;
             cell.SetSize = new(size, size);
-            cell.Style.BorderColor = item?.Purchased == true ? Color.White : Color.FromHex("#888888");
+            cell.Style.BorderColor = item?.Purchased == true ? Color.FromHex("#F0DFB8") : Color.FromHex("#75613D");
             cell.Style.BorderThickness = cell.Border = new Thickness(Edge(x - 1, y), Edge(x, y - 1), Edge(x + 1, y), Edge(x, y + 1));
             int Edge(int cx, int cy)
             {
@@ -658,13 +658,13 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
                 }
             }
             foreach (var other in _highlight)
-                other.Style.BackgroundColor = Color.FromHex("#585858");
+                other.Style.BackgroundColor = Color.FromHex("#483A28");
             return;
         }
         var destination = Destination(target);
         var fits = _inventory.CanMove(_selected, destination) ||
                    target.Slot != null && target.Item != null && _inventory.TrySwap(_selected, target.Item, true);
-        var color = fits ? Color.FromHex("#707070") : Color.FromHex("#7d3934");
+        var color = fits ? Color.FromHex("#665236") : Color.FromHex("#7d3934");
         if (target.Grid != null)
         {
             if (fits)

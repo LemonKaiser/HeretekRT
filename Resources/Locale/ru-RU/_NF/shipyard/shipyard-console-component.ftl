@@ -94,4 +94,17 @@ shipyard-console-fallback-prevent-sale = Обнаружены ошибки кл�
 
 # Mono start
 shipyard-console-engine-NFR = NFR
+shipyard-commands-purchase-help = {$command} <ID станции> <путь к файлу грида>
+shipyard-console-no-unassign = С этой карты запрещено снимать привязку документа.
+shipyard-console-timelock = Сейчас невозможно развернуть это судно.
+shipyard-console-armament-default = Не указано
+shipyard-console-class-Escort = Эскорт
+shipyard-console-class-Brawler = Штурмовой
+shipyard-console-class-MissileCarrier = Ракетоносец
+shipyard-console-class-AntiShipMissileCarrier = Противокорабельный
+shipyard-console-class-Carrier = Носитель
+shipyard-console-class-DroneCarrier = Дрононосец
+shipyard-console-class-MechCarrier = Мехоносец
+shipyard-console-class-EarlyWarning = ДРЛО
+shipyard-console-class-Stealth = Стелс
 # Mono end

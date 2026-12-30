@@ -7,7 +7,7 @@
     <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="4">
         <PanelContainer HorizontalExpand="True">
             <PanelContainer.PanelOverride>
-                <graphics:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#141414"/>
+                <graphics:StyleBoxFlat BorderThickness="2" BorderColor="#56452D" BackgroundColor="#100D0A"/>
             </PanelContainer.PanelOverride>
             <BoxContainer Orientation="Vertical" Margin="6 4 6 4" SeparationOverride="2">
                 <Label Name="SellStatusLabel"/>
@@ -24,7 +24,7 @@
         <Button Name="DonateButton" StyleClasses="ButtonSquare"/>
         <PanelContainer Name="GunPanel" Visible="False" Margin="0 4 0 0">
             <PanelContainer.PanelOverride>
-                <graphics:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#141414"/>
+                <graphics:StyleBoxFlat BorderThickness="2" BorderColor="#56452D" BackgroundColor="#100D0A"/>
             </PanelContainer.PanelOverride>
             <BoxContainer Orientation="Vertical" Margin="6 4 6 4" SeparationOverride="3">
                 <BoxContainer Orientation="Horizontal">

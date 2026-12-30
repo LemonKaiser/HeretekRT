@@ -4,7 +4,7 @@
                       Title="{Loc 'casino-title'}" SetSize="488 470" Resizable="False">
     <PanelContainer Margin="4 6 4 4">
         <PanelContainer.PanelOverride>
-            <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#35434d" BackgroundColor="#191919"/>
+            <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#75613D" BackgroundColor="#18140F"/>
         </PanelContainer.PanelOverride>
         <BoxContainer Orientation="Vertical" Margin="5" SeparationOverride="5">
             <BoxContainer SeparationOverride="4">
@@ -21,7 +21,7 @@
             <BoxContainer Name="CabinetPanel" VerticalExpand="True" Orientation="Vertical" SeparationOverride="5">
                 <PanelContainer VerticalExpand="True">
                     <PanelContainer.PanelOverride>
-                        <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#262626" BackgroundColor="#111111"/>
+                        <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#56452D" BackgroundColor="#100D0A"/>
                     </PanelContainer.PanelOverride>
                     <BoxContainer Name="Rows" Orientation="Vertical" Margin="4" SeparationOverride="2"/>
                 </PanelContainer>
@@ -38,7 +38,7 @@
             <BoxContainer Name="FundsPanel" Orientation="Vertical" Visible="False" SeparationOverride="8">
                 <PanelContainer>
                     <PanelContainer.PanelOverride>
-                        <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#262626" BackgroundColor="#111111"/>
+                        <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#56452D" BackgroundColor="#100D0A"/>
                     </PanelContainer.PanelOverride>
                     <BoxContainer Orientation="Vertical" Margin="8 4">
                         <BoxContainer>

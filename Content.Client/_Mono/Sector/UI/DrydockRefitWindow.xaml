@@ -6,11 +6,11 @@
                       SetSize="900 560" MinSize="730 410">
     <PanelContainer Margin="0 8 0 2">
         <PanelContainer.PanelOverride>
-            <gfx:StyleBoxFlat BorderThickness="7" BorderColor="#252525" BackgroundColor="#3d474d"/>
+            <gfx:StyleBoxFlat BorderThickness="7" BorderColor="#56452D" BackgroundColor="#100D0A"/>
         </PanelContainer.PanelOverride>
         <PanelContainer Margin="4">
             <PanelContainer.PanelOverride>
-                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#181818"/>
+                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#56452D" BackgroundColor="#18140F"/>
             </PanelContainer.PanelOverride>
             <BoxContainer Orientation="Vertical" Margin="6" SeparationOverride="4">
                 <BoxContainer Name="Modes" Visible="False" SeparationOverride="2">
@@ -25,7 +25,7 @@
                     <Label Name="LayoutHint" StyleClasses="LabelSubText" HorizontalAlignment="Center"/>
                     <PanelContainer Name="Selection" Visible="False">
                         <PanelContainer.PanelOverride>
-                            <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#111111"/>
+                            <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#56452D" BackgroundColor="#100D0A"/>
                         </PanelContainer.PanelOverride>
                         <BoxContainer Orientation="Horizontal" Margin="6 4" SeparationOverride="4">
                             <BoxContainer Orientation="Vertical" HorizontalExpand="True">
@@ -40,7 +40,7 @@
                     <Label Name="MountCount" StyleClasses="LabelHeading"/>
                     <PanelContainer VerticalExpand="True">
                         <PanelContainer.PanelOverride>
-                            <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#141414"/>
+                            <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#56452D" BackgroundColor="#100D0A"/>
                         </PanelContainer.PanelOverride>
                         <ScrollContainer Name="MountScroll" HScrollEnabled="False" Margin="4">
                             <BoxContainer Name="MountRows" Orientation="Vertical" SeparationOverride="2"/>
@@ -49,7 +49,7 @@
                     <Label Name="StockTitle" StyleClasses="LabelHeading"/>
                     <PanelContainer VerticalExpand="True">
                         <PanelContainer.PanelOverride>
-                            <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#141414"/>
+                            <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#56452D" BackgroundColor="#100D0A"/>
                         </PanelContainer.PanelOverride>
                         <ScrollContainer Name="StockScroll" HScrollEnabled="False" Margin="4">
                             <BoxContainer Name="StockRows" Orientation="Vertical" SeparationOverride="2"/>

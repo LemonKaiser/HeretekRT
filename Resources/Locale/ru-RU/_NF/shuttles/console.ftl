@@ -12,7 +12,7 @@ shuttle-console-service-flag-Services-label = Услуги
 shuttle-console-service-flag-Trade-label = Покупки
 shuttle-console-service-flag-Social-label = Социальное
 shuttle-console-service-flag-Services-shortform = ♫
-shuttle-console-service-flag-Trade-shortform = $
+shuttle-console-service-flag-Trade-shortform = ₮
 shuttle-console-service-flag-Social-shortform = ☺
 shuttle-console-service-flag-Services-description = Услуги (например, медицинские, питание, инженерия), предлагаемые на борту.
 shuttle-console-service-flag-Trade-description = Товары, продаваемые на борту.
@@ -22,6 +22,7 @@ shuttle-console-set-target-description = Устанавливает целеву
 shuttle-console-hide-target-description = Переключает видимость целевой точки на консоли управления шаттлом.
 shuttle-console-target-name = Цель
 shuttle-console-map-track = ⌖
+shuttle-console-company-unknown = БЕЗ ФРАКЦИИ
 
 shuttle-console-signature-radar-lock = { $label } ({ $strength }%)
 shuttle-console-signature-em = ЭМ-сигнатура

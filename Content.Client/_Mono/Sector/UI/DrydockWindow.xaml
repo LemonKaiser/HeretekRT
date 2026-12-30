@@ -6,16 +6,16 @@
                       Resizable="False">
     <PanelContainer VerticalExpand="True" HorizontalExpand="True" Margin="0 8 0 2">
         <PanelContainer.PanelOverride>
-            <gfx:StyleBoxFlat BorderThickness="7" BorderColor="#252525" BackgroundColor="#3d474d"/>
+            <gfx:StyleBoxFlat BorderThickness="7" BorderColor="#56452D" BackgroundColor="#100D0A"/>
         </PanelContainer.PanelOverride>
         <PanelContainer VerticalExpand="True" HorizontalExpand="True" Margin="4">
             <PanelContainer.PanelOverride>
-                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#181818"/>
+                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#56452D" BackgroundColor="#18140F"/>
             </PanelContainer.PanelOverride>
             <BoxContainer Orientation="Vertical" Margin="5 0 5 0">
                 <PanelContainer HorizontalExpand="True" Margin="0 8 0 2">
                     <PanelContainer.PanelOverride>
-                        <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#141414"/>
+                        <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#56452D" BackgroundColor="#100D0A"/>
                     </PanelContainer.PanelOverride>
                     <BoxContainer Orientation="Vertical" Margin="5 4 5 4" SeparationOverride="2">
                         <BoxContainer Orientation="Horizontal">
@@ -38,11 +38,11 @@
 
                 <PanelContainer VerticalExpand="False" HorizontalExpand="True" Margin="0 8 0 2">
                     <PanelContainer.PanelOverride>
-                        <gfx:StyleBoxFlat BorderThickness="3" BorderColor="#333333" BackgroundColor="#333333"/>
+                        <gfx:StyleBoxFlat BorderThickness="3" BorderColor="#56452D" BackgroundColor="#56452D"/>
                     </PanelContainer.PanelOverride>
                     <PanelContainer Margin="1">
                         <PanelContainer.PanelOverride>
-                            <gfx:StyleBoxFlat BorderThickness="3" BorderColor="#636363" BackgroundColor="#141414"/>
+                            <gfx:StyleBoxFlat BorderThickness="3" BorderColor="#79603D" BackgroundColor="#100D0A"/>
                         </PanelContainer.PanelOverride>
                         <BoxContainer Orientation="Horizontal" Margin="2" SeparationOverride="6">
                             <Button Name="TargetIdButton" Access="Public" StyleClasses="ButtonSquare"/>

@@ -70,3 +70,8 @@ shuttle-console-angular-velocity-value = {$angularVelocity}
 shuttle-console-ftl-state-Invalid = Неверный
 
 shuttle-console-iff-detailed = Подробное опознавание
+shuttle-console-track-label = МЕТКА
+shuttle-console-track-unknown-label = МЕТКА НЕИЗВ.
+shuttle-console-iff-toggle-short = IFF
+shuttle-console-iff-detailed-short = Д.IFF
+shuttle-console-dock-toggle-short = ДОКИ

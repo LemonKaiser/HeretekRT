@@ -400,10 +400,14 @@ ui-options-function-target-left-arm = Таргет на левую руку
 ui-options-function-target-right-arm = Таргет на правую руку
 ui-options-function-target-left-leg = Таргет на левую ногу
 ui-options-function-target-right-leg = Таргет на правую ногу
+ui-options-combat-music = Боевая музыка
 ui-options-combat-music-label = Боевая музыка
 ui-options-combat-music-volume = Громкость боевой музыки:
 ui-options-combat-music-windup = Задержка активации боевой музыки:
 ui-options-combat-music-winddown = Задержка деактивации боевой музыки:
+ui-options-combat-music-sec-format = { $value } сек
+ui-options-disable-nv-noise = Отключить шум эффекта ночного видения
+ui-options-render-star-system = Отрисовка звёздной системы
 
 ## Lobby menu
 

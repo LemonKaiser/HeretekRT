@@ -13,7 +13,7 @@
 
             <PanelContainer VerticalExpand="True" HorizontalExpand="True" MinHeight="180">
                 <PanelContainer.PanelOverride>
-                    <gfx:StyleBoxFlat BackgroundColor="#050505" BorderThickness="2" BorderColor="#333333"/>
+                    <gfx:StyleBoxFlat BackgroundColor="#100D0A" BorderThickness="2" BorderColor="#56452D"/>
                 </PanelContainer.PanelOverride>
                 <ScrollContainer VerticalExpand="True" HorizontalExpand="True" HScrollEnabled="False" Margin="2">
                     <BoxContainer Name="OutpostList" Orientation="Vertical" SeparationOverride="2"/>
@@ -22,7 +22,7 @@
 
             <PanelContainer HorizontalExpand="True">
                 <PanelContainer.PanelOverride>
-                    <gfx:StyleBoxFlat BackgroundColor="#141414" BorderThickness="2" BorderColor="#333333"/>
+                    <gfx:StyleBoxFlat BackgroundColor="#100D0A" BorderThickness="2" BorderColor="#56452D"/>
                 </PanelContainer.PanelOverride>
                 <BoxContainer Name="DetailPanel" Orientation="Vertical" Margin="6 4 6 4" SeparationOverride="2">
                     <RichTextLabel Name="DetailName" StyleClasses="LabelKeyText"/>
@@ -41,7 +41,7 @@
 
         <PanelContainer HorizontalExpand="True" VerticalExpand="True">
             <PanelContainer.PanelOverride>
-                <gfx:StyleBoxFlat BackgroundColor="#0c0c0c" BorderThickness="1" BorderColor="#333333"/>
+                <gfx:StyleBoxFlat BackgroundColor="#100D0A" BorderThickness="1" BorderColor="#56452D"/>
             </PanelContainer.PanelOverride>
             <Control Name="MapHost" HorizontalExpand="True" VerticalExpand="True"/>
         </PanelContainer>

@@ -5,11 +5,11 @@
                       SetSize="680 420" MinSize="520 320">
     <PanelContainer Margin="0 8 0 2">
         <PanelContainer.PanelOverride>
-            <gfx:StyleBoxFlat BorderThickness="7" BorderColor="#252525" BackgroundColor="#3d474d"/>
+            <gfx:StyleBoxFlat BorderThickness="7" BorderColor="#56452D" BackgroundColor="#100D0A"/>
         </PanelContainer.PanelOverride>
         <PanelContainer Margin="4">
             <PanelContainer.PanelOverride>
-                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#181818"/>
+                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#75613D" BackgroundColor="#18140F"/>
             </PanelContainer.PanelOverride>
             <BoxContainer Orientation="Vertical" Margin="6" SeparationOverride="4">
                 <Label Name="Status" HorizontalAlignment="Center" VerticalAlignment="Center" VerticalExpand="True"/>
@@ -23,7 +23,7 @@
                         <Label Text="{Loc shipyard-console-dock-ports}" StyleClasses="LabelHeading"/>
                         <PanelContainer VerticalExpand="True">
                             <PanelContainer.PanelOverride>
-                                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#141414"/>
+                                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#56452D" BackgroundColor="#100D0A"/>
                             </PanelContainer.PanelOverride>
                             <ScrollContainer Name="PortScroll" HScrollEnabled="False" Margin="4">
                                 <BoxContainer Name="PortRows" Orientation="Vertical" SeparationOverride="2"/>

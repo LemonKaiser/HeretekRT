@@ -5,7 +5,7 @@
                       Title="{Loc strategic-mount-title}" SetSize="880 560" MinSize="740 430">
     <PanelContainer Margin="0 8 0 2">
         <PanelContainer.PanelOverride>
-            <gfx:StyleBoxFlat BorderThickness="6" BorderColor="#252525" BackgroundColor="#181818"/>
+            <gfx:StyleBoxFlat BorderThickness="6" BorderColor="#56452D" BackgroundColor="#18140F"/>
         </PanelContainer.PanelOverride>
         <BoxContainer Margin="8" Orientation="Vertical" SeparationOverride="6">
             <BoxContainer SeparationOverride="8">
@@ -25,7 +25,7 @@
             <ScrollContainer Name="CapacityList" Visible="False" VerticalExpand="True" HScrollEnabled="False">
                 <PanelContainer VerticalAlignment="Top" HorizontalExpand="True">
                     <PanelContainer.PanelOverride>
-                        <gfx:StyleBoxFlat BorderThickness="1" BorderColor="#494949" BackgroundColor="#303030"/>
+                        <gfx:StyleBoxFlat BorderThickness="1" BorderColor="#75613D" BackgroundColor="#211A12"/>
                     </PanelContainer.PanelOverride>
                     <GridContainer Name="UpgradeRows" Columns="8" Margin="8 10" HorizontalExpand="True" HSeparationOverride="12" VSeparationOverride="12"/>
                 </PanelContainer>

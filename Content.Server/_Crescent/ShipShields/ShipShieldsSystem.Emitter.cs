@@ -55,7 +55,15 @@ public partial class ShipShieldsSystem
 
         component.Damage += totalDamage;
 
+        var position = _transformSystem.ToMapCoordinates(args.Origin).Offset(args.Offset);
+        _particles.Spawn(
+            position,
+            "HrtShieldHit",
+            parameters: new ParticleSpawnParameters(Intensity: 0.8f),
+            rateLimitSource: uid,
+            cooldown: TimeSpan.FromMilliseconds(90));
         _impactEffects.ShieldHit(component, totalDamage, args.Origin, args.Offset, explosion);
+        _bastion.ShowImpact(uid, component, position);
     }
 
     private void OnShieldDeflected(EntityUid uid, ShipShieldEmitterComponent component, ShieldDeflectedEvent args)

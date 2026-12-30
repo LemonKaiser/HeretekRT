@@ -30,7 +30,7 @@
                                       HorizontalExpand="True" MinSize="52 52" Margin="5">
                             <Button Name="GunneryModeButton" ToggleMode="True"
                                     HorizontalExpand="True" VerticalExpand="True"
-                                    Text="GUNNERY" StyleClasses="ButtonSquare"/>
+                                    Text="{Loc 'gunnery-mode'}" StyleClasses="ButtonSquare"/>
                             <Button Name="SensorsModeButton" ToggleMode="True"
                                     HorizontalExpand="True" VerticalExpand="True"
                                     Text="{Loc 'gunnery-sensors-mode'}" StyleClasses="ButtonSquare"/>

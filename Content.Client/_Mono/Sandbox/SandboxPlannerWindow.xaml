@@ -5,7 +5,7 @@
                       Title="{Loc 'sandbox-planner'}" SetSize="930 610" MinSize="860 540">
     <PanelContainer Margin="4 6 4 4">
         <PanelContainer.PanelOverride>
-            <gfx:StyleBoxFlat BackgroundColor="#181a1b" BorderColor="#455052" BorderThickness="2"/>
+            <gfx:StyleBoxFlat BackgroundColor="#18140F" BorderColor="#75613D" BorderThickness="2"/>
         </PanelContainer.PanelOverride>
         <BoxContainer Orientation="Vertical" Margin="6" SeparationOverride="5">
             <BoxContainer SeparationOverride="3">
@@ -23,7 +23,7 @@
                     <Label Text="{Loc 'sandbox-tubes'}" StyleClasses="LabelKeyText"/>
                     <PanelContainer VerticalExpand="True">
                         <PanelContainer.PanelOverride>
-                            <gfx:StyleBoxFlat BackgroundColor="#040706" BorderColor="#394440" BorderThickness="1"/>
+                            <gfx:StyleBoxFlat BackgroundColor="#100D0A" BorderColor="#56452D" BorderThickness="1"/>
                         </PanelContainer.PanelOverride>
                         <ScrollContainer HScrollEnabled="False" Margin="3">
                             <BoxContainer Name="Tubes" Orientation="Vertical" SeparationOverride="2"/>
@@ -35,7 +35,7 @@
                     </BoxContainer>
                     <PanelContainer Name="TrackList" VerticalExpand="True" SizeFlagsStretchRatio="1.6">
                         <PanelContainer.PanelOverride>
-                            <gfx:StyleBoxFlat BackgroundColor="#040706" BorderColor="#394440" BorderThickness="1"/>
+                            <gfx:StyleBoxFlat BackgroundColor="#100D0A" BorderColor="#56452D" BorderThickness="1"/>
                         </PanelContainer.PanelOverride>
                         <ScrollContainer HScrollEnabled="False" Margin="3">
                             <BoxContainer Name="Tracks" Orientation="Vertical" SeparationOverride="2"/>
@@ -69,7 +69,7 @@
                     </BoxContainer>
                     <PanelContainer VerticalExpand="True">
                         <PanelContainer.PanelOverride>
-                            <gfx:StyleBoxFlat BackgroundColor="#040706" BorderColor="#394440" BorderThickness="1"/>
+                            <gfx:StyleBoxFlat BackgroundColor="#100D0A" BorderColor="#56452D" BorderThickness="1"/>
                         </PanelContainer.PanelOverride>
                         <ScrollContainer HScrollEnabled="False" Margin="3">
                             <BoxContainer Name="Flights" Orientation="Vertical" SeparationOverride="2"/>

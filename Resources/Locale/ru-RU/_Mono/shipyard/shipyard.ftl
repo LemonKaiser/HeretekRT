@@ -18,3 +18,9 @@ shipyard-repair-partial = Часть ремонта не выполнена, о�
 
 shipwreck-deed-examine = Здесь находится корабельный LPC с документом на потерпевший крушение корабль.
 shipwreck-deed-recover = Извлечь корабельный документ
+
+ship-voucher-cooldown-active = Перезарядка ваучера активна ещё {NATURALFIXED($remainingTime, 1)} мин.!
+voucher-current-redemptions = Осталось активаций ваучера: [color=yellow]{$count}[/color].
+voucher-infinite-redemptions = У этого ваучера [color=yellow]бесконечное[/color] число активаций.
+voucher-current-cooldown-seconds = Перезарядка ваучера: [color=yellow]{$cooldown}с[/color].
+voucher-current-cooldown-minutes = Перезарядка ваучера: [color=yellow]{NATURALFIXED($cooldown, 1)}мин[/color].

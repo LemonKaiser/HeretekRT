@@ -16,13 +16,13 @@
                                 VerticalAlignment="Top"
                                 HorizontalAlignment="Center">
                             <PanelContainer.PanelOverride>
-                                <gfx:StyleBoxFlat BackgroundColor="#090909" />
+                                <gfx:StyleBoxFlat BackgroundColor="#100D0A" />
                             </PanelContainer.PanelOverride>
                             <Label Name="DataLabel" VerticalAlignment="Top" Margin="5"></Label>
                         </PanelContainer>
                         <PanelContainer Name="Buttons" SetHeight="50">
                             <PanelContainer.PanelOverride>
-                                <gfx:StyleBoxFlat BackgroundColor="#090909" />
+                                <gfx:StyleBoxFlat BackgroundColor="#100D0A" />
                             </PanelContainer.PanelOverride>
                             <Button Name="ExecuteButton" SetSize="60, 30" Margin="5 0 0 0" TextAlign="Fill" HorizontalAlignment="Left" VerticalAlignment="Center" Text="EXEC"></Button>
                             <Button Name="LoadButton" SetSize="60, 30" Margin="0 0 5 0" TextAlign="Center" HorizontalAlignment="Right" VerticalAlignment="Center" Text="UPDT"></Button>
@@ -38,7 +38,7 @@
                             VerticalAlignment="Top"
                             Margin="-415 10 0 0">
                 <PanelContainer.PanelOverride>
-                    <gfx:StyleBoxFlat BackgroundColor="#090909" />
+                    <gfx:StyleBoxFlat BackgroundColor="#100D0A" />
                 </PanelContainer.PanelOverride>
                 <BoxContainer Orientation="Vertical" Margin="10">
                     <Control VerticalExpand="True" RectClipContent="True">
@@ -58,7 +58,7 @@
                             Margin="15 10 285 0"
                             >
                 <PanelContainer.PanelOverride>
-                    <gfx:StyleBoxFlat BackgroundColor="#090909" />
+                    <gfx:StyleBoxFlat BackgroundColor="#100D0A" />
                 </PanelContainer.PanelOverride>
                 <TextEdit Editable="False" Name="ExecutorLog" Access="Public" Margin="10, 10, 10, 10"/>
             </PanelContainer>
@@ -69,7 +69,7 @@
                             VerticalAlignment="Top"
                             >
             <PanelContainer.PanelOverride>
-                <gfx:StyleBoxFlat BackgroundColor="#090909" />
+                <gfx:StyleBoxFlat BackgroundColor="#100D0A" />
             </PanelContainer.PanelOverride>
                 <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="10">
                     <RichTextLabel Name="EmptyCalls"/>

@@ -5,11 +5,11 @@
                       Title="{Loc strategic-control-title}" SetSize="1080 748" MinSize="940 600" Resizable="True">
     <PanelContainer Margin="0 6 0 2">
         <PanelContainer.PanelOverride>
-            <gfx:StyleBoxFlat BorderThickness="6" BorderColor="#252525" BackgroundColor="#434641"/>
+            <gfx:StyleBoxFlat BorderThickness="6" BorderColor="#56452D" BackgroundColor="#100D0A"/>
         </PanelContainer.PanelOverride>
         <PanelContainer Margin="4">
             <PanelContainer.PanelOverride>
-                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#30312f" BackgroundColor="#191a19"/>
+                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#75613D" BackgroundColor="#18140F"/>
             </PanelContainer.PanelOverride>
             <BoxContainer Orientation="Horizontal" Margin="6" SeparationOverride="8">
                 <BoxContainer Orientation="Vertical" SetWidth="382" SeparationOverride="5">
@@ -21,7 +21,7 @@
                     </controls:StripeBack>
                     <PanelContainer>
                         <PanelContainer.PanelOverride>
-                            <gfx:StyleBoxFlat BorderThickness="3" BorderColor="#30312f" BackgroundColor="#090e0c"/>
+                            <gfx:StyleBoxFlat BorderThickness="3" BorderColor="#75613D" BackgroundColor="#100D0A"/>
                         </PanelContainer.PanelOverride>
                         <BoxContainer Orientation="Vertical" Margin="7 4" SeparationOverride="3">
                             <RichTextLabel Name="NameLabel" StyleClasses="LabelHeading"/>
@@ -37,10 +37,10 @@
                                 <Label Text="{Loc strategic-control-label-progress}" SetWidth="63" FontColorOverride="#8eaa97"/>
                                 <ProgressBar Name="ClaimMeter" MinValue="0" MaxValue="1" Page="0" SetHeight="12" VerticalAlignment="Center" HorizontalExpand="True">
                                     <ProgressBar.BackgroundStyleBoxOverride>
-                                        <gfx:StyleBoxFlat BackgroundColor="#25342a"/>
+                                        <gfx:StyleBoxFlat BackgroundColor="#211A12"/>
                                     </ProgressBar.BackgroundStyleBoxOverride>
                                     <ProgressBar.ForegroundStyleBoxOverride>
-                                        <gfx:StyleBoxFlat BackgroundColor="#74bc85"/>
+                                        <gfx:StyleBoxFlat BackgroundColor="#BE9E64"/>
                                     </ProgressBar.ForegroundStyleBoxOverride>
                                 </ProgressBar>
                                 <Label Name="ProgressLabel" SetWidth="48" Align="Right" FontColorOverride="#a6deac"/>
@@ -125,7 +125,7 @@
                             </controls:StripeBack>
                             <PanelContainer MinHeight="40" MaxHeight="260">
                                 <PanelContainer.PanelOverride>
-                                    <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#111211"/>
+                                    <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#56452D" BackgroundColor="#100D0A"/>
                                 </PanelContainer.PanelOverride>
                                 <ScrollContainer HorizontalExpand="True" ReturnMeasure="True">
                                     <BoxContainer Name="ShopOfferList" Orientation="Vertical" SeparationOverride="2" Margin="4"/>
@@ -144,7 +144,7 @@
                 </BoxContainer>
                 <PanelContainer HorizontalExpand="True" VerticalExpand="True">
                     <PanelContainer.PanelOverride>
-                        <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#141414"/>
+                        <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#56452D" BackgroundColor="#100D0A"/>
                     </PanelContainer.PanelOverride>
                     <sectorUi:StrategicScreen Name="MapScreen" HorizontalExpand="True" VerticalExpand="True" Margin="4"/>
                 </PanelContainer>
