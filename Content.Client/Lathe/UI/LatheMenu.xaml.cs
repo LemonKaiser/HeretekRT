@@ -17,6 +17,7 @@ using Robust.Client.UserInterface.XAML;
 using Robust.Shared.Prototypes;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.Stacks;
+using Robust.Shared.Utility; // Mono
 
 namespace Content.Client.Lathe.UI;
 
@@ -152,6 +153,7 @@ public sealed partial class LatheMenu : FancyWindow
     private string GenerateTooltipText(LatheRecipePrototype prototype)
     {
         StringBuilder sb = new();
+        sb.AppendLine(Loc.GetString("lathe-menu-recipe-id", ("id", FormattedMessage.EscapeText(prototype.ID)))); // Mono
         var lathe = _entityManager.GetComponent<LatheComponent>(Entity);
         var multiplier = lathe.FinalMaterialUseMultiplier;
 
