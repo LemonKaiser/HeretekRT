@@ -256,7 +256,7 @@ public sealed partial class DroneControlSystem
         PublishWaypointState(drone);
     }
 
-    private DroneWaypointStateMessage BuildWaypointState(EntityUid drone)
+    private List<DroneWaypoint> BuildWaypoints(EntityUid drone)
     {
         var waypoints = new List<DroneWaypoint>();
         if (TryComp<DroneWaypointQueueComponent>(drone, out var queue))
@@ -277,7 +277,7 @@ public sealed partial class DroneControlSystem
             _berthing.AddRouteWaypoints(drone, waypoints);
         }
 
-        return new DroneWaypointStateMessage(GetNetEntity(drone), waypoints);
+        return waypoints;
     }
 
     private void PublishWaypointState(EntityUid drone)
@@ -285,11 +285,21 @@ public sealed partial class DroneControlSystem
         if (!TryComp<DeviceNetworkComponent>(drone, out var device))
             return;
 
-        DroneWaypointStateMessage? state = null;
+        var netDrone = GetNetEntity(drone);
+        List<DroneWaypoint>? waypoints = null;
         foreach (var console in device.DeviceLists)
         {
-            if (HasComp<DroneControlConsoleComponent>(console) && _ui.IsUiOpen(console, DroneConsoleUiKey.Key))
-                _ui.ServerSendUiMessage(console, DroneConsoleUiKey.Key, state ??= BuildWaypointState(drone));
+            if (!HasComp<DroneControlConsoleComponent>(console) || !_ui.IsUiOpen(console, DroneConsoleUiKey.Key) ||
+                !_ui.TryGetUiState<DroneConsoleBoundUserInterfaceState>(console, DroneConsoleUiKey.Key, out var state) ||
+                !state.Routes.ContainsKey(netDrone))
+                continue;
+
+            var routes = new Dictionary<NetEntity, List<DroneWaypoint>>(state.Routes)
+            {
+                [netDrone] = waypoints ??= BuildWaypoints(drone),
+            };
+            _ui.SetUiState(console, DroneConsoleUiKey.Key,
+                new DroneConsoleBoundUserInterfaceState(state.NavState, state.LinkedDrones, routes));
         }
     }
 }

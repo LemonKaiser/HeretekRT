@@ -14,7 +14,6 @@ guide-entry-shipyard-argent = Аргент
 guide-entry-shipyard-fenrir = Фенрир
 guide-entry-shipyard-judiciary = Джудикари
 guide-entry-shipyard-motley-anne = Пёстрая Энн
-guide-entry-shipyard-ruby = Руби
 guide-entry-shipyard-sabine = Сабин
 guide-entry-shipyard-takeaway = Тейквэй
 guide-entry-xenoborgs = Ксеноборги

@@ -41,11 +41,9 @@ cmd-mute-help = Usage: {$command} <player> <chat|ahelp|all> <reason> [minutes] [
 cmd-unmute-desc = Removes active mutes from a player account.
 cmd-unmute-help = Usage: {$command} <player> [chat|ahelp|all]
 
-wh40k-chat-mute-placeholder-temporary = You are chat-muted for {$time}. Hover to see the reason.
 wh40k-chat-mute-placeholder-duration = You are chat-muted for {$time}. Hover to see the reason.
 wh40k-chat-mute-placeholder-until = You are chat-muted until {$time}. Hover to see the reason.
 wh40k-chat-mute-placeholder-permanent = You are chat-muted. Hover to see the reason.
-wh40k-ahelp-mute-placeholder-temporary = You are ahelp-muted for {$time}. Hover to see the reason.
 wh40k-ahelp-mute-placeholder-duration = You are ahelp-muted for {$time}. Hover to see the reason.
 wh40k-ahelp-mute-placeholder-until = You are ahelp-muted until {$time}. Hover to see the reason.
 wh40k-ahelp-mute-placeholder-permanent = You are ahelp-muted. Hover to see the reason.
@@ -80,7 +78,3 @@ wh40k-mute-list-unmuted-by = By {$unmuter}
 wh40k-mute-list-previous-page = Previous
 wh40k-mute-list-next-page = Next
 wh40k-mute-list-page = Page {$page}
-
-player-panel-mute = Mute
-admin-player-actions-mute = Mute
-admin-player-actions-window-mute = Mute Panel

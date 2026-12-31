@@ -26,7 +26,6 @@ loadout-inventory-extra-hand = Hand {$number}
 loadout-inventory-reset = Reset layout
 loadout-inventory-reset-tip = Revert
 loadout-inventory-slots = Equipment
-loadout-inventory-hand = In hand
 loadout-inventory-loose = Unpacked
 loadout-inventory-other = Other
 loadout-inventory-storage = Looadout

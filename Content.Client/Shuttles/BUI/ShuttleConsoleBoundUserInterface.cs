@@ -51,6 +51,7 @@ public sealed partial class ShuttleConsoleBoundUserInterface : BoundUserInterfac
         _window.Sensors.OnEmcon += msg => SendMessage(msg);
         _window.Sensors.OnArc += msg => SendMessage(msg);
         _window.Sensors.OnDatalink += msg => SendMessage(msg);
+        _window.Sensors.OnContactLock += target => SendMessage(new SensorsSetLockMessage { Target = target });
 
         _window.VoxPanel.CodeRequested += code => SendMessage(new Wh40kShipAlertCodeRequestMessage(code));
         _window.VoxPanel.GeneralQuartersRequested += active => SendMessage(new Wh40kShipGeneralQuartersRequestMessage(active));

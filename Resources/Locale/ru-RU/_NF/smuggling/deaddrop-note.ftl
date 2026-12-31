@@ -12,8 +12,6 @@ dead-drop-time-unknown = мы оформим ещё один тайник, ко�
 dead-drop-hint-line = - {CAPITALIZE(INDEFINITE($object))} {$object} в {$poi} ({$time})
 
 dead-drop-hint-generic = Объект
-dead-drop-hint-poster = Плакат
-dead-drop-hint-table = Стол
 dead-drop-hint-vendor = Вендомат
 dead-drop-hint-bench = Лавочка
 dead-drop-hint-chair = Стул

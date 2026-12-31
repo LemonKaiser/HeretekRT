@@ -1,22 +1,10 @@
 es-alerts-smoke-inhalation-name = [color=lightskyblue]Отравление дымом[/color]
 es-alerts-smoke-inhalation-desc = Из-за вдыхания дыма вы испытываете головокружение, одышку и кашель. Чтобы облегчить состояние, дышите безопасной смесью с высоким содержанием кислорода, в идеале — чистым кислородом.
-es-entity-effect-guidebook-add-wound =
-    { $chance ->
-        [1] Вызывает
-        *[other] вызывают
-    } повреждение типа «{ $wound }»
-es-entity-effect-guidebook-try-heal-wound =
-    { $chance ->
-        [1] Частично лечит
-        *[other] частично лечат
-    } повреждение типа «{ $wound }»
 gases-smoke = Дым
 gas-smoke-abbreviation = CO
 es-reagent-name-smoke = дым
 es-reagent-desc-smoke = Образуется при горении легковоспламеняющихся материалов. Вдыхание крайне опасно.
 es-reagent-physical-desc-smoky = дымный
-es-coughing-accent-message-wrap = -{ $random }-
-es-coughing-accent-message-wrap-cut-off = { $message }-
 es-coughing-interjection-1 = кх
 es-coughing-interjection-2 = кха
 es-coughing-interjection-3 = кхх
@@ -39,4 +27,3 @@ signal-port-description-radio-rig = Вход радиопульта. Подкл�
 signal-port-name-radio-server = Вход сервера
 signal-port-description-radio-server = Вход сервера станционного радио. Подключите радиопульт, чтобы транслировать музыку по станции!
 research-technology-radio-music-communication = Музыкальное радиовещание
-shield-user-attempt-shoot = Вы не можете стрелять из этого оружия, держа щит!

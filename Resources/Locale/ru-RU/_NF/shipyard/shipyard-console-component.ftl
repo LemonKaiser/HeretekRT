@@ -3,7 +3,6 @@ shipyard-console-invalid-vessel = Не удалось приобрести ша�
 shipyard-console-menu-title = Меню Верфи
 shipyard-console-menu-listing-free = Бесплатно
 shipyard-console-menu-listing-voucher = Ваучер
-shipyard-console-menu-listing-amount = ${ $amount }
 shipyard-console-docking = Шаттл { $vessel } капитана { $owner } в пути, расчётное время прибытия 10 секунд.
 shipyard-console-leaving = Шаттл { $vessel } капитана { $owner } продан { $player }.
 shipyard-console-docking-secret = Обнаружен незарегистрированный шаттл, заходящий сектор.
@@ -14,7 +13,6 @@ shipyard-console-already-deeded = Уже имеется привязанный �
 shipyard-console-invalid-station = Неправильная станция.
 shipyard-console-no-bank = Отсутствует банковский аккаунт.
 shipyard-console-no-deed = Отсутствует шаттл для продажи.
-shipyard-console-sale-reqs = Весь экипаж должен покинуть пристыкованный шаттл.
 shipyard-console-sale-not-docked = Шаттл должен быть пристыкован.
 shipyard-console-sale-organic-aboard = Экипаж должен покинуть шаттл. { $name } всё еще на шаттле.
 # This error message is bad, but if it happens, something awful's happened.
@@ -23,8 +21,6 @@ shipyard-console-sale-unknown-reason = Не удалось продать кор
 shipyard-console-deed-label = Зарегистрированный шаттл:
 shipyard-console-appraisal-label = Оценочная стоимость шаттла:{ " " }
 shipyard-console-no-voucher-redemptions = Все ваучеры использованы.
-
-shipyard-console-shipwiki-button = Документация шаттлов
 
 shipyard-console-engine-All = Все
 shipyard-console-engine-AME = ДАМ
@@ -90,7 +86,6 @@ shipyard-console-confirm-unassign = Вы уверены?
 shipyard-console-contraband-onboard = На борту обнаружена контрабанда.
 shipyard-console-station-resources = На борту обнаружены жизненно важные ресурсы станции.
 shipyard-console-dangerous-materials = На борту обнаружены опасные материалы.
-shipyard-console-invalid-voucher-type = Этот ваучер не может быть использован на этой консоли.
 shipyard-console-fallback-prevent-sale = Обнаружены ошибки класса YML на борту. Пожалуйста, отправьте отчет об ошибке, когда это возможно.
 
 # Mono start
@@ -98,7 +93,6 @@ shipyard-console-engine-NFR = NFR
 shipyard-commands-purchase-help = {$command} <ID станции> <путь к файлу грида>
 shipyard-console-no-unassign = С этой карты запрещено снимать привязку документа.
 shipyard-console-timelock = Сейчас невозможно развернуть это судно.
-shipyard-console-armament-default = Не указано
 shipyard-console-class-Escort = Эскорт
 shipyard-console-class-Brawler = Штурмовой
 shipyard-console-class-MissileCarrier = Ракетоносец

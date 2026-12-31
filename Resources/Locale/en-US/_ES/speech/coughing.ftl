@@ -1,6 +1,3 @@
-es-coughing-accent-message-wrap = -{$random}-
-es-coughing-accent-message-wrap-cut-off = {$message}-
-
 es-coughing-interjection-1 = hrgh
 es-coughing-interjection-2 = haughk
 es-coughing-interjection-3 = kkh

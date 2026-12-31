@@ -20,7 +20,6 @@ strategic-control-shop-not-listed = Предложение недоступно 
 strategic-control-label-name = АВАНПОСТ
 strategic-control-label-owner = ВЛАДЕЛЕЦ
 strategic-control-label-progress = ЗАХВАТ
-strategic-control-label-coords = ПОЗ
 strategic-control-label-pools = РЕСУРСЫ
 strategic-control-drydock-access = Доступ компаний к сухому доку
 strategic-control-company-add = ДОБ

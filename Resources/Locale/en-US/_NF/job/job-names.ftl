@@ -35,17 +35,9 @@ JobPDVInfiltrator = PDV Spasaka
 JobPirate = PDV Rakhshan
 JobPirateCaptain = PDV Grand Vizier
 JobPirateFirstMate = PDV Asvaran
-JobPirateBoatswain = PDV Denasvar
 JobSecurityGuard = Judge
-JobSTC = Station Traffic Controller
 
 # Upstream Removed
-job-name-senior-engineer = Senior Engineer
-job-name-senior-researcher = Senior Researcher
-job-name-senior-physician = Senior Physician
 job-name-senior-officer = TSFMC Fireteam Leader
 
-JobSeniorEngineer = Senior Engineer
 JobSeniorOfficer = TSFMC Fireteam Leader
-JobSeniorPhysician = Senior Physician
-JobSeniorResearcher = Senior Researcher

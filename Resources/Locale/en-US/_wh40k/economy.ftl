@@ -1,25 +1,18 @@
 koronus-safety-construction-blocked = Construction is prohibited here. Item crafting is allowed.
-wh40k-market-material-basis = Material appraisal
 wh40k-market-sale-tax = Sales levies: { $amount }
-wh40k-market-saturation = Demand has fallen: { $percent }% of the usual price.
-wh40k-market-stale = The offer has changed. Check the new price and try selling again.
 wh40k-market-unavailable = Purchasing is temporarily unavailable. You keep your goods.
 wh40k-market-command-description = Show material demand in the Koronus market.
 wh40k-market-command-help = materialmarket [material] | materialmarket reset <material>
 wh40k-market-command-reset = Material demand has been restored.
 wh40k-market-window-title = Cargo sale console
 wh40k-market-board-title = Koronus market
-wh40k-market-board-hint = Demand is shared across all stations. Raw materials and goods made from them share the same market price.
 wh40k-market-column-material = Material
 wh40k-market-column-demand = Change
 wh40k-market-column-price = Unit price
-wh40k-market-column-cargo = Your cargo · value
-wh40k-market-terminal = Terminal rate: ×{ $coefficient }
 wh40k-market-goods = { $count } { $count ->
     [one] item
    *[other] items
     }
-wh40k-market-change = Cargo market adjustment: { $change }%
 wh40k-market-gross = Before coefficient
 wh40k-market-coefficient = Terminal ×{ $coefficient }
 wh40k-market-fees = Fees
@@ -28,16 +21,12 @@ wh40k-market-special = Special goods: { $amount }
 wh40k-market-static-price = Fixed-price goods: { $amount }
 wh40k-market-unpriced = Skipped items: { $count }
 wh40k-market-unpriced-explanation = The terminal found these items in the cargo but could not appraise them. They will remain on the pallet.
-wh40k-market-sale-hint = Bulk cargo lowers its own price. Sales use the current price; material fees are compensated. Unpriced items stay where they are.
-wh40k-market-refresh = Refresh appraisal
 wh40k-market-sell = Sell cargo
 wh40k-market-cycle = Update · { $time }
 wh40k-market-cycle-disabled = Normal market
 wh40k-market-cycle-refreshing = Updating…
 wh40k-market-demand-normal = —
 wh40k-market-demand-change = { $direction } { $change }%
-wh40k-market-unit-price = { $price } / { $unit }
-wh40k-market-cargo-value = { $quantity } · { $value }
 wh40k-market-entry-hint = { $material }: market event { $event }%. Bulk sales lower the current price; a resting market recovers. The unit price is shown before the whole batch is sold.
 wh40k-market-sell-amount = Sell for { $amount }
 wh40k-market-receipt = Sold: { $count }. Received: { $amount }.

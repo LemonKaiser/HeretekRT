@@ -16,7 +16,6 @@ ghost-role-information-navy-officer-rules = Follow the orders of the [color=yell
 ghost-role-information-navy-officer-undercover-name = Winter Solstice Operative
 ghost-role-information-navy-officer-undercover-description = Covert assignments. Eliminate objectives, gather intelligence, maintain cover at all costs. Good luck.
 # Mono
-ghost-role-information-navy-officer-undercover-rules = Follow the orders of the [color=yellow][bold]HiCom[/bold][/color] or another Winter Solstice official. Survival depends on discretion and precision.
 
 ghost-role-information-diplomat-name = TSF Diplomat
 # Mono

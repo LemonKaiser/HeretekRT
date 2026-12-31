@@ -1,8 +1,3 @@
-book-text-plasma-trap = Heheheheh, no way in hell they're going to get at our stash NOW, is there?
-      I rigged the area where our stuff's at to be a toasty thousand K.
-      You know how to drain it when we need it out.
-       - J.
-
 book-text-holoparasite-info = Thanks for choosing our holoparasite package!
       At cybersun, we pride ourselves on cutting-edge military and industrial technology, and greatly appreciate your contribution to our establishment!
       Guardians are helpful and intelligent beings which nest within your body, completely immune to common hazards such as pressure, temperature and even bullets!
@@ -94,7 +89,6 @@ book-text-cargo-outage = Dear User,
 
       This paper will automatically disintegrate after 2 minutes.
 
-
 book-text-cargo-zvezda-tradecrates = MANIFEST
       AT THIS CHUTE (PER CRATE):
       - SUPPLIES : $3000
@@ -111,7 +105,6 @@ book-text-cargo-zvezda-tradecrates = MANIFEST
 
       This paper will automatically disintegrate after 2 minutes.
 
-
 book-text-cargo-depot-tradecrates = MANIFEST
       AT THIS CHUTE (PER CRATE):
       - SUPPLIES : $3000
@@ -124,7 +117,6 @@ book-text-cargo-depot-tradecrates = MANIFEST
 
       This paper will automatically disintegrate after 2 minutes.
 
-
 book-text-cargo-depot-tradecrates-alt = MANIFEST
       AT THIS CHUTE (PER CRATE):
       - AMMO : $10000
@@ -136,7 +128,6 @@ book-text-cargo-depot-tradecrates-alt = MANIFEST
       - SHIP COMPONENTS : $8000
 
       This paper will automatically disintegrate after 2 minutes.
-
 
 book-text-cargo-depot-trademall = MANIFEST
       AT THIS CHUTE (PER CRATE):
@@ -154,7 +145,6 @@ book-text-cargo-depot-trademall = MANIFEST
 
       This paper will automatically disintegrate after 2 minutes.
 
-
 book-text-cargo-depot-camelot = MANIFEST
       AT THIS CHUTE (PER CRATE):
       - AMMO : $8000
@@ -170,7 +160,6 @@ book-text-cargo-depot-camelot = MANIFEST
       - METALS : $3500
 
       This paper will automatically disintegrate after 2 minutes.
-
 
 book-text-cargo-depot-halcyon = MANIFEST
       AT THIS CHUTE (PER CRATE):
@@ -188,7 +177,6 @@ book-text-cargo-depot-halcyon = MANIFEST
       - METALS : $5000
 
       This paper will automatically disintegrate after 2 minutes.
-
 
 book-text-cargo-depot-helios = MANIFEST
       AT THIS CHUTE (PER CRATE):

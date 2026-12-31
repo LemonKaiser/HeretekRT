@@ -1,4 +1,3 @@
-shuttle-pilot-start = Пилотирование начато
 shuttle-pilot-end = Пилотирование прекращено
 shuttle-console-in-ftl = Уже в БСС
 shuttle-console-mass = Слишком большой для БСС
@@ -67,7 +66,8 @@ shuttle-console-position-value = {$X}, {$Y}
 shuttle-console-orientation-value = {$angle}
 shuttle-console-linear-velocity-value = {$X}, {$Y}
 shuttle-console-angular-velocity-value = {$angularVelocity}
-shuttle-console-ftl-state-Invalid = Неверный
+shuttle-console-ftl-state-Invalid = Нет данных
+shuttle-console-ftl-state-timed = { $status } · { $seconds } с
 
 shuttle-console-iff-detailed = Подробное опознавание
 shuttle-console-track-label = МЕТКА

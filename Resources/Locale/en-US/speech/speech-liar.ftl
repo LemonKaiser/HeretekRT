@@ -124,9 +124,3 @@ liar-word-replacement-41 = bad
 
 liar-word-42 = bad
 liar-word-replacement-42 = good
-
-liar-word-43 = want
-liar-word-replacement-43 = "don't want"
-
-liar-word-44 = not
-liar-word-replacement-44 = ""

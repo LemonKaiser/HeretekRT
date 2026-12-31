@@ -39,7 +39,6 @@ strategic-control-shop-price-floor = This outpost pays ₮{$min} for that item. 
 strategic-control-label-name = OUTPOST
 strategic-control-label-owner = OWNER
 strategic-control-label-progress = CLAIM
-strategic-control-label-coords = POS
 strategic-control-label-pools = POOLS
 
 strategic-control-drydock-access = Drydock Company Access

@@ -21,10 +21,3 @@ public sealed class DroneClearWaypointsMessage(HashSet<NetEntity> selectedDrones
 
 [Serializable, NetSerializable]
 public readonly record struct DroneWaypoint(DroneOrderType Order, NetCoordinates Coordinates, NetCoordinates? LastKnown = null);
-
-[Serializable, NetSerializable]
-public sealed class DroneWaypointStateMessage(NetEntity drone, List<DroneWaypoint> waypoints) : BoundUserInterfaceMessage
-{
-    public NetEntity Drone = drone;
-    public List<DroneWaypoint> Waypoints = waypoints;
-}

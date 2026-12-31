@@ -7,7 +7,6 @@ admin-notes-id = Id: { $id }
 admin-notes-type = Тип: { $type }
 admin-notes-severity = Серьёзность: { $severity }
 admin-notes-secret = Секретно
-admin-notes-notsecret = Не секретно
 admin-notes-expires = Истекает: { $expires }
 admin-notes-expires-never = Не истекает
 admin-notes-edited-never = Никогда
@@ -43,7 +42,6 @@ admin-notes-minutes = { $minutes } минут
 # Note editor UI
 admin-note-editor-title-new = Новая заметка для { $player }
 admin-note-editor-title-existing = Изменение заметки { $id } для { $player } от { $author }
-admin-note-editor-pop-out = Поп-аут
 admin-note-editor-secret = Секрет?
 admin-note-editor-secret-tooltip = Если установить этот флажок, то заметка не будет видна игроку
 admin-note-editor-type-note = Заметка
@@ -66,7 +64,6 @@ admin-note-editor-submit = Подтвердить
 admin-note-editor-submit-confirm = Вы уверены?
 # Watchlist and message login
 admin-notes-watchlist = Наблюдение над { $player }: { $message }
-admin-notes-new-message = Вы получили админ сообщение от { $admin }: { $message }
 admin-notes-fallback-admin-name = [Система]
 # Admin remarks
 admin-remarks-command-description = Открыть страницу админ замечаний

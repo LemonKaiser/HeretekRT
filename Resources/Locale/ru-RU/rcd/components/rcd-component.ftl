@@ -21,7 +21,6 @@ rcd-component-no-valid-grid = Вы слишком далеко в космосе
 rcd-component-must-build-on-empty-tile-message = Здесь уже имеется фундамент!
 rcd-component-cannot-build-on-empty-tile-message = Это не может быть построено без фундамента.
 rcd-component-must-build-on-subfloor-message = Это может быть построено только на покрытии!
-rcd-component-cannot-build-on-subfloor-message = Это не может быть построено на покрытии!
 rcd-component-cannot-build-on-occupied-tile-message = Здесь нельзя строить, место уже занято!
 rcd-component-cannot-build-identical-tile = Эта клетка уже тут имеется!
 
@@ -34,7 +33,6 @@ rcd-component-electrical = Электроприборы
 rcd-component-lighting = Освещение
 # Forge-Change: категории РФУ (Goob-Station/Goob-Station#1203)
 rcd-component-piping = Трубопровод
-rcd-component-pumpsvalves = Насосы и клапаны
 rcd-component-vents = Вентиляция
 rcd-component-atmosphericutility = Атмос-оборудование
 

@@ -11,7 +11,6 @@ ent-TorsoWh40kCybernetic = cybernetic mechanicus torso
     .desc = A cybernetic torso frame fitted with a micro-pump and internal power circuitry.
 
 wh40k-analyzer-cybernetics-heading = Installed Cybernetics
-wh40k-analyzer-zone-head = Head
 wh40k-analyzer-zone-left-eye = Left Eye
 wh40k-analyzer-zone-right-eye = Right Eye
 wh40k-analyzer-zone-eyes = Optics

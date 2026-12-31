@@ -1,6 +1,5 @@
 ### Verbs
 
-artifact-verb-make-always-active = Сделать артефакт всегда активным
 artifact-verb-activate = Активировать артефакт
 artifact-unlock-state-begin = Артефакт начинает меняться странным образом ...
 artifact-unlock-state-end-success = Он замедляется с заметными изменениями

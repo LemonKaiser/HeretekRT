@@ -16,5 +16,4 @@ admin-screen-check-window-status-offline = offline
 admin-screen-check-window-open-player-panel = Open Player Panel
 admin-screen-check-window-run = Request Screencheck
 admin-screen-check-window-hint = Active and previous screencheck details are available in Player Panel.
-admin-player-actions-window-admin-notes = Admin Notes
 admin-player-actions-window-admin-fax = Admin Fax

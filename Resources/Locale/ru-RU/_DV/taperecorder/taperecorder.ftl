@@ -1,5 +1,3 @@
-cassette-repair-start = Вы начинаете наматывать плёнку обратно в {$item}.
-cassette-repair-finish = Вам удаётся намотать плёнку обратно в {$item}.
 tape-cassette-position = Кассета прокручена примерно на [color=green]{$position}%[/color].
 tape-cassette-damaged = Плёнка размотана, используйте ручку или отвёртку для ремонта.
 tape-recorder-playing = Диктофон в режиме [color=green]воспроизведения[/color].

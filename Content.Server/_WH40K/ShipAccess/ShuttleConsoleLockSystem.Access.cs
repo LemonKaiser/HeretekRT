@@ -33,9 +33,11 @@ public sealed partial class ShuttleConsoleLockSystem
     {
         Subs.BuiEvents<ShuttleConsoleComponent>(ShuttleConsoleUiKey.Key, subs =>
         {
-            subs.Event<Wh40kShipAccessRefresh>(OnShipAccessRefresh);
+            subs.Event<Wh40kShipAccessRefresh>((uid, _, args) => RefreshShipAccess(uid, args.Actor));
             subs.Event<Wh40kShipAccessRequest>(OnShipAccessRequest);
         });
+        Subs.BuiEvents<DroneConsoleComponent>(ShuttleConsoleUiKey.Key, subs =>
+            subs.Event<Wh40kShipAccessRefresh>((uid, _, args) => RefreshShipAccess(uid, args.Actor)));
     }
 
     internal void ClearShipAccessRefresh(EntityUid console, EntityUid actor)
@@ -43,14 +45,14 @@ public sealed partial class ShuttleConsoleLockSystem
         _shipAccessRefreshTimes.Remove((console, actor));
     }
 
-    private void OnShipAccessRefresh(Entity<ShuttleConsoleComponent> console, ref Wh40kShipAccessRefresh args)
+    private void RefreshShipAccess(EntityUid console, EntityUid actor)
     {
-        var key = (console.Owner, args.Actor);
+        var key = (console, actor);
         if (_shipAccessRefreshTimes.TryGetValue(key, out var next) && next > Timing.CurTime)
             return;
 
         _shipAccessRefreshTimes[key] = Timing.CurTime + ShipAccessRefreshInterval;
-        SendShipAccessSnapshot(console, args.Actor);
+        SendShipAccessSnapshot(console, actor);
     }
 
     private void OnShipAccessRequest(Entity<ShuttleConsoleComponent> console, ref Wh40kShipAccessRequest args)
@@ -128,7 +130,9 @@ public sealed partial class ShuttleConsoleLockSystem
 
     private void SendShipAccessSnapshot(EntityUid console, EntityUid actor)
     {
-        var voxControlGrid = GetNetEntity(GetVoxControlGrid(console, actor));
+        var voxControlGrid = HasComp<ShuttleConsoleComponent>(console)
+            ? GetNetEntity(GetVoxControlGrid(console, actor))
+            : null;
         if (!TryGetAccessShip(console, out var grid, out var deed, out var lockComponent))
         {
             _shipAccessUi.ServerSendUiMessage(console, ShuttleConsoleUiKey.Key,

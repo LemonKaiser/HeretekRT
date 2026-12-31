@@ -22,8 +22,6 @@ ent-SpawnPointSheriff = командующий офицер
     .desc = { ent-SpawnPointHeadOfSecurity.desc }
 ent-SpawnPointBailiff = бейлиф
     .desc = { ent-SpawnPointWarden.desc }
-ent-SpawnPointDetectiveNF = детектив
-    .desc = { ent-SpawnPointDetective.desc }
 
 ent-NFSpawnPointDetective = cadet
 ent-NFSpawnPointSeniorOfficer = bailiff

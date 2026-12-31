@@ -1,8 +1,6 @@
 ghost-gui-return-to-body-button = Вернуться в тело
 ghost-gui-ghost-warp-button = Телепорт призрака
 ghost-gui-ghost-roles-button = Роли призраков ({ $count })
-ghost-gui-toggle-ghost-visibility-popup = Видимость других призраков изменена.
-ghost-gui-toggle-lighting-manager-popup = Рендеринг света переключён.
 ghost-gui-toggle-lighting-manager-popup-normal = Обычное освещение.
 ghost-gui-toggle-lighting-manager-popup-personal-light = Персональный свет.
 ghost-gui-toggle-lighting-manager-popup-fullbright = Полная яркость.

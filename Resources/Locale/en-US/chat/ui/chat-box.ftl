@@ -41,7 +41,6 @@ hud-chatbox-highlights-button = Save keywords
 hud-chatbox-highlights-tooltip = Save your custom highlight keywords.
 
 hud-chatbox-emoji-button-tooltip = Emoji picker
-hud-chatbox-emoji-preview = {$emoji} :{$alias}:
 hud-chatbox-emoji-preview-empty = Pick an emoji
 hud-chatbox-emoji-search-placeholder = Search by name or shortcode
 hud-chatbox-emoji-recent-tooltip = Recent emoji

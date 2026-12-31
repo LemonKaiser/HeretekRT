@@ -23,7 +23,6 @@ ent-MarkerWH40KFootfallStandingVagrant = { wh40k-footfall-hab-standingvagrant-ma
 wh40k-footfall-hab-cryopriest-name = Father Declan
 wh40k-footfall-hab-cryopriest-desc = Preacher of the Sacred Stasis Sanctuary.
 wh40k-footfall-hab-cryopriest-marker = Father Declan spawn source (stasis preacher)
-wh40k-footfall-hab-cryopriest-title = Father Declan — Stasis Preacher
 wh40k-footfall-hab-cryopriest-intro = Peace be upon you, traveler. Here your vessel and labors find rest under the gaze of the Master of Mankind on Holy Terra.
 wh40k-footfall-hab-cryopriest-menu = How may I fortify your spirit before the sacred slumber?
 wh40k-footfall-hab-cryopriest-ask-pods = What are these caskets?

@@ -1,7 +1,6 @@
 ### TSFMC/TSFN fixed ranks
 
 tsf-marsoc = WS.MARSOC
-tsf-infantry = Rfl.
 
 ## TSFMC loadout ranks
 
@@ -47,14 +46,10 @@ tsfn-e9-cn = HJ9-SHJ
 
 ### PDV ranks
 ## Spaska uses no chatrank so they can hide obviously. It doesnt mean much anyways with voicemask lol
-pdv-rahkshan = Rhk.
-pdv-denasvar = Dns.
-pdv-asvaran = Asv.
 pdv-vizier = Grand Vizier
 pdv-tarkhan = PDRV Tarkhan
 
 #PDV Adminroles
-pdv-ambassador = Ambassador
 pdv-prince = Prince
 
 ### USSP loadout ranks
@@ -75,8 +70,6 @@ ussp-or6 = Sts.
 ussp-cm1 = Pol.
 ussp-cm2 = StPol.
 ussp-cm3 = BKom.
-
-
 
 ### VG ranks
 vg-infanteer = Inf.

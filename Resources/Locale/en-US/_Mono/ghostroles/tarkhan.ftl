@@ -1,4 +1,3 @@
-ghost-role-information-tarkhan-leader-name = PDV Tarkhan Leader
 ghost-role-information-tarkhan-operative-name = PDV Tarkhan
 ghost-role-information-tarkhan-description = A member of the Vangaurd's elite operatives.
 ghost-role-information-tarkhan-rules = You are a member of the [color=orange][bold]PDV[/bold][/color]. You should generally not seek to harm your fellow faction members or their ships.

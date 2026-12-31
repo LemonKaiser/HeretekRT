@@ -12,8 +12,6 @@ food-system-you-cannot-eat-any-more = В вас больше не лезет!
 food-system-you-cannot-eat-any-more-other = В них больше не лезет!
 food-system-try-use-food-is-empty = В { $entity } пусто!
 food-system-wrong-utensil = Вы не можете есть { $food } с помощью { $utensil }.
-food-system-cant-digest = Вы не можете переварить { $entity }!
-food-system-cant-digest-other = Они не могут переварить { $entity }!
 food-system-verb-eat = Съесть
 
 ## Force feeding

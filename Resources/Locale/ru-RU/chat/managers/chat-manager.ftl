@@ -12,10 +12,8 @@ chat-manager-crit-looc-chat-disabled-message = Игроки в критичес�
 chat-manager-admin-ooc-chat-enabled-message = Админ OOC чат был включён.
 chat-manager-admin-ooc-chat-disabled-message = Админ OOC чат был выключен.
 chat-manager-max-message-length-exceeded-message = Ваше сообщение превышает лимит в { $limit } символов
-chat-manager-no-headset-on-message = У вас нет гарнитуры!
 chat-manager-no-radio-key = Не задан ключ канала!
 chat-manager-no-such-channel = Нет канала с ключём '{ $key }'!
-chat-manager-whisper-headset-on-message = Вы не можете шептать в радио!
 chat-manager-server-wrap-message = [bold]{ $message }[/bold]
 chat-manager-sender-announcement = системы оповещений
 chat-manager-sender-announcement-wrap-message = [font size=14][bold]Объявление { $sender }:[/font][font size=12]
@@ -41,7 +39,6 @@ chat-manager-entity-me-wrap-message = [italic][Name]{ $entityName }[/Name] { $me
 chat-manager-entity-looc-wrap-message = LOOC: [bold][Name]{ $entityName }[/Name]:[/bold] { $message }
 chat-manager-entity-looc-decoration-markup-wrap-message = LOOC: [bold][Name]{ $playerNameMarkup }[/Name][/bold] { $message }
 chat-manager-entity-looc-decoration-full-line = LOOC: { $titlePrefix }{ $playerName }: { $message }
-chat-manager-entity-looc-patron-wrap-message = LOOC: [bold][color={ $patronColor }][Name]{ $entityName }[/Name][/color]:[/bold] { $message }
 chat-manager-send-ooc-wrap-message = OOC: [bold][Name]{ $playerName }[/Name]:[/bold] { $message }
 chat-manager-send-ooc-patron-wrap-message = OOC: [bold][color={ $patronColor }][Name]{ $playerName }[/Name][/color]:[/bold] { $message }
 chat-manager-send-ooc-decoration-markup-wrap-message = OOC: [bold][Name]{ $playerNameMarkup }[/Name][/bold] { $message }
@@ -101,7 +98,6 @@ chat-speech-verb-plant-3 = скрипит
 chat-speech-verb-name-robotic = Робот
 chat-speech-verb-robotic-1 = докладывает
 chat-speech-verb-robotic-2 = пищит
-chat-speech-verb-robotic-3 = информирует
 chat-speech-verb-name-reptilian = Унатх
 chat-speech-verb-reptilian-1 = шипит
 chat-speech-verb-reptilian-2 = фыркает

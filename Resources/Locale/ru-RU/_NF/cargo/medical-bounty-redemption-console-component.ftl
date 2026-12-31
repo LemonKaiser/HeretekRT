@@ -1,7 +1,6 @@
 medical-bounty-redemption-fail-no-items = В капсуле ничего не обнаружено.
 medical-bounty-redemption-fail-no-bounty = Выплата за тело в капсуле не найдена.
 medical-bounty-redemption-fail-too-much-damage = Найденное тело слишком повреждено, чтобы получить за него выплату.
-medical-bounty-redemption-fail-not-alive = Тело должно быть реанимировано перед тем, как получить выплату.
 medical-bounty-redemption-success = Обмен совершён! Оплата произведена.
 medical-bounty-redemption-ui-title = Устройство для выкупа тела
 medical-bounty-redemption-body-label-init = Загрузка систем.
@@ -17,5 +16,3 @@ medical-bounty-redemption-redeem-label-valid-bounty = Сумма: {$amount}.
 medical-bounty-redemption-ui-sell-button = Обменять
 medical-bounty-console-flavor-left = Относитесь ко всем телам как к членам своей семьи.
 medical-bounty-console-flavor-right = v3.1
-medical-bounty-redemption-success-to-station = Вознаграждение получено! Средства доставлены на счёт станции
-medical-bounty-redemption-redeem-label-valid-bounty-to-station = Стоимость: {$amount} (оплачено на счёт станции).

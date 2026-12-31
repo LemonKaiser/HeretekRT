@@ -1,6 +1,3 @@
-wh40k-analyzer-conditions-tab = Conditions
-wh40k-analyzer-conditions-unavailable = Conditions unavailable.
-wh40k-analyzer-conditions-none = Nothing active.
 wh40k-analyzer-time = { $minutes }:{ $seconds }
 
 wh40k-analyzer-drugs-title = Drug levels

@@ -45,7 +45,7 @@ public sealed partial class ShuttleConsoleWindow : FancyWindow,
     public SensorsControl Sensors => SensorsContainer; // Mono
     public Wh40kShipAlarmPanel VoxPanel => VoxContainer.AlarmPanel;
     public Wh40kVoxAccessPanel VoxAccessPanel => VoxContainer;
-    public void SetFuelReading(Wh40kShipFuelReading reading) => NavContainer.SetFuelReading(reading);
+    public void SetFuelReading(Wh40kShipFuelReading? reading) => NavContainer.SetFuelReading(reading);
 
     // Mono Start
     internal GunneryWeaponsPanel? GunneryWeapons => NavContainer.GunneryWeapons;

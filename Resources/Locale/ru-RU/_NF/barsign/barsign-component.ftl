@@ -23,9 +23,6 @@ barsign-prototype-description-the-rune = Сдвигающие реальност
 
 ## Whiskey Echoes
 
-barsign-prototype-name-whiskey-echoes = Виски-Эхо
-barsign-prototype-description-whiskey-echoes = Э-хей, приятель! Садись и выпей! У нас здесь лозунг один: «Смерть трезвости!»
-
 ## Wyver Shipyards
 
 barsign-prototype-name-wyvern-shipyards = Верфи Виверны

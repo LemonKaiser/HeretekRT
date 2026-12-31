@@ -1,8 +1,6 @@
 durability-item-broken = Этот предмет сломан и не может быть использован.
 durability-examine = Прочность: { $current } / { $max }
 durability-examine-broken = [color=red]Предмет сломан и не защищает.[/color]
-durability-repair-only-items = На верстак можно положить только предмет с прочностью: оружие, броню или экипировку.
-durability-repair-station-full = На верстаке больше нет места.
 durability-repair-station-busy = Верстак уже занят.
 durability-repair-station-not-anchored = Сначала закрепите верстак.
 durability-repair-station-no-power = Верстаку не хватает питания.

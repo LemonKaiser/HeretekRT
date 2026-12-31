@@ -1,10 +1,7 @@
 lathe-menu-title = Lathe Menu
-lathe-menu-queue = Queue
 lathe-menu-server-list = Server list
-lathe-menu-sync = Sync
 lathe-menu-search-designs = Search designs
 lathe-menu-category-all = All
-lathe-menu-search-filter = Filter:
 lathe-menu-amount = Amount:
 lathe-menu-loop = Loop
 lathe-menu-skip = Skip If Insufficient
@@ -26,6 +23,4 @@ lathe-menu-entity-amount-missing = {$amount} of {$material} ([color=red]{$missin
 lathe-menu-reagent-amount-missing = {$amount}u of {$material} ([color=red]{$missingAmount}u missing[/color])
 lathe-menu-no-materials-message = No materials loaded.
 lathe-menu-silo-linked-message = Silo Linked
-lathe-menu-fabricating-message = Fabricating...
-lathe-menu-materials-title = Materials
 lathe-menu-queue-title = Build Queue

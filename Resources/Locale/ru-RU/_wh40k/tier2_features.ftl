@@ -125,7 +125,6 @@ lathe-menu-queue-missing-reagent = { NATURALFIXED($amount, 2) } ед. { $materia
 
 lathe-menu-recipe-ready = Готово к печати
 lathe-menu-recipe-missing = В очередь (ожидает ресурсы)
-lathe-menu-insert-parts-description = Вставьте необходимые компоненты, применив их на станок.
 
 ## ShipFacing
 ui-options-function-wh40k-shuttle-face-cursor = Поворот корабля к курсору (удержание)

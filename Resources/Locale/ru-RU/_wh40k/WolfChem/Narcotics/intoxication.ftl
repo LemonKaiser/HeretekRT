@@ -1,5 +1,3 @@
-guide-entry-wh40k-narcotics = Наркотики и НейроПО
-
 reagent-effect-guidebook-wh40k-dose =
     { $chance ->
         [1] Вызывает

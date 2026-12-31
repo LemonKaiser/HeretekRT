@@ -3,7 +3,6 @@ guide-entry-shipyard-argent = Argent
 guide-entry-shipyard-judiciary = Judiciary
 guide-entry-shipyard-sabine = Sabine
 guide-entry-shipyard-takeaway = Takeaway
-guide-entry-shipyard-ruby = Ruby
 guide-entry-shipyard-motley-anne = Motley Anne
 guide-entry-shipyard-fenrir = Fenrir
 guide-entry-shipyard-nfr = INSFC NFR Operation Manual
@@ -24,15 +23,12 @@ guide-entry-strat-s = Stockpiling
 # Generic guides
 guide-entry-misc = Miscellaneous
 
-guide-entry-fentanyl = Fentanyl Production
 guide-entry-letoferol = Letoferol & Chimeras
 guide-entry-asakim = Asakim
-guide-entry-radios = Broadband & Shortband
 guide-entry-gridclaimer = Claiming Debris
 guide-entry-armorexplanation = Armor Mechanics
 
 # Rules
-guide-entry-monolith-rules = Monolith Rules
 guide-entry-monolith-rule-core-zero-age-threshold = Age Requirement
 guide-entry-monolith-rule-core-one-common-sense = Common Sense
 guide-entry-monolith-rule-core-two-respect = Respect
@@ -69,7 +65,6 @@ guide-entry-monolith-faction-tsfmc-culture = Culture
 guide-entry-monolith-faction-pdv = PDV
 guide-entry-monolith-faction-smuggling = Smuggling
 guide-entry-monolith-faction-defusal = Defusal
-guide-entry-monolith-minor-factions = Minor Factions
 guide-entry-monolith-faction-ussp = USSP
 guide-entry-monolith-faction-ussp-sop = S.O.P
 guide-entry-monolith-faction-ussp-overview = Union of Soviet Socialist Planets

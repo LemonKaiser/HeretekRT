@@ -12,7 +12,6 @@ device-frequency-prototype-name-robotics-console = Консоль управле
 # prefixes for randomly generated device addresses
 device-address-prefix-vent = Вент-
 device-address-prefix-scrubber = Скр-
-device-frequency-prototype-name-surveillance-camera-test = Тест подсети
 device-frequency-prototype-name-surveillance-camera-engineering = Камеры (Инженерный)
 device-frequency-prototype-name-surveillance-camera-security = Камеры (Охрана)
 device-frequency-prototype-name-surveillance-camera-science = Камеры (Научный)
@@ -44,7 +43,6 @@ device-net-id-atmos-devices = Атмос-устройства
 device-net-id-reserved = Резерв
 device-frequency-prototype-name-turret = Охранная турель
 device-frequency-prototype-name-turret-control = Панель управления охранной турелью
-device-frequency-prototype-name-xenoborg = Ксенборг
 device-frequency-prototype-name-mothership = Материнский корабль
 
 ## camera frequencies

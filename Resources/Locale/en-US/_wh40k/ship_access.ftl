@@ -1,5 +1,6 @@
 wh40k-ship-access-title = Ship clearance
 wh40k-ship-access-loading = Loading ship clearance settings…
+wh40k-ship-access-no-response = Ship clearance data did not arrive. Retrying…
 wh40k-ship-access-unavailable = Ship clearance can be configured on a registered vessel.
 wh40k-ship-access-registered = Registered to { $owner }
 wh40k-ship-access-read-only = Changes require owner access and an unlocked helm.

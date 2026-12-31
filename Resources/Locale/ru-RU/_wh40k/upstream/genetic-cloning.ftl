@@ -5,7 +5,6 @@ genetic-database-name = База данных: { $name }
 genetic-database-none = Генетическая база данных не найдена.
 genetic-scan-fail-no-mind = Разум не обнаружен.
 genetic-scan-fail-incompatible = Несовместимая генетическая структура.
-genetic-scan-fail-corrupted = Генетический образец повреждён.
 body-scanner-console-window-title = Сканер тела
 body-scanner-console-window-scanner-label = Сканер
 body-scanner-console-window-no-scanner = Подключите медицинский сканер мультитулом.

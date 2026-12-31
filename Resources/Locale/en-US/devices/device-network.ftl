@@ -13,7 +13,6 @@ device-frequency-prototype-name-fax = Fax
 device-frequency-prototype-name-basic-device = Basic Devices
 device-frequency-prototype-name-cyborg-control = Cyborg Control
 device-frequency-prototype-name-robotics-console = Robotics Console
-device-frequency-prototype-name-xenoborg = Xenoborg
 device-frequency-prototype-name-mothership = Mothership
 device-frequency-prototype-name-turret = Sentry Turret
 device-frequency-prototype-name-turret-control = Sentry Turret Control
@@ -21,7 +20,6 @@ device-frequency-prototype-name-turret-control = Sentry Turret Control
 ## camera frequencies
 # Mono
 device-frequency-prototype-name-surveillance-camera = Surveillance Cameras
-device-frequency-prototype-name-surveillance-camera-test = Subnet Test
 device-frequency-prototype-name-surveillance-camera-engineering = Engineering Cameras
 device-frequency-prototype-name-surveillance-camera-security = Security Cameras
 device-frequency-prototype-name-surveillance-camera-science = Science Cameras
@@ -35,7 +33,6 @@ device-frequency-prototype-name-surveillance-camera-tsf = TSFMC Cameras
 device-frequency-prototype-name-surveillance-camera-Rogue = PDV Cameras
 device-frequency-prototype-name-surveillance-camera-USSP = USSP Cameras
 device-frequency-prototype-name-surveillance-camera-xenoborgs = Xenoborg camera
-
 
 # prefixes for randomly generated device addresses
 device-address-prefix-vent = VNT-

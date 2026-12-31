@@ -6,7 +6,6 @@ wh40k-narcotics-buyer-sold-cold = Скупщик молча забирает т�
 wh40k-narcotics-buyer-sold-near = Скупщик забирает товар и советует не появляться здесь слишком скоро.
 wh40k-narcotics-buyer-sold-warm = Скупщик отсчитывает меньше обычного и торопит вас уйти. Люди начинают болтать.
 wh40k-narcotics-buyer-sold-hot = Скупщик платит с урезкой и прячет глаза. Вас слишком хорошо запомнили.
-wh40k-narcotics-buyer-sold-wanted = Скупщик платит с урезкой и отводит взгляд. Кто-то уже сдал ваше имя таможне.
 
 wh40k-narcotics-tip-goods = наркотики
 wh40k-narcotics-tip-cold = Наводка: на объекте { $place } сбыли { $goods }. Кто продавец — неизвестно.

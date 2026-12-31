@@ -1,7 +1,5 @@
 ## Nyano
 
-flavor-base-acidic = кислый
-flavor-complex-nuggie = как курица
 flavor-complex-enthralling = завораживающий
 flavor-complex-sublime = возвышенный
 flavor-complex-holy = небесный

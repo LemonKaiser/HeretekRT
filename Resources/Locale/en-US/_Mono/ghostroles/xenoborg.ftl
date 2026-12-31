@@ -1,6 +1,4 @@
 # Xenoborg Rules
-ghost-role-information-mothership-core-name = Mothership Core
-ghost-role-information-mothership-core-description = You are the core of the xenoborg mothership, help them multiply by borging any brain they bring to you.
 
 ghost-role-information-xenoborg-name = Xenoborg Cyborg
 ghost-role-information-Xenoborg-description = A strange cyborg made to replicate and take over the sector by turning any sentient being into xenoborgs.

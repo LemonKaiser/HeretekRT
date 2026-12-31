@@ -2,7 +2,6 @@ flavor-text-placeholder = Внешнее описание вашего перс�
 
 flavor-tab-flavor = Описание
 flavor-tab-character = Черты персонажа
-flavor-tab-ooc-flavor = OOC заметки
 flavor-tab-gyr = Предпочтения
 flavor-tab-preview = Предпросмотр
 

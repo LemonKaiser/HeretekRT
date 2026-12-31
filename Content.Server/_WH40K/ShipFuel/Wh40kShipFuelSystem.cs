@@ -1,8 +1,7 @@
 using Content.Server.Ame.Components;
 using Content.Server.Ame.EntitySystems;
 using Content.Server.Power.Generator;
-using Content.Server.Shuttles.Components;
-using Content.Server.Shuttles.Events;
+using Content.Server.Shuttles.Systems;
 using Content.Shared._FarHorizons.Materials;
 using Content.Shared._FarHorizons.Power.Generation.FissionGenerator;
 using Content.Shared._WH40K.ShipFuel;
@@ -17,6 +16,7 @@ public sealed partial class Wh40kShipFuelSystem : EntitySystem
 {
     [Dependency] private GeneratorSystem _generator = default!;
     [Dependency] private AmeControllerSystem _ame = default!;
+    [Dependency] private ShuttleConsoleSystem _consoles = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -32,20 +32,22 @@ public sealed partial class Wh40kShipFuelSystem : EntitySystem
         _nextSample = _timing.CurTime + TimeSpan.FromSeconds(1);
         _readings.Clear();
 
-        var activeHelms = EntityQueryEnumerator<ActiveUserInterfaceComponent, ShuttleConsoleComponent, UserInterfaceComponent>();
-        while (activeHelms.MoveNext(out var helm, out _, out _, out var ui))
+        var activeInterfaces = EntityQueryEnumerator<ActiveUserInterfaceComponent, UserInterfaceComponent>();
+        while (activeInterfaces.MoveNext(out var helm, out _, out var ui))
         {
             if (!_ui.IsUiOpen((helm, ui), ShuttleConsoleUiKey.Key))
                 continue;
 
-            var ev = new ConsoleShuttleEvent { Console = helm };
-            RaiseLocalEvent(helm, ref ev);
-            var reading = default(Wh40kShipFuelReading);
-            if (TryComp<TransformComponent>(ev.Console, out var xform) && xform.GridUid is { } grid &&
-                !_readings.TryGetValue(grid, out reading))
+            Wh40kShipFuelReading? reading = null;
+            if (TryComp<TransformComponent>(_consoles.GetDroneConsole(helm), out var xform) && xform.GridUid is { } grid)
             {
-                reading = ReadGrid(grid);
-                _readings.Add(grid, reading);
+                if (!_readings.TryGetValue(grid, out var sample))
+                {
+                    sample = ReadGrid(grid);
+                    _readings.Add(grid, sample);
+                }
+
+                reading = sample;
             }
 
             _ui.ServerSendUiMessage((helm, ui), ShuttleConsoleUiKey.Key, new Wh40kShipFuelMessage(reading));

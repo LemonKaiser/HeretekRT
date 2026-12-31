@@ -17,9 +17,6 @@ ent-NFGoblinMadeWrench = скрутиватель
 ent-NFGoblinMadeWelder = горелка
   .desc = Импровизированный сварочный аппарат, сделанный из пустой пластиковой бутылки, банки, форсунки и протекающей батарейки.
 
-ent-NFGoblinMadeWelderEmpty = { ent-NFGoblinMadeWelder }
-  .desc = { ent-NFGoblinMadeWelder.desc }
-
 ent-NFGoblinMadeMiniHoe = копалка
   .desc = Небольшая доработка верной вертушки. Сорняки, ваш конец грядёт.
 
@@ -37,6 +34,3 @@ ent-NFGoblinMadeLantern = светила
 
 ent-NFGoblinMadePowerCell = бабайка
   .desc = Импровизированная батарея. Как долго ты сможешь удержаться от соблазна выпить оттуда электролит?
-
-ent-NFGoblinMadePowerCellDepleted = { ent-NFGoblinMadePowerCell }
-  .desc = { ent-NFGoblinMadePowerCell.desc }

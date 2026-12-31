@@ -23,9 +23,6 @@ ent-NekomimeticTranslator = { ent-Translator }
 ent-DraconicTranslator = { ent-Translator }
     .desc = { ent-Translator.desc }
     .suffix = Драконий
-ent-KelaelTranslator = { ent-Translator }
-    .desc = { ent-Translator.desc }
-    .suffix = Кела'эл
 ent-RootSpeakTranslator = { ent-Translator }
     .desc = { ent-Translator.desc }
     .suffix = Корневая речь
@@ -59,11 +56,5 @@ ent-SolCommonTranslator = { ent-Translator }
 ent-NovuNedericTranslator = { ent-Translator }
     .desc = { ent-Translator.desc }
     .suffix = НоваНедерик
-ent-FreespeakTranslator = { ent-Translator }
-    .desc = { ent-Translator.desc }
-    .suffix = Кадрис
 
 # Forge-change add
-ent-ForgeSiberaTranslator = { ent-Translator }
-    .desc = { ent-Translator.desc }
-    .suffix = Сибера

@@ -2,8 +2,6 @@
 
 microwave-component-interact-using-no-power = It has no power!
 microwave-component-interact-using-broken = It's broken!
-microwave-component-interact-using-container-full = Container is full
-microwave-component-interact-using-transfer-success = Transferred {$amount}u
 microwave-component-interact-using-transfer-fail = That won't work!
 microwave-component-suicide-multi-head-others-message = {$victim} is trying to cook their heads!
 microwave-component-suicide-others-message = {$victim} is trying to cook their head!
@@ -14,7 +12,6 @@ microwave-component-interact-item-too-big = { CAPITALIZE(THE($item)) } is too bi
 
 ## Bound UI
 
-microwave-bound-user-interface-instant-button = INSTANT
 microwave-bound-user-interface-cook-time-label = COOK TIME: {$time}
 
 ## UI

@@ -33,7 +33,6 @@ borg-select-type-menu-available = Available types
 borg-select-type-menu-information = Information
 borg-select-type-menu-select-type = Select type to view information
 borg-select-type-menu-confirm = Confirm selection
-borg-select-type-menu-guidebook = Guidebook
 
 ## Borg type information
 
@@ -60,5 +59,3 @@ borg-type-medical-transponder = medical cyborg
 borg-type-service-name = Service
 borg-type-service-desc = Help out with a wide range of crew services, ranging from serving snacks and drinks to botany to entertainment.
 borg-type-service-transponder = service cyborg
-
-

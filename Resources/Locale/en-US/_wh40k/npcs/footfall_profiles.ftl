@@ -43,7 +43,3 @@ wh40k-footfall-npc-marasevrin-name = Mara Sevrin
 wh40k-footfall-npc-marasevrin-desc = Clothing proprietor serving Footfall's clothingPavilion department.
 wh40k-footfall-npc-dorianbale-name = Dorian Bale
 wh40k-footfall-npc-dorianbale-desc = Licensed armourer serving Footfall's armouryPavilion department.
-wh40k-footfall-worker-chatter-1 = Another manifest. At least this one is legible.
-wh40k-footfall-worker-chatter-2 = Mind the queue. We all want to get home.
-wh40k-footfall-resident-chatter-1 = Any news from the outer routes?
-wh40k-footfall-resident-chatter-2 = A quiet shift would be a pleasant surprise.

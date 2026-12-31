@@ -14,17 +14,8 @@ uplink-rifle-mosin-desc = A bolt action service rifle that has seen many wars. N
 uplink-esword-name = Energy Sword
 uplink-esword-desc = A very dangerous energy sword that can reflect shots. Can be stored in pockets when turned off. Makes a lot of noise when used or turned on.
 
-uplink-esword-double-name = Double Bladed Energy Sword
-uplink-esword-double-desc = A much more expensive counter part to the normal energy sword: with a much higher reflection chance, larger attack angle, higher structural damage, and faster swing. Makes a lot of noise when used or turned on.
-
-uplink-hypereutactic-blade-name = Hypereutactic Blade
-uplink-hypereutactic-blade-desc = A gigantic energy sword with power that matches its looks. Requires two hands. Slow and unwieldy, yet pretty adept at reflecting. Previously made infamous by an operative wearing a joy mask. You wouldn't want to see this coming at you down the hall!
-
 uplink-edagger-name = Energy Dagger
 uplink-edagger-desc = A small energy blade conveniently disguised in the form of a pen.
-
-uplink-fire-axe-flaming-name = Fire Axe
-uplink-fire-axe-flaming-desc = A classic-style weapon infused with advanced atmos technology to allow it to set targets on fire. Now with rugged rubberized handle!
 
 uplink-gloves-north-star-name = Gloves of the North Star
 uplink-gloves-north-star-desc = A pair of gloves that reduce your punching cooldown drastically, allowing you to beat people to death in a flurry of punches.
@@ -142,9 +133,6 @@ uplink-reinforcement-radio-cyborg-assault-desc =  A lean, mean killing machine w
 uplink-stealth-box-name = Stealth Box
 uplink-stealth-box-desc = A box outfitted with stealth technology. Sneak around unnoticed, but don't move too fast or you'll be revealed!
 
-uplink-headset-name = Underground Over-ear Headset
-uplink-headset-desc = A headset that allows you to communicate with other enemies of the Federation. Has 4 slots for encryption keys.
-
 uplink-encryption-key-name = Underground Encryption Keys
 uplink-encryption-key-desc = Two encryption keys for access to our secret frequency. Give the spare to a friend, but make sure it doesn't fall into enemy hands.
 
@@ -210,8 +198,6 @@ uplink-radio-implanter-name = Radio Implanter
 uplink-radio-implanter-desc = Implants an underground radio, allowing covert communication without a headset.
 
 # Bundles
-uplink-observation-kit-name = Observation Kit
-uplink-observation-kit-desc = Includes surveillance camera monitor board and security hud disguised as sunglasses.
 
 uplink-emp-kit-name = Electrical Disruptor Kit
 uplink-emp-kit-desc = The ultimate reversal on energy-based weaponry: Disables disablers, stuns stunbatons, discharges laser guns! Contains 3 EMP grenades and an EMP implanter. Note: Does not disrupt actual firearms.
@@ -381,9 +367,6 @@ uplink-stimpack-desc = A once legendary chemical. Injecting yourself with this w
 
 uplink-stimkit-name = Hyperzine Injector Kit
 uplink-stimkit-desc = A medkit containing 6 hyperzine microinjectors, which each inject you with enough hyperzine to last for 15 seconds.
-
-uplink-syndicate-segway-crate-name = Segway
-uplink-syndicate-segway-crate-desc = A stylish mode of transport.
 
 uplink-syndicate-sponge-box-name = Sponge Box
 uplink-syndicate-sponge-box-desc = A box containing 6 sponges disguised as monkey cubes, these cubes turn into a variety of angry wildlife after coming into contact with water.

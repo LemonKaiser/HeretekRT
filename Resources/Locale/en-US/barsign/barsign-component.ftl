@@ -105,7 +105,5 @@ barsign-prototype-name-whiskeyechoes = Whiskey Echoes
 barsign-prototype-description-whiskeyechoes = An elite bar for elite oper-wait, this is a TSF region. Why's this sign in the database?
 
 ## EmpBarSign
-barsign-prototype-description-empbarsign = Something has gone very wrong.
 
 ## SignOff
-barsign-prototype-description-sign-off = This sign doesn't seem to be on.

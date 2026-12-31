@@ -177,7 +177,6 @@ wh40k-footfall-dialogue-garrenkell-work-choice = Чем здесь вообще 
 wh40k-footfall-dialogue-garrenkell-work-reply = Да всем подряд. Мусор после смены, художества местных шутников вокруг СБ и старые трубы, которые текут ровно тогда, когда я налил себе кофе.
 wh40k-footfall-dialogue-garrenkell-farewell = Давай, не теряйся. Заглядывай, как будет минутка поработать.
 
-
 wh40k-story-quest-anchor-name = служебная точка задания
 wh40k-story-quest-anchor-desc = Скрытый маркер зоны сюжетного задания на Футфоле.
 ent-MarkerWH40KStoryQuestAnchor = { wh40k-story-quest-anchor-name }
@@ -224,8 +223,6 @@ ent-Wh40kQuestTrashCandy = { wh40k-story-janitor-trash-candy-name }
     .desc = { wh40k-story-janitor-trash-desc }
     .suffix = WH40K, Сюжет, Уборка
 
-wh40k-story-janitor-graffiti-name = свежее граффити
-wh40k-story-janitor-graffiti-desc = Кривой рисунок местной шпаны. Возьми очиститель в руку и сотри его.
 wh40k-story-janitor-graffiti-blasto-name = карикатура на арбитра
 wh40k-story-janitor-graffiti-blasto-desc = Криво намалёванный шлем СБ с подписями, которые лучше не читать вслух при патруле. Сотри очистителем Гаррена.
 wh40k-story-janitor-graffiti-clandestine-name = метка подпалубной банды
@@ -408,7 +405,6 @@ wh40k-act1-garren-paper-content = СЛУЖЕБНАЯ ХАРАКТЕРИСТИК�
     Вердикт: руки золотые, нервы крепкие, на роль старшего говночиста станции подходит с первой попытки. Если передумаешь списывать долг, отдавай мне в штат на постоянку, я даже второе ведро куплю.
 
     Подпись: Гаррен Келл
-
 
 ent-MobWH40KStoryPrivateFizzo = { wh40k-footfall-npc-fizzo-name }
     .desc = { wh40k-footfall-npc-fizzo-desc }

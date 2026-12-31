@@ -14,7 +14,6 @@ nuke-user-interface-eject-button = ИЗВЛЕЧЬ
 
 nuke-user-interface-first-status-device-locked = УСТРОЙСТВО ЗАБЛОКИРОВАНО
 nuke-user-interface-first-status-input-code = ВВЕДИТЕ КОД
-nuke-user-interface-first-status-input-time = ВВЕДИТЕ ВРЕМЯ
 nuke-user-interface-first-status-device-ready = УСТРОЙСТВО ГОТОВО
 nuke-user-interface-first-status-device-armed = УСТРОЙСТВО ВЗВЕДЕНО
 nuke-user-interface-first-status-device-cooldown = ДЕАКТИВИРОВАНО
@@ -29,7 +28,6 @@ nuke-user-interface-second-status-cooldown-time = ОЖИДАНИЕ: { $time }
 nuke-label-nanotrasen = NT-{ $serial }
 # do you even need this one? It's more funnier to say that
 # the Syndicate stole a NT nuke
-nuke-label-syndicate = SYN-{ $serial }
 
 # Codes
 

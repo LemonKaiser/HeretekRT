@@ -6,7 +6,6 @@ wh40k-narcotics-buyer-sold-cold = The buyer takes it without a word.
 wh40k-narcotics-buyer-sold-near = The buyer takes it and tells you not to come back too soon.
 wh40k-narcotics-buyer-sold-warm = The buyer pays short and hurries you out. People are starting to talk.
 wh40k-narcotics-buyer-sold-hot = The buyer pays short and won't meet your eye. People got a good look at you.
-wh40k-narcotics-buyer-sold-wanted = The buyer pays short and won't meet your eye. Someone has given customs your name.
 
 wh40k-narcotics-tip-goods = narcotics
 wh40k-narcotics-tip-cold = Tip-off: { $goods } changed hands at { $place }. No word on who.

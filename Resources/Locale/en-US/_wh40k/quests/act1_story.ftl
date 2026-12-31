@@ -177,7 +177,6 @@ wh40k-footfall-dialogue-garrenkell-work-choice = What kind of work do you actual
 wh40k-footfall-dialogue-garrenkell-work-reply = A bit of everything. Shift trash, local pranksters painting around Security, and old pipes that always burst the exact second I pour my coffee.
 wh40k-footfall-dialogue-garrenkell-farewell = Alright, take it easy. Swing back whenever you are ready to get your hands dirty.
 
-
 wh40k-story-quest-anchor-name = story quest anchor
 wh40k-story-quest-anchor-desc = Hidden zone marker for a Footfall story assignment.
 ent-MarkerWH40KStoryQuestAnchor = { wh40k-story-quest-anchor-name }
@@ -224,8 +223,6 @@ ent-Wh40kQuestTrashCandy = { wh40k-story-janitor-trash-candy-name }
     .desc = { wh40k-story-janitor-trash-desc }
     .suffix = WH40K, Story, Cleanup
 
-wh40k-story-janitor-graffiti-name = fresh graffiti
-wh40k-story-janitor-graffiti-desc = Sloppy vandalism left by local punks. Hold the graffiti solvent in your hand to scrub it clean.
 wh40k-story-janitor-graffiti-blasto-name = Arbites caricature
 wh40k-story-janitor-graffiti-blasto-desc = A crooked Security helmet with captions best not read aloud near a patrol. Scrub with Garren's solvent.
 wh40k-story-janitor-graffiti-clandestine-name = underdeck gang mark
@@ -408,7 +405,6 @@ wh40k-act1-garren-paper-content = FOOTFALL SANITATION SERVICE REFERENCE
     Verdict: steady hands, strong stomach, fully qualified for Senior Deck Scrubber on the first try. If you change your mind about writing off their debt, transfer them to my closet permanently and I will even buy a second bucket.
 
     Signed: Garren Kell
-
 
 ent-MobWH40KStoryPrivateFizzo = { wh40k-footfall-npc-fizzo-name }
     .desc = { wh40k-footfall-npc-fizzo-desc }

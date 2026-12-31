@@ -17,4 +17,3 @@ ghost-respawn-command-desc = Returns you to the lobby to respawn as another char
 ghost-respawn-disabled = Respawning is disabled. Ask an admin to respawn you.
 ghost-respawn-cooldown = You can respawn in {$seconds}s.
 ghost-respawn-not-a-ghost = You're not currently ghosted.
-ghost-respawn-ineligible = You're not currently eligible

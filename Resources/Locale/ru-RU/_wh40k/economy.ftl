@@ -1,26 +1,19 @@
 koronus-safety-construction-blocked = Здесь запрещено строительство. Предметный крафт разрешён.
-wh40k-market-material-basis = Оценка по материалам
 wh40k-market-sale-tax = Сборы с продажи: { $amount }
-wh40k-market-saturation = Спрос снизился: { $percent }% от обычной цены.
-wh40k-market-stale = Предложение изменилось. Проверьте новую цену и повторите продажу.
 wh40k-market-unavailable = Скупка временно недоступна. Товар остаётся у вас.
 wh40k-market-command-description = Показать состояние спроса на материалы Коронуса.
 wh40k-market-command-help = materialmarket [материал] | materialmarket reset <материал>
 wh40k-market-command-reset = Спрос на материал восстановлен.
 wh40k-market-window-title = Консоль продажи товаров
 wh40k-market-board-title = Рынок Коронуса
-wh40k-market-board-hint = Спрос общий для всех станций. Сырьё и изделия из одного материала используют одну цену рынка.
 wh40k-market-column-material = Материал
 wh40k-market-column-demand = Изменение
 wh40k-market-column-price = Цена / ед.
-wh40k-market-column-cargo = Ваша партия · сумма
-wh40k-market-terminal = Ставка терминала: ×{ $coefficient }
 wh40k-market-goods = { $count } { $count ->
     [one] предмет
     [few] предмета
    *[other] предметов
     }
-wh40k-market-change = Рынок для груза: { $change }%
 wh40k-market-gross = До коэффициента
 wh40k-market-coefficient = Терминал ×{ $coefficient }
 wh40k-market-fees = Сборы
@@ -29,16 +22,12 @@ wh40k-market-special = Особые товары: { $amount }
 wh40k-market-static-price = Товары с фиксированной ценой: { $amount }
 wh40k-market-unpriced = Пропущено предметов: { $count }
 wh40k-market-unpriced-explanation = Терминал обнаружил эти предметы в грузе, но не смог их оценить. Они останутся на паллете.
-wh40k-market-sale-hint = Большая партия снижает свою цену. Продажа — по текущей цене; сборы за материалы компенсированы. Предметы без цены остаются на месте.
-wh40k-market-refresh = Обновить оценку
 wh40k-market-sell = Продать груз
 wh40k-market-cycle = Обновление · { $time }
 wh40k-market-cycle-disabled = Обычный рынок
 wh40k-market-cycle-refreshing = Обновление…
 wh40k-market-demand-normal = —
 wh40k-market-demand-change = { $direction } { $change }%
-wh40k-market-unit-price = { $price } / { $unit }
-wh40k-market-cargo-value = { $quantity } · { $value }
 wh40k-market-entry-hint = { $material }: конъюнктура { $event }%. Массовая сдача снижает текущую цену, отдых рынка восстанавливает её. Цена за единицу указана до продажи всей партии.
 wh40k-market-sell-amount = Продать за { $amount }
 wh40k-market-receipt = Продано: { $count }. Получено: { $amount }.

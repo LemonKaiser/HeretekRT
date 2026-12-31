@@ -54,9 +54,7 @@ admin-smite-disarm-prone-name = Обезоруживание и арест
 admin-smite-garbage-can-name = Мусор
 admin-smite-super-bonk-name = СуперБонк
 admin-smite-super-bonk-lite-name = СуперБонк-Лайт
-admin-smite-terminate-name = Экстерминировать
 admin-smite-super-slip-name = Суперскольжение
-admin-smite-crawler-name = Вечный червяк
 
 ## Smite descriptions
 
@@ -98,10 +96,8 @@ admin-smite-disarm-prone-description = Шанс обезоружить цель 
 admin-smite-garbage-can-description = Превратите цель в мусорку, чтобы подчеркнуть, о чём она вам напоминает.
 admin-trick-unbolt-description = Разболтирует целевой шлюз.
 admin-smite-super-bonk-description = Заставляет цель удариться о каждый стол на станции и за её пределами.
-admin-smite-terminate-description = Создаёт экстерминатора с ролью призрака, с единственной задачей - убить выбранную цель.
 admin-smite-super-slip-description = Очень сильно поскальзывает цель.
 admin-smite-super-bonk-lite-description = Заставляет цель удариться о каждый стол на станции и за её пределами. Прекращает действовать после смерти цели.
-admin-smite-crawler-description = Преврати игрока в червяка, который не сможет самостоятельно поднятся. Отлично сочитается, если убрать ручки.
 
 ## Tricks descriptions
 

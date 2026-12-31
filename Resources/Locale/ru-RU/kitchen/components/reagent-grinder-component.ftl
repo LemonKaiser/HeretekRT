@@ -1,7 +1,5 @@
 ## UI
 
-reagent-grinder-bound-user-interface-instant-button = МГНОВЕННО
-reagent-grinder-bound-user-interface-cook-time-label = ВРЕМЯ:
 reagent-grinder-component-cannot-put-entity-message = Вы не можете поместить это в измельчитель реагентов!
 reagent-grinder-component-upgrade-work-time = Время работа
 reagent-grinder-component-upgrade-storage = Хранилище

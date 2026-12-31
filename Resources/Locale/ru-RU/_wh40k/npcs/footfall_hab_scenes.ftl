@@ -23,7 +23,6 @@ ent-MarkerWH40KFootfallStandingVagrant = { wh40k-footfall-hab-standingvagrant-ma
 wh40k-footfall-hab-cryopriest-name = отец Деклан
 wh40k-footfall-hab-cryopriest-desc = Проповедник обители Священного Стазиса.
 wh40k-footfall-hab-cryopriest-marker = Спавнер: отец Деклан (священник стазиса)
-wh40k-footfall-hab-cryopriest-title = Отец Деклан — хранитель стазиса
 wh40k-footfall-hab-cryopriest-intro = Мир тебе, путник. Здесь плоть и труды твои могут обрести покой под взором Повелителя Человечества на Святой Терре.
 wh40k-footfall-hab-cryopriest-menu = Чем укрепить твой дух перед священным сном?
 wh40k-footfall-hab-cryopriest-ask-pods = Что это за саркофаги?

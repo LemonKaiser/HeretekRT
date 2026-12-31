@@ -1,8 +1,4 @@
 # General stuff
-bounty-contracts-author = { $name } ({ $job })
-bounty-contracts-author-no-job = { $name }
-bounty-contracts-unknown-author-name = Неизвестно
-bounty-contracts-unknown-author-job = Неизвестно
 # Caregories
 bounty-contracts-category-criminal = Разыскивается
 bounty-contracts-category-vacancy = Вакансия
@@ -14,8 +10,6 @@ bounty-contracts-program-name = Контракты
 
 ## Radio Announcements
 
-bounty-contracts-radio-name = Контракт!
-bounty-contracts-radio-create = Назначена награда за "{ $target }". Вознаграждение: { $reward }$.
 bounty-contract-collection-name-command = Командование
 bounty-contract-collection-name-public = Публичные
 bounty-contracts-announcement-radio-name = Служба контрактов
@@ -29,7 +23,6 @@ bounty-contracts-announcement-service-create = Заключен новый ко�
 ## UI - List contracts
 
 bounty-contracts-ui-list-no-contracts = Контракты пока не объявлены...
-bounty-contracts-ui-list-no-description = Дополнительного описания не предоставлено...
 bounty-contracts-ui-list-create = Новый Контракт
 bounty-contracts-ui-list-refresh = Обновить
 bounty-contracts-ui-list-category = Категория: { $category }

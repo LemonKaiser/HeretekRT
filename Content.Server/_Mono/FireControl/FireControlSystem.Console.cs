@@ -227,6 +227,13 @@ public sealed partial class FireControlSystem : EntitySystem
             return;
         }
 
+        if (!Equals(args.UiKey, FireControlConsoleUiKey.Key))
+            return;
+
+        if (component.ConnectedServer == null && Transform(uid).Anchored && this.IsPowered(uid, EntityManager) &&
+            TryRegisterConsole(uid, component))
+            return;
+
         UpdateUi(uid, component);
     }
 

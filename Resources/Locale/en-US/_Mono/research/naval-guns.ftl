@@ -15,7 +15,6 @@ research-technology-naval-energy-l-emp = EMP Launchers
 research-technology-naval-energy-m = Medium Energy
 research-technology-naval-energy-m-plasma = Plasma Cannons
 research-technology-naval-energy-h = Heavy Energy
-research-technology-naval-energy-h-plasma = Heavy Plasma Cannons
 
 # Missiles
 research-technology-naval-missiles-l = Light Missiles

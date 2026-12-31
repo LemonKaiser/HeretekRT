@@ -9,7 +9,6 @@ ui-options-tab-accessibility = Доступность
 ui-options-tab-graphics = Графика
 ui-options-tab-controls = Управление
 ui-options-tab-audio = Аудио
-ui-options-tab-network = Сеть
 ui-options-tab-misc = Основные
 ui-options-apply = Сохранить и применить
 ui-options-reset-all = Сброс изменений
@@ -46,7 +45,6 @@ ui-options-ambience-max-sounds = Кол-во одновременных звук
 ui-options-lobby-music = Музыка в лобби
 ui-options-restart-sounds = Звуки перезапуска раунда
 ui-options-event-music = Музыка событий
-ui-options-volume-percent = { TOSTRING($volume, "P0") }
 ui-options-admin-sounds = Музыка админов
 ui-options-volume-label = Громкость
 ui-options-bwoink-sound = Звук АХелпа (Бвоиньк!)
@@ -62,9 +60,7 @@ ui-options-show-combat-mode-indicators = Показать индикатор б�
 ui-options-opaque-storage-window = Непрозрачность окна хранилища
 ui-options-show-ooc-patron-color = Цветной ник в OOC для патронов с Patreon
 ui-options-show-looc-on-head = Показывать LOOC-чат над головами персонажей
-ui-options-chat-window-opacity-percent = { TOSTRING($opacity, "P0") }
 ui-options-fancy-speech = Показывать имена в облачках с текстом
-ui-options-screen-shake-percent = { TOSTRING($intensity, "P0") }
 ui-options-fancy-name-background = Добавить фон облачкам с текстом
 ui-options-vsync = Вертикальная синхронизация
 ui-options-fullscreen = Полный экран
@@ -242,35 +238,6 @@ ui-options-function-shuttle-strafe-down = Стрейф вниз
 ui-options-function-shuttle-rotate-left = Поворот налево
 ui-options-function-shuttle-rotate-right = Поворот направо
 ui-options-function-shuttle-brake = Торможение
-ui-options-net-interp-ratio = Сетевое сглаживание
-ui-options-net-predict = Предугадывание на стороне клиента
-ui-options-net-interp-ratio-tooltip =
-    Увеличение этого параметра, как правило, делает игру
-    более устойчивой к потере пакетов, однако при этом
-    это так же добавляет немного больше задержки и
-    требует от клиента предсказывать больше будущих тиков.
-ui-options-net-predict-tick-bias = Погрешность тиков предугадывания
-ui-options-net-predict-tick-bias-tooltip =
-    Увеличение этого параметра, как правило, делает игру более устойчивой
-    к потере пакетов между клиентом и сервером, однако при этом
-    немного возрастает задержка, и клиенту требуется предугадывать
-    больше будущих тиков
-ui-options-net-pvs-spawn = Лимит появление PVS сущностей
-ui-options-net-pvs-spawn-tooltip =
-    Ограничение частоты отправки новых появившихся сущностей сервером на клиент.
-    Снижение этого параметра может помочь уменьшить "захлёбывания",
-    вызываемые спавном сущностей, но может привести к их резкому появлению.
-ui-options-net-pvs-entry = Лимит PVS сущностей
-ui-options-net-pvs-entry-tooltip =
-    Ограничение частоты отправки новых видимых сущностей сервером на клиент.
-    Снижение этого параметра может помочь уменьшить "захлёбывания",
-    вызываемые спавном сущностей, но может привести к их резкому появлению.
-ui-options-net-pvs-leave = Частота удаления PVS
-ui-options-net-pvs-leave-tooltip =
-    Ограничение частоты, с которой клиент будет удалять
-    сущности вне поля зрения. Снижение этого параметра может помочь
-    уменьшить "захлёбывания" при ходьбе, но иногда может
-    привести к неправильным предугадываниям и другим проблемам.
 cmd-options-desc = Открывает меню опций, опционально с конкретно выбранной вкладкой.
 cmd-options-help = Использование: options [tab]
 ui-options-enable-color-name = Цветные имена персонажей
@@ -284,24 +251,16 @@ ui-options-item-rarity-world-effects-reduced = Сниженные
 ui-options-item-rarity-world-effects-full = Полные
 ui-options-chat-window-opacity = Прозрачность окна чата
 ui-options-screen-shake-intensity = Интенсивность дрожания экрана
-ui-options-show-offer-mode-indicators = Показывать индикатор передачи предмета
 ui-options-function-offer-item = Передать что-либо
-ui-options-enable-classic-overlay = Вернуть классический overlay антагониста
 ui-options-speech-bubble-text-opacity = Непрозрачность текста речевых пузырьков
 ui-options-speech-bubble-speaker-opacity = Непрозрачность динамического речевого пузыря
 ui-options-speech-bubble-background-opacity = Непрозрачность фона речевого пузыря
 ui-options-tab-admin = Администратор
-ui-options-exped-music-volume = Громкость музыки экспедиций:
 ui-options-auto-fill-highlights = Автозаполнение строки статуса информацией персонажа
 ui-options-highlights-color = Цвет выделения:
 ui-options-highlights-color-example = Это выделенный текст!
 ui-options-hud-layout-default = Стандартный
 ui-options-hud-layout-separated = Разделённый
-ui-options-header-text-cursor = Текстовый курсор
-ui-options-header-text-cursor-select = Выделение текста
-ui-options-header-text-edit = Редактирование текста
-ui-options-header-text-chat = Чат
-ui-options-header-text-other = Другие текстовые поля
 ui-options-function-rotate-object-clockwise = Повернуть по часовой
 ui-options-function-rotate-object-counterclockwise = Повернуть против часовой
 ui-options-function-flip-object = Отразить
@@ -360,9 +319,6 @@ ui-options-function-text-scroll-to-bottom = В конец списка
 ui-options-function-text-tab-complete = Дополнение Tab
 ui-options-function-text-complete-next = Следующий вариант
 ui-options-function-text-complete-prev = Предыдущий вариант
-ui-options-accessability-header-visuals = Визуальные настройки
-ui-options-accessability-header-content = Настройки контента
-ui-options-censor-nudity = Скрыть наготу персонажей
 ui-options-admin-player-panel = Список игроков
 ui-options-admin-player-tab-symbol-setting = Символы антагонистов
 ui-options-admin-player-tab-symbol-setting-off = Без символа
@@ -401,12 +357,10 @@ ui-options-function-target-right-arm = Таргет на правую руку
 ui-options-function-target-left-leg = Таргет на левую ногу
 ui-options-function-target-right-leg = Таргет на правую ногу
 ui-options-combat-music = Боевая музыка
-ui-options-combat-music-label = Боевая музыка
 ui-options-combat-music-volume = Громкость боевой музыки:
 ui-options-combat-music-windup = Задержка активации боевой музыки:
 ui-options-combat-music-winddown = Задержка деактивации боевой музыки:
 ui-options-combat-music-sec-format = { $value } сек
-ui-options-disable-nv-noise = Отключить шум эффекта ночного видения
 ui-options-render-star-system = Отрисовка звёздной системы
 
 ## Lobby menu
@@ -420,7 +374,6 @@ ui-options-lobby-static-background = Статичный фон лобби
 ui-options-lobby-animated-background = Анимированный фон лобби
 ui-options-lobby-background-auto = Авто
 ui-options-lobby-panel-opacity = Прозрачность панелей лобби
-ui-options-ui-window-opacity = Прозрачность фона окон UI
 ui-options-general-language-translation = Язык интерфейса
 ui-options-language = Язык интерфейса:
 

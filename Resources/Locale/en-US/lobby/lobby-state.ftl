@@ -4,10 +4,8 @@ lobby-state-right-now-question = Right Now?
 lobby-state-right-now-confirmation = Right Now
 lobby-state-round-start-countdown-text = Round starts in {$timeLeft}
 lobby-state-ready-button-join-state = Join game
-lobby-state-ready-button-ready-up-state = Ready Up
 lobby-state-player-status-not-ready = Not Ready
 lobby-state-player-status-ready = Ready
-lobby-state-player-status-observer = Observer
 lobby-state-player-status-round-not-started = The round hasn't started yet
 lobby-state-player-status-round-time =
     The round time is: {$hours} {$hours ->
@@ -50,7 +48,6 @@ heretek-lobby-profile-required = Create a character before joining the round.
 
 heretek-onboarding-cancel = Return to lobby
 heretek-onboarding-title = Character creation
-heretek-onboarding-subtitle = ACT I · INTRODUCTORY PERSONALIZATION
 heretek-onboarding-appearance = Appearance
 heretek-onboarding-homeworld = Homeworld
 heretek-onboarding-origin = Origin
@@ -68,12 +65,10 @@ heretek-onboarding-in-development = In development
 heretek-onboarding-shell-note = This is the wizard shell: the profile and story stage are not changed yet.
 heretek-onboarding-preview-title = Preview
 heretek-onboarding-preview-readout = INSPECTION NICHE · ACT I PROFILE
-heretek-onboarding-preview-plinth = INSPECTION PLATFORM · WAYFARER
 heretek-onboarding-preview-placeholder =
     LIVE
     SS14
     PREVIEW
-heretek-onboarding-preview-status = The real SpriteView remains here in the wayfarer's clothing.
 heretek-onboarding-appearance-description = Portrait, appearance, hair, eyes, and distinctive traits of the character.
 heretek-onboarding-homeworld-description = Choose a homeworld and see how it shapes the character background.
 heretek-onboarding-origin-description = Define the character's path before arriving in the Koronus Sector.
@@ -86,7 +81,6 @@ heretek-onboarding-appearance-basics = Appearance
 heretek-onboarding-hair = Hair
 heretek-onboarding-appearance-traits = Appearance traits
 heretek-onboarding-appearance-flavor = OOC description
-heretek-onboarding-appearance-draft-note = This draft is not saved until character creation is completed.
 heretek-onboarding-portraits-card-description = Character image.
 heretek-onboarding-appearance-basics-card-description = Identity, eye color, and speech.
 heretek-onboarding-appearance-basics-kicker = CHARACTER FOUNDATION
@@ -100,11 +94,9 @@ heretek-onboarding-portraits-title = Portraits
 heretek-onboarding-portraits-kicker = PERSONAL IMAGE
 heretek-onboarding-portraits-description = Choose a portrait for the character image.
 heretek-onboarding-portrait-select-prompt = No portrait selected
-heretek-onboarding-portrait-selected = Selected: { $name }
 heretek-onboarding-portrait-selected-number = Selected: portrait #{ $number }
 heretek-onboarding-portrait-choice = Select
 heretek-onboarding-portrait-selected-badge = Selected
-heretek-onboarding-portrait-footer-note = After creation, the selected portrait will appear in the character description.
 heretek-onboarding-appearance-basics-title = Basic appearance
 heretek-onboarding-appearance-flavor-note = An OOC external description of the character that others can learn by examining them.
 heretek-onboarding-appearance-flavor-editor-title = Character description
@@ -112,7 +104,6 @@ heretek-onboarding-appearance-flavor-editor-meta = EXTERNAL DESCRIPTION
 heretek-onboarding-homeworld-list-title = Choose a homeworld
 heretek-onboarding-homeworld-feature-title = Feature
 heretek-onboarding-homeworld-modifiers-title = Modifiers
-heretek-onboarding-homeworld-talents-title = Future talents
 heretek-onboarding-homeworld-lore-title = Lore note
 
 heretek-homeworld-death-name = Death World
@@ -221,8 +212,6 @@ heretek-origin-arbitrator-talents = General and specialized talents will arrive 
 heretek-onboarding-traits-list-note = Select a trait to review it.
 heretek-onboarding-traits-positive-title = Positive traits
 heretek-onboarding-traits-negative-title = Negative traits
-heretek-onboarding-traits-positive-row = −{ $points } · { $name }
-heretek-onboarding-traits-negative-row = +{ $points } · { $name }
 heretek-onboarding-traits-budget = Trait points available: { $available } / { $maximum }
 heretek-onboarding-traits-available-points = Points available: { $points }
 heretek-onboarding-traits-effect-title = Gameplay effect
@@ -238,68 +227,6 @@ heretek-onboarding-traits-select = Select trait
 heretek-onboarding-traits-remove = Remove trait
 heretek-onboarding-traits-selected-title = Selected physical traits
 heretek-onboarding-traits-none-selected = No physical traits selected yet.
-heretek-background-triumph-apex = Apex of Brilliance
-heretek-background-triumph-feat = Feat of Greatness
-heretek-background-triumph-glory = Illustrious Glory
-heretek-background-darkest-brand = Brand of Shame
-heretek-background-darkest-portents = Grim Portents
-heretek-background-darkest-torment = Shadow of Torment
-
-heretek-background-commander-apex = Through reform and personal command, you restored a broken regiment's martial glory.
-heretek-background-commander-feat = In a hopeless campaign, you led the remnants of your regiment from encirclement and held the evacuation route.
-heretek-background-commander-glory = You and your guardsmen defended a shrine world and received a high honour.
-heretek-background-commander-brand = As supreme commander of a failed campaign, you were buried beneath disgrace.
-heretek-background-commander-portents = Since the regiment died, dreams have pursued you with an order that cannot be revoked.
-heretek-background-commander-torment = Captured during a retreat, you endured the enemy's interrogations and returned a different person.
-
-heretek-background-commissar-apex = You uncovered a conspiracy among senior Astra Militarum officers.
-heretek-background-commissar-feat = At the decisive hour, you rallied a wavering garrison and led it into a counterattack.
-heretek-background-commissar-glory = Your name became a symbol of loyalty and valour, and your face appeared on propaganda posters.
-heretek-background-commissar-brand = Falsely accused of cowardice, you endured a humiliating tribunal.
-heretek-background-commissar-portents = In nightmares, you still hear the names of those executed by your order.
-heretek-background-commissar-torment = Heretics captured you and tried to break your faith and duty.
-
-heretek-background-crime-lord-apex = You subjugated an entire star system and turned it into a private den of thieves.
-heretek-background-crime-lord-feat = You survived a syndicate war by turning enemy plans against their authors.
-heretek-background-crime-lord-glory = You stole a priceless treasure from an Ecclesiarchy cardinal's guarded sanctuary.
-heretek-background-crime-lord-brand = You gave your partners to the authorities and became known as a traitor.
-heretek-background-crime-lord-portents = A bargain with forces you did not understand still visits you in dreams.
-heretek-background-crime-lord-torment = Enforcers held you in their cells for a long time, trying to extract names and accounts.
-
-heretek-background-priest-apex = By destroying the foundation of heretical teaching, you overthrew a dangerous schismatic sect.
-heretek-background-priest-feat = You held your flock in a besieged sanctuary when hope had already faded.
-heretek-background-priest-glory = You were recognised as a worthy successor to a high-ranking Ecclesiarchy hierarch.
-heretek-background-priest-brand = You renounced your mentor and testified against them in an Ecclesiarchy court.
-heretek-background-priest-portents = Visions of faith falling do not leave you in peace.
-heretek-background-priest-torment = Enemies of the Imperium tortured you, seeking to turn prayer into despair.
-
-heretek-background-navy-apex = You lured a pirate squadron into a star's gravity rift and destroyed the fleet through a single stratagem.
-heretek-background-navy-feat = You guided a convoy through fire and the Warp, preserving ships and crews.
-heretek-background-navy-glory = Your ship was the first to traverse a restored route to a cluster of lost worlds of Humanity.
-heretek-background-navy-brand = After the loss of a ship, you were judged a reckless commander.
-heretek-background-navy-portents = Dreams of the soundless Warp warn you of another catastrophe.
-heretek-background-navy-torment = Pirates captured you for navigation codes and left the marks of their interrogations.
-
-heretek-background-noble-apex = Your presence and persuasion stopped a feudal war between neighbouring systems.
-heretek-background-noble-feat = You survived a palace coup and saved your house, though the price of victory was high.
-heretek-background-noble-glory = You were appointed planetary governor and survived by making useful ties on both sides of the law.
-heretek-background-noble-brand = A scandal deprived your house of influence and you of your former glory.
-heretek-background-noble-portents = A prediction of your house's fall turned every success into a new warning.
-heretek-background-noble-torment = Rebels held you captive to make you a symbol of broken authority.
-
-heretek-background-psyker-apex = By unraveling a potent psychically active xenos artefact, you destroyed a creation of Humanity's enemies.
-heretek-background-psyker-feat = You held a Warp rift long enough to save those caught nearby.
-heretek-background-psyker-glory = Alone, you saved a pilgrim ship by stopping a Warp breach in the Immaterium.
-heretek-background-psyker-brand = A psychic breakdown wounded allies and left you marked as dangerous.
-heretek-background-psyker-portents = The Warp whispers of the future in voices that make you fear sleep.
-heretek-background-psyker-torment = On a Black Ship, trials broke you down while trying to measure the limit of your will.
-
-heretek-background-arbitrator-apex = You preserved a copy of regional Lex and extracted an unprecedented tithe from a rebellious Imperial world.
-heretek-background-arbitrator-feat = You suppressed an uprising without letting it shatter enforcement of the Lex Imperialis.
-heretek-background-arbitrator-glory = With words alone, you convinced rebels to join the Arbitrators during a planetary revolt.
-heretek-background-arbitrator-brand = Collectors deceived you during a tithe delivery, and you could not prove your innocence.
-heretek-background-arbitrator-portents = Evidence from an old case returns in dreams and foretells another failure of the law.
-heretek-background-arbitrator-torment = Pirates kidnapped you for tithe transport routes; you survived, but never recovered from the torture.
 
 heretek-onboarding-classes-list-title = Choose a class
 heretek-onboarding-classes-lore-title = Lore note
@@ -349,7 +276,6 @@ heretek-onboarding-characteristics-information-title = About the characteristic
 heretek-onboarding-characteristics-effect-title = Effect
 heretek-onboarding-characteristics-distribution-title = Point allocation
 heretek-onboarding-characteristics-controls-hint = Use the − and + buttons here or in the list on the left.
-heretek-onboarding-characteristics-selected-points = Allocated to this characteristic: { $points }
 heretek-onboarding-characteristics-available-points = Available points: { $points }
 
 heretek-characteristic-melee-name = Melee
@@ -385,12 +311,7 @@ heretek-onboarding-result-background-title = Background
 heretek-onboarding-result-traits-title = Profile traits
 heretek-onboarding-result-active-abilities-title = Active abilities
 heretek-onboarding-result-passive-abilities-title = Passive abilities
-heretek-onboarding-result-homeworld = Homeworld: { $value }
-heretek-onboarding-result-origin = Origin: { $value }
-heretek-onboarding-result-class = Class: { $value }
-heretek-onboarding-result-trait = • { $value }
 heretek-onboarding-result-no-traits = No physical traits selected.
-heretek-onboarding-result-characteristic = { $name }: { $points }
 heretek-onboarding-result-not-selected = not selected
 heretek-onboarding-result-complete = Complete
 heretek-onboarding-result-saving = Saving character…

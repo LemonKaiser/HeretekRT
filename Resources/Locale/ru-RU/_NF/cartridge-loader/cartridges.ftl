@@ -5,7 +5,6 @@ appraisal-label-price = Оценочная стоимость
 
 # Ledger cartridge
 ledger-program-name = ДеньгоСчёт Лайт
-ledger-header = Гроссбух сектора
 ledger-total-income = Общий доход
 ledger-no-income = Нет
 ledger-total-expenses = Общий убыток
@@ -16,7 +15,6 @@ ledger-no-balance = N/A
 ledger-tab-Frontier = Аванпост Фронтира
 ledger-tab-Nfsd = ТСФ
 ledger-tab-Medical = Медицинский Аванпост
-Expensesledger-tab-Edison = Электростанция Эдиссона
 # Fallback, if this displays, something's wrong.
 ledger-tab-Unknown = Неизвестно
 

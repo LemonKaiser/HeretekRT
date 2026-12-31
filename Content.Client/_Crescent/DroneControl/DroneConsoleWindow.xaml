@@ -4,15 +4,10 @@
                     Title="drone control console"
                     SetSize="1000 600"
                     MinSize="800 500">
-    <GridContainer Columns="2"
-                   HorizontalAlignment="Stretch"
-                   VerticalAlignment="Stretch"
-                   HorizontalExpand="True"
-                   VerticalExpand="True">
+    <BoxContainer Orientation="Horizontal">
 
         <BoxContainer Orientation="Vertical"
                       MinWidth="250"
-                      HorizontalExpand="False"
                       Margin="5">
             <controls:StripeBack>
                 <Label Text="Linked Drones" FontColorOverride="LightGray" Align="Center"/>
@@ -34,13 +29,9 @@
             <!-- Mono End -->
         </BoxContainer>
 
-        <!-- Mono - wrap -->
-        <LayoutContainer HorizontalExpand="True" VerticalExpand="True">
-            <ui:ShuttleNavControl Name="NavRadar"
-                                  HorizontalExpand="True"
-                                  VerticalExpand="True"
-                                  MinHeight="400"/>
+        <LayoutContainer HorizontalExpand="True">
+            <ui:ShuttleNavControl Name="NavRadar" MinHeight="400"/>
         </LayoutContainer>
 
-    </GridContainer>
+    </BoxContainer>
 </controls:FancyWindow>

@@ -40,7 +40,6 @@ research-technology-naval-energy-l-emp = ЭМИ-установки
 research-technology-naval-energy-m = Среднее энергетическое вооружение
 research-technology-naval-energy-m-plasma = Плазменные пушки
 research-technology-naval-energy-h = Тяжёлое энергетическое вооружение
-research-technology-naval-energy-h-plasma = Тяжёлые плазменные пушки
 research-technology-naval-missiles-l = Лёгкие ракеты
 research-technology-naval-missiles-m = Средние ракеты
 research-technology-naval-missiles-m-advanced = Улучшенные средние ракеты

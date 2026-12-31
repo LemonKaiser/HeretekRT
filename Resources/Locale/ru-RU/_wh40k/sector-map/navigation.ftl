@@ -1,7 +1,6 @@
 koronus-system-footfall-name = Фурибундус (Футфол)
 koronus-grid-footfall-name = Футфол
 koronus-system-aivorius-name = Айвориус
-koronus-grid-aivorius-name = Дрейфующий пустотный корабль
 koronus-system-sottos-tomb-name = Могила Сотто
 koronus-grid-sottos-tomb-name = Цитадель Адептус Администратум
 koronus-system-trinnitos-name = Триннитос (Фоулстоун)

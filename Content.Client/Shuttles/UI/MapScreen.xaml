@@ -5,22 +5,18 @@
        xmlns:controls1="clr-namespace:Content.Client.UserInterface.Controls"
        xmlns:ui="clr-namespace:Content.Client.Shuttles.UI"
        xmlns:graphics="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client">
-            <controls:LayoutContainer Margin="5 4 10 5"
-                                      HorizontalExpand="True"
-                                      VerticalExpand="True"
-                                      VerticalAlignment="Stretch">
-                <ui:ShuttleMapControl Name="MapRadar"
-                                       MouseFilter="Stop"
-                                       HorizontalExpand="True"
-                                       VerticalExpand="True"
-                                       VerticalAlignment="Stretch"/>
+            <controls:Control Margin="5 4 10 5"
+                              HorizontalExpand="True"
+                              VerticalExpand="True">
+                <ui:ShuttleMapControl Name="MapRadar"/>
                 <controls:Label Name="MapNoSignal"
                                 Visible="False"
                                 Text="{controls:Loc 'koronus-planetary-bss-no-signal'}"
+                                Align="Center"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
                                 FontColorOverride="#68756B"/>
-            </controls:LayoutContainer>
+            </controls:Control>
             <controls:PanelContainer VerticalExpand="True"
                                      HorizontalExpand="False"
                                      MinWidth="286"

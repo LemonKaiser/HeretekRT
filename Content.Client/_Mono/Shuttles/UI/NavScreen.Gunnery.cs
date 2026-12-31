@@ -16,8 +16,6 @@ public sealed partial class NavScreen
     {
         NavRadarHost.RemoveAllChildren();
         NavRadar = radar;
-        radar.VerticalExpand = true;
-        radar.HorizontalExpand = true;
         radar.ForcePannable = true;
         radar.MouseFilter = MouseFilterMode.Stop;
         radar.PlanetSelected += OnPlanetSelected;

@@ -15,7 +15,6 @@ ghost-respawn-rules-window-rules =
 
 ghost-respawn-command-desc = Возрождает вас, если вы призрак и имеете на это право.
 ghost-respawn-not-a-ghost = Вы сейчас не призрак.
-ghost-respawn-ineligible = В данный момент вы не можете возродиться
 
 ghost-respawn-disabled = Возрождение отключено. Обратитесь к администратору.
 ghost-respawn-cooldown = Вы сможете возродиться через {$seconds} с.

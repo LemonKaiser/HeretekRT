@@ -29,10 +29,7 @@ turbine-smoke = The {$owner} begins to smoke!
 turbine-smoke-stop = The {$owner} stops smoking.
 
 # Shown during repairs
-turbine-repair-ruined = You repair the {$target}'s casing with the {$tool}.
 turbine-repair = You repair some of the damage to the {$target} using the {$tool}.
-turbine-no-damage = There is no damage to repair on the {$target} using the {$tool}.
-turbine-show-damage = BladeHealth {$health}, BladeHealthMax {$healthMax}.
 
 # Anchoring warnings
 turbine-unanchor-warning = You cannot unanchor the gas turbine while it's spinning!

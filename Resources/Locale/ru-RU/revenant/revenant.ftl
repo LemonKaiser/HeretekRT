@@ -11,6 +11,3 @@ revenant-soul-yield-low = { CAPITALIZE($target) } имеет душу ниже �
 revenant-soul-begin-harvest = { CAPITALIZE($target) } внезапно приподнимается в воздух, а кожа становится пепельно серой.
 revenant-soul-finish-harvest = { CAPITALIZE($target) } падает на землю!
 # UI
-revenant-user-interface-title = Магазин способностей
-revenant-user-interface-essence-amount = [color=plum]{ $amount }[/color] украденной эссенции
-revenant-user-interface-cost = { $price } эссенции

@@ -1,5 +1,3 @@
-ent-JugSpaceCleaner = кувшин (Космический Очиститель)
-    .desc = { ent-Jug.desc }
 ent-JerryCan = топливная канистра
     .desc = Топливная канистра со специальным анти-проливным клапаном.
 ent-JerryCanWeldingFuel = { ent-JerryCan }
@@ -43,4 +41,3 @@ ent-ReinforcedJugPotassium = { ent-ReinforcedJug }
     .desc = { ent-ReinforcedJug.desc }
 ent-ReinforcedJugSilicon = { ent-ReinforcedJug }
     .desc = { ent-ReinforcedJug.desc }
-

@@ -1,6 +1,4 @@
 ## Nyano
-flavor-base-acidic = acidic
-flavor-complex-nuggie = like "chicken"
 flavor-complex-enthralling = enthralling
 flavor-complex-sublime = sublime
 flavor-complex-holy = heavenly

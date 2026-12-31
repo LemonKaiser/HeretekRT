@@ -31,9 +31,6 @@ ent-SurgeryRemoveStomach = Удалить желудок
 ent-SurgeryInsertStomach = Вставить желудок
 ent-SurgeryRemoveEyes = Удалить глаза
 ent-SurgeryInsertEyes = Вставить глаза
-ent-SurgeryRemoveKidneys = Удалить почки
-ent-SurgeryInsertKidneys = Вставить почки
-ent-SurgeryAttachTail = Прикрепить хвост
 
 # Этапы операций
 ent-SurgeryStepOpenIncisionScalpel = Сделать разрез скальпелем
@@ -63,7 +60,6 @@ ent-SurgeryStepInsertStomach = Установить желудок
 ent-SurgeryStepInsertLiver = Установить печень
 ent-SurgeryStepInsertEyes = Установить печень
 ent-SurgeryStepInsertHeart = Установить сердце
-ent-SurgeryStepInsertKidneys = Установить почки
 ent-SurgeryStepSealOrganWound = Запечатать рану
 ent-SurgeryStepRemoveCorticalBorer = Удалить кортикального бурильщика
 
@@ -71,7 +67,6 @@ surgery-popup-procedure-SurgeryRemoveKidneys-step-SurgeryStepRemoveOrgan = { $us
 surgery-popup-step-SurgeryStepInsertKidneys = { $user } вставляет почки в { $part } у { $target }!
 
 # КПБ
-ent-PartIPC = часть тела КПБ
 ent-TorsoIPC = торс КПБ
 ent-HeadIPC = голова КПБ
 ent-LeftArmIPC = левая рука КПБ
@@ -83,28 +78,23 @@ ent-RightLegIPC = правая нога КПБ
 ent-LeftFootIPC = левая ступня КПБ
 ent-RightFootIPC = правая ступня КПБ
 
-
 # Органы КПБ
 ent-OrganIPCEyes = глаза КПБ
 ent-OrganIPCTongue = голосовой модуль КПБ
 ent-OrganIPCEars = слуховой модуль КПБ
 ent-OrganIPCPump = жидкостная помпа КПБ
 
-
 # Дварф
 ent-RightHandDwarf = правое запястье дварфа
 ent-LeftHandDwarf = левое запястье дварфа
-
 
 # Фелиниды
 ent-LeftHandFelinid = левое запястье фелинида
 ent-RightHandFelinid = правое запястье фелинида
 
-
 # Юви
 ent-LeftHandYowie = левое запястье Юви
 ent-RightHandYowie = правое запястье Юви
-
 
 # Хитиниды
 ent-PartChitinidBase = часть тела Хитинида
@@ -119,7 +109,6 @@ ent-RightLegChitinid = правая нога Хитинида
 ent-LeftFootChitinid = левая стопа Хитинида
 ent-RightFootChitinid = правая стопа Хитинида
 
-
 # Гидракины
 ent-PartHydrakin = часть тела Гидракина
 ent-TorsoHydrakin = тело Гидракина
@@ -132,7 +121,6 @@ ent-LeftLegHydrakin = левая нога Гидракина
 ent-RightLegHydrakin = правая нога Гидракина
 ent-LeftFootHydrakin = левая стопа Гидракина
 ent-RightFootHydrakin = правая стопа Гидракина
-
 
 # Резоми
 ent-PartResomi = часть тела Резоми

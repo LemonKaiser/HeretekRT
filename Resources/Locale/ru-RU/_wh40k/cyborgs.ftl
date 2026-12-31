@@ -6,15 +6,6 @@ ent-Wh40kBorgIdCard = ID-карта киборга
 ent-Wh40kActionBorgOpenPda = Встроенный КПК
     .desc = Открыть когитатор-КПК, встроенный в корпус шасси.
 
-ent-Wh40kActionBorgPoseRest = Отдохнуть
-    .desc = Принять позу отдыха. Нажмите повторно или начните движение, чтобы встать.
-
-ent-Wh40kActionBorgPoseSit = Сесть
-    .desc = Присесть на месте. Нажмите повторно или начните движение, чтобы встать.
-
-ent-Wh40kActionBorgPoseBellyUp = Перевернуться
-    .desc = Перевернуться на спину. Нажмите повторно или начните движение, чтобы встать.
-
 wh40k-borg-examine-cell = В энергоячейке установлен [color=yellow]{$cell}[/color].
 
 borg-select-subtype-flavour-text = Доступные облики:

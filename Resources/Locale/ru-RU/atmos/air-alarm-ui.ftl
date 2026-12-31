@@ -20,7 +20,6 @@ air-alarm-ui-window-alarm-state-indicator = Статус: [color={ $color }]{ $s
 air-alarm-ui-window-tab-vents = Вентиляции
 air-alarm-ui-window-tab-scrubbers = Скрубберы
 air-alarm-ui-window-tab-sensors = Сенсоры
-air-alarm-ui-gases = { $gas }: { $amount } моль ({ $percentage }%)
 air-alarm-ui-gases-indicator = { $gas }: [color={ $color }]{ $amount } моль ({ $percentage }%)[/color]
 air-alarm-ui-mode-filtering = Фильтрация
 air-alarm-ui-mode-wide-filtering = Фильтрация (широкая)
@@ -35,7 +34,6 @@ air-alarm-ui-mode-none = Нет
 air-alarm-ui-widget-enable = Включено
 air-alarm-ui-widget-copy = Копировать настройки на похожие устройства
 air-alarm-ui-widget-copy-tooltip = Копирует настройки данного устройства на все устройства данной вкладки воздушной сигнализации.
-air-alarm-ui-widget-ignore = Игнорировать
 air-alarm-ui-atmos-net-device-label = Адрес: { $address }
 
 ### Vent pumps
@@ -54,7 +52,6 @@ air-alarm-ui-scrubber-wide-net-label = ШирокаяСеть
 ### Thresholds
 
 air-alarm-ui-sensor-gases = Газы
-air-alarm-ui-sensor-thresholds = Границы
 air-alarm-ui-thresholds-pressure-title = Границы (кПа)
 air-alarm-ui-thresholds-temperature-title = Границы (К)
 air-alarm-ui-thresholds-gas-title = Границы (%)
@@ -62,13 +59,5 @@ air-alarm-ui-thresholds-upper-bound = Верхняя аварийная гран
 air-alarm-ui-thresholds-lower-bound = Нижняя аварийная граница
 air-alarm-ui-thresholds-upper-warning-bound = Верхняя тревожная граница
 air-alarm-ui-thresholds-lower-warning-bound = Нижняя тревожная граница
--air-alarm-state-name = { $state ->
-    [normal] Норма
-    [warning] Внимание
-    [danger] Опасно
-    [emagged] ВЗ#ОМА%Н0
-   *[invalid] Ошибка
-}
-air-alarm-ui-window-listing-title = {$address} : {-air-alarm-state-name(state:$state)}
 air-alarm-ui-thresholds-copy = Копировать пороги на все устройства
 air-alarm-ui-thresholds-copy-tooltip = Копирует пороги сенсоров этого устройства на все устройства в этой вкладке сигнализации воздуха.

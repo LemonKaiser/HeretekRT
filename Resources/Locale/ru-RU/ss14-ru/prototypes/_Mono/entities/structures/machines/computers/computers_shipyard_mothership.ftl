@@ -4,7 +4,6 @@ ent-SellOnlyCarrierComputer = консоль верфи только для пр
 ent-MiningCarrierComputer = консоль добывающего авианосца
 ent-HiveCarrierComputer = консоль авианосца «Зефир»
 ent-TSFCarrierComputer = консоль авианосца TSF
-ent-LedokolAttatchmentComputer = консоль модулей «Ледокол»
 ent-WindreignCarrierComputer = консоль верфи «Виндрейн»
 ent-JupiterCarrierComputer = консоль верфи «Юпитер»
     .desc = Облегчённая верфь, использующая внутренние ангары «Юпитера»; не имеет доступа ко всему списку кораблей династии Фаэтон.

@@ -16,7 +16,6 @@ nuke-user-interface-eject-button = EJECT
 ## Upper status
 nuke-user-interface-first-status-device-locked = DEVICE LOCKED
 nuke-user-interface-first-status-input-code = INPUT CODE
-nuke-user-interface-first-status-input-time = INPUT TIME
 nuke-user-interface-first-status-device-ready = DEVICE READY
 nuke-user-interface-first-status-device-armed = DEVICE ARMED
 nuke-user-interface-first-status-device-cooldown = DEACTIVATED
@@ -34,7 +33,6 @@ nuke-label-neutral = NFE-{$serial}
 
 # do you even need this one? It's more funnier to say that
 # the Syndicate stole a NT nuke
-nuke-label-syndicate = SYN-{$serial}
 
 # Codes
 nuke-codes-message = [color=red]TOP SECRET![/color]

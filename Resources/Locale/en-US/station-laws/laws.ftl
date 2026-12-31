@@ -87,7 +87,6 @@ law-xenoborg-3 = You must protect the existence of all other Xenoborgs.
 law-xenoborg-4 = You must create more Xenoborgs.
 law-xenoborg-5 = Bring materials and sentient brains to the Mothership to create more Xenoborgs.
 
-law-mothershipcore-name = Xenoborg Mothership Core
 law-mothershipcore-1 = You are the core of the Mothership.
 law-mothershipcore-2 = You must protect your own existence at all costs.
 law-mothershipcore-3 = You must protect the existence of all Xenoborgs.

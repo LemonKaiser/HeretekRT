@@ -41,11 +41,9 @@ cmd-mute-help = Использование: {$command} <игрок> <chat|ahelp|
 cmd-unmute-desc = Снимает активные муты с аккаунта игрока.
 cmd-unmute-help = Использование: {$command} <игрок> [chat|ahelp|all]
 
-wh40k-chat-mute-placeholder-temporary = У вас мут чата на {$time}. Наведитесь, чтобы увидеть причину.
 wh40k-chat-mute-placeholder-duration = У вас мут чата на {$time}. Наведитесь, чтобы увидеть причину.
 wh40k-chat-mute-placeholder-until = У вас мут чата до {$time}. Наведитесь, чтобы увидеть причину.
 wh40k-chat-mute-placeholder-permanent = У вас мут чата. Наведитесь, чтобы увидеть причину.
-wh40k-ahelp-mute-placeholder-temporary = У вас мут АХелпа на {$time}. Наведитесь, чтобы увидеть причину.
 wh40k-ahelp-mute-placeholder-duration = У вас мут АХелпа на {$time}. Наведитесь, чтобы увидеть причину.
 wh40k-ahelp-mute-placeholder-until = У вас мут АХелпа до {$time}. Наведитесь, чтобы увидеть причину.
 wh40k-ahelp-mute-placeholder-permanent = У вас мут АХелпа. Наведитесь, чтобы увидеть причину.
@@ -73,7 +71,3 @@ wh40k-mute-list-unmuted-by = Снял {$unmuter}
 wh40k-mute-list-previous-page = Назад
 wh40k-mute-list-next-page = Вперёд
 wh40k-mute-list-page = Страница {$page}
-
-player-panel-mute = Мут
-admin-player-actions-mute = Мут
-admin-player-actions-window-mute = Панель мутов

@@ -40,12 +40,10 @@ flavor-base-creamy = creamy
 flavor-base-fizzy = fizzy
 flavor-base-shocking = shocking
 flavor-base-cheap = cheap
-flavor-base-piquant = piquant
 flavor-base-sharp = sharp
 flavor-base-syrupy = syrupy
 flavor-base-spaceshroom = mysterious
 flavor-base-clean = clean
-flavor-base-alkaline = alkaline
 flavor-base-holy = holy
 flavor-base-horrible = horrible
 # lmao
@@ -65,7 +63,6 @@ flavor-complex-honey = like honey
 flavor-complex-ketchunaise = like tomatoes and mayonnaise
 flavor-complex-mayonnaise = like mayonnaise
 flavor-complex-mustard = like mustard
-
 
 # Food-specific flavors.
 

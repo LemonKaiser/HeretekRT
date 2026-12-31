@@ -212,7 +212,7 @@ public partial class BaseShuttleControl : MapGridControl
         const float cardinalLabelScale = 0.72f;
 
         var origin = MidPointVector;
-        var radius = MathF.Max(8f, SizeFull * 0.5f - ringInset);
+        var radius = MathF.Max(8f, MathF.Min(PixelWidth, PixelHeight) * 0.5f - ringInset * UIScale);
 
         var subtleGray = Color.FromHex("#676767");
         var northAccent = Color.FromHex("#7F7442");

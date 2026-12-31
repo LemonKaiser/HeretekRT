@@ -45,6 +45,9 @@ public sealed class FireControlConsoleBoundUserInterface : BoundUserInterface
 
         _window.Radar.OnRadarClick += coords =>
         {
+            if (!coords.IsValid(EntMan))
+                return;
+
             var netCoords = EntMan.GetNetCoordinates(coords);
 
             // Send empty list of weapons for cursor tracking only when not clicking
@@ -56,12 +59,10 @@ public sealed class FireControlConsoleBoundUserInterface : BoundUserInterface
                 SendFireMessage(netCoords);
         };
 
-        _window.Radar.OnRadarShieldRotate += (coords) =>
+        _window.Radar.OnRadarShieldRotate += coords =>
         {
-            var netCoords = EntMan.GetNetCoordinates(coords);
-            if(_window != null && _window.Radar.IsShieldRotateKeyDown()){
-                SendMessage(new FireControlConsoleShieldRotateMessage(netCoords));
-            }
+            if (_window.Radar.IsShieldRotateKeyDown() && coords.IsValid(EntMan))
+                SendMessage(new FireControlConsoleShieldRotateMessage(EntMan.GetNetCoordinates(coords)));
         };
 
         _window.Radar.DefaultCursorShape = Control.CursorShape.Crosshair;

@@ -13,7 +13,7 @@ public sealed partial class Wh40kShipFuelGauge : PanelContainer
     private static readonly Color Normal = Color.FromHex("#85CC8A");
     private static readonly Color Amber = Color.FromHex("#E5AD52");
     private static readonly Color Red = Color.FromHex("#FF7166");
-    private Wh40kShipFuelReading _reading;
+    private Wh40kShipFuelReading? _reading;
 
     public Wh40kShipFuelGauge()
     {
@@ -21,7 +21,7 @@ public sealed partial class Wh40kShipFuelGauge : PanelContainer
         ApplyReading();
     }
 
-    public void SetReading(Wh40kShipFuelReading reading)
+    public void SetReading(Wh40kShipFuelReading? reading)
     {
         if (_reading == reading)
             return;
@@ -32,18 +32,32 @@ public sealed partial class Wh40kShipFuelGauge : PanelContainer
 
     private void ApplyReading()
     {
-        var color = _reading.Critical ? Red : _reading.Low ? Amber : _reading.Available ? Normal : Muted;
-        Readout.Text = _reading.Available
-            ? Loc.GetString("wh40k-ship-fuel-percent", ("percent", (_reading.Fraction * 100f).ToString("0.#", CultureInfo.CurrentCulture)))
-            : Loc.GetString("wh40k-ship-fuel-no-signal");
+        var reading = _reading.GetValueOrDefault();
+        var color = reading switch
+        {
+            { Available: false } => Muted,
+            { Critical: true } => Red,
+            { Low: true } or { UnknownSources: > 0 } => Amber,
+            _ => Normal,
+        };
+        Readout.Text = _reading switch
+        {
+            { Available: true } => Loc.GetString(reading.UnknownSources > 0 ? "wh40k-ship-fuel-partial-percent" : "wh40k-ship-fuel-percent",
+                ("percent", (reading.Fraction * 100f).ToString("0.#", CultureInfo.CurrentCulture))),
+            { Sources: 0 } => Loc.GetString("wh40k-ship-fuel-no-sources"),
+            _ => Loc.GetString("wh40k-ship-fuel-no-signal"),
+        };
         Readout.FontColorOverride = color;
-        Scale.Fraction = _reading.Available ? _reading.Fraction : 0f;
+        Scale.Fraction = reading.Available ? reading.Fraction : 0f;
         Scale.FillColor = color;
 
-        ToolTip = _reading.Available
-            ? Loc.GetString("wh40k-ship-fuel-reserve-tooltip", ("sources", _reading.Sources))
-            : _reading.UnknownSources > 0
-                ? Loc.GetString("wh40k-ship-fuel-incomplete-tooltip", ("unknown", _reading.UnknownSources), ("sources", _reading.Sources))
-                : Loc.GetString("wh40k-ship-fuel-no-sources-tooltip");
+        ToolTip = _reading switch
+        {
+            null => null,
+            { UnknownSources: > 0 } => Loc.GetString("wh40k-ship-fuel-incomplete-tooltip",
+                ("unknown", reading.UnknownSources), ("sources", reading.Sources)),
+            { Available: true } => Loc.GetString("wh40k-ship-fuel-reserve-tooltip", ("sources", reading.Sources)),
+            _ => Loc.GetString("wh40k-ship-fuel-no-sources-tooltip"),
+        };
     }
 }

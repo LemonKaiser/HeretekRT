@@ -8,9 +8,6 @@ network-configurator-device-already-saved = Сетевое устройство:
 network-configurator-device-access-denied = Нет доступа!
 network-configurator-link-mode-started = Начато соединение устройства: { $device }
 network-configurator-link-mode-stopped = Прекращено соединение устройства.
-network-configurator-mode-link = Соединение
-network-configurator-mode-list = Список
-network-configurator-switched-mode = Режим переключён на: { $mode }
 # Verbs
 network-configurator-save-device = Сохранить устройство
 network-configurator-configure = Настроить
@@ -40,7 +37,6 @@ network-configurator-tooltip-show = Показывать голографиче�
 network-configurator-examine-mode-link = [color=red]Соединение[/color]
 network-configurator-examine-mode-list = [color=green]Список[/color]
 network-configurator-examine-current-mode = Текущий режим: { $mode }
-network-configurator-examine-switch-modes = Нажмите { $key } чтобы переключить режим
 # item status
 network-configurator-item-status-label =
     Режим: { $mode }

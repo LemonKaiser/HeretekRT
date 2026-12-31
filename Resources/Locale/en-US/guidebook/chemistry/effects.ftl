@@ -1,21 +1,3 @@
--create-3rd-person =
-    { $chance ->
-        [1] Creates
-        *[other] create
-    }
-
--cause-3rd-person =
-    { $chance ->
-        [1] Causes
-        *[other] cause
-    }
-
--satiate-3rd-person =
-    { $chance ->
-        [1] Satiates
-        *[other] satiate
-    }
-
 reagent-effect-guidebook-create-entity-reaction-effect =
     { $chance ->
         [1] Creates
@@ -42,18 +24,6 @@ reagent-effect-guidebook-flash-reaction-effect =
         [1] Causes
         *[other] cause
     } a blinding flash
-
-reagent-effect-guidebook-foam-area-reaction-effect =
-    { $chance ->
-        [1] Creates
-        *[other] create
-    } large quantities of foam
-
-reagent-effect-guidebook-smoke-area-reaction-effect =
-    { $chance ->
-        [1] Creates
-        *[other] create
-    } large quantities of smoke
 
 reagent-effect-guidebook-satiate-thirst =
     { $chance ->
@@ -101,7 +71,6 @@ reagent-effect-guidebook-even-health-change =
         }
     } { $changes }
 
-
 reagent-effect-guidebook-status-effect =
     { $type ->
         [add]   { $chance ->
@@ -117,12 +86,6 @@ reagent-effect-guidebook-status-effect =
                     *[other] remove
                 } {NATURALFIXED($time, 3)} {MANY("second", $time)} of {LOC($key)}
     }
-
-reagent-effect-guidebook-activate-artifact =
-    { $chance ->
-        [1] Attempts
-        *[other] attempt
-    } to activate an artifact
 
 reagent-effect-guidebook-set-solution-temperature-effect =
     { $chance ->
@@ -194,18 +157,6 @@ reagent-effect-guidebook-adjust-temperature =
             *[-1] from
         } the body it's in
 
-reagent-effect-guidebook-chem-cause-disease =
-    { $chance ->
-        [1] Causes
-        *[other] cause
-    } the disease { $disease }
-
-reagent-effect-guidebook-chem-cause-random-disease =
-    { $chance ->
-        [1] Causes
-        *[other] cause
-    } the diseases { $diseases }
-
 reagent-effect-guidebook-jittering =
     { $chance ->
         [1] Causes
@@ -217,12 +168,6 @@ reagent-effect-guidebook-chem-clean-bloodstream =
         [1] Cleanses
         *[other] cleanse
     } the bloodstream of other chemicals
-
-reagent-effect-guidebook-cure-disease =
-    { $chance ->
-        [1] Cures
-        *[other] cure
-    } diseases
 
 reagent-effect-guidebook-cure-eye-damage =
     { $chance ->

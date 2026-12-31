@@ -27,15 +27,9 @@ humanoid-profile-editor-spawn-priority-label = Spawn priority:
 humanoid-profile-editor-height-label = Height:
 humanoid-profile-editor-width-label = Width:
 # Mono End
-humanoid-profile-editor-eyes-label = Eye color:
 humanoid-profile-editor-jobs-tab = Jobs
 humanoid-profile-editor-preference-unavailable-stay-in-lobby-button = Stay in lobby if preference unavailable.
 humanoid-profile-editor-preference-unavailable-spawn-as-overflow-button = Become {$overflowJob} if preference unavailable.
-humanoid-profile-editor-preference-jumpsuit = Jumpsuit
-humanoid-profile-editor-preference-jumpskirt = Jumpskirt
-humanoid-profile-editor-preference-backpack = Backpack
-humanoid-profile-editor-preference-satchel = Satchel
-humanoid-profile-editor-preference-duffelbag = Duffelbag
 humanoid-profile-editor-guidebook-button-tooltip = Click for more info
 
 # Spawn priority
@@ -45,7 +39,6 @@ humanoid-profile-editor-preference-spawn-priority-cryosleep = Cryosleep
 
 humanoid-profile-editor-jobs-amount-in-department-tooltip = Jobs in the {$departmentName} department
 humanoid-profile-editor-department-jobs-label = {$departmentName}
-humanoid-profile-editor-antags-tab = Antags
 humanoid-profile-editor-antag-preference-yes-button = Yes
 humanoid-profile-editor-antag-preference-no-button = No
 
@@ -58,9 +51,7 @@ humanoid-profile-editor-markings-tab = Markings
 humanoid-profile-editor-flavortext-tab = Description
 
 # Company
-humanoid-profile-editor-company-tab = Faction
 humanoid-profile-editor-faction-tab = Faction
-humanoid-profile-editor-company-label = Faction:
 
 # Traits
 humanoid-profile-editor-traits-tab = Traits

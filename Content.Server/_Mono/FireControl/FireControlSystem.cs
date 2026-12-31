@@ -298,6 +298,14 @@ public sealed partial class FireControlSystem : EntitySystem
 
         RefreshControllables((EntityUid)grid, controlGrid);
 
+        var children = Transform(grid.Value).ChildEnumerator;
+        while (children.MoveNext(out var console))
+        {
+            if (TryComp<FireControlConsoleComponent>(console, out var consoleComponent) &&
+                consoleComponent.ConnectedServer == null && Transform(console).Anchored && _power.IsPowered(console))
+                TryRegisterConsole(console, consoleComponent);
+        }
+
         return true;
     }
 

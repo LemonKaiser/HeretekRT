@@ -78,16 +78,10 @@ guide-entry-anomalous-research = Anomalous Research
 guide-entry-scanners-and-vessels = Scanners and Vessels
 guide-entry-ape = A.P.E.
 guide-entry-xenoarchaeology = Xenoarchaeology
-guide-entry-artifact-reports = Artifact Reports
-guide-entry-traversal-distorter = Traversal Distorter
 guide-entry-machine-upgrading = Machine Upgrading
 guide-entry-robotics = Robotics
 guide-entry-cyborgs = Cyborgs
 # Frontier: Security<TSFMC
-guide-entry-security = TSFMC
-guide-entry-forensics = Forensics
-guide-entry-defusal = Large Bomb Defusal
-guide-entry-criminal-records = Criminal Records
 guide-entry-command = Command
 guide-entry-service = Service
 
@@ -193,9 +187,6 @@ guide-entry-rules-mrp-m0 = MRP Rules
 guide-entry-rules-m1 = M1
 guide-entry-rules-space-law = Space Law
 guide-entry-rules-sl-crime-list = Crime List
-guide-entry-rules-sl-controlled-substances = Controlled Substances
-guide-entry-rules-sl-restricted-gear = Restricted Gear
-guide-entry-rules-sl-restricted-weapons = Restricted Weapons
 guide-entry-rules-ban-types = Ban Types
 guide-entry-rules-ban-durations = Ban Durations
 

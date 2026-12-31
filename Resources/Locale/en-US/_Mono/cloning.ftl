@@ -7,7 +7,6 @@ genetic-database-name = Database: {$name}
 genetic-database-none = No genetic database found.
 genetic-scan-fail-no-mind = No mind detected.
 genetic-scan-fail-incompatible = Genetic structure incompatible.
-genetic-scan-fail-corrupted = Genetic sample corrupted.
 body-scanner-console-window-title = Body Scanner
 body-scanner-console-window-scanner-label = Scanner
 body-scanner-console-window-no-scanner = Link a medical scanner with a multitool.

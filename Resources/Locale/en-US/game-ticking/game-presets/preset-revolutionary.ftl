@@ -36,10 +36,6 @@ rev-briefing = Help your head revolutionaries get rid of every head to take over
 rev-title = Revolutionaries
 rev-description = Revolutionaries are among us.
 
-rev-not-enough-ready-players = Not enough players readied up for the game. There were {$readyPlayersCount} players readied up out of {$minimumPlayers} needed. Can't start a Revolution.
-rev-no-one-ready = No players readied up! Can't start a Revolution.
-rev-no-heads = There were no Head Revolutionaries to be selected. Can't start a Revolution.
-
 rev-won = The Head Revs survived and successfully seized control of the station.
 
 rev-lost = Command survived and killed all of the Head Revs.
@@ -54,11 +50,6 @@ rev-headrev-count = {$initialCount ->
 }
 
 rev-headrev-name-user = [color=#5e9cff]{$name}[/color] ([color=gray]{$username}[/color]) converted {$count} {$count ->
-    [one] person
-    *[other] people
-}
-
-rev-headrev-name = [color=#5e9cff]{$name}[/color] converted {$count} {$count ->
     [one] person
     *[other] people
 }

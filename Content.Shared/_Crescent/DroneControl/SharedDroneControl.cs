@@ -1,3 +1,4 @@
+using Content.Shared._Mono.Drone;
 using Content.Shared.Shuttles.BUIStates;
 using Robust.Shared.Map;
 using Robust.Shared.Serialization;
@@ -15,15 +16,17 @@ public sealed class DroneConsoleBoundUserInterfaceState : BoundUserInterfaceStat
 {
     public NavInterfaceState NavState;
 
-    // Key: NetEntity of the drone, Value: Name
     public List<(NetEntity Server, NetEntity Grid)> LinkedDrones;
+    public Dictionary<NetEntity, List<DroneWaypoint>> Routes;
 
     public DroneConsoleBoundUserInterfaceState(
         NavInterfaceState navState,
-        List<(NetEntity, NetEntity)> linkedDrones)
+        List<(NetEntity, NetEntity)> linkedDrones,
+        Dictionary<NetEntity, List<DroneWaypoint>> routes)
     {
         NavState = navState;
         LinkedDrones = linkedDrones;
+        Routes = routes;
     }
 }
 

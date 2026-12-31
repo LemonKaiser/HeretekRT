@@ -2,7 +2,6 @@
               HorizontalExpand="True"
               VerticalExpand="True"
               xmlns:controls="https://spacestation14.io"
-              xmlns:ui="clr-namespace:Content.Client.Shuttles.UI"
               xmlns:fuel="clr-namespace:Content.Client._WH40K.ShipFuel"
               xmlns:controls1="clr-namespace:Content.Client.UserInterface.Controls"
               xmlns:graphics="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client">
@@ -11,10 +10,11 @@
                                           Margin="5 4 10 5"
                                           HorizontalExpand="True"
                                           VerticalExpand="True">
-                    <controls:LayoutContainer Name="NavRadarHost" HorizontalExpand="True" VerticalExpand="True"/>
+                    <controls:LayoutContainer Name="NavRadarHost"/>
                     <controls:Label Name="PlanetaryNoSignal"
                                     Visible="False"
                                     Text="{controls:Loc 'koronus-planetary-nav-no-signal'}"
+                                    Align="Center"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
                                     FontColorOverride="#68756B"/>

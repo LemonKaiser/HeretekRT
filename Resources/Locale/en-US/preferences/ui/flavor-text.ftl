@@ -2,7 +2,6 @@ flavor-text-placeholder = An outer description of your character that others can
 
 flavor-tab-flavor = Description
 flavor-tab-character = Character traits
-flavor-tab-ooc-flavor = OOC notes
 flavor-tab-gyr = Preferences
 flavor-tab-preview = Preview
 

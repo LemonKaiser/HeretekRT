@@ -1,8 +1,6 @@
 durability-item-broken = This item is broken and cannot be used.
 durability-examine = Durability: { $current } / { $max }
 durability-examine-broken = [color=red]This item is broken and provides no protection.[/color]
-durability-repair-only-items = Only durable equipment, weapons, and armor can be placed on the workbench.
-durability-repair-station-full = The workbench has no free space.
 durability-repair-station-busy = The workbench is already busy.
 durability-repair-station-not-anchored = Anchor the workbench first.
 durability-repair-station-no-power = The workbench has no power.

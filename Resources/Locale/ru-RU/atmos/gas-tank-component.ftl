@@ -10,8 +10,6 @@ comp-gas-tank-examine-closed-valve = Клапан выпуска газа [color
 
 ## ControlVerb
 
-control-verb-open-control-panel-text = Открыть панель управления
-
 ## UI
 
 gas-tank-window-internals-toggle-button = Переключить

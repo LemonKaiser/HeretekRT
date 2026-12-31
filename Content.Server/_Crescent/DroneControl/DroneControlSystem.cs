@@ -135,6 +135,7 @@ public sealed partial class DroneControlSystem : EntitySystem
         var nav = _shuttleConsole.GetNavState(console); // Mono
 
         var drones = new List<(NetEntity, NetEntity)>();
+        var routes = new Dictionary<NetEntity, List<DroneWaypoint>>();
         var toRemove = new List<EntityUid>();
 
         foreach (var (name, device) in _deviceList.GetDeviceList(console))
@@ -149,7 +150,9 @@ public sealed partial class DroneControlSystem : EntitySystem
                 continue;
             }
 
-            drones.Add((GetNetEntity(device), GetNetEntity(xform.GridUid.Value)));
+            var drone = GetNetEntity(device);
+            drones.Add((drone, GetNetEntity(xform.GridUid.Value)));
+            routes[drone] = BuildWaypoints(device);
         }
 
         // we have non-drone devices, clean up
@@ -164,14 +167,7 @@ public sealed partial class DroneControlSystem : EntitySystem
             _deviceList.UpdateDeviceList(console, newList);
         }
 
-        _ui.SetUiState(console, DroneConsoleUiKey.Key, new DroneConsoleBoundUserInterfaceState(nav, drones));
-        // Mono Start
-        if (_ui.IsUiOpen(console, DroneConsoleUiKey.Key))
-        {
-            foreach (var drone in drones)
-                _ui.ServerSendUiMessage(console, DroneConsoleUiKey.Key, BuildWaypointState(GetEntity(drone.Item1)));
-        }
-        // Mono End
+        _ui.SetUiState(console, DroneConsoleUiKey.Key, new DroneConsoleBoundUserInterfaceState(nav, drones, routes));
     }
 
     public void TryAutolink(EntityUid fromEnt)

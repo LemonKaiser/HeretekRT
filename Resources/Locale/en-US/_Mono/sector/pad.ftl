@@ -7,7 +7,6 @@ strategic-pad-balance = Treasury: ₮{$balance}
 strategic-pad-count = Item count: {$count}
 strategic-pad-resources = Resources: {$fuel}F|{$parts}P|{$ammo}M
 strategic-pad-payout = Appraisal: ₮{$payout}
-strategic-pad-none = none
 strategic-guns-personal = Personal
 strategic-guns-personal-stock = Personal guns: {$count}/{$max}
 strategic-guns-company-stock = Company guns: {$count}/{$max}
@@ -61,5 +60,3 @@ strategic-pad-donation-materials = { $units ->
    *[other] {$units} material units
 }
 strategic-pad-sold = Sold {$count} items ({$fuel}F|{$parts}P|{$ammo}M) for ₮{$paid}
-
-strategic-guns-none = Unanchor the guns and remove all ammunition and magazines first!

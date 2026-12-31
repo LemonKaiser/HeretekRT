@@ -12,8 +12,6 @@ ui-vote-fluff = На основе Robust™ СЗИ-НСД
 
 ## Vote menu command
 
-ui-vote-menu-command-description = Открывает меню голосования
-ui-vote-menu-command-help-text = Использование: votemenu
 ui-vote-type-votekick = Votekick
 
 # Votekick reasons

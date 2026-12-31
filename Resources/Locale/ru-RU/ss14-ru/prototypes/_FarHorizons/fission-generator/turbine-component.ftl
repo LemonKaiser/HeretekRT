@@ -27,10 +27,7 @@ turbine-smoke = {$owner} начинает дымиться!
 turbine-smoke-stop = {$owner} перестаёт дымиться.
 
 # Shown during repairs
-turbine-repair-ruined = {$owner} перестаёт дымиться.
 turbine-repair = Вы устраняете часть повреждений {$target} с помощью {$tool}.
-turbine-no-damage = На {$target} нет повреждений для ремонта с помощью {$tool}.
-turbine-show-damage = Прочность лопастей {$health}, макс. прочность {$healthMax}.
 
 # Anchoring warnings
 turbine-unanchor-warning = Нельзя открепить газовую турбину, пока она вращается!

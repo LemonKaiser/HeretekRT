@@ -13,10 +13,8 @@ chat-manager-admin-ooc-chat-enabled-message = Admin OOC chat has been enabled.
 chat-manager-admin-ooc-chat-disabled-message = Admin OOC chat has been disabled.
 
 chat-manager-max-message-length-exceeded-message = Your message exceeded {$limit} character limit
-chat-manager-no-headset-on-message = You don't have a headset on!
 chat-manager-no-radio-key = No radio key specified!
 chat-manager-no-such-channel = There is no channel with key '{$key}'!
-chat-manager-whisper-headset-on-message = You can't whisper on the radio!
 
 chat-manager-server-wrap-message = [bold]{$message}[/bold]
 chat-manager-sender-announcement = Central Command
@@ -61,10 +59,6 @@ chat-manager-send-hook-dead-wrap-message = ADMIN: [bold](DC) {$senderName}:[/bol
 
 chat-manager-dead-channel-name = DEAD
 chat-manager-admin-channel-name = ADMIN
-
-chat-manager-send-collective-mind-chat-wrap-message = {$channel} collective mind: {$message}
-chat-manager-send-collective-mind-chat-wrap-message-admin = {$source} ({$channel} collective mind): {$message}
-chat-manager-collective-mind-channel-name = collective mind
 
 chat-manager-rate-limited = You are sending messages too quickly!
 chat-manager-rate-limit-admin-announcement = Player { $player } breached chat rate limits. Watch them if this is a regular occurence.
@@ -120,7 +114,6 @@ chat-speech-verb-plant-3 = creaks
 chat-speech-verb-name-robotic = Robotic
 chat-speech-verb-robotic-1 = states
 chat-speech-verb-robotic-2 = beeps
-chat-speech-verb-robotic-3 = boops
 
 chat-speech-verb-name-reptilian = Reptilian
 chat-speech-verb-reptilian-1 = hisses

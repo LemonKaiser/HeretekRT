@@ -20,7 +20,6 @@ gunnery-group-tooltip = Hotkey: {$key}
     {$weapons}
 gunnery-group-weapon = {$count}x {$name}
 gunnery-sarh = TOGGLE SARH
-gunnery-select-ballistic = Ballistics
 gunnery-lock = LOCK MODE
 gunnery-guns = Guns
 gunnery-gun-select = {$name}
@@ -31,9 +30,7 @@ gunnery-emcon-contacts = CONTACTS
 gunnery-emcon-datalink = DATALINK
 gunnery-emcon-datalink-placeholder = CODES
 gunnery-mode = GUNNERY
-gunnery-sensors-tab = Sensors
 gunnery-sensors-mode = SENSORS
-gunnery-emcon-mode = EMCON
 gunnery-emcon-on = ON
 gunnery-emcon-off = OFF
 gunnery-emcon-emit = EMIT
@@ -66,11 +63,6 @@ gunnery-emcon-linked = VIA DATALINK
 gunnery-emcon-no-fcr = NO ACTIVE FCR
 gunnery-emcon-lock-failed = UNABLE TO LOCK TARGET
 
-gunnery-emcon-datalink-apply = Apply
-gunnery-emcon-power-on = ON
-gunnery-emcon-power-off = OFF
-gunnery-emcon-emitting = EMIT
-gunnery-emcon-range-value = { $range } m
 gunnery-emcon-search-placeholder = SEARCH TRACK.ID
 
 gunnery-emcon-sensor-info-emitter = {$name} ({$type}) - OUTPUT:{ POWERWATTS($output) }
@@ -88,7 +80,6 @@ gunnery-emcon-infrared = IR
 gunnery-emcon-ars = EM
 gunnery-emcon-ars-value = { POWERWATTS($output) }
 gunnery-emcon-emitter = Radar: { $name }
-gunnery-emcon-jamming = JAM
 gunnery-emcon-track = ID
 
 gunnery-server-examine-detail = The server is using [color={$valueColor}]{$usedProcessingPower}/{$processingPower}[/color] of its processing power.

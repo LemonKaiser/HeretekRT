@@ -18,5 +18,3 @@ ent-HalberdHarness = halberd harness
     .desc = Ядро меха AF-28-M «Халберд».
 ent-HalberdChassis = halberd chassis
     .desc = Мех «Халберд» в сборке.
-ent-SabreHarness = sabre harness
-    .desc = Ядро меха AF-28-G «Сейбр».

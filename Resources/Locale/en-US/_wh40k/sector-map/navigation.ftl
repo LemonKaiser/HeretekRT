@@ -1,7 +1,6 @@
 koronus-system-footfall-name = Furibundus (Footfall)
 koronus-grid-footfall-name = Footfall
 koronus-system-aivorius-name = Aivorius
-koronus-grid-aivorius-name = Drifting Voidship
 koronus-system-sottos-tomb-name = Sotto's Tomb
 koronus-grid-sottos-tomb-name = Adeptus Administratum Citadel
 koronus-system-trinnitos-name = Trinnitos (Foulstone)

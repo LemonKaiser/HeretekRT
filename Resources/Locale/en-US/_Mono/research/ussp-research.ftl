@@ -14,5 +14,4 @@ research-technology-ussp-suits-medium = USSP Standard Equipment
 # T3 USSP
 research-technology-ussp-guns-advanced = USSP Advanced Armaments
 research-technology-ussp-ships-advanced = USSP Tier III Ships
-research-technology-ussp-ships-ledokol = USSP Ledokol
 research-technology-ussp-suits-advanced = USSP Advanced Equipment

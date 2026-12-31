@@ -43,9 +43,7 @@ public sealed partial class DroneConsoleBoundUserInterface : BoundUserInterface
     protected override void ReceiveMessage(BoundUserInterfaceMessage message)
     {
         base.ReceiveMessage(message);
-        if (message is DroneWaypointStateMessage route)
-            _window?.SetWaypoints(route);
-        else if (message is DroneSensorsSnapshot sensors)
+        if (message is DroneSensorsSnapshot sensors)
             ReceiveDroneSensors(sensors);
     }
     // Mono End

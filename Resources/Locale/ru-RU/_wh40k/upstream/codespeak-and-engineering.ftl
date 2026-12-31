@@ -3,7 +3,6 @@ crystallizer-recipe-steel = Сталь (10)
 
 mono-roguetsf-hyperwar-title = Гипервойна (только ТСФ | АДФ, 3 ч)
 mono-roguetsf-hyperwar-description = КМП ТСФ и АДФ объявляют тотальную войну, а гражданские покидают зону боевых действий.
-mono-roguetsf-hyperwar-nuclear-description = КМП ТСФ и АДФ объявляют тотальную войну, а гражданские покидают зону боевых действий. Побеждает сторона, взорвавшая ядерную бомбу на базе противника.
 mono-crocus-description = Гарнизон ТСФ должен в течение часа сдерживать вторжение АДФ. Одна планетарная карта, без кораблей.
 
 language-UndergroundCodespeak-name = Арго подполья

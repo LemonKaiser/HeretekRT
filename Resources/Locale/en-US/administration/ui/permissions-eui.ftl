@@ -1,29 +1,17 @@
-permissions-eui-do-not-have-required-flags-to-edit-admin-tooltip = You do not have the required flags to edit this admin.
-permissions-eui-do-not-have-required-flags-to-edit-rank-tooltip = You do not have the required flags to edit this rank.
-
 permissions-eui-menu-title = Permissions Panel
 permissions-eui-menu-add-admin-button = Add admin
 permissions-eui-menu-add-admin-rank-button = Add rank
-permissions-eui-menu-save-admin-rank-button = Save
-permissions-eui-menu-remove-admin-rank-button = Remove
 permissions-eui-menu-admins-tab-title = Admins
 permissions-eui-menu-admin-ranks-tab-title = Admin Ranks
-permissions-eui-edit-admin-window-edit-admin-label = Edit admin {$admin}
 permissions-eui-edit-admin-window-name-edit-placeholder = Username/User ID
 permissions-eui-edit-admin-window-title-edit-placeholder = Custom title, leave blank to inherit rank title.
 permissions-eui-edit-admin-window-no-rank-button = No rank
 permissions-eui-edit-admin-rank-window-name-edit-placeholder = Rank name
 permissions-eui-edit-admin-rank-window-short-name-edit-placeholder = Short rank name
-permissions-eui-edit-admin-title-control-text = none
 permissions-eui-edit-admin-window-suspended = Suspended?
 permissions-eui-edit-no-rank-text = none
-permissions-eui-edit-title-button = Edit
-permissions-eui-edit-admin-rank-button = Edit
-permissions-eui-edit-admin-rank-window-title = Edit Admin Rank
 permissions-eui-edit-admin-window-save-button = Save
 permissions-eui-edit-admin-window-remove-flag-button = Remove
-permissions-eui-view-title-button = View
-permissions-eui-close-button = Close
 permissions-eui-readonly-tooltip = You can inspect this entry, but hierarchy or permissions prevent editing it.
 permissions-eui-loading = Refreshing data...
 
@@ -57,18 +45,12 @@ permissions-eui-rank-badge-assigned = {$count} admins
 permissions-eui-rank-badge-assignable = ASSIGNABLE
 permissions-eui-locked-suffix = [locked]
 
-permissions-eui-meta-rank = Rank: {$rank}
-permissions-eui-meta-title = Title: {$title}
 permissions-eui-meta-online-since = Online • {$time}
 permissions-eui-meta-last-seen = Last seen • {$time} ago
 permissions-eui-meta-last-seen-now = Last seen • just now
 permissions-eui-meta-effective = Admin flags: {$value}
-permissions-eui-meta-overrides-positive = Personal +flags: {$value}
-permissions-eui-meta-overrides-negative = Personal -flags: {$value}
 permissions-eui-meta-overrides-positive-count = Personal admin +flags: {$count}
 permissions-eui-meta-overrides-negative-count = Personal admin -flags: {$count}
-permissions-eui-meta-hierarchy = Hierarchy: H{$level}
-permissions-eui-meta-assigned = Assigned admins: {$count}
 permissions-eui-meta-can-assign = Can be assigned by you
 permissions-eui-meta-cannot-assign = Cannot be assigned by you
 permissions-eui-flags-none = none
@@ -97,13 +79,8 @@ permissions-eui-notice-already-exists = {$subject} already has an admin entry.
 permissions-eui-notice-invalid-input = {$subject} contains invalid data.
 permissions-eui-notice-operation-failed = Could not apply the operation to {$subject}. Check the server log and refresh.
 
-permissions-eui-edit-admin-mode-edit = Editing mode: changes here can affect admin permissions immediately.
-permissions-eui-edit-admin-mode-view = Read-only mode: higher or protected admins can be inspected but not changed.
 permissions-eui-edit-admin-selected-rank = Selected rank: {$rank} | Effective hierarchy: H{$hierarchy}
-permissions-eui-edit-admin-derived-flags = Rank-derived flags: {$flags}
 permissions-eui-edit-rank-assigned-count = Assigned admins: {$count}
-permissions-eui-edit-rank-mode-edit = Editing mode: rank hierarchy and derived flags can be changed.
-permissions-eui-edit-rank-mode-view = Read-only mode: this rank is visible, but protected from your edits.
 
 permissions-eui-confirm-remove-admin-title = Remove admin
 permissions-eui-confirm-remove-admin-body = Remove admin entry for {$admin}?
@@ -137,12 +114,9 @@ permissions-eui-flag-mode-grant = Grant
 permissions-eui-flag-mode-deny = Block
 
 permissions-eui-section-admin-profile = Admin profile
-permissions-eui-section-admin-overrides = Personal flag overrides
 permissions-eui-section-rank-profile = Rank profile
-permissions-eui-section-rank-flags = Rank-derived flags
 permissions-eui-new-admin-entry = New admin entry
 permissions-eui-new-rank-entry = New rank entry
 
 cmd-permissions-desc = Opens the admin permissions panel.
 cmd-permissions-help = Usage: permissions
-

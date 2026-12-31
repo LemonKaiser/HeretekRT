@@ -74,6 +74,15 @@ public sealed class Wh40kShipDoorMap : NavMapControl
 
     protected override void KeyBindDown(GUIBoundKeyEventArgs args)
     {
+        if (args.Function == EngineKeyFunctions.UIRightClick && MapUid != null)
+        {
+            StartDragPosition = args.PointerLocation.Position;
+            Recentering = false;
+            _draggin = true;
+            args.Handle();
+            return;
+        }
+
         if (args.Function != EngineKeyFunctions.UIClick || MapUid == null)
         {
             base.KeyBindDown(args);
@@ -98,6 +107,18 @@ public sealed class Wh40kShipDoorMap : NavMapControl
             DoorSelected?.Invoke(selected);
             args.Handle();
         }
+    }
+
+    protected override void KeyBindUp(GUIBoundKeyEventArgs args)
+    {
+        if (args.Function == EngineKeyFunctions.UIRightClick && _draggin)
+        {
+            _draggin = false;
+            args.Handle();
+            return;
+        }
+
+        base.KeyBindUp(args);
     }
 
     private void DrawDoorMarkers(DrawingHandleScreen handle)

@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using Content.Shared._Crescent.DroneControl;
 using Content.Shared._Mono.Drone;
@@ -79,18 +80,21 @@ public sealed partial class DroneConsoleWindow
         popup.Open(new UIBox2(position, position));
     }
 
-    public void SetWaypoints(DroneWaypointStateMessage state)
+    private void SetWaypoints(NetEntity drone, List<DroneWaypoint> waypoints)
     {
-        if (state.Waypoints.Count == 0)
+        if (waypoints.Count == 0)
         {
-            _routes.Remove(state.Drone);
+            _routes.Remove(drone);
             return;
         }
 
-        var route = new List<(DroneWaypoint, string, string)>(state.Waypoints.Count);
-        for (var i = 0; i < state.Waypoints.Count; i++)
+        if (_routes.TryGetValue(drone, out var current) && current.Select(entry => entry.Point).SequenceEqual(waypoints))
+            return;
+
+        var route = new List<(DroneWaypoint, string, string)>(waypoints.Count);
+        for (var i = 0; i < waypoints.Count; i++)
         {
-            var point = state.Waypoints[i];
+            var point = waypoints[i];
             var label = Loc.GetString(point.Order switch
             {
                 DroneOrderType.Target => "drone-control-attack",
@@ -101,7 +105,7 @@ public sealed partial class DroneConsoleWindow
             route.Add((point, Loc.GetString("drone-control-waypoint-label", ("index", i + 1), ("order", label)), (i + 1).ToString()));
         }
 
-        _routes[state.Drone] = route;
+        _routes[drone] = route;
     }
 
     private void DrawWaypoints(DrawingHandleScreen handle, Matrix3x2 worldToView, MapId map)

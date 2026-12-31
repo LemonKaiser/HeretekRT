@@ -10,5 +10,3 @@ ent-SpaceCashCounterfeit = трон гельты
 ent-SpaceCash100000 = трон гельты
     .desc = Стандарт Валериан C- Что за чёрт...? ЭТО ЖАЛКИЕ ПОДДЕЛКИ!!!
 ent-SpaceCashCounterfeit200000 = SpaceCashCounterfeit200000
-ent-CreditCounterfeit = трон гельт
-ent-Spesso = трон гельт

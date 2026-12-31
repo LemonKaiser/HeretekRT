@@ -2,16 +2,6 @@ ent-CratePlasticBiodegradable = биоразлагаемый пластиков�
     .desc = { ent-CrateBaseWeldable.desc }
 ent-CrateUranium = ящик урана
     .desc = { ent-CrateBaseSecure.desc }
-ent-CrateTradeBaseSecureNormal = стальной торговый ящик
-    .desc = { ent-CrateTradeBaseSecure.desc }
-ent-CrateTradeBaseSecureHigh = стальной торговый ящик повышенной ценности
-    .desc = { ent-CrateTradeBaseSecure.desc }
-ent-CrateTradeContrabandSecureNormal = ящик контрабанды Синдиката
-    .desc = { ent-CrateTradeBaseSecure.desc }
-ent-CrateTradeContrabandSecureDonk = ящик контрабанды Waffle Co
-    .desc = { ent-CrateTradeBaseSecure.desc }
-ent-CrateTradeContrabandSecureCyberSun = ящик контрабанды Cybersun
-    .desc = { ent-CrateTradeBaseSecure.desc }
 ent-CrateNfsdBrigmedic = ящик коронера
     .desc = { ent-CrateSecgear.desc }
 ent-CrateNfsdSecure1 = ящик ТСФ
@@ -48,5 +38,3 @@ ent-CrateTradeContrabandSecure4 = Ящик с контрабандой Donk Co.
     .desc = { ent-CrateTradeBaseSecureContraband.desc }
 ent-CrateTradeContrabandSecure5 = { ent-CrateTradeBaseSecureContraband }
     .desc = { ent-CrateTradeBaseSecureContraband.desc }
-
-

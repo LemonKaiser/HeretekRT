@@ -13,4 +13,3 @@ strategic-mat-insufficient = Not enough of that material.
 strategic-mat-no-stack = No stack prototype for that material, you really shouldn't see this.
 strategic-mat-no-grid = This terminal is not on a grid.
 strategic-mat-no-storage = This outpost has no material storage component.
-strategic-mat-not-material = That item has no storable materials.

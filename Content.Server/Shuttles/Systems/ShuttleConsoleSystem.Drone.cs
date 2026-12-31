@@ -41,6 +41,8 @@ public sealed partial class ShuttleConsoleSystem
 
     private void OnDronePilotConsoleClose(EntityUid uid, DroneConsoleComponent component, BoundUIClosedEvent args)
     {
+        EntityManager.System<ShuttleConsoleLockSystem>().ClearShipAccessRefresh(uid, args.Actor);
+
         // Only if last person closed UI.
         if (!_ui.IsUiOpen(uid, args.UiKey))
             component.Entity = null;

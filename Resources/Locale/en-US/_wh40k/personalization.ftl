@@ -63,7 +63,6 @@ wh40k-personalization-traits-sort-name = Sort by name
 wh40k-personalization-traits-sort-cost = Sort by cost
 wh40k-personalization-traits-hide = Hide unavailable
 wh40k-personalization-traits-selected = Selected: { $count }
-wh40k-personalization-markings-gallery = Available markings
 wh40k-personalization-markings-applied = Applied markings
 wh40k-personalization-markings-face = Face
 wh40k-personalization-markings-search = Search this category

@@ -65,9 +65,6 @@ uplink-pirate-syndicate-jetpack-desc = A black jetpack. It allows you to fly aro
 uplink-pirate-teleshield-name = Telescopic Shield
 uplink-pirate-teleshield-desc = An expandable handheld shield offering excellent protection.
 
-uplink-pirate-energy-shield-name = Energy Shield
-uplink-pirate-energy-shield-desc = Exotic energy shield that reflects almost all laser beams, as well as a little protection from bullets and other physical attacks.
-
 uplink-pirate-radio-jammer-name = Radio Jammer
 uplink-pirate-radio-jammer-desc = This device will disrupt any nearby outgoing radio communication as well as suit sensors when activated.
 
@@ -127,7 +124,6 @@ uplink-pirate-microbomb-desc = An implant which will detonate your body upon you
 
 uplink-pirate-macrobomb-name = Macrobomb Implant
 uplink-pirate-macrobomb-desc = Lay down your life for the Sultan and His glory!
-
 
 uplink-pirate-cash10000-name = 10,000 credits
 uplink-pirate-cash10000-desc = That's my boy, you made my day.
@@ -242,9 +238,6 @@ uplink-pirate-shell-box-lethal-desc = A box containing 32 12 gauge shotgun shell
 uplink-pirate-shell-box-4g-name = 4 gauge shell box (lethal)
 uplink-pirate-shell-box-4g-desc = A box containing 32 4 gauge shotgun shells.
 
-uplink-pirate-smg-ammo-box-name = Ammunition box (9x19mm FMJ)
-uplink-pirate-smg-ammo-box-desc = A box containing 60 9x19mm pistol catridges. Can be used to load SMG magazines.
-
 uplink-pirate-box-bulldog-ammo-name = Box of 12 gauge buckshot drums
 uplink-pirate-box-bulldog-ammo-desc = A box containing 4 12 gauge buckshot shotgun drums.
 
@@ -256,9 +249,6 @@ uplink-pirate-box-smg-magazine-desc = A box filled with 4 9x19mm SMG magazines.
 
 uplink-pirate-box-5-7x28mm-smg-name = Box of 5.7x28mm SMG magazines
 uplink-pirate-box-5-7x28mm-smg-desc = A box filled with 4 5.7x28mm SMG magazines for the Atreides, very effective against armour.
-
-uplink-pirate-7-62x51mmMagazine-name = 7.62x51mm Magazines
-uplink-pirate-7-62x51mmMagazine-desc = A box containing 4 filled 7.62x51mm magazines.
 
 uplink-pirate-6-35x40mm-magazine-name = 6.35x40mm caseless magazine
 uplink-pirate-6-35x40mm-magazine-desc = A subsonic magazine for the MLA-73, effective against armour.
@@ -310,13 +300,6 @@ uplink-pirate-juggernaut-hardsuit-desc = An exceptionally armored hardsuit reinf
 uplink-pirate-stealth-hardsuit-name = CV-71 Stealth Hardsuit
 uplink-pirate-stealth-hardsuit-desc = A hardsuit trading armour plating for plates capable of camouflaging into the surrounding environment automatically.
 
-
-uplink-pirate-viper-group-standard-hardsuit-name = Viper Group JACKAL Hardsuit
-uplink-pirate-viper-group-standard-hardsuit-desc = A heavy hardsuit adorned with signature markings of the Viper Group. The armor is remarkably flexible for its protection and has a built-in nightvision system.
-
-uplink-pirate-viper-group-medic-hardsuit-name = Viper Group IMP Hardsuit
-uplink-pirate-viper-group-medic-hardsuit-desc = A light hardsuit adorned with signature markings of the Viper Group. The armor features various reinforced plating in vital areas and a medical HUD complemented by thermal pulse systems.
-
 uplink-pirate-webvest-name = Webvest
 uplink-pirate-webvest-desc = A webvest smuggled into the sector that hasn't been downgraded like ones utilized by civilian contractors. Great pierce resist, poor heat resist.
 
@@ -346,8 +329,6 @@ uplink-pirate-c4-bundle-desc = Enough C-4 to blow your way into a vault and out 
 uplink-pirate-MobImperiroach-name = ImperiRoach
 uplink-pirate-MobImperiroach-desc = Call in a handy ImperiRoach equipped with a microbomb implant. Explodes when seriously injured. Can use harsh language and upset feelings.
 
-uplink-pirate-empgrenade-box-name = EMP Grenade Box
-uplink-pirate-empgrenade-box-desc = A box containing 4 EMP grenades.
 uplink-pirate-empgrenade-name = EMP Grenade
 uplink-pirate-empgrenade-desc = A handheld grenade that emits a high energy pulse that disrupts electronics and power systems in a moderately large radius.
 
@@ -373,7 +354,6 @@ uplink-pirate-syndisupersurplus-desc = Contains a huge amount of imported good f
 
 # Vouchers
 
-
 uplink-pdv-t0-voucher-name = PDV Tier 0 Ship Voucher
 uplink-pdv-t0-voucher-desc = A single-use voucher for any small ship.
 
@@ -385,51 +365,6 @@ uplink-pdv-t2-voucher-desc = A small card that will allow you to procure any tie
 
 uplink-pdv-t3-voucher-name = PDV Tier 3 Ship Voucher
 uplink-pdv-t3-voucher-desc = A small card that will allow you to procure any tier-3 PDV ship from the Dynasty's reserves.
-
-uplink-pdv-t1-hourglass-voucher-name = PDV Hourglass LPC [T1]
-uplink-pdv-t1-hourglass-voucher-desc = A small card that contains the data for the procurement of an Hourglass-class escort from the flagship's reserves.
-
-uplink-pdv-t1-garm-voucher-name = PDV Garm LPC [T1]
-uplink-pdv-t1-garm-voucher-desc = A small card that contains the data for the procurement of an Garm-class bomber-type support ship from the flagship's reserves.
-
-uplink-pdv-t1-fenrir-voucher-name = PDV Fenrir LPC [T1]
-uplink-pdv-t1-fenrir-voucher-desc = A small card that contains the data for the procurement of a Fenrir-class railgun destroyer from the flagship's reserves.
-
-uplink-pdv-t1-kalisto-voucher-name = PDV Kalisto LPC [T1]
-uplink-pdv-t1-kalisto-voucher-desc = A small card that contains the data for the procurement of a Kalisto-class artillery corvette from the flagship's reserves.
-
-uplink-pdv-t1-scorpion-voucher-name = PDV Scorpion LPC [T1]
-uplink-pdv-t1-scorpion-voucher-desc = A small card that contains the data for the procurement of a Scorpion-class escort from the flagship's reserves.
-
-uplink-pdv-t1-bastion-voucher-name = PDV Bastion LPC [T1]
-uplink-pdv-t1-bastion-voucher-desc = A small card that contains the data for the procurement of a Bastion-class brawler from the flagship's reserves.
-
-uplink-pdv-t1-neptune-voucher-name = PDV Neptune LPC [T1]
-uplink-pdv-t1-neptune-voucher-desc = A small card that contains the data for the procurement of a Neptune-class frigate from the flagship's reserves.
-
-uplink-pdv-t1-layak-voucher-name = PDV Layak LPC [T1]
-uplink-pdv-t1-layak-voucher-desc = A small card that contains the data for the procurement of a Layak-class corvette from the flagship's reserves.
-
-uplink-pdv-t2-europa-voucher-name = PDV Europa LPC [T2]
-uplink-pdv-t2-europa-voucher-desc = A small card that contains the data for the procurement of a Europa-class cruiser from the flagship's reserves.
-
-uplink-pdv-t2-ganymede-voucher-name = PDV Ganymede LPC [T2]
-uplink-pdv-t2-ganymede-voucher-desc = A small card that contains the data for the procurement of a Ganymede-class "frigate" from the flagship's reserves.
-
-uplink-pdv-t2-vulture-voucher-name = PDV Vulture LPC [T2]
-uplink-pdv-t2-vulture-voucher-desc = A small card that contains the data for the procurement of a Vulture-class mining rig from the flagship's reserves.
-
-uplink-pdv-t2-motleyanne-voucher-name = PDV Motley Anne LPC [T2]
-uplink-pdv-t2-motleyanne-voucher-desc = A small card that contains the data for the procurement of a Motley Anne-class carrier from the flagship's reserves.
-
-uplink-pdv-t3-saintie-voucher-name = PDV Saintie LPC [T3]
-uplink-pdv-t3-saintie-voucher-desc = A small card that contains the data for the procurement of a Saintie-class cruiser from the flagship's reserves.
-
-uplink-pdv-t2-kortik-voucher-name = PDV Kortik-R LPC [T2]
-uplink-pdv-t2-kortik-voucher-desc = A small card that contains the data for the procurement of a Kortik-R-class frigate from the flagship's reserves.
-
-uplink-pdv-t3-kortik-voucher-name = PDV Kortik-EM LPC [T3]
-uplink-pdv-t3-kortik-voucher-desc = A small card that contains the data for the procurement of a Kortik-EM-class frigate from the flagship's reserves.
 
 uplink-pdv-t4-saturn-voucher-name = PDV Saturn LPC [T4]
 uplink-pdv-t4-saturn-voucher-desc = A small card that authorizes the procurement of the Saturn.

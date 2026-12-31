@@ -13,4 +13,3 @@ strategic-mat-insufficient = Недостаточно этого материа�
 strategic-mat-no-stack = Для материала отсутствует прототип стопки.
 strategic-mat-no-grid = Терминал не на сетке.
 strategic-mat-no-storage = У аванпоста нет компонента хранилища материалов.
-strategic-mat-not-material = У предмета нет пригодных для хранения материалов.

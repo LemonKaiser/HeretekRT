@@ -15,7 +15,6 @@ loadout-inventory-remove = Убрать
 loadout-inventory-reset = Сбросить раскладку
 loadout-inventory-reset-tip = Вернуть исходную
 loadout-inventory-slots = Экипировка
-loadout-inventory-hand = В руке
 loadout-inventory-loose = Не уложено
 loadout-inventory-other = Прочее
 loadout-inventory-storage = Инвентарь
@@ -28,8 +27,6 @@ loadout-inventory-subtotal = Предметы: {$cost}
 loadout-inventory-limit = Уберите часть предметов перед покупкой!
 loadout-inventory-billing = Возврат средств невозможен!
 loadout-inventory-detail = {$name}
-    {$description}
-loadout-inventory-fixed = {$name} (фиксированный слот)
     {$description}
 loadout-inventory-slot-shoes = Обувь
 loadout-inventory-slot-jumpsuit = Униформа

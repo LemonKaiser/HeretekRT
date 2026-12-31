@@ -18,10 +18,6 @@ cryo-wakeup-result-disabled = На этом сервере отключена в
 cryopod-refuse-dead = { $cryopod } не принимает мёртвые тела.
 cryopod-refuse-organic = { $cryopod } обнаружила несколько разумных существ! Уберите { $name }.
 cryopod-wake-up = { $entity } возвращается из криосна!
-cryopod-verb-target-unknown = Неизвестно
-
-accept-cryo-window-prompt-stored = Ваше тело будет храниться {PLAYTIME($time)}.
-accept-cryo-window-prompt-not-stored = Ваше тело не будет храниться в капсуле, но ваша должность будет освобождена.
 
 # Mono
 cryopod-radio-location = {$character} погрузился в криосон в {$location}.

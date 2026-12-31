@@ -7,7 +7,6 @@ spellbook-voidapplause-name = Хлопок пустоты
 spellbook-voidapplause-desc = Поменяйтесь местами с целью, разве вам не захотелось потанцевать буги?
 spellbook-force-wall-name = Силовой барьер
 spellbook-force-wall-desc = Создайте три стены чистой энергии, через которые вы можете пройти, а другие - нет.
-spellbook-polymoprh-spider-name = Полиморф-паук
 spellbook-polymorph-spider-desc = Превращает вас в паука!
 spellbook-polymorph-rod-name = Полиморф-жезл
 spellbook-polymorph-rod-desc = Превратитесь в неподвижный жезл с ограниченной возможностью передвижения.
@@ -15,8 +14,6 @@ spellbook-charge-name = Зарядка
 spellbook-charge-desc = Добавляет заряд вашей палочке!
 spellbook-mind-swap-name = Обмен разумом
 spellbook-mind-swap-description = Обменяйтесь телами с другим человеком!
-spellbook-animate-name = Оживление
-spellbook-animate-description = Оживите неодушевлённый предмет!
 spellbook-smite-name = Кара
 spellbook-smite-desc = Не любите кого-то? РАЗОРВИТЕ его на кусочки! Необходимо иметь шляпу и робу волшебника.
 spellbook-cluwne-name = Проклятие клувня
@@ -47,7 +44,6 @@ spellbook-hammer-singularity-description = Вы когда-нибудь заду
 spellbook-hammer-mjollnir-name = Мьёльнир
 spellbook-hammer-mjollnir-description = Возьми силу МОЛНИИ в свои руки. Отправляй врагов в полет мощным взмахом или бросая молот прямо в них!
 
-
 # Events
 
 spellbook-event-summon-ghosts-name = Призыв призраков
@@ -61,6 +57,4 @@ spellbook-upgrade-fireball-name = Улучшение Огненного шара
 spellbook-upgrade-fireball-description = Позволяет улучшить Огненный шар до максимального 3-го уровня!
 spellbook-upgrade-jaunt-name = Улучшение Эфирной прогулки
 spellbook-upgrade-jaunt-description = Позволяет улучшить Эфирную прогулку до максимального 3-го уровня!
-spellbook-knock-name = Стук
-spellbook-knock-desc = Открывает все шлюзы, ящики и шкафчики поблизости.
 spellbook-polymorph-spider-name = Полиморф паука

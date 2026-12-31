@@ -4,10 +4,8 @@ lobby-state-right-now-question = Прямо сейчас?
 lobby-state-right-now-confirmation = Прямо сейчас
 lobby-state-round-start-countdown-text = Начало раунда через { $timeLeft }
 lobby-state-ready-button-join-state = Зайти в игру
-lobby-state-ready-button-ready-up-state = Готов
 lobby-state-player-status-not-ready = Не готов
 lobby-state-player-status-ready = Готов
-lobby-state-player-status-observer = Наблюдатель
 lobby-state-player-status-round-not-started = Раунд ещё не начался
 lobby-state-player-status-round-time =
     Время раунда: { $hours } { $hours ->
@@ -52,7 +50,6 @@ heretek-lobby-profile-required = Сначала создайте персона�
 
 heretek-onboarding-cancel = Вернуться в лобби
 heretek-onboarding-title = Создание персонажа
-heretek-onboarding-subtitle = АКТ I · ВВОДНАЯ ПЕРСОНАЛИЗАЦИЯ
 heretek-onboarding-appearance = Внешний вид
 heretek-onboarding-homeworld = Родной мир
 heretek-onboarding-origin = Происхождение
@@ -70,12 +67,10 @@ heretek-onboarding-in-development = В разработке
 heretek-onboarding-shell-note = Это каркас мастера: профиль и сюжетная стадия пока не изменяются.
 heretek-onboarding-preview-title = Предпросмотр
 heretek-onboarding-preview-readout = СМОТРОВАЯ НИША · ПРОФИЛЬ АКТА I
-heretek-onboarding-preview-plinth = ПЛАТФОРМА ОСМОТРА · СТРАННИК
 heretek-onboarding-preview-placeholder =
     ЖИВОЙ
     ПРЕДПРОСМОТР
     SS14
-heretek-onboarding-preview-status = Здесь остаётся реальный SpriteView в одежде странника.
 heretek-onboarding-appearance-description = Портрет, внешность, волосы, глаза и отличительные черты персонажа.
 heretek-onboarding-homeworld-description = Выберите родной мир и посмотрите, как он ляжет в основу предыстории.
 heretek-onboarding-origin-description = Определите путь персонажа до прибытия в сектор Коронус.
@@ -88,7 +83,6 @@ heretek-onboarding-appearance-basics = Внешность
 heretek-onboarding-hair = Волосы
 heretek-onboarding-appearance-traits = Черты внешности
 heretek-onboarding-appearance-flavor = OOC-описание
-heretek-onboarding-appearance-draft-note = Черновик не сохраняется до завершения создания.
 heretek-onboarding-portraits-card-description = Образ персонажа.
 heretek-onboarding-appearance-basics-card-description = Личные данные, глаза и речь.
 heretek-onboarding-appearance-basics-kicker = ОСНОВА ПЕРСОНАЖА
@@ -102,11 +96,9 @@ heretek-onboarding-portraits-title = Портреты
 heretek-onboarding-portraits-kicker = ЛИЧНЫЙ ОБРАЗ
 heretek-onboarding-portraits-description = Выберите портрет для образа персонажа.
 heretek-onboarding-portrait-select-prompt = Портрет не выбран
-heretek-onboarding-portrait-selected = Выбран: { $name }
 heretek-onboarding-portrait-selected-number = Выбран: портрет № { $number }
 heretek-onboarding-portrait-choice = Выбрать
 heretek-onboarding-portrait-selected-badge = Выбрано
-heretek-onboarding-portrait-footer-note = После завершения создания выбранный портрет будет показан в описании персонажа.
 heretek-onboarding-appearance-basics-title = Основная внешность
 heretek-onboarding-appearance-flavor-note = Внешнее OOC-описание персонажа. Его смогут узнать другие игроки при осмотре.
 heretek-onboarding-appearance-flavor-editor-title = Описание персонажа
@@ -114,7 +106,6 @@ heretek-onboarding-appearance-flavor-editor-meta = ВНЕШНЕЕ ОПИСАНИ
 heretek-onboarding-homeworld-list-title = Выберите родной мир
 heretek-onboarding-homeworld-feature-title = Особенность
 heretek-onboarding-homeworld-modifiers-title = Модификаторы
-heretek-onboarding-homeworld-talents-title = Будущие таланты
 heretek-onboarding-homeworld-lore-title = Лорная заметка
 
 heretek-homeworld-death-name = Мир смерти
@@ -223,8 +214,6 @@ heretek-origin-arbitrator-talents = Общие и специализирован
 heretek-onboarding-traits-list-note = Выберите черту для просмотра.
 heretek-onboarding-traits-positive-title = Положительные черты
 heretek-onboarding-traits-negative-title = Отрицательные черты
-heretek-onboarding-traits-positive-row = −{ $points } · { $name }
-heretek-onboarding-traits-negative-row = +{ $points } · { $name }
 heretek-onboarding-traits-budget = Доступно очков черт: { $available } / { $maximum }
 heretek-onboarding-traits-available-points = Доступно очков: { $points }
 heretek-onboarding-traits-effect-title = Игровой эффект
@@ -240,68 +229,6 @@ heretek-onboarding-traits-select = Выбрать черту
 heretek-onboarding-traits-remove = Убрать черту
 heretek-onboarding-traits-selected-title = Выбранные физические черты
 heretek-onboarding-traits-none-selected = Физические черты пока не выбраны.
-heretek-background-triumph-apex = Вершина блеска
-heretek-background-triumph-feat = Подвиг величия
-heretek-background-triumph-glory = Прославленная слава
-heretek-background-darkest-brand = Клеймо позора
-heretek-background-darkest-portents = Мрачные предзнаменования
-heretek-background-darkest-torment = Тень мучений
-
-heretek-background-commander-apex = Реформами и личным командованием вы вернули сломленному полку его боевую славу.
-heretek-background-commander-feat = В безнадёжной кампании вы вывели остатки полка из окружения и удержали путь эвакуации.
-heretek-background-commander-glory = Вы и ваши гвардейцы отстояли храмовый мир и получили высокую награду.
-heretek-background-commander-brand = Как верховный командующий провальной кампанией, вы были погребены под позором.
-heretek-background-commander-portents = После гибели полка вас преследуют сны о приказе, который нельзя отменить.
-heretek-background-commander-torment = Попав в плен при отступлении, вы пережили допросы врага и вернулись другим человеком.
-
-heretek-background-commissar-apex = Вы раскрыли заговор среди старших офицеров Астра Милитарум.
-heretek-background-commissar-feat = В решающий час вы собрали дрогнувший гарнизон и повели его в контратаку.
-heretek-background-commissar-glory = Ваше имя стало синонимом верности и доблести, а лицо — частью агитационных плакатов.
-heretek-background-commissar-brand = Ложно обвинённый в трусости, вы прошли унизительный трибунал.
-heretek-background-commissar-portents = В кошмарах вы снова слышите имена казнённых по вашему приказу.
-heretek-background-commissar-torment = Еретики взяли вас в плен и пытались сломить вашу веру и долг.
-
-heretek-background-crime-lord-apex = Вы подчинили целую звёздную систему и превратили её в личное логово воров.
-heretek-background-crime-lord-feat = Вы пережили войну синдикатов, обратив вражеские планы против их создателей.
-heretek-background-crime-lord-glory = Вы похитили бесценное сокровище у кардинала Экклезиархии из охраняемого святилища.
-heretek-background-crime-lord-brand = Вы выдали партнёров властям и стали известны как предатель.
-heretek-background-crime-lord-portents = Сделка с силами, которые вы не поняли, до сих пор приходит к вам во снах.
-heretek-background-crime-lord-torment = Энфорсеры долго держали вас в застенках, пытаясь вырвать имена и счета.
-
-heretek-background-priest-apex = Уничтожив основу еретического учения, вы свергли опасную схизматическую секту.
-heretek-background-priest-feat = Вы удержали паству в осаждённом святилище, когда надежда уже исчезала.
-heretek-background-priest-glory = Вас признали достойным преемником высокопоставленного иерарха Экклезиархии.
-heretek-background-priest-brand = Вы отреклись от наставника и свидетельствовали против него в суде Экклезиархии.
-heretek-background-priest-portents = Видения о падении веры не дают вам покоя.
-heretek-background-priest-torment = Враги Империума пытали вас, желая обратить молитву в отчаяние.
-
-heretek-background-navy-apex = Вы заманили эскадру пиратов в гравитационный разлом звезды и уничтожили флот одной хитростью.
-heretek-background-navy-feat = Вы провели конвой сквозь огонь и Варп, сохранив корабли и экипажи.
-heretek-background-navy-glory = Ваш корабль первым прошёл возвращённым маршрутом к кластеру потерянных миров Человечества.
-heretek-background-navy-brand = После гибели корабля вас сочли безрассудным командиром.
-heretek-background-navy-portents = Сны о беззвучном Варпе предупреждают вас о новой катастрофе.
-heretek-background-navy-torment = Пираты захватили вас ради навигационных кодов и оставили следы своих допросов.
-
-heretek-background-noble-apex = Ваше присутствие и убеждение остановили феодальную войну между соседними системами.
-heretek-background-noble-feat = Вы пережили дворцовый переворот и сохранили дом, хотя цена победы была высока.
-heretek-background-noble-glory = Вас назначили планетарным губернатором, и вы выжили, завязав полезные связи по обе стороны закона.
-heretek-background-noble-brand = Скандал лишил дом части влияния, а вас — права на прежнюю славу.
-heretek-background-noble-portents = Предсказание о падении дома превратило каждый успех в новое предупреждение.
-heretek-background-noble-torment = Мятежники держали вас в плену, чтобы сделать символом сломанной власти.
-
-heretek-background-psyker-apex = Разгадав тайну сильного психически активного ксеноартефакта, вы уничтожили создание врагов Человечества.
-heretek-background-psyker-feat = Вы удержали Варп-разлом достаточно долго, чтобы спасти тех, кто оказался рядом.
-heretek-background-psyker-glory = Вы в одиночку спасли корабль паломников, остановив варп-прорыв в Имматериуме.
-heretek-background-psyker-brand = Психический срыв ранил союзников и оставил на вас клеймо опасности.
-heretek-background-psyker-portents = Варп шепчет о будущем такими голосами, что вы боитесь заснуть.
-heretek-background-psyker-torment = На Чёрном корабле вас ломали испытаниями, пытаясь измерить предел вашей воли.
-
-heretek-background-arbitrator-apex = Вы сохранили копию регионального Lex и извлекли беспрецедентную десятину с мятежного имперского мира.
-heretek-background-arbitrator-feat = Вы подавили восстание, не дав бунту разрушить исполнение Lex Imperialis.
-heretek-background-arbitrator-glory = Одними словами вы убедили мятежников перейти на сторону Арбитров во время планетарного восстания.
-heretek-background-arbitrator-brand = Сборщики обманули вас при доставке десятины, и вы не смогли доказать свою непричастность.
-heretek-background-arbitrator-portents = Улики из старого дела возвращаются в снах и предсказывают новую ошибку закона.
-heretek-background-arbitrator-torment = Пираты похитили вас ради маршрутов перевозки десятины; вы выжили, но не оправились от пыток.
 
 heretek-onboarding-classes-list-title = Выберите класс
 heretek-onboarding-classes-lore-title = Лорная заметка
@@ -351,7 +278,6 @@ heretek-onboarding-characteristics-information-title = О характерист
 heretek-onboarding-characteristics-effect-title = Эффект
 heretek-onboarding-characteristics-distribution-title = Распределение очков
 heretek-onboarding-characteristics-controls-hint = Используйте кнопки «−» и «+» здесь или в списке слева.
-heretek-onboarding-characteristics-selected-points = Распределено для характеристики: { $points }
 heretek-onboarding-characteristics-available-points = Доступно очков: { $points }
 
 heretek-characteristic-melee-name = Ближний бой
@@ -387,12 +313,7 @@ heretek-onboarding-result-background-title = Предыстория
 heretek-onboarding-result-traits-title = Черты профиля
 heretek-onboarding-result-active-abilities-title = Активные способности
 heretek-onboarding-result-passive-abilities-title = Пассивные способности
-heretek-onboarding-result-homeworld = Родной мир: { $value }
-heretek-onboarding-result-origin = Происхождение: { $value }
-heretek-onboarding-result-class = Класс: { $value }
-heretek-onboarding-result-trait = • { $value }
 heretek-onboarding-result-no-traits = Физические черты не выбраны.
-heretek-onboarding-result-characteristic = { $name }: { $points }
 heretek-onboarding-result-not-selected = не выбрано
 heretek-onboarding-result-complete = Завершить
 heretek-onboarding-result-saving = Сохранение персонажа…

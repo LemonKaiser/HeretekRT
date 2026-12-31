@@ -13,6 +13,4 @@ admin-verb-text-make-nuclear-operative = Сделать ядерным опер�
 admin-verb-text-make-pirate = Сделать пиратом
 admin-verb-text-make-head-rev = Сделать Главой революции
 admin-verb-text-make-thief = Сделать вором
-admin-verb-make-paradox-clone = Создать призрачную роль Парадоксального Клона цели.
-admin-verb-text-make-paradox-clone = Создать Парадоксальный Клон
 admin-overlay-antag-classic = АНТАГ

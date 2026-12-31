@@ -7,9 +7,6 @@ mono-rogueussp-description = The PDV faces the USSP in the Colossus sector.
 mono-roguetsf-hyperwar-title = Hyperwar (TSF|PDV ONLY, 3hr)
 mono-roguetsf-hyperwar-description = The TSFMC and PDV declare total war while all civilians wisely retreat far away from the warzone.
 
-mono-roguetsf-hyperwar-nuclear-title = Nuclear Hyperwar (TSF|PDV)
-mono-roguetsf-hyperwar-nuclear-description = The TSFMC and PDV declare total war while all civilians wisely retreat far away from the warzone. Round winner is decided by who detonates the bomb.
-
 mono-mixed-title = Mixed (TSF|PDV)
 mono-mixed-description = Native PDV imperials threaten TSF colonial expansion into the sector. The sector seems ripe with a variety of danger.
 
@@ -36,6 +33,3 @@ mono-allatonce-description = The TSFMC and PDV declare total war at the same tim
 
 mono-crocus-title = Crocus (TSF|PDV, 1hr)
 mono-crocus-description = A TSF garrison must defend against an invading PDV force for 1 hour. One planet map only, no ships.
-
-mono-secret-title = Secret (?)
-mono-secret-description = The main threat of the round is unknown. You'll have to figure that out later.

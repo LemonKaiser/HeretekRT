@@ -43,7 +43,3 @@ wh40k-footfall-npc-marasevrin-name = Мара Севрин
 wh40k-footfall-npc-marasevrin-desc = Хозяйка павильона одежды и гражданского снаряжения.
 wh40k-footfall-npc-dorianbale-name = Дориан Бейл
 wh40k-footfall-npc-dorianbale-desc = Лицензированный оружейник, торгующий разрешённым вооружением.
-wh40k-footfall-worker-chatter-1 = Ещё один манифест. Хоть этот можно прочитать.
-wh40k-footfall-worker-chatter-2 = Соблюдайте очередь. Мы все хотим домой.
-wh40k-footfall-resident-chatter-1 = Есть вести с дальних маршрутов?
-wh40k-footfall-resident-chatter-2 = Спокойная смена была бы приятным сюрпризом.

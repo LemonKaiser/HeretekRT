@@ -19,7 +19,6 @@ shipyard-console-invalid-station = Not a valid station.
 shipyard-console-no-bank = No bank account found.
 shipyard-console-no-deed = No ship deed found.
 shipyard-console-no-unassign = Card is restricted from unassigning deed.
-shipyard-console-sale-reqs = Ship must be docked and all crew disembarked.
 shipyard-console-sale-not-docked = Ship must be docked.
 shipyard-console-sale-organic-aboard = All crew must disembark. {$name} is still aboard.
 # This error message is bad, but if it happens, something awful's happened.
@@ -28,7 +27,6 @@ shipyard-console-sale-unknown-reason = Can't sell this ship: {$reason}.
 shipyard-console-deed-label = Registered Ship:
 shipyard-console-appraisal-label = Shuttle Resale Value (Taxed):{" "}
 shipyard-console-no-voucher-redemptions = All voucher redemptions have been used.
-shipyard-console-invalid-voucher-type = This voucher cannot be used at this console.
 shipyard-console-denied = You cannot purchase this ship at this time.
 shipyard-console-limited = There are too many active shuttles of this type, try again later!
 shipyard-console-timelock = You are unable to deploy this vessel at the moment.
@@ -43,7 +41,6 @@ shipyard-console-menu-class-label = Class:{" "}
 shipyard-console-menu-engine-label = Engine:{" "}
 
 shipyard-console-purchase-available = Purchase
-shipyard-console-armament-default = Unspecified
 shipyard-console-guidebook = Manual
 shipyard-console-unassign-deed = Unassign
 shipyard-console-deed-unassigned = Deed unassigned from ID card successfully.
@@ -113,6 +110,3 @@ shipyard-console-engine-Bananium = Bananium
 shipyard-console-engine-PlasmaTurbine = Plasma Turbine
 shipyard-console-engine-NFR = NFR
 # Mono end
-
-shipyard-console-menu-listing-amount = ${ $amount }
-shipyard-console-shipwiki-button = Ship documentation

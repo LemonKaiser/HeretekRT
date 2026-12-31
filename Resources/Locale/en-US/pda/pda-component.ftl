@@ -1,4 +1,3 @@
-
 ### UI
 
 # For the PDA screen
@@ -16,8 +15,6 @@ comp-pda-io-settings-button = Settings
 
 comp-pda-io-program-fallback-title = Program
 
-comp-pda-io-no-programs-available = No Programs Available
-
 pda-bound-user-interface-show-uplink-title = Open Uplink
 pda-bound-user-interface-show-uplink-description = Access your uplink
 
@@ -26,16 +23,11 @@ pda-bound-user-interface-lock-uplink-description = Prevent anyone from accessing
 
 comp-pda-ui-menu-title = PDA
 
-comp-pda-ui-footer = Personal Digital Assistant
-comp-pda-ui-gados-terminal = FIELD TERMINAL
 comp-pda-ui-gados-easter-egg = GadOS // MACHINE SPIRIT ONLINE
 comp-pda-ui-gados-status = TERMINAL LINK // ONLINE
 comp-pda-ui-service-channel = SERVICE CHANNEL
 comp-pda-ui-gados-ringtone-sequence = SIGNAL SEQUENCE // USE A-G AND # FOR SHARP
 comp-pda-ui-gados-notes = NOTES // LOCAL CACHE
-comp-pda-ui-program-status-cartridge = EXTERNAL CARTRIDGE
-comp-pda-ui-program-status-installed = INSTALLED
-comp-pda-ui-program-status-readonly = READ ONLY
 
 # Mono
 # comp-pda-ui-station = Station: [color=white]{$station}[/color]
@@ -49,15 +41,9 @@ comp-pda-ui-station-alert-level-instructions = Advise: [color=white]{ $instructi
 
 comp-pda-ui-station-time = Shift duration: [color=white]{ $time }[/color]
 
-comp-pda-ui-eject-id-button = Eject ID
-
-comp-pda-ui-eject-pen-button = Eject Pen
-
 comp-pda-ui-ringtone-button = Ringtone
 
 comp-pda-ui-ringtone-button-description = Change your PDA's ringtone
-
-comp-pda-ui-toggle-flashlight-button = Toggle Flashlight
 
 pda-bound-user-interface-music-button = Music Instrument
 

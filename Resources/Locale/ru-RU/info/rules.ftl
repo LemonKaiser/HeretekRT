@@ -1,8 +1,5 @@
 # Rules
 
-ui-rules-header = Правила сервера
-ui-rules-header-rp = Правила сервера
-ui-rules-accept = Я ознакомился и согласен следовать правилам
 ui-rules-wait = Кнопки продолжения будут разблокированы через { $time } секунд.
 ui-rules-continue-ru = Продолжить на русском
 ui-rules-continue-en = Continue in English

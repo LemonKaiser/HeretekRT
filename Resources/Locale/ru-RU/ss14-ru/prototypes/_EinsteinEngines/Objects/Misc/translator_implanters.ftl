@@ -16,9 +16,6 @@ ent-NekomimeticTranslatorImplanter = имплантер переводчика �
 ent-DraconicTranslatorImplanter = имплантер переводчика языка унати
     .desc = { ent-BaseTranslatorImplanter.desc }
 
-ent-KelaelTranslatorImplanter = имплантер переводчика кела'эл
-    .desc = { ent-BaseTranslatorImplanter.desc }
-
 ent-CanilunztTranslatorImplanter = имплантер переводчика канилунцт
     .desc = { ent-BaseTranslatorImplanter.desc }
 

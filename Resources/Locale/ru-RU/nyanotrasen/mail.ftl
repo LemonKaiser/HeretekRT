@@ -1,4 +1,3 @@
-mail-recipient-mismatch = Имя или должность получателя не совпадают.
 mail-recipient-mismatch-name = Имя получателя не совпадает.
 mail-invalid-access = Имя и должность получателя совпадают, но доступ не соответствует ожиданиям.
 mail-locked = Антивандальный замок не снят. Коснитесь ID получателя.
@@ -27,9 +26,6 @@ command-mailto-success = Успех! Посылка добавлена в оче
 command-mailnow = Принудительно активировать отправку всех посылок через телепортеры как можно скорее. Это не обойдет ограничение на недоставленные посылки.
 command-mailnow-help = Использование: { $command }
 command-mailnow-success = Успех! Все почтовые телепортеры скоро отправят новую партию посылок.
-command-mailtestbulk = Отправить по одному экземпляру каждого типа посылки на указанный почтовый телепортер. Неявно вызывает mailnow.
-command-mailtestbulk-help = Использование: { $command } <идентификатор телепортера>
-command-mailtestbulk-success = Успех! Все почтовые телепортеры скоро отправят новую партию посылок.
 command-mailto-completion-recipient = <сущность получателя>
 command-mailto-completion-container = <сущность содержимого>
 command-mailto-completion-fragile = [хрупкость: true|false]

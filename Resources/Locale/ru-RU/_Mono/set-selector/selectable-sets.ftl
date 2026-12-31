@@ -149,21 +149,6 @@ selectable-set-crocus-sapper-pdv-kit-desc =
     - штурмовой молот
     - продвинутый дистанционный сигнализатор
 
-selectable-set-crocus-autorifleman-kit-name = Комплект пулемётчика
-selectable-set-crocus-autorifleman-tsf-kit-desc =
-    В комплект входят
-    - QJY-68 «Гризли»
-    - 2 коробки патронов (240 шт.)
-    - набор для лечения ушибов
-    - 2 жгута
-selectable-set-crocus-autorifleman-pdv-kit-desc =
-    В комплект входят
-    - ПКМС
-    - прибор ночного видения
-    - 3 коробки патронов
-    - набор для лечения ушибов
-    - 2 жгута
-
 selectable-set-crocus-grenadier-kit-name = Комплект гренадера
 selectable-set-crocus-grenadier-tsf-kit-desc =
     В комплект входят
@@ -183,22 +168,3 @@ selectable-set-crocus-grenadier-pdv-kit-desc =
     - 4 фугасные гранаты
     - 2 светошумовые гранаты
     - 2 дымовые гранаты
-
-selectable-set-crocus-marksman-tsf-kit-name = Комплект меткого стрелка
-selectable-set-crocus-marksman-tsf-kit-desc =
-    В комплект входят
-    - QBU-430 «Бандит»
-    - прибор ночного видения
-    - 3 магазина
-    - коробка патронов
-    - аптечка первой помощи
-
-selectable-set-crocus-pointman-pdv-kit-name = Комплект бойца передового дозора
-selectable-set-crocus-pointman-pdv-kit-desc =
-    В комплект входят
-    - пистолет-пулемёт MlA-73
-    - тяжёлый баллистический щит
-    - 3 магазина
-    - коробка патронов
-    - аптечка первой помощи
-    - 2 светошумовые гранаты

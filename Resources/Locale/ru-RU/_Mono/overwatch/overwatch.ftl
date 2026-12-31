@@ -12,7 +12,6 @@ overwatch-filters-title = Фильтры
 overwatch-job-title-unknown = НЕИЗВЕСТНО
 overwatch-member-no-camera-button = НЕТ КАМЕРЫ
 overwatch-member-squad-assign = НАЗНАЧИТЬ
-overwatch-member-squad-button = ОТРЯД
 overwatch-member-squad-no-squad = БЕЗ ОТРЯДА
 overwatch-member-status-alive = ЖИВ
 overwatch-member-status-dead = МЁРТВ

@@ -37,7 +37,6 @@ wh40k-footfall-bar-juniorcooktwo-chat = Это не подгорело. Это �
 wh40k-footfall-bar-barjanitor-name = Гаррен Келл
 wh40k-footfall-bar-barjanitor-desc = Старший уборщик палуб Футфола. Простой и свойский парень, который держит коридоры станции в порядке.
 wh40k-footfall-bar-barjanitor-marker = Футфол: Гаррен Келл (уборщик)
-wh40k-footfall-bar-barjanitor-chat = Пол чистый. Насладитесь редким моментом, пока кто-нибудь не принёс на ботинках остальной Футфол.
 wh40k-footfall-bar-diningcorridorresident-name = житель у столовой
 wh40k-footfall-bar-diningcorridorresident-desc = Знакомое лицо в этом уголке Футфола.
 wh40k-footfall-bar-diningcorridorresident-marker = Футфол: житель у столовой (DiningCorridorResident)

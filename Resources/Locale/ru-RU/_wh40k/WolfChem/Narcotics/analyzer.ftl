@@ -1,6 +1,3 @@
-wh40k-analyzer-conditions-tab = Состояния
-wh40k-analyzer-conditions-unavailable = Данные о состояниях недоступны.
-wh40k-analyzer-conditions-none = Активных состояний нет.
 wh40k-analyzer-time = { $minutes }:{ $seconds }
 
 wh40k-analyzer-drugs-title = Уровень веществ

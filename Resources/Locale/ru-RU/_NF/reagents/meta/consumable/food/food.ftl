@@ -3,5 +3,3 @@ reagent-desc-flavorol = Заряд энергии и здоровья в одн�
 
 reagent-name-raisins = изюм
 reagent-desc-raisins = Что может быть лучшим дополнением к вашей выпечке, чем свежий изюм? Хотя, можно ли называть изюм свежим...
-reagent-name-everyspice = ВсеПерец
-reagent-desc-everyspice = Универсальная приправа, у этой специи есть вкус на любой случай.

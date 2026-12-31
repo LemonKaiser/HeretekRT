@@ -7,8 +7,6 @@ adventure-webhook-list-start = Footfall Bank
 adventure-webhook-list-high = This Shift's Top Earners:
 adventure-webhook-list-low = This Shift's Biggest Spenders:
 adventure-webhook-list-no-entries = No entries found.
-adventure-webhook-top-profit = made a total profit of {$amount}.
-adventure-webhook-top-loss = lost a total of {$amount}.
 
 adventure-webhook-ledger-start = Ledger Summary
 
@@ -42,4 +40,3 @@ multiauth-already-connected = Already connected to Monolith Official servers.
 public-transit-shuttle-name = Bus
 public-transit-departure = Now departing for {$destination}. Estimated travel time: {$flytime} seconds.
 public-transit-arrival = Thank you for choosing NT Public Transit. Next transfer to {$destination} departs in {NATURALFIXED($waittime, 2)}s.
-public-transit-instant = Arrived at {$destination}. Next departure in {NATURALFIXED($waittime, 2)}s.

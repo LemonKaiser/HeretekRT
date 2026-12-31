@@ -1,7 +1,6 @@
 cargoproduct-category-name-armory = Оружейная
 cargoproduct-category-name-atmospherics = Атмосферика
 cargoproduct-category-name-cargo = Снабжение
-cargoproduct-category-name-circuitboards = Платы и схемы
 cargoproduct-category-name-emergency = Аварийное снаряжение
 cargoproduct-category-name-engineering = Инженерия
 cargoproduct-category-name-food = Продукты питания

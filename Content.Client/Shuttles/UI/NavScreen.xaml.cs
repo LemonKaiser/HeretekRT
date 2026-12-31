@@ -59,6 +59,7 @@ public sealed partial class NavScreen : BoxContainer
     private int _lastCountdownSecond = -1;
     private Vector2? _planetaryPanelPosition;
     private FTLState _ftlState;
+    private int _lastFtlSeconds = -1;
     private StartEndTime _ftlTime;
     private List<ShuttleBeaconObject> _bssBeacons = new();
     private List<ShuttleExclusionObject> _bssExclusions = new();
@@ -78,12 +79,14 @@ public sealed partial class NavScreen : BoxContainer
     public event Action<string, string?>? PlanetaryLandingRequest;
     public event Action? PlanetaryLaunchRequest;
 
-    public void SetFuelReading(Wh40kShipFuelReading reading) => FuelGauge.SetReading(reading);
+    public void SetFuelReading(Wh40kShipFuelReading? reading) => FuelGauge.SetReading(reading);
 
     public NavScreen()
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
+        LayoutContainer.SetAnchorPreset(NavRadarHost, LayoutContainer.LayoutPreset.Wide);
+        LayoutContainer.SetAnchorPreset(PlanetaryNoSignal, LayoutContainer.LayoutPreset.Wide);
         _map = _entManager.System<SharedMapSystem>();
         _detection = _entManager.System<DetectionSystem>();
         _audio = _entManager.System<SharedAudioSystem>();
@@ -119,6 +122,8 @@ public sealed partial class NavScreen : BoxContainer
         PlanetaryLaunchButton.OnPressed += _ => PlanetaryLaunchRequest?.Invoke();
 
         BssFTLBar.ForegroundStyleBoxOverride = _ftlStyle;
+        UpdateFtlProgress(updateLabel: true);
+        UpdateNavigationButtons();
         MarkersToggle.OnToggled += OnMarkersTogglePressed; // Mono
         MarkersToggle.Pressed = NavRadar.ShowMarkers; // Mono
 
@@ -147,7 +152,8 @@ public sealed partial class NavScreen : BoxContainer
 
     private void SetTargeting(bool pressed, ShuttleNavTargetingMode mode)
     {
-        if (_navigationSuppressed || pressed && mode == ShuttleNavTargetingMode.Bss && _ftlState != FTLState.Available)
+        if (_shuttleEntity == null || _navigationSuppressed ||
+            pressed && mode == ShuttleNavTargetingMode.Bss && _ftlState != FTLState.Available)
         {
             CancelTargeting();
             return;
@@ -174,7 +180,8 @@ public sealed partial class NavScreen : BoxContainer
 
     private void OnNavigationTargetSelected(EntityCoordinates coordinates)
     {
-        if (_navigationSuppressed || NavRadar.TargetingMode == ShuttleNavTargetingMode.None)
+        if (_navigationSuppressed || NavRadar.TargetingMode == ShuttleNavTargetingMode.None ||
+            !coordinates.IsValid(_entManager))
             return;
 
         var targetAngle = NavRadar.TargetAngle;
@@ -205,7 +212,7 @@ public sealed partial class NavScreen : BoxContainer
 
     private void ScanBssObjects()
     {
-        if (_navigationSuppressed)
+        if (!CanScanBss)
             return;
 
         if (_consoleEntity != null)
@@ -222,6 +229,9 @@ public sealed partial class NavScreen : BoxContainer
         _nextBssScan = _timing.CurTime + BssScanCooldown;
         BssRebuildButton.Disabled = true;
     }
+
+    private bool CanScanBss => _shuttleEntity != null && !_navigationSuppressed &&
+        (_ftlState is FTLState.Available or FTLState.Cooldown) && _timing.CurTime >= _nextBssScan;
 
     private void RebuildBssObjects()
     {
@@ -431,7 +441,6 @@ public sealed partial class NavScreen : BoxContainer
         if (previousState != _ftlState && _ftlState is FTLState.Available or FTLState.Cooldown)
             _bssObjectsDirty = true;
         NavRadar.SetBssObjects(_bssBeacons, _bssExclusions);
-        BssFTLState.Text = Loc.GetString($"shuttle-console-ftl-state-{_ftlState}");
 
         switch (_ftlState)
         {
@@ -452,11 +461,8 @@ public sealed partial class NavScreen : BoxContainer
                 break;
         }
 
-        BssFTLButton.Disabled = _navigationSuppressed || _ftlState != FTLState.Available;
-        BssRebuildButton.Disabled = _navigationSuppressed || _ftlState is FTLState.Starting or FTLState.Travelling or FTLState.Arriving;
-        NavAutopilotButton.Disabled = _navigationSuppressed;
-        if (BssFTLButton.Disabled && NavRadar.TargetingMode == ShuttleNavTargetingMode.Bss)
-            CancelTargeting();
+        UpdateFtlProgress(updateLabel: previousState != _ftlState);
+        UpdateNavigationButtons();
 
         if (_bssMode && _bssObjectsDirty)
             RebuildBssObjects();
@@ -468,24 +474,18 @@ public sealed partial class NavScreen : BoxContainer
         _navigationSuppressed = state.NavigationSuppressed || state.OrbitBody != null;
         NavRadar.UpdatePlanetaryState(state);
 
-        NavAutopilotButton.Disabled = _navigationSuppressed;
-        BssFTLButton.Disabled = _navigationSuppressed || _ftlState != FTLState.Available;
-        BssRebuildButton.Disabled = _navigationSuppressed || _ftlState is FTLState.Starting or FTLState.Travelling or FTLState.Arriving;
-        if (_navigationSuppressed)
-            CancelTargeting();
+        UpdateNavigationButtons();
+
+        PlanetaryNoSignal.Visible = state.Available && state.NavigationSuppressed;
+        NavRadarHost.Visible = !PlanetaryNoSignal.Visible;
 
         if (!state.Available)
         {
             _selectedPlanetaryBody = null;
             _selectedLandingSite = null;
             PlanetaryDetailsPanel.Visible = false;
-            NavRadar.Visible = true;
-            PlanetaryNoSignal.Visible = false;
             return;
         }
-
-        NavRadar.Visible = !state.NavigationSuppressed;
-        PlanetaryNoSignal.Visible = state.NavigationSuppressed;
 
         if (_selectedPlanetaryBody != null && state.Bodies.All(body => body.Id != _selectedPlanetaryBody))
         {
@@ -640,14 +640,8 @@ public sealed partial class NavScreen : BoxContainer
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
-        var progress = _ftlTime.ProgressAt(_timing.CurTime);
-        BssFTLBar.Value = float.IsFinite(progress) ? progress : 1f;
-        if (!_navigationSuppressed &&
-            _timing.CurTime >= _nextBssScan &&
-            _ftlState is not (FTLState.Starting or FTLState.Travelling or FTLState.Arriving))
-        {
-            BssRebuildButton.Disabled = false;
-        }
+        UpdateFtlProgress();
+        BssRebuildButton.Disabled = !CanScanBss;
 
         PositionPlanetaryPanel();
         var second = (int) _timing.CurTime.TotalSeconds;
@@ -657,6 +651,36 @@ public sealed partial class NavScreen : BoxContainer
             foreach (var (button, site) in _landingCountdowns)
                 button.Text = Ellipsize(GetLandingSiteName(site), PlanetaryLandingSiteCharacterLimit);
         }
+    }
+
+    private void UpdateNavigationButtons()
+    {
+        NavAutopilotButton.Disabled = _shuttleEntity == null || _navigationSuppressed;
+        BssFTLButton.Disabled = NavAutopilotButton.Disabled || _ftlState != FTLState.Available;
+        BssRebuildButton.Disabled = !CanScanBss;
+
+        if (NavAutopilotButton.Disabled && NavRadar.TargetingMode == ShuttleNavTargetingMode.Autopilot ||
+            BssFTLButton.Disabled && NavRadar.TargetingMode == ShuttleNavTargetingMode.Bss)
+            CancelTargeting();
+    }
+
+    private void UpdateFtlProgress(bool updateLabel = false)
+    {
+        var now = _timing.CurTime;
+        var progress = _ftlTime.ProgressAt(now);
+        BssFTLBar.Value = _ftlState == FTLState.Available ? 1f : float.IsFinite(progress) ? progress : 0f;
+
+        var seconds = _ftlTime.Length > TimeSpan.Zero
+            ? (int) Math.Ceiling(Math.Max(0, (_ftlTime.End - now).TotalSeconds))
+            : -1;
+        if (!updateLabel && seconds == _lastFtlSeconds)
+            return;
+
+        _lastFtlSeconds = seconds;
+        var status = Loc.GetString($"shuttle-console-ftl-state-{_ftlState}");
+        BssFTLState.Text = seconds < 0
+            ? status
+            : Loc.GetString("shuttle-console-ftl-state-timed", ("status", status), ("seconds", seconds));
     }
 
     private string GetLandingSiteName(KoronusLandingSiteState site)
@@ -672,9 +696,7 @@ public sealed partial class NavScreen : BoxContainer
         if (!PlanetaryDetailsPanel.Visible)
             return;
 
-        // A landed shuttle deliberately hides NavRadar. Its arranged size then becomes zero, so
-        // using it as the anchor leaves the manually positioned panel at the layout origin. The
-        // surrounding navigation area remains arranged in both modes and is the stable anchor.
+        // The navigation area still fills the viewport when the radar overlay is hidden on the surface.
         var navigationSize = PlanetaryNavigationArea.Size;
         if (navigationSize.X <= 0f || navigationSize.Y <= 0f)
             return;
@@ -689,7 +711,7 @@ public sealed partial class NavScreen : BoxContainer
         var radarOrigin = NavRadar.Position;
         Vector2 position;
 
-        if (NavRadar.Visible &&
+        if (NavRadarHost.Visible &&
             _selectedPlanetaryBody != null &&
             NavRadar.TryGetPlanetVisual(_selectedPlanetaryBody, out var planetPosition, out var planetRadius))
         {

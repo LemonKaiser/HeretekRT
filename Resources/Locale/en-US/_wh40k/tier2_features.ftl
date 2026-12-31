@@ -128,7 +128,6 @@ lathe-menu-queue-missing-reagent = { NATURALFIXED($amount, 2) }u { $material }
 
 lathe-menu-recipe-ready = Ready to start
 lathe-menu-recipe-missing = Queue and wait for supplies
-lathe-menu-insert-parts-description = Insert recipe components by using them on the lathe.
 
 ## ShipFacing
 ui-options-function-wh40k-shuttle-face-cursor = Turn ship toward cursor (hold)

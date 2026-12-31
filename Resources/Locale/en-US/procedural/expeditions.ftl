@@ -49,7 +49,6 @@ salvage-expedition-announcement-dungeon = Dungeon is located {$direction}.
 salvage-expedition-completed = Expedition is completed.
 # Mono
 salvage-expedition-mission-failed = Expedition failed!
-salvage-expedition-reward-description = Mission completion reward
 
 # Salvage biome mod
 salvage-biome-mod-caves = Caves

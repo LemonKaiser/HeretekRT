@@ -1,8 +1,4 @@
 # General stuff
-bounty-contracts-author = {$name} ({$job})
-bounty-contracts-author-no-job = {$name}
-bounty-contracts-unknown-author-name = Unknown
-bounty-contracts-unknown-author-job = Unknown
 
 # Categories
 bounty-contracts-category-criminal = Wanted Criminal
@@ -30,7 +26,6 @@ bounty-contract-collection-name-public = Public
 
 ## UI - List contracts
 bounty-contracts-ui-list-no-contracts = No contracts posted yet...
-bounty-contracts-ui-list-no-description = No additional description provided...
 bounty-contracts-ui-list-create = New Contract
 bounty-contracts-ui-list-refresh = Refresh
 bounty-contracts-ui-list-category = Category: {$category}

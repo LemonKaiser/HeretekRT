@@ -10,7 +10,6 @@ ui-options-tab-admin = Admin
 ui-options-tab-graphics = Graphics
 ui-options-tab-controls = Controls
 ui-options-tab-audio = Audio
-ui-options-tab-network = Network
 ui-options-tab-misc = General
 
 ui-options-apply = Save & apply
@@ -67,7 +66,6 @@ ui-options-display-label = Display
 ui-options-quality-label = Quality
 ui-options-misc-label = Misc
 ui-options-interface-label = Interface
-
 
 ui-options-show-held-item = Show held item next to cursor
 ui-options-show-combat-mode-indicators = Show combat mode indicators with cursor
@@ -274,36 +272,6 @@ ui-options-function-rotate-shield = Rotate Shield
 
 ## Network menu
 
-ui-options-net-predict = Client-side prediction
-
-ui-options-net-interp-ratio = State buffer size
-ui-options-net-interp-ratio-tooltip = Increasing this will generally make the game more resistant
-                                      to server->client packet-loss, however in doing so it
-                                      effectively adds slightly more latency and requires the
-                                      client to predict more future ticks.
-
-ui-options-net-predict-tick-bias = Prediction tick bias
-ui-options-net-predict-tick-bias-tooltip = Increasing this will generally make the game more resistant
-                                           to client->server packet-loss, however in doing so it
-                                           effectively adds slightly more latency and requires the
-                                           client to predict more future ticks.
-
-ui-options-net-pvs-spawn = PVS entity spawn budget
-ui-options-net-pvs-spawn-tooltip = This limits the rate at which the server will send newly spawned
-                                       entities to the client. Lowering this can help reduce
-                                       stuttering due to entity spawning, but can lead to pop-in.
-
-ui-options-net-pvs-entry = PVS entity budget
-ui-options-net-pvs-entry-tooltip = This limits the rate at which the server will send newly visible
-                                       entities to the client. Lowering this can help reduce
-                                       stuttering, but can lead to pop-in.
-
-ui-options-net-pvs-leave = PVS detach rate
-ui-options-net-pvs-leave-tooltip = This limits the rate at which the client will remove
-                                       out-of-view entities. Lowering this can help reduce
-                                       stuttering when walking around, but could occasionally
-                                       lead to mispredicts and other issues.
-
 ## Toggle window console command
 cmd-options-desc = Opens options menu, optionally with a specific tab selected.
 cmd-options-help = Usage: options [tab]
@@ -319,7 +287,6 @@ ui-options-item-rarity-world-effects = World item rarity effects
 ui-options-item-rarity-world-effects-off = Off
 ui-options-item-rarity-world-effects-reduced = Reduced
 ui-options-item-rarity-world-effects-full = Full
-ui-options-disable-nv-noise = Disable the noise effect on the night vision overlay
 ui-options-screen-shake-intensity = Screen shake intensity
 ui-options-chat-window-opacity = Chat window opacity
 ui-options-speech-bubble-text-opacity = Speech bubble text opacity
@@ -327,8 +294,6 @@ ui-options-speech-bubble-speaker-opacity = Speech bubble speaker opacity
 ui-options-speech-bubble-background-opacity = Speech bubble background opacity
 
 ## Admin menu
-
-ui-options-enable-classic-overlay = Revert antag overlay to classic mode
 
 ## Shitmed Change
 ui-options-header-targeting = Targeting
@@ -391,6 +356,5 @@ ui-options-lobby-static-background = Static lobby background
 ui-options-lobby-animated-background = Animated lobby background
 ui-options-lobby-background-auto = Auto
 ui-options-lobby-panel-opacity = Lobby panel background opacity
-ui-options-ui-window-opacity = UI window background opacity
 ui-options-general-language-translation = Language
 ui-options-language = Interface language:

@@ -1,18 +1,3 @@
--create-3rd-person =
-    { $chance ->
-        [1] Создаёт
-       *[other] создают
-    }
--cause-3rd-person =
-    { $chance ->
-        [1] Вызывает
-       *[other] вызывают
-    }
--satiate-3rd-person =
-    { $chance ->
-        [1] Насыщает
-       *[other] насыщают
-    }
 reagent-effect-guidebook-create-entity-reaction-effect =
     { $chance ->
         [1] Создаёт
@@ -31,16 +16,6 @@ reagent-effect-guidebook-emp-reaction-effect =
         [1] Вызывает
        *[other] вызывают
     } электромагнитный импульс
-reagent-effect-guidebook-foam-area-reaction-effect =
-    { $chance ->
-        [1] Создаёт
-       *[other] создают
-    } большое количество пены
-reagent-effect-guidebook-smoke-area-reaction-effect =
-    { $chance ->
-        [1] Создаёт
-       *[other] создают
-    } большое количество дыма
 reagent-effect-guidebook-satiate-thirst =
     { $chance ->
         [1] Утоляет
@@ -90,11 +65,6 @@ reagent-effect-guidebook-status-effect =
                *[other] удаляют
             } { NATURALFIXED($time, 3) } от { LOC($key) }
     }
-reagent-effect-guidebook-activate-artifact =
-    { $chance ->
-        [1] Пытается
-       *[other] пытаются
-    } активировать артефакт
 reagent-effect-guidebook-set-solution-temperature-effect =
     { $chance ->
         [1] Устанавливает
@@ -164,16 +134,6 @@ reagent-effect-guidebook-adjust-temperature =
         [1] к телу
        *[-1] из тела
     }, в котором он метабилизируется
-reagent-effect-guidebook-chem-cause-disease =
-    { $chance ->
-        [1] Вызывает
-       *[other] вызывают
-    } болезнь { $disease }
-reagent-effect-guidebook-chem-cause-random-disease =
-    { $chance ->
-        [1] Вызывает
-       *[other] вызывают
-    } болезнь { $diseases }
 reagent-effect-guidebook-jittering =
     { $chance ->
         [1] Вызывает
@@ -184,11 +144,6 @@ reagent-effect-guidebook-chem-clean-bloodstream =
         [1] Очищает
        *[other] очищают
     } кровеносную систему от других веществ
-reagent-effect-guidebook-cure-disease =
-    { $chance ->
-        [1] Излечивает
-       *[other] излечивают
-    } болезнь
 reagent-effect-guidebook-cure-eye-damage =
     { $chance ->
         [1]
@@ -355,10 +310,6 @@ reagent-effect-guidebook-flash-reaction-effect = { $chance ->
 [1] Вызывает
 *[other] вызывают
 } ослепляющую вспышку
-reagent-effect-guidebook-artifact-unlock = { $chance ->
-[1] Помогает
-*[other] помогают
-} открыть инопланетный артефакт.
 reagent-effect-guidebook-plant-seeds-add = { $chance ->
 [1] Восстанавливает
 *[other] восстанавливают

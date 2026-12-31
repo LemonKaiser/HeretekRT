@@ -10,6 +10,3 @@ eta-units-seconds = секунд
 round-end-system-shuttle-sender-announcement = Станция
 
 ## NF-RoundEndSystem
-nf-round-end-system-shuttle-called-announcement = Смена будет окончена через {$time} {$units}, не забудьте продать добытые ресурсы и вернуть шаттл обратно.
-nf-round-end-system-shuttle-already-called-announcement = Эвакуационный шаттл уже был отправлен.
-nf-round-end-system-shuttle-auto-called-announcement = Смена будет окончена через {$time} {$units}, не забудьте продать добытые ресурсы и вернуть шаттл обратно.

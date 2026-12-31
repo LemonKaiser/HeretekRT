@@ -14,9 +14,11 @@ public sealed partial class Wh40kVoxAccessPanel : BoxContainer
     [Dependency] private IEntityManager _entities = default!;
 
     private const float RefreshInterval = 2f;
+    private const float InitialResponseTimeout = 6f;
     private Wh40kShipAccessSnapshot? _snapshot;
     private NetEntity? _selectedDoor;
     private float _refreshRemaining;
+    private float _initialWait;
 
     public event Action<BoundUserInterfaceMessage>? AccessMessage;
     public Wh40kShipAlarmPanel AlarmPanel => VoxPanel;
@@ -64,8 +66,18 @@ public sealed partial class Wh40kVoxAccessPanel : BoxContainer
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
+        if (!VisibleInTree)
+            return;
+
+        if (_snapshot == null && _initialWait < InitialResponseTimeout)
+        {
+            _initialWait += args.DeltaSeconds;
+            if (_initialWait >= InitialResponseTimeout)
+                Registration.Text = MapHint.Text = Loc.GetString("wh40k-ship-access-no-response");
+        }
+
         _refreshRemaining -= args.DeltaSeconds;
-        if (VisibleInTree && _refreshRemaining <= 0f)
+        if (_refreshRemaining <= 0f)
             RefreshAccess();
     }
 

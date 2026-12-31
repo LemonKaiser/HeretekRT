@@ -348,8 +348,6 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         if (Parent is not LayoutContainer parent)
             return;
 
-        LayoutContainer.SetAnchorPreset(this, LayoutContainer.LayoutPreset.Wide);
-
         _radarModeButtons = new BoxContainer
         {
             Orientation = BoxContainer.LayoutOrientation.Horizontal,

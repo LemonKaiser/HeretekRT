@@ -18,8 +18,6 @@ gloves-examine = • {CAPITALIZE(POSS-ADJ($ent))} [bold]{$item}[/bold] on {POSS-
 belt-examine = • {CAPITALIZE(POSS-ADJ($ent))} [bold]{$item}[/bold] {SUBJECT($ent)} is wearing.
 shoes-examine = • {CAPITALIZE(POSS-ADJ($ent))} [bold]{$item}[/bold] on {POSS-ADJ($ent)} feet.
 
-id-card-examine-full = • {CAPITALIZE(POSS-ADJ($wearer))} ID: [bold]{$nameAndJob}[/bold].
-
 # Selfaware version
 
 examine-name-selfaware = This is you, [bold]{$name}[/bold]!

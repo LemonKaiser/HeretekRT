@@ -1,5 +1,6 @@
 wh40k-ship-access-title = Судовой допуск
 wh40k-ship-access-loading = Загрузка настроек судового допуска…
+wh40k-ship-access-no-response = Данные о допусках не получены. Повторяем запрос…
 wh40k-ship-access-unavailable = Судовой допуск можно настроить на зарегистрированном корабле.
 wh40k-ship-access-registered = Владелец по реестру — { $owner }
 wh40k-ship-access-read-only = Для изменений нужны права владельца и разблокированная консоль.

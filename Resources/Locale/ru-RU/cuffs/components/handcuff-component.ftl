@@ -1,5 +1,4 @@
 handcuff-component-target-self = Вы начинаете заковывать себя.
-handcuff-component-cuffs-broken-error = Наручники сломаны!
 handcuff-component-target-has-no-hands-error = { $targetName } не имеет рук!
 handcuff-component-target-has-no-free-hands-error = { $targetName } не имеет свободных рук!
 handcuff-component-too-far-away-error = Вы слишком далеко, чтобы использовать наручники!
@@ -15,6 +14,4 @@ handcuff-component-cuff-interrupt-self-message = Вам помешали зак�
 handcuff-component-cuff-interrupt-other-message = Вы помешали { $otherName } заковать вас!
 handcuff-component-cuff-interrupt-buckled-message = Вы не можете пристегнуться в наручниках!
 handcuff-component-cuff-interrupt-unbuckled-message = Вы не можете отстегнуться в наручниках!
-handcuff-component-start-cuffing-self-observer = {$user} начинает надевать наручники на {REFLEXIVE($target)}.
-handcuff-component-cuff-self-observer-success-message = {$user} надел наручники на {REFLEXIVE($target)}.
 handcuff-component-cannot-drop-cuffs = Вы не можете надеть наручники на {$target}.

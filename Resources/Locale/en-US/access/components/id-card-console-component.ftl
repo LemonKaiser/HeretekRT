@@ -9,6 +9,5 @@ id-card-console-window-insert-button = Insert
 id-card-console-window-job-selection-label = Job presets (sets department and job icon):
 id-card-console-window-shuttle-placeholder = No owned shuttle
 
-access-id-card-console-component-no-hands-error = You have no hands.
 id-card-console-privileged-id = Privileged ID
 id-card-console-target-id = Target ID

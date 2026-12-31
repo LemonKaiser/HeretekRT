@@ -14,14 +14,11 @@ turret-controls-window-turret-deployed = SEARCHING...
 turret-controls-window-turret-deploying = ACTIVATING
 turret-controls-window-turret-firing = ENGAGING TARGET
 turret-controls-window-turret-error = ERROR [404]
-turret-controls-window-turret-broken = ***INOPERABLE***
 
 # Buttons
 turret-controls-window-safe = Inactive
 turret-controls-window-stun = Stun
 turret-controls-window-lethal = Lethal
-turret-controls-window-ignore = Ignore
-turret-controls-window-target = Target
 turret-controls-window-access-group-label = {$prefix} {$label}
 turret-controls-window-all-checkbox = All
 

@@ -101,8 +101,6 @@ drydock-quote = Check price
 drydock-checking = Checking price and availability.
 drydock-quote-failed = Can't load that order. Check the stock and price again.
 drydock-source-changed = That offer changed. Pick a source again.
-drydock-payer = Charge to: {$payer} | Quantity: {$count}
-drydock-plan-payer = Charge to: {$payer} | Planned parts: {$count}
 drydock-total = Total: {$price}
 drydock-confirm-load = Load
 
@@ -135,7 +133,6 @@ drydock-status-repairing-partial = Repairing {$percent}% (can launch w/ damage)
 drydock-unnamed = Unnamed vessel
 
 drydock-label-outpost = Outpost: {$outpost}
-drydock-label-pools = Pools:
 drydock-deed-label = Inserted deed
 drydock-capacity-value = Berths: { $count } / { $max }
 drydock-hull-vessel = { $vessel } ({ $size })
@@ -160,9 +157,6 @@ drydock-not-shuttle = Target is not a shuttle!
 drydock-no-repair-data = Missing repair data to assess damage!
 drydock-hull-missing = Hull not found!
 drydock-needs-repair = Hull must finish repair before launch!
-drydock-no-launch-cost = No launch cost configured for that size!
-drydock-insufficient-resources = Not enough fuel or munitions in the stockpile!
-drydock-dock-failed = Could not dock the stored vessel!
 drydock-spawn-failed = Could not load vessel from shipyard entry!
 
 drydock-not-your-hull = That hull isn't yours.
@@ -191,9 +185,3 @@ drydock-arm-hint = Destroys the stored on hostile capture.
 drydock-armed = Self-destruct armed on hostile capture
 drydock-disarm = Disarm
 drydock-security-denied = You cannot change this vessel's security!
-
-drydock-break = Break lock ({$cost})
-drydock-break-hint = Removes the security lock on this ship.
-drydock-break-materials = Each lock requires {$costs} from material storage.
-drydock-break-materials-missing = Deposit the required materials in the outpost storage first!
-drydock-material-cost = {$amount} × {$material}

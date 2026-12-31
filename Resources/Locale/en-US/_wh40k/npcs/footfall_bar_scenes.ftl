@@ -37,7 +37,6 @@ wh40k-footfall-bar-juniorcooktwo-chat = That is not burnt. It is a crust. A rath
 wh40k-footfall-bar-barjanitor-name = Garren Kell
 wh40k-footfall-bar-barjanitor-desc = Footfall senior deck janitor. An easygoing regular who somehow keeps the station corridors clean.
 wh40k-footfall-bar-barjanitor-marker = Footfall: Garren Kell (Janitor)
-wh40k-footfall-bar-barjanitor-chat = The floor is clean. Please enjoy this rare moment before somebody brings in the rest of Footfall on their boots.
 wh40k-footfall-bar-diningcorridorresident-name = resident outside the dining room
 wh40k-footfall-bar-diningcorridorresident-desc = A familiar face in this corner of Footfall.
 wh40k-footfall-bar-diningcorridorresident-marker = Footfall: resident outside the dining room (DiningCorridorResident)

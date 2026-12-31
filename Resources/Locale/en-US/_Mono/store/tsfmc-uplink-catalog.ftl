@@ -19,9 +19,6 @@ uplink-security-syringe-case-desc = A pocket case filled with medipens for most 
 uplink-security-compact-defibrillator-name = Compact Defibrillator
 uplink-security-compact-defibrillator-desc = A portable defibrillator made for field revivals.
 
-uplink-security-cash7500-name = 7,500 Credits
-uplink-security-cash7500-desc = Cold, hard cash.
-
 uplink-security-cash10000-name = 10,000 Credits
 uplink-security-cash10000-desc = Cold, hard cash.
 
@@ -43,14 +40,8 @@ uplink-security-annie-desc = A 7.62x39mm subsonic weapon, made to shoulder the w
 uplink-security-mr8c-name = QBU-243 Xian BR
 uplink-security-mr8c-desc = A semi-auto rifle firing 8x65mm SKR rounds, specially made for MARSOC usage. You're one lucky marine.
 
-uplink-security-mr8b-name = QJY-244 LWMMG
-uplink-security-mr8b-desc = An expensive (relatively) light-weight GPMG branched off from the QBU-243. Compatible with both 8x65mm magazines and boxes.
-
 uplink-security-8x65mm-magazine-name = 8x65mm SKR Magazine
 uplink-security-8x65mm-magazine-desc = Compatible with the QBU-243 and QJY-244. Contains 25 rounds.
-
-uplink-security-8x65mm-boxmag-name = 8x65mm SKR Box Magazine
-uplink-security-8x65mm-boxmag-desc = Compatible with the QJY-244 only. Contains 75 rounds.
 
 uplink-security-8x65mm-box-name = 8x65mm SKR Box
 uplink-security-8x65mm-box-desc = Used to refill magazines/boxes for the MQBU-243 and QJY-244. Contains 100 rounds.
@@ -63,9 +54,6 @@ uplink-security-68x52mm-box-desc = Used to refill magazines for the Lecter. Cont
 
 uplink-security-portable-recharger-name = Portable Recharger
 uplink-security-portable-recharger-desc = An experimental portable recharger equipped with an inbuilt microreactor.
-
-uplink-security-cash75000-name = 75,000 Credits
-uplink-security-cash75000-desc = Cold, hard cash, in bulk.
 
 uplink-security-cash100000-name = 100,000 Credits
 uplink-security-cash100000-desc = Cold, hard cash, in bulk.
@@ -84,9 +72,6 @@ uplink-security-hfblade-desc = A tool of justice.
 
 uplink-exosuit-aurora-name = M-320X AURORA
 uplink-exosuit-aurora-desc = A prototype exosuit for the future of warfare. Utilizes nanomachines in a basic amount to protect the wearer from vacuum, and protects very well against HF blades, while enhancing the wearers mobility.
-
-uplink-security-ashstorm-name = EM72 Ashstorm
-uplink-security-ashstorm-desc = The TSF-EM72 Ashstorm is a directed-energy light machine gun developed by Aetherion Dynamics under TSF weapons contract 934A.
 
 uplink-security-smilodon-name = QBH-50-C Smilodon
 uplink-security-smilodon-desc = The QBH-50-C Smilodon is a directed-energy light machine gun used by the TSF. Devastating.

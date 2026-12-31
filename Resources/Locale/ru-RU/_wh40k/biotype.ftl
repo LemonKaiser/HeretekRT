@@ -12,7 +12,6 @@ ent-TorsoWh40kCybernetic = кибернетический торс Механи�
     .desc = Аугментированный каркас торса с микронасосом и внутренней энергомагистралью.
 
 wh40k-analyzer-cybernetics-heading = Установленная кибернетика
-wh40k-analyzer-zone-head = Голова
 wh40k-analyzer-zone-left-eye = Левый глаз
 wh40k-analyzer-zone-right-eye = Правый глаз
 wh40k-analyzer-zone-eyes = Оптика

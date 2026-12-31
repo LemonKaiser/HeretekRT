@@ -14,15 +14,11 @@ safety-deposit-console-withdraw-button = Withdraw
 safety-deposit-console-reclaim-button = Reclaim
 safety-deposit-console-owned-boxes = Your Safety Deposit Boxes:
 safety-deposit-console-no-boxes = You don't own any safety deposit boxes yet.
-safety-deposit-console-box-id = Box ID: {$id}... - {$status}
-safety-deposit-console-box-id-short = Box ID: {$id}...
 safety-deposit-console-box-deposited = Stored
-safety-deposit-console-box-not-deposited = Not Stored
 safety-deposit-console-box-in-world = In World
 safety-deposit-console-box-lost = Lost
 
 # Safety Deposit Box Entity
-safety-deposit-box-boxSlot = Box Slot
 safety-deposit-console-boxSlot = Box Slot
 
 # Examine text

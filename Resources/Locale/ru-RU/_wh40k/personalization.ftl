@@ -63,7 +63,6 @@ wh40k-personalization-traits-sort-name = По названию
 wh40k-personalization-traits-sort-cost = По стоимости
 wh40k-personalization-traits-hide = Скрыть недоступные
 wh40k-personalization-traits-selected = Выбрано: { $count }
-wh40k-personalization-markings-gallery = Доступные черты
 wh40k-personalization-markings-applied = Выбранные черты
 wh40k-personalization-markings-face = Лицо
 wh40k-personalization-markings-search = Поиск в категории

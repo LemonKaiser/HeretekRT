@@ -29,35 +29,13 @@ JobPDVInfiltrator = ПДВ Спасака
 JobPirate = Пират
 JobPirateCaptain = Пиратский Капитан
 JobPirateFirstMate = Пиратский Боцман
-JobPirateBoatswain = ПДВ Денасвар
 # Forge
 JobSecurityGuard = Офицер Безопасности НТ
 # Forge end
-JobSTC = Диспетчер Аванпоста
 # Upstream Removed
-job-name-senior-engineer = Ведущий Инженер
-job-name-senior-researcher = Ведущий Учёный
-job-name-senior-physician = Старший Врач
 job-name-senior-officer = Лейтенант
-JobSeniorEngineer = Ведущий Инженер
 JobSeniorOfficer = Лейтенант
-JobSeniorPhysician = Старший Врач
-JobSeniorResearcher = Ведущий Учёный
-job-name-contractor-interview = Кандидат на аванюриста
-job-name-mercenary-interview = Кандидат на наемника
-job-name-pilot-interview = Кандидат на пилота
-job-name-nf-pirate = Пират
-job-name-nf-pirate-captain = Пиратский капитан
-job-name-nf-pirate-first-mate = Пиратский Боцман
-job-name-plant-manager = Директор Электростанции
-job-name-plant-technician = Инженер Э.Э.
 job-title-ert-mail-carrier = Почтальон ОБР
 
 # Role timers - Keep these alphabetical, please
-JobContractorInterview = Кандидат на аванюриста
-JobMercenaryInterview = Кандидат на наемника
-JobPilotInterview = Кандидат на пилота
-JobparaMedicalInterview = Кандидат на парамедика
-JobPlantManager = Директор Электростанции
-JobPlantTechnician = Инженер Э.Э.
 JobPublicAffairsLiaison = Представитель Юр. департамента

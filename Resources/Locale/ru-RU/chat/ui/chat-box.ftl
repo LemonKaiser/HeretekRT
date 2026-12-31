@@ -38,7 +38,6 @@ hud-chatbox-highlights-tooltip = Слова разделяются новой с
 hud-chatbox-highlights-placeholder = Текст
 
 hud-chatbox-emoji-button-tooltip = Выбор эмодзи
-hud-chatbox-emoji-preview = {$emoji} :{$alias}:
 hud-chatbox-emoji-preview-empty = Выберите эмодзи
 hud-chatbox-emoji-search-placeholder = Поиск по названию или коду
 hud-chatbox-emoji-recent-tooltip = Недавние эмодзи

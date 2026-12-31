@@ -1,11 +1,6 @@
 plant-analyzer-interface-title = Анализатор растений АгроИнфо 3000
 plant-analyzer-window-no-seed-information-text = Нет отсканированного растения.
-plant-analyzer-window-tab-basics = Информация
-plant-analyzer-window-tab-tolerances = Толерантность
 plant-analyzer-window-tab-mutations = Мутации
-plant-analyzer-window-scanmode = Продв. сканирование:
-plant-analyzer-window-mode-on = Вкл
-plant-analyzer-window-mode-off = Выкл
 
 plant-analyzer-window-label-name-scanned-plant = Отсканированное растение: {$seedName}
 plant-analyzer-window-label-name-scanned-seed = Отсканированное семя: {$seedName}
@@ -41,10 +36,7 @@ plant-analyzer-plant-speciation-text = Возможные подтипы: {$spec
 plant-analyzer-mutation-unviable = Нежизнеспособный
 plant-analyzer-mutation-turnintokudzu = Кудзуфикация
 plant-analyzer-mutation-seedless = Без семян
-plant-analyzer-mutation-slip = Скользкий
-plant-analyzer-mutation-sentient = Чувствующий
 plant-analyzer-mutation-ligneous = Древесноватый
-plant-analyzer-mutation-bioluminescent = Биолюминесцентный
 plant-analyzer-mutation-canscream = Мандрагора
 
 plant-analyzer-harvest-Unknown = Неизвестный

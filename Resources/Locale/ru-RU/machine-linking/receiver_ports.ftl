@@ -1,5 +1,3 @@
-signal-port-name-autoclose = Автозакрытие
-signal-port-description-autoclose = Переключает, должно ли устройство автоматически закрываться.
 signal-port-name-toggle = Переключить
 signal-port-description-toggle = Переключает состояние устройства.
 signal-port-name-on-receiver = Вкл
@@ -26,7 +24,6 @@ signal-port-name-pressurize = Нагнетатель давления
 signal-port-description-pressurize = Заставляет устройство закачивать воздух, пока не будет достигнуто заданное давление.
 signal-port-name-depressurize = Сбрасыватель давления
 signal-port-description-depressurize = Заставляет устройство откачивать воздух, пока не будет достигнуто заданное давление.
-signal-port-name-pod-sender = Капсула клонирования
 signal-port-description-pod-sender = Передатчик сигнала капсулы клонирования
 signal-port-name-pod-receiver = Капсула клонирования
 signal-port-description-pod-receiver = Приёмник сигнала капсулы клонирования

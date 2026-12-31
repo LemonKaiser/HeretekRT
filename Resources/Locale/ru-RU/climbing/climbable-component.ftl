@@ -1,7 +1,6 @@
 ### UI
 
 # Verb name for climbing
-comp-climbable-verb-climb = Взобраться
 
 ### Interaction Messages
 

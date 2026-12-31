@@ -3,7 +3,6 @@ power-monitoring-window-label-sources = Источники
 power-monitoring-window-label-smes = СМЭС
 power-monitoring-window-label-substation = Подстанции
 power-monitoring-window-label-apc = ЛКП
-power-monitoring-window-label-misc = Разное
 power-monitoring-window-object-array = { $name } массив [{ $count }]
 power-monitoring-window-station-name = [color=white][font size=14]{ $stationName }[/font][/color]
 power-monitoring-window-unknown-location = Неизвестное местоположение
@@ -20,4 +19,3 @@ power-monitoring-window-rogue-power-consumer = [color=white][font size=14][bold]
 power-monitoring-window-power-net-abnormalities = [color=white][font size=14][bold]ОСТОРОЖНО - АНОМАЛЬНАЯ АКТИВНОСТЬ В ЭЛЕКТРОСЕТИ[/bold][/font][/color]
 power-monitoring-window-value = { POWERWATTS($value) }
 power-monitoring-window-button-value = { $value } Вт
-power-monitoring-window-show-inactive-consumers = Показать неактивные потребители тока
