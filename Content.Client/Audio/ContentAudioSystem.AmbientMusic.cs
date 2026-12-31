@@ -361,6 +361,10 @@ public sealed partial class ContentAudioSystem
     {
         if (_districtDeadline != null)
         {
+            if (!IsFtlBiome(newBiome))
+                _ftlAmbientTrack = null;
+            if (!newCombatState)
+                _combatMusicTrack = null;
             _lastGrid = newGrid;
             _lastBiome = newBiome;
             _lastCombatState = newCombatState;
