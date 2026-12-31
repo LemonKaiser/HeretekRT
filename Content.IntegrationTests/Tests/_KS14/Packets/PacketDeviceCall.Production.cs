@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._WH40K.OperationalDomain;
 using Content.Server.DeviceLinking.Systems;
 using Content.Server.Materials;
 using Content.Server.Power.Components;
@@ -133,6 +134,7 @@ public sealed partial class PacketDeviceCallTest
         int expectedReward = 0;
         await server.WaitAssertion(() =>
         {
+            Assert.That(server.System<OperationalDomainSystem>().TryMarkVesselDomain(test.Coords.EntityId));
             var console = test.Spawn("ComputerAnalysisConsole");
             var analyzer = test.Spawn("MachineArtifactAnalyzer");
             var artifact = test.Spawn("SimpleXenoArtifact");

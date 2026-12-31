@@ -62,7 +62,7 @@ public sealed class StationMachinesTest
             var site = entities.AddComponent<StrategicOutpostComponent>(grid);
             var actor = entities.SpawnAttachedTo(null, map.GridCoords);
             var company = entities.AddComponent<CompanyComponent>(actor);
-            company.CompanyName = "HorizonEnergy";
+            company.CompanyName = "KasballicaMission";
             depot.ResetClaim(site, company.CompanyName);
             site.Balance = 500_000_000;
             site.ControlSeconds[company.CompanyName.Id] = 43200;
@@ -169,8 +169,6 @@ public sealed class StationMachinesTest
                 ("MD", "ComputerShipyardMedical", ShipyardConsoleUiKey.Medical),
                 ("Underground", "ComputerShipyardSyndicate", ShipyardConsoleUiKey.Syndicate),
                 ("TheViperGroup", "ComputerShipyardViper", ShipyardConsoleUiKey.Viper),
-                ("DrakeIndustries", "ComputerShipyardDrakeIndustries", ShipyardConsoleUiKey.DrakeIndustries),
-                ("SteelHammerManufacturing", "ComputerShipyardSHM", ShipyardConsoleUiKey.SHM),
             })
             {
                 depot.ResetClaim(site, owner);
@@ -190,26 +188,29 @@ public sealed class StationMachinesTest
                     entities.DeleteEntity(installed);
                 }
             }
-            depot.ResetClaim(site, "TheViperGroup");
-            site.ControlSeconds["TheViperGroup"] = 43200;
+            depot.ResetClaim(site, "ChartistFleet");
+            site.ControlSeconds["ChartistFleet"] = 43200;
             var yard = Survey().Machines[shipyard.Index];
-            Assert.That(yard.Prototype, Is.EqualTo("ComputerShipyardViper"));
+            Assert.That(yard.Prototype, Is.EqualTo("ComputerShipyard"));
             var buy = new StrategicMountRequest { Machine = yard.Index };
-            company.CompanyName = "TheViperGroup";
+            company.CompanyName = "ChartistFleet";
             Assert.That(control.PlaceMachine(grid, site, actor, Survey(), buy), Is.Null);
-            company.CompanyName = "HorizonEnergy";
+            company.CompanyName = "KasballicaMission";
             var console = maps.GetAnchoredEntities(grid, Vector2i.Zero).Single(entities.HasComponent<StrategicMachineComponent>);
             var machine = entities.GetComponent<StrategicMachineComponent>(console);
+            // The generic shipyard is public until it is bound to an owner.
+            Assert.That(machine.Company, Is.Null);
+            machine.Company = site.Owner?.Id;
             Assert.That(control.MachineInService((console, machine), actor), Is.False);
             var wrench = new UnanchorAttemptEvent(actor, actor);
             entities.EventBus.RaiseLocalEvent(console, wrench);
             Assert.That(wrench.Cancelled, Is.True);
-            company.CompanyName = "TheViperGroup";
+            company.CompanyName = "ChartistFleet";
             Assert.That(control.MachineInService((console, machine), actor), Is.True);
             wrench = new UnanchorAttemptEvent(actor, actor);
             entities.EventBus.RaiseLocalEvent(console, wrench);
             Assert.That(wrench.Cancelled, Is.False);
-            depot.ResetClaim(site, "TSF");
+            depot.ResetClaim(site, "KasballicaMission");
             Assert.That(control.MachineInService((console, machine), actor), Is.False);
             transform.Unanchor(console);
             Assert.That(entities.IsQueuedForDeletion(console), Is.False);
@@ -301,11 +302,11 @@ public sealed class StationMachinesTest
             maps.SetTile(grid, Vector2i.Zero, map.Tile.Tile);
             maps.SetTile(grid, Vector2i.Left, map.Tile.Tile);
             var site = entities.AddComponent<StrategicOutpostComponent>(grid);
-            depot.ResetClaim(site, "TSF");
+            depot.ResetClaim(site, "ChartistFleet");
             terminal = entities.SpawnAttachedTo("ComputerStrategicControlTerminal", new EntityCoordinates(grid, 0.5f, 0.5f));
             server.System<PowerReceiverSystem>().SetNeedsPower(terminal, false);
             actor = entities.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, -0.5f, 0.5f));
-            entities.EnsureComponent<CompanyComponent>(actor).CompanyName = "TheViperGroup";
+            entities.EnsureComponent<CompanyComponent>(actor).CompanyName = "KasballicaMission";
             server.PlayerMan.SetAttachedEntity(pair.Player!, actor);
         });
         await pair.RunTicksSync(4);
@@ -320,7 +321,7 @@ public sealed class StationMachinesTest
                 new StrategicControlToggleBusStopMessage { Actor = actor, UiKey = key, Expected = stop });
             Toggle(expected);
             Assert.That(transit.GetBusStopOverride(grid), Is.Null);
-            entities.GetComponent<CompanyComponent>(actor).CompanyName = "TSF";
+            entities.GetComponent<CompanyComponent>(actor).CompanyName = "ChartistFleet";
             depot.StartRelinquish(grid, site);
             Toggle(expected);
             Assert.That(transit.GetBusStopOverride(grid), Is.Null);

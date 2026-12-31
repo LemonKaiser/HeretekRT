@@ -37,6 +37,7 @@ shipyard-console-engine-RTG = РИТЕГ
 shipyard-console-engine-APU = ВСУ
 shipyard-console-engine-Welding = Топливо
 shipyard-console-engine-Plasma = Плазма
+shipyard-console-engine-PlasmaTurbine = Плазменная турбина
 shipyard-console-engine-Uranium = Уран
 shipyard-console-engine-Bananium = Бананиум
 

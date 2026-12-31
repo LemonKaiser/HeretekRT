@@ -7,6 +7,7 @@ using Content.Server._CE.ZLevels.Core;
 using Content.Server._Mono.FireControl;
 using Content.Server.Movement.Components;
 using Content.Shared._CE.ZLevels.Core.Events;
+using Content.Shared._Emberfall.Weapons.Ranged;
 using Content.Shared._Mono.ShipGuns;
 using Content.Shared._Mono.SpaceArtillery;
 using Content.Shared._Mono.Weapons.Ranged.Components;
@@ -109,7 +110,7 @@ public sealed class GunPredictionCoverageTest : InteractionTest
                     Assert.That(CEntMan.IsClientSide(uid), Is.False);
                     if (!replicas.Add(CEntMan.GetNetEntity(uid)))
                         continue;
-                    Assert.That(CEntMan.HasComponent<InfantryShotVisualsComponent>(uid));
+                    Assert.That(CEntMan.HasComponent<TracerComponent>(uid));
                     if (!prediction)
                         Assert.That(CEntMan.GetComponent<SpriteComponent>(uid).Visible, Is.True);
                 }
@@ -162,6 +163,8 @@ public sealed class GunPredictionCoverageTest : InteractionTest
         var clientGun = CEntMan.GetEntity(gun);
         var serverGun = SEntMan.GetEntity(gun);
         var aim = new NetCoordinates(Player, 10f, 0f);
+        // Spread rounds use server pellets only.
+        var predictedCount = pellets == 1 ? 1 : 0;
         var predicted = new List<Vector2>();
         var beams = 0;
         await SetKey(EngineKeyFunctions.Use, BoundKeyState.Down, aim);
@@ -169,7 +172,7 @@ public sealed class GunPredictionCoverageTest : InteractionTest
         Assert.That(Shots(SEntMan, serverGun), Is.Empty);
         await Client.WaitAssertion(() =>
         {
-            Assert.That(visuals.PredictedTracerCount, Is.EqualTo(pellets));
+            Assert.That(visuals.PredictedTracerCount, Is.EqualTo(predictedCount));
             Assert.That(CEntMan.GetComponent<GunComponent>(clientGun).NextFire, Is.GreaterThan(CTiming.CurTime));
             var start = transform.GetWorldPosition(CPlayer);
             for (var i = 0; i < 18; i++)
@@ -181,7 +184,7 @@ public sealed class GunPredictionCoverageTest : InteractionTest
                     continue;
                 if (meta.EntityPrototype?.ID == "HitscanEffect")
                     beams++;
-                if (!CEntMan.HasComponent<InfantryShotVisualsComponent>(uid))
+                if (!CEntMan.HasComponent<TracerComponent>(uid))
                     continue;
                 Assert.That(CEntMan.HasComponent<ProjectileComponent>(uid), Is.False);
                 Assert.That(CEntMan.HasComponent<PhysicsComponent>(uid), Is.False);
@@ -190,7 +193,7 @@ public sealed class GunPredictionCoverageTest : InteractionTest
                 Assert.That(motion.X, Is.GreaterThan(3f));
                 predicted.Add(motion / 0.15f);
             }
-            Assert.That(predicted, Has.Count.EqualTo(pellets));
+            Assert.That(predicted, Has.Count.EqualTo(predictedCount));
             if (pellets == 0)
                 Assert.That(beams, Is.Positive);
         });
@@ -205,9 +208,12 @@ public sealed class GunPredictionCoverageTest : InteractionTest
                 {
                     if (!matched.Add(CEntMan.GetNetEntity(uid)))
                         continue;
-                    Assert.That(CEntMan.GetComponent<SpriteComponent>(uid).Visible, Is.False);
+                    Assert.That(CEntMan.GetComponent<SpriteComponent>(uid).Visible, Is.EqualTo(predictedCount == 0));
                     var velocity = CEntMan.GetComponent<PhysicsComponent>(uid).LinearVelocity;
-                    Assert.That(predicted.Any(v => Vector2.Distance(v, velocity) < 0.1f), Is.True);
+                    if (predictedCount != 0)
+                        Assert.That(predicted.Any(v => Vector2.Distance(v, velocity) < 0.1f), Is.True);
+                    else
+                        Assert.That(velocity.X, Is.Positive);
                 }
                 visuals.FrameUpdate(TickPeriod);
             });
@@ -308,14 +314,21 @@ public sealed class GunPredictionCoverageTest : InteractionTest
         await Client.WaitAssertion(() =>
         {
             var predicted = new List<EntityUid>();
-            var query = CEntMan.EntityQueryEnumerator<InfantryShotVisualsComponent, TransformComponent>();
+            var query = CEntMan.EntityQueryEnumerator<TracerComponent, TransformComponent>();
             while (query.MoveNext(out var id, out _, out var xform))
             {
                 Assert.That(CEntMan.IsClientSide(id), Is.True);
                 Assert.That(xform.MapID, Is.EqualTo(MapId));
                 predicted.Add(id);
             }
-            Assert.That(predicted, Has.Count.EqualTo(shotgun ? 6 : 1));
+            if (shotgun)
+            {
+                Assert.That(predicted, Is.Empty);
+                Assert.That(visuals.PredictedTracerCount, Is.Zero);
+                return;
+            }
+
+            Assert.That(predicted, Has.Count.EqualTo(1));
             for (var i = 0; i < 18; i++)
                 visuals.FrameUpdate(1f / 120f);
             Assert.That(predicted.Count(id => transform.GetMapId(id) == other), Is.EqualTo(expectedCrossings));
@@ -326,8 +339,7 @@ public sealed class GunPredictionCoverageTest : InteractionTest
                     Assert.That(transform.GetWorldPosition(id).X, Is.EqualTo(6.5f).Within(0.1f));
             }
             visuals.FrameUpdate(0.06f);
-            if (!shotgun)
-                Assert.That(CEntMan.GetComponent<SpriteComponent>(predicted.Single()).Visible, Is.False);
+            Assert.That(CEntMan.GetComponent<SpriteComponent>(predicted.Single()).Visible, Is.False);
         });
         Assert.That(Shots(SEntMan, ToServer(gun)), Is.Empty);
 
@@ -343,7 +355,7 @@ public sealed class GunPredictionCoverageTest : InteractionTest
                 {
                     if (transform.GetMapId(id) != other || !replicas.Add(id))
                         continue;
-                    Assert.That(CEntMan.GetComponent<SpriteComponent>(id).Visible, Is.False);
+                    Assert.That(CEntMan.GetComponent<SpriteComponent>(id).Visible, Is.EqualTo(shotgun));
                 }
             });
         }
@@ -423,7 +435,7 @@ public sealed class GunPredictionCoverageTest : InteractionTest
         await Client.WaitAssertion(() =>
         {
             Assert.That(visuals.PredictedTracerCount, Is.EqualTo(1));
-            var query = CEntMan.EntityQueryEnumerator<InfantryShotVisualsComponent, SpriteComponent>();
+            var query = CEntMan.EntityQueryEnumerator<TracerComponent, SpriteComponent>();
             Assert.That(query.MoveNext(out var uid, out _, out var sprite), Is.True);
             Assert.That(CEntMan.IsClientSide(uid), Is.True);
             Assert.That(sprite!.Visible, Is.True);
@@ -444,20 +456,28 @@ public sealed class GunPredictionCoverageTest : InteractionTest
     public async Task RejectedShotClearsWhenServerCatchesUp()
     {
         await Configure(true, 30);
-        var gun = await PlaceInHands("WeaponShotgunSawn");
+        var gun = await PlaceInHands("WeaponPistolViper");
         var combat = Server.System<SharedCombatModeSystem>();
-        await Server.WaitPost(() => combat.SetInCombatMode(SPlayer, true));
+        await Server.WaitPost(() =>
+        {
+            combat.SetInCombatMode(SPlayer, true);
+            var weapon = ToServer(gun);
+            Server.System<SharedGunSystem>().SetBoltClosed(weapon,
+                SEntMan.GetComponent<ChamberMagazineAmmoProviderComponent>(weapon), true, SPlayer);
+        });
         await RunTicks(30);
         var visuals = Client.System<InfantryShotVisualsSystem>();
         await Server.WaitPost(() => combat.SetInCombatMode(SPlayer, false));
         await SetKey(EngineKeyFunctions.Use, BoundKeyState.Down, new NetCoordinates(Player, 10f, 0f));
         await SetKey(EngineKeyFunctions.Use, BoundKeyState.Up);
-        Assert.That(visuals.PredictedTracerCount, Is.EqualTo(6));
+        Assert.That(visuals.PredictedTracerCount, Is.EqualTo(1));
         await RunTicks(16);
         await Client.WaitPost(() => visuals.FrameUpdate(TickPeriod));
         Assert.That(visuals.PredictedTracerCount, Is.Zero);
         Assert.That(Shots(SEntMan, SEntMan.GetEntity(gun)), Is.Empty);
-        Assert.That(CEntMan.GetComponent<BallisticAmmoProviderComponent>(CEntMan.GetEntity(gun)).Count, Is.EqualTo(2));
+        var chamber = (ContainerSlot) Client.System<SharedContainerSystem>().GetContainer(ToClient(gun), "gun_chamber");
+        Assert.That(chamber.ContainedEntity, Is.Not.Null);
+        Assert.That(CEntMan.GetComponent<CartridgeAmmoComponent>(chamber.ContainedEntity!.Value).Spent, Is.False);
     }
 
     [TestCase(SelectiveFire.SemiAuto, 1)]
@@ -493,7 +513,7 @@ public sealed class GunPredictionCoverageTest : InteractionTest
             {
                 if (mode == SelectiveFire.FullAuto && tick < 15 && Client.System<SharedGunSystem>().CanShoot(clientGun))
                     CEntMan.RaisePredictiveEvent(new RequestShootEvent { Gun = gun, Coordinates = aim });
-                var query = CEntMan.EntityQueryEnumerator<InfantryShotVisualsComponent>();
+                var query = CEntMan.EntityQueryEnumerator<TracerComponent>();
                 while (query.MoveNext(out var uid, out _))
                     if (CEntMan.IsClientSide(uid))
                         predicted.Add(uid);
@@ -538,7 +558,7 @@ public sealed class GunPredictionCoverageTest : InteractionTest
             new EntityCoordinates(weapon, 100f, 0f), TimeSpan.FromSeconds(0.2), phaseProjectiles: true));
         await RunTicks(1);
         var slug = Shots(SEntMan, weapon).Single();
-        Assert.That(SEntMan.GetComponent<ProjectileComponent>(slug).Shooter, Is.EqualTo(weapon));
+        Assert.That(SEntMan.GetComponent<ProjectileComponent>(slug).Shooter, Is.EqualTo(SPlayer));
         Assert.That(SEntMan.HasComponent<ProjectileGridPhaseComponent>(slug));
         Assert.That(SEntMan.HasComponent<InfantryShotVisualsComponent>(slug), Is.False);
         await RunTicks(10);

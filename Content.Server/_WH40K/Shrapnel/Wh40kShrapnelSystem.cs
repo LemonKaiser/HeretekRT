@@ -32,7 +32,7 @@ public sealed partial class Wh40kShrapnelSystem : EntitySystem
             var gunVelocity = velocity - _physics.GetMapLinearVelocity(shrapnel)
                 + _random.NextVector2(behavior.MinJitter, behavior.MaxJitter);
 
-            _gun.ShootProjectile(shrapnel, direction, gunVelocity, uid, null, behavior.Speed);
+            _gun.ShootProjectile(shrapnel, direction, gunVelocity, null, speed: behavior.Speed);
         }
     }
 }

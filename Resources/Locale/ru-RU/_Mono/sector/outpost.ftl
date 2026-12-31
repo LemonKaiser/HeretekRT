@@ -98,6 +98,9 @@ strategic-sleep-bed-title = Уснуть на этой кровати
 strategic-sleep-bed = Сон между раундами сохраняет снаряжение. Если другая компания захватит аванпост, вы погибнете.
 strategic-sleep-pod = Сон между раундами сохраняет снаряжение. Проснуться здесь можно, пока ваша компания контролирует аванпост.
 strategic-sleep-failed = Не удалось уложить вас спать.
+strategic-sleep-unbuckle-failed = Не удалось отстегнуть вас от кровати!
+strategic-sleep-pack-failed = Не удалось сохранить тело или снаряжение!
+strategic-sleep-item-failed = Не удалось сохранить предмет «{$item}»!
 strategic-sleep-pending = Не удалось подтвердить сохранение. Обратитесь к администратору.
 strategic-sleep-block-disabled = Сон между раундами отключён.
 strategic-sleep-block-login = Ваше подключение не авторизовано.
@@ -141,6 +144,7 @@ strategic-control-renamed = Переименовано в {$name} за ₮{$fee}
 strategic-stockpile-purchase-done = Куплено {$item} за ₮{$cost}.
 strategic-stockpile-price-stale = Цена изменилась. Проверьте её и попробуйте снова.
 
+strategic-sleep-block-pull = Нельзя уснуть, пока вы что-то тащите или вас кто-то тащит!
 strategic-sleep-block-occupied = Здесь уже кто-то спит. Выберите другую капсулу или кровать.
 strategic-mount-title = Оборудование станции
 strategic-mount-refresh = Обновить

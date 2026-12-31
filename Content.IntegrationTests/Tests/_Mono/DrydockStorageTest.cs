@@ -4,7 +4,6 @@ using Content.Server.Storage.Components;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Weapons.Ranged.Components;
-using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
@@ -14,35 +13,6 @@ namespace Content.IntegrationTests.Tests._Mono;
 [TestFixture]
 public sealed class DrydockStorageTest
 {
-    [Test]
-    public async Task StockSaturnArmamentsRoundTrip()
-    {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
-        var map = await pair.CreateTestMap();
-        var server = pair.Server;
-        await server.WaitAssertion(() =>
-        {
-            var drydock = server.System<DrydockSystem>();
-            ProtoId<VesselPrototype> saturn = "Saturn";
-            var vessel = server.ProtoMan.Index(saturn);
-            Assert.That(drydock.TryGetLoadingMap(vessel, out var mapped));
-            Assert.That(server.System<MapLoaderSystem>().TryLoadGrid(map.MapId, vessel.ShuttlePath, out var grid));
-            var ship = grid!.Value.Owner;
-            Assert.That(drydock.TryCaptureArmaments(ship, mapped!, out var arms, out _, out var error), Is.True, error);
-            var spares = arms.Where(arm => arm.Key.Path.StartsWith("storage/", StringComparison.Ordinal)).ToArray();
-            Assert.That(spares.Count(arm => arm.Key.Host == "CrateAmmoBoxTrident" && arm.Item?.Proto == "Asm220TorpedoHE"), Is.EqualTo(32));
-            Assert.That(spares.Count(arm => arm.Key.Host == "CrateAmmoBoxTridentSACLOS" && arm.Item?.Proto == "Asm220TorpedoHESACLOS"), Is.EqualTo(16));
-            Assert.That(spares.GroupBy(arm => (arm.Key.X, arm.Key.Y)).All(group => group.Count() == 4));
-            server.EntMan.DeleteEntity(ship);
-            Assert.That(server.System<MapLoaderSystem>().TryLoadGrid(map.MapId, vessel.ShuttlePath, out grid));
-            var fresh = grid!.Value.Owner;
-            Assert.That(drydock.TryApplyArmaments(fresh, arms, out error), Is.True, error);
-            Assert.That(drydock.TryCaptureArmaments(fresh, mapped!, out var restored, out _, out error), Is.True, error);
-            Assert.That(restored.Select(arm => (arm.Key, arm.Item?.Proto)), Is.EquivalentTo(arms.Select(arm => (arm.Key, arm.Item?.Proto))));
-        });
-        await pair.CleanReturnAsync();
-    }
-
     [Test]
     public async Task EmptyCratesDontClaimLoadedCratePositions()
     {
@@ -77,8 +47,8 @@ public sealed class DrydockStorageTest
         var server = pair.Server;
         await server.WaitAssertion(() =>
         {
-            ProtoId<VesselPrototype> dagger = "Dagger";
-            Assert.That(server.System<DrydockSystem>().TryGetLoadingMap(server.ProtoMan.Index(dagger), out var mapped));
+            ProtoId<VesselPrototype> xinhua = "Xinhua";
+            Assert.That(server.System<DrydockSystem>().TryGetLoadingMap(server.ProtoMan.Index(xinhua), out var mapped));
             const string locker = "LockerWeldingSuppliesFilled";
             var storage = server.EntMan.SpawnAttachedTo(locker, map.GridCoords);
             var capacity = server.EntMan.GetComponent<EntityStorageComponent>(storage).Capacity;

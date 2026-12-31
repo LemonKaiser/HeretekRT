@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/21/2026 16:07:34
-  entityCount: 10813
+  entityCount: 10814
 maps:
 - 1
 grids:
@@ -60312,6 +60312,13 @@ entities:
     - type: Transform
       parent: 2
       pos: 14.5,11.5
+- proto: SpawnPointWanderer
+  entities:
+  - uid: 10815
+    components:
+    - type: Transform
+      parent: 2
+      pos: 14.5,5.5
 - proto: SpawnPointContractor
   entities:
   - uid: 7842

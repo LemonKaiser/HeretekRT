@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._WH40K.OperationalDomain;
 using Content.Server._Mono.Research.PointDiskPrinter.Components;
 using Content.Server.Power.Components;
 using Content.Server.Research.Disk;
@@ -28,6 +29,7 @@ public sealed class PointDiskPrinterTest
 
         await server.WaitAssertion(() =>
         {
+            Assert.That(server.System<OperationalDomainSystem>().TryMarkVesselDomain(map.Grid));
             var printer = entities.SpawnAttachedTo(Printer, map.GridCoords);
             Assert.That(entities.GetComponent<PointDiskConsoleComponent>(printer).MaxPoints, Is.EqualTo(max));
             entities.RemoveComponent<ApcPowerReceiverComponent>(printer);

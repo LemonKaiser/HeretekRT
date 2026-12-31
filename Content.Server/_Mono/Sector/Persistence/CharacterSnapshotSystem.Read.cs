@@ -314,7 +314,7 @@ public sealed partial class CharacterSnapshotSystem
         if (!TryComp<StoreComponent>(uid, out var store))
             throw new InvalidDataException($"Missing store on {ToPrettyString(uid)}.");
         var changes = store.FullListingsCatalog;
-        store.FullListingsCatalog = _stores.GetAllListings();
+        store.FullListingsCatalog = _stores.GetAllListings(store.Categories);
         if (changes.Count == 0)
             return;
         var byId = changes.ToDictionary(listing => listing.ID);

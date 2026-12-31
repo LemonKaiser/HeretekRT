@@ -173,6 +173,10 @@ public sealed partial class Wh40kBurstLauncherSystem : EntitySystem
         var orbs = EntityQueryEnumerator<Wh40kHaloOrbComponent, PhysicsComponent>();
         while (orbs.MoveNext(out var uid, out var orb, out var body))
         {
+            // Only Launch arms a charge. An unlaunched orb has a zero fuse timestamp.
+            if (orb.Source == null)
+                continue;
+
             if (now >= orb.DetonateAt)
             {
                 if (!TerminatingOrDeleted(uid))

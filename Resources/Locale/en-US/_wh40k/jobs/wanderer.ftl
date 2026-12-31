@@ -2,6 +2,8 @@ job-name-wanderer = Wanderer
 job-description-wanderer = You remember neither your name nor the path that led you here. Even so, you follow every clue and every distant star in search of the truth.
 job-supervisors-wanderer = your own conscience
 
+ent-SpawnPointWanderer = Wanderer spawn point
+
 ent-ClothingBackpackSatchelWanderer = old satchel
     .desc = A worn travel bag in which everything has its place, even if its owner no longer remembers where it came from.
 ent-ClothingBackpackWanderer = old backpack

@@ -2,6 +2,7 @@ using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Standing;
 using Content.Server._WH40K.Quests;
+using Content.Shared._Mono.ArmoredVehicle;
 using Content.Shared._WH40K.Npcs;
 using Content.Shared.Interaction.Components;
 using Content.Server.Humanoid.Systems;
@@ -170,7 +171,7 @@ public sealed partial class Wh40kNpcSceneSystem : EntitySystem
 
         foreach (var (candidate, strap) in _lookup.GetEntitiesInRange<StrapComponent>(point, SeatSearchRange))
         {
-            if (strap.Position != targetPosition ||
+            if (strap.Position != targetPosition || HasComp<ArmoredDriverSeatComponent>(candidate) ||
                 !TryGetTile(Transform(candidate).Coordinates, out var seatTile) || seatTile.Frame != homeTile.Frame)
                 continue;
 
