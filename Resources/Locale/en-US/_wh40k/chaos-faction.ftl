@@ -33,12 +33,25 @@ vessel-chaosarvuswh40k-desc = A captured Arvus lighter refitted as the Red Sanct
 
 ent-WH40KChaosShipyardComputer = Chaos shipyard console
     .desc = The Red Sanctum's provisional shipyard terminal.
+    .suffix = WH40K, Chaos
 ent-WH40KChaosFactionStorage = Chaos warband storage
     .desc = A persistent communal store for the officers of the Chaos warband.
 ent-WH40KChaosPDA = heretic PDA
     .desc = A scarlet data slate issued by the Chaos warband.
+    .suffix = WH40K, Chaos
 ent-WH40KChaosIDCard = Chaos warband dog tag
     .desc = A defaced dog tag re-etched with the eight-pointed star.
+    .suffix = WH40K, Chaos
 ent-SpawnPointWH40KHeretic = heretic spawn point
+    .suffix = WH40K, Job spawn
 ent-MarkerWH40KChaosQuartermaster = Chaos quartermaster spawn point
+    .suffix = WH40K, Chaos, Mapping
 ent-MarkerWH40KChaosDockmaster = Chaos dockmaster spawn point
+    .suffix = WH40K, Chaos, Mapping
+
+ent-MobWH40KChaosQuartermaster = { wh40k-chaos-quartermaster-name }
+    .desc = { wh40k-chaos-quartermaster-desc }
+    .suffix = WH40K, Chaos, Merchant
+ent-MobWH40KChaosDockmaster = { wh40k-chaos-dockmaster-name }
+    .desc = { wh40k-chaos-dockmaster-desc }
+    .suffix = WH40K, Chaos

@@ -49,5 +49,7 @@ wh40k-quest-test-submit-signal = Сдать отчёт о сигнале
 wh40k-quest-test-submit-report = Сдать отчёт диагностики
 ent-MobHumanWH40KQuestTest = офицер испытательных заданий
     .desc = Выдаёт задание на осмотр ретранслятора и принимает отчёт.
+    .suffix = WH40K, Проверка задания
 ent-WH40KQuestTestTerminal = терминал испытательных заданий
     .desc = Взаимодействуйте с ним пустой рукой, чтобы прочитать отчёт.
+    .suffix = WH40K, Проверка задания

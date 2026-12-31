@@ -113,3 +113,6 @@ shipyard-console-engine-Bananium = Bananium
 shipyard-console-engine-PlasmaTurbine = Plasma Turbine
 shipyard-console-engine-NFR = NFR
 # Mono end
+
+shipyard-console-menu-listing-amount = ${ $amount }
+shipyard-console-shipwiki-button = Ship documentation

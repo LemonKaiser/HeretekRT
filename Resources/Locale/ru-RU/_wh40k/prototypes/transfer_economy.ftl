@@ -6,3 +6,4 @@ ent-WH40KCrateImperiumCloningSuite = ящик имперского компле�
 
 ent-WH40KCargoRailDecor = грузовой рельс
     .desc = Декоративный сегмент рельса для логистической сцены.
+    .suffix = WH40K, Визуальный эффект

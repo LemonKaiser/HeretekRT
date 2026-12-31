@@ -33,3 +33,4 @@ ent-Wh40kBong = бонг
     .desc = Водяная трубка. Залейте воду, набейте чашу, подожгите и сделайте затяжку.
 ent-Wh40kBongFilled = { ent-Wh40kBong }
     .desc = { ent-Wh40kBong.desc }
+    .suffix = Вода

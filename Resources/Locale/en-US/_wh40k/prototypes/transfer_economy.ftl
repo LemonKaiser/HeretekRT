@@ -6,3 +6,4 @@ ent-WH40KCrateImperiumCloningSuite = imperial cloning suite crate
 
 ent-WH40KCargoRailDecor = cargo rail
     .desc = A decorative rail segment for logistics scenery.
+    .suffix = WH40K, Visual

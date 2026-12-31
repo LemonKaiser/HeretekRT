@@ -17,7 +17,7 @@ selectable-set-cap-modsuit-desc =
 
 selectable-set-pdvinfiltrator-sabotage-kit-name = Sabotage expert kit
 selectable-set-pdvinfiltrator-sabotage-kit-desc =
-    A kit with experimental tools and gear specifically designed to infiltrate an destroy high value targets without being noticed.
+    A kit with experimental tools and gear specifically designed to infiltrate and destroy high value targets without being noticed.
 
 selectable-set-pdvinfiltrator-chameleon-kit-name = Infiltration expert kit
 selectable-set-pdvinfiltrator-chameleon-kit-desc =

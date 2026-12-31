@@ -6,3 +6,5 @@ rcd-component-use-blocked = The RCD whirrs, but nothing happens.
 rcd-component-id-card-accepted = You swipe the id card and the RCD makes a accepting noise.
 rcd-component-id-card-removed = The RCD powers down, unauthorizing it.
 rcd-component-wrong-ammo-type = Wrong type of RCD ammo.
+
+rcd-component-unauthorized-ship = You can only build on authorized ships!

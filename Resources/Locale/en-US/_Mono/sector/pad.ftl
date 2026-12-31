@@ -61,3 +61,5 @@ strategic-pad-donation-materials = { $units ->
    *[other] {$units} material units
 }
 strategic-pad-sold = Sold {$count} items ({$fuel}F|{$parts}P|{$ammo}M) for ₮{$paid}
+
+strategic-guns-none = Unanchor the guns and remove all ammunition and magazines first!

@@ -132,3 +132,14 @@ heretek-dialogue-fizzo-rumors-choice-2-response = В тишине? Нигде. �
 heretek-dialogue-fizzo-rumors-choice-3 = Неважно, я пойду
 heretek-dialogue-fizzo-rumors-003 = Если услышишь что-то, что не хочется нести одному, возвращайся. У меня найдется табурет и ровно столько молчания, сколько нужно.
 heretek-dialogue-ui-continue = >>>
+
+ent-MobHumanWH40KDialogueDummy = манекен для проверки диалогов
+    .desc = Тестовый персонаж для проверки диалоговой сцены.
+    .suffix = WH40K, Диалог
+ent-MobHumanWH40KDialogueAutoDummy = манекен для проверки автозапуска диалога
+    .desc = Тестовый персонаж для проверки автоматического начала диалога и прямой видимости.
+    .suffix = WH40K, Диалог, Автозапуск
+ent-MobHumanWH40KDialogueParallelDummy = манекен для проверки параллельных диалогов
+ent-MobHumanWH40KDialogueSharedWorldDummy = манекен для проверки диалогов в общем мире
+ent-MobHumanWH40KDialogueRequirementFallbackDummy = манекен для проверки диалога при отказе в сделке
+ent-WH40KDialoguePlayerDummy = манекен игрока для проверки диалогов

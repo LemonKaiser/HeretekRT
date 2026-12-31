@@ -13,7 +13,7 @@ public sealed partial class Wh40kAct1JoinCommand : IConsoleCommand
     [Dependency] private IEntityManager _entities = default!;
 
     public string Command => "wh40kact1join";
-    public string Description => "Запускает доступный для аккаунта Акт I из лобби.";
+    public string Description => Loc.GetString("heretek-act1-cmd-join");
     public string Help => "wh40kact1join";
 
     public void Execute(IConsoleShell shell, string argStr, string[] args)

@@ -109,3 +109,6 @@ wh40k-faction-status-already-requested = A request is already pending.
 wh40k-faction-status-request-not-found = The request no longer exists.
 wh40k-faction-status-not-authorized = You do not have permission for this action.
 wh40k-faction-status-cannot-manage-leader = The faction leader cannot be changed here.
+
+ent-Wh40kFactionCartridge = { wh40k-faction-program-entity-name }
+    .desc = { wh40k-faction-program-entity-desc }

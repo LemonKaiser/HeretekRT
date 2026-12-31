@@ -55,13 +55,13 @@ public sealed partial class Wh40kRpgAdminService
         CancellationToken cancel = default)
     {
         if (targetLevel is <= Wh40kExperienceCurve.MinimumLevel or > Wh40kExperienceCurve.MaximumLevel)
-            throw new ArgumentOutOfRangeException(nameof(targetLevel), "Целевой уровень должен быть от 2 до 100.");
+            throw new ArgumentOutOfRangeException(nameof(targetLevel), Loc.GetString("wh40k-rpg-admin-level-range"));
 
         var account = await RequireAccountAsync(target, cancel);
         if (targetLevel <= account.Progress.Level)
         {
             throw new InvalidOperationException(
-                $"Текущий уровень аккаунта {account.Progress.Level}; команда допускает только повышение.");
+                Loc.GetString("wh40k-rpg-admin-level-up-only", ("level", account.Progress.Level)));
         }
 
         var targetExperience = Wh40kExperienceCurve.GetCumulativeExperienceTenths(targetLevel);
@@ -118,7 +118,7 @@ public sealed partial class Wh40kRpgAdminService
         CancellationToken cancel = default)
     {
         if (amount is <= 0 or > Wh40kLevelRewardCatalog.MaximumCurrencyDeliveryAmount)
-            throw new ArgumentOutOfRangeException(nameof(amount), "Сумма компенсации должна быть от 1 до 2147483647.");
+            throw new ArgumentOutOfRangeException(nameof(amount), Loc.GetString("wh40k-rpg-admin-currency-range"));
 
         await RequireAccountAsync(target, cancel);
         var rewardId = CreateRewardId("currency");
@@ -158,9 +158,9 @@ public sealed partial class Wh40kRpgAdminService
         CancellationToken cancel = default)
     {
         if (count is <= 0 or > Wh40kLevelRewardCatalog.MaximumItemDeliveryCount)
-            throw new ArgumentOutOfRangeException(nameof(count), "Количество предметов должно быть от 1 до 100.");
+            throw new ArgumentOutOfRangeException(nameof(count), Loc.GetString("wh40k-rpg-admin-count-range"));
         if (!_prototypes.TryIndex<EntityPrototype>(prototype, out _))
-            throw new ArgumentException($"Прототип предмета '{prototype}' не найден.", nameof(prototype));
+            throw new ArgumentException(Loc.GetString("wh40k-rpg-admin-prototype-missing", ("id", prototype)), nameof(prototype));
 
         await RequireAccountAsync(target, cancel);
         var rewardId = CreateRewardId("item");
@@ -235,7 +235,7 @@ public sealed partial class Wh40kRpgAdminService
         var account = await RequireAccountAsync(target, cancel);
         var progress = await RequireClassProgressAsync(target, cancel);
         if (progress.PurchasedSkillIds.Contains(skillId))
-            throw new InvalidOperationException($"Навык '{skillId}' уже выдан аккаунту.");
+            throw new InvalidOperationException(Loc.GetString("wh40k-rpg-admin-skill-duplicate", ("skill", skillId)));
 
         var skills = progress.Skills.Select(skill => skill.SkillId).Append(skillId).ToArray();
         return await MutateClassAsync(
@@ -259,7 +259,7 @@ public sealed partial class Wh40kRpgAdminService
         var account = await RequireAccountAsync(target, cancel);
         var progress = await RequireClassProgressAsync(target, cancel);
         if (!progress.PurchasedSkillIds.Contains(skillId))
-            throw new InvalidOperationException($"Навык '{skillId}' не выдан аккаунту.");
+            throw new InvalidOperationException(Loc.GetString("wh40k-rpg-admin-skill-absent", ("skill", skillId)));
 
         var revoked = new HashSet<string>(StringComparer.Ordinal) { skillId };
         bool changed;
@@ -324,7 +324,7 @@ public sealed partial class Wh40kRpgAdminService
         if (!result.IsSuccess || result.Account == null)
         {
             throw new InvalidOperationException(
-                $"Изменение класса отклонено: {result.Status}; повторите команду с актуальным состоянием.");
+                Loc.GetString("wh40k-rpg-admin-class-rejected", ("status", result.Status.ToString())));
         }
 
         _progress.Cache(result.Account, true);
@@ -340,7 +340,7 @@ public sealed partial class Wh40kRpgAdminService
     private async Task<Wh40kAccountRpgRecord> RequireAccountAsync(NetUserId target, CancellationToken cancel)
     {
         return await _db.GetWh40kAccountRpgAsync(target, cancel)
-               ?? throw new InvalidOperationException($"У аккаунта {target} нет фундамента WH40K RPG.");
+               ?? throw new InvalidOperationException(Loc.GetString("wh40k-rpg-admin-no-foundation", ("id", target.ToString())));
     }
 
     private async Task<Wh40kAccountClassProgressRecord> RequireClassProgressAsync(
@@ -348,7 +348,7 @@ public sealed partial class Wh40kRpgAdminService
         CancellationToken cancel)
     {
         return await _db.GetWh40kAccountClassProgressAsync(target, cancel)
-               ?? throw new InvalidOperationException($"У аккаунта {target} нет постоянного прогресса класса.");
+               ?? throw new InvalidOperationException(Loc.GetString("wh40k-rpg-admin-no-progress", ("id", target.ToString())));
     }
 
     private static Wh40kXpAwardRequest CreateAuditRequest(

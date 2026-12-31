@@ -109,3 +109,6 @@ wh40k-faction-status-already-requested = Заявка уже отправлен�
 wh40k-faction-status-request-not-found = Заявка больше не существует.
 wh40k-faction-status-not-authorized = Недостаточно полномочий.
 wh40k-faction-status-cannot-manage-leader = Нельзя изменить главу фракции.
+
+ent-Wh40kFactionCartridge = { wh40k-faction-program-entity-name }
+    .desc = { wh40k-faction-program-entity-desc }

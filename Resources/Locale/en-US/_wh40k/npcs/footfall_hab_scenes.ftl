@@ -4,8 +4,10 @@ wh40k-footfall-hab-sleepingvagrant-marker = sleeping vagrant spawn source
 wh40k-footfall-hab-sleepingvagrant-chat = Hrr-r... leave my boot alone... ZZZ
 ent-MobWH40KFootfallSleepingVagrant = { wh40k-footfall-hab-sleepingvagrant-name }
     .desc = { wh40k-footfall-hab-sleepingvagrant-desc }
+    .suffix = WH40K, Footfall, Hab scene, Lying
 ent-MarkerWH40KFootfallSleepingVagrant = { wh40k-footfall-hab-sleepingvagrant-marker }
     .desc = { wh40k-footfall-hab-marker-desc }
+    .suffix = WH40K, Footfall, Mapping, Hab scene, Lying
 
 wh40k-footfall-hab-standingvagrant-name = philosopher vagrant
 wh40k-footfall-hab-standingvagrant-desc = A denizen of Footfall's shadowy maintenance corridors.
@@ -13,8 +15,10 @@ wh40k-footfall-hab-standingvagrant-marker = philosopher vagrant spawn source
 wh40k-footfall-hab-standingvagrant-chat = If something isn't welded down, it's fair game. If it is, you just need a stronger torch.
 ent-MobWH40KFootfallStandingVagrant = { wh40k-footfall-hab-standingvagrant-name }
     .desc = { wh40k-footfall-hab-standingvagrant-desc }
+    .suffix = WH40K, Footfall, Hab scene, Standing
 ent-MarkerWH40KFootfallStandingVagrant = { wh40k-footfall-hab-standingvagrant-marker }
     .desc = { wh40k-footfall-hab-marker-desc }
+    .suffix = WH40K, Footfall, Mapping, Hab scene, Standing
 
 wh40k-footfall-hab-cryopriest-name = Father Declan
 wh40k-footfall-hab-cryopriest-desc = Preacher of the Sacred Stasis Sanctuary.
@@ -33,7 +37,9 @@ wh40k-footfall-hab-cryopriest-blessing = May the God-Emperor shield your soul, a
 wh40k-footfall-hab-cryopriest-farewell = Go in peace. Before a long sleep, wait for the ark's answer; patience costs less than lost equipment.
 ent-MobWH40KFootfallCryoPriest = { wh40k-footfall-hab-cryopriest-name }
     .desc = { wh40k-footfall-hab-cryopriest-desc }
+    .suffix = WH40K, Footfall, Hab scene, Standing
 ent-MarkerWH40KFootfallCryoPriest = { wh40k-footfall-hab-cryopriest-marker }
     .desc = { wh40k-footfall-hab-marker-desc }
+    .suffix = WH40K, Footfall, Mapping, Hab scene, Standing
 
 wh40k-footfall-hab-marker-desc = Persistent spawn marker for habitation and stasis sanctuary scenes. Arrow indicates facing direction; save the map before initializing it.

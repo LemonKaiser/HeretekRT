@@ -6,6 +6,8 @@ wh40k-footfall-solex-seven-farewell = Да направит Омниссия в�
 
 ent-MobWH40KFootfallSolexSeven = { wh40k-footfall-solex-seven-name }
     .desc = { wh40k-footfall-solex-seven-desc }
+    .suffix = WH40K, Футфол, Торговец аугментами
 
 ent-MarkerWH40KFootfallSolexSeven = маркер Солекса-7
     .desc = Точка появления торговца аугментациями Механикус.
+    .suffix = WH40K, Футфол, Маппинг

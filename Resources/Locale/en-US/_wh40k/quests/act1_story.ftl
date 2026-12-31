@@ -13,11 +13,13 @@ wh40k-story-voucher-aquila-name = personal Aquila shuttle voucher
 wh40k-story-voucher-aquila-desc = A single-use Footfall administration shipyard voucher for an Aquila-pattern assault shuttle. Bound to its owner and cannot be sold.
 ent-Wh40kStoryStarterShipVoucher = { wh40k-story-voucher-aquila-name }
     .desc = { wh40k-story-voucher-aquila-desc }
+    .suffix = WH40K, Story, Personal
 wh40k-story-voucher-wrong-owner = This voucher is issued to a different owner. The shipyard console rejected it.
 wh40k-story-voucher-personal-examine = The seal reads: valid only for the named bearer.
 
 ent-MobWH40KStoryPrivateMaris = { wh40k-footfall-npc-marisveyra-name }
     .desc = { wh40k-footfall-npc-marisveyra-desc }
+    .suffix = WH40K, Story, Private cutscene
 
 wh40k-act1-maris-p1-01 = [action]Maris sets her pen down and looks you over.[/action]
     Father Declan sent word you were coming. At least you can stand on your own feet. Sit, or stay standing. We need to figure out who you are.
@@ -180,21 +182,25 @@ wh40k-story-quest-anchor-name = story quest anchor
 wh40k-story-quest-anchor-desc = Hidden zone marker for a Footfall story assignment.
 ent-MarkerWH40KStoryQuestAnchor = { wh40k-story-quest-anchor-name }
     .desc = { wh40k-story-quest-anchor-desc }
+    .suffix = WH40K, Story, Quest anchor
 
 wh40k-story-janitor-trashbag-name = Garren's trash bag
 wh40k-story-janitor-trashbag-desc = Use the bag on the assigned litter to collect it. Garren takes the bag back at the end of the job.
 ent-Wh40kQuestLoanTrashBag = { wh40k-story-janitor-trashbag-name }
     .desc = { wh40k-story-janitor-trashbag-desc }
+    .suffix = WH40K, Story, Quest loan
 
 wh40k-story-janitor-cleaner-name = graffiti solvent bottle
 wh40k-story-janitor-cleaner-desc = Garren's spray bottle for marked graffiti on the deck. Hold it in your hand and click a tag to scrub it clean.
 ent-Wh40kQuestLoanGraffitiCleaner = { wh40k-story-janitor-cleaner-name }
     .desc = { wh40k-story-janitor-cleaner-desc }
+    .suffix = WH40K, Story, Quest loan
 
 wh40k-story-janitor-mop-name = Garren's mop
 wh40k-story-janitor-mop-desc = An old but stubbornly durable mop with a high-capacity head. Built to survive a burst main pipe.
 ent-Wh40kQuestLoanMop = { wh40k-story-janitor-mop-name }
     .desc = { wh40k-story-janitor-mop-desc }
+    .suffix = WH40K, Story, Quest loan
 
 wh40k-story-janitor-trash-chips-name = crumpled chips bag
 wh40k-story-janitor-trash-chocolate-name = chocolate bar wrapper
@@ -204,14 +210,19 @@ wh40k-story-janitor-trash-candy-name = wadded candy bag
 wh40k-story-janitor-trash-desc = Litter dropped on the deck. Hold the janitor trash bag in your hand to clear it.
 ent-Wh40kQuestTrashChips = { wh40k-story-janitor-trash-chips-name }
     .desc = { wh40k-story-janitor-trash-desc }
+    .suffix = WH40K, Story, Cleanup
 ent-Wh40kQuestTrashChocolate = { wh40k-story-janitor-trash-chocolate-name }
     .desc = { wh40k-story-janitor-trash-desc }
+    .suffix = WH40K, Story, Cleanup
 ent-Wh40kQuestTrashEnergy = { wh40k-story-janitor-trash-energy-name }
     .desc = { wh40k-story-janitor-trash-desc }
+    .suffix = WH40K, Story, Cleanup
 ent-Wh40kQuestTrashBoritos = { wh40k-story-janitor-trash-boritos-name }
     .desc = { wh40k-story-janitor-trash-desc }
+    .suffix = WH40K, Story, Cleanup
 ent-Wh40kQuestTrashCandy = { wh40k-story-janitor-trash-candy-name }
     .desc = { wh40k-story-janitor-trash-desc }
+    .suffix = WH40K, Story, Cleanup
 
 wh40k-story-janitor-graffiti-name = fresh graffiti
 wh40k-story-janitor-graffiti-desc = Sloppy vandalism left by local punks. Hold the graffiti solvent in your hand to scrub it clean.
@@ -227,24 +238,31 @@ wh40k-story-janitor-graffiti-gib-name = crude lower-deck slogan
 wh40k-story-janitor-graffiti-gib-desc = Loud paint, a lopsided skull, and a couple of unprintable words. Scrub with Garren's solvent.
 ent-Wh40kQuestGraffitiBlasto = { wh40k-story-janitor-graffiti-blasto-name }
     .desc = { wh40k-story-janitor-graffiti-blasto-desc }
+    .suffix = WH40K, Story, Cleanup
 ent-Wh40kQuestGraffitiClandestine = { wh40k-story-janitor-graffiti-clandestine-name }
     .desc = { wh40k-story-janitor-graffiti-clandestine-desc }
+    .suffix = WH40K, Story, Cleanup
 ent-Wh40kQuestGraffitiCyber = { wh40k-story-janitor-graffiti-cyber-name }
     .desc = { wh40k-story-janitor-graffiti-cyber-desc }
+    .suffix = WH40K, Story, Cleanup
 ent-Wh40kQuestGraffitiDiablo = { wh40k-story-janitor-graffiti-diablo-name }
     .desc = { wh40k-story-janitor-graffiti-diablo-desc }
+    .suffix = WH40K, Story, Cleanup
 ent-Wh40kQuestGraffitiGib = { wh40k-story-janitor-graffiti-gib-name }
     .desc = { wh40k-story-janitor-graffiti-gib-desc }
+    .suffix = WH40K, Story, Cleanup
 
 wh40k-story-janitor-puddle-name = dirty pipe puddle
 wh40k-story-janitor-puddle-desc = Murky runoff from a burst deck pipe. Mop it up with Garren's mop.
 ent-Wh40kQuestPipePuddle = { wh40k-story-janitor-puddle-name }
     .desc = { wh40k-story-janitor-puddle-desc }
+    .suffix = WH40K, Story, Cleanup
 
 wh40k-story-janitor-paper-name = reference note from Garren Kell
 wh40k-story-janitor-paper-desc = A crumpled administration slip covered in the senior janitor's bold handwriting and signed at the bottom left.
 ent-Wh40kQuestJanitorReferencePaper = { wh40k-story-janitor-paper-name }
     .desc = { wh40k-story-janitor-paper-desc }
+    .suffix = WH40K, Story, RP paper
 
 wh40k-quest-act1-janitor-receiver = Garren Kell
 wh40k-quest-act1-janitor-q1-title = Deep Clean by the Bar
@@ -394,6 +412,7 @@ wh40k-act1-garren-paper-content = FOOTFALL SANITATION SERVICE REFERENCE
 
 ent-MobWH40KStoryPrivateFizzo = { wh40k-footfall-npc-fizzo-name }
     .desc = { wh40k-footfall-npc-fizzo-desc }
+    .suffix = WH40K, Story, Private cutscene
 
 wh40k-story-cargo-parcel-sticker-name = { $base } (for: { $recipient })
 wh40k-story-cargo-parcel-1-name = quarantine parcel
@@ -405,16 +424,22 @@ wh40k-story-cargo-parcel-6-name = lighting box
 wh40k-story-cargo-parcel-desc = A sealed box from Khres Van's supply depot. A sticker on top lists the recipient's name. Hand it directly to them.
 ent-Wh40kQuestParcel1 = { wh40k-story-cargo-parcel-1-name }
     .desc = { wh40k-story-cargo-parcel-desc }
+    .suffix = WH40K, Story, Cargo parcel
 ent-Wh40kQuestParcel2 = { wh40k-story-cargo-parcel-2-name }
     .desc = { wh40k-story-cargo-parcel-desc }
+    .suffix = WH40K, Story, Cargo parcel
 ent-Wh40kQuestParcel3 = { wh40k-story-cargo-parcel-3-name }
     .desc = { wh40k-story-cargo-parcel-desc }
+    .suffix = WH40K, Story, Cargo parcel
 ent-Wh40kQuestParcel4 = { wh40k-story-cargo-parcel-4-name }
     .desc = { wh40k-story-cargo-parcel-desc }
+    .suffix = WH40K, Story, Cargo parcel
 ent-Wh40kQuestParcel5 = { wh40k-story-cargo-parcel-5-name }
     .desc = { wh40k-story-cargo-parcel-desc }
+    .suffix = WH40K, Story, Cargo parcel
 ent-Wh40kQuestParcel6 = { wh40k-story-cargo-parcel-6-name }
     .desc = { wh40k-story-cargo-parcel-desc }
+    .suffix = WH40K, Story, Cargo parcel
 
 wh40k-story-cargo-crate-eng-name = sealed engineering crate
 wh40k-story-cargo-crate-sec-name = sealed security crate
@@ -422,21 +447,26 @@ wh40k-story-cargo-crate-med-name = sealed medical crate
 wh40k-story-cargo-crate-desc = A heavy sealed supply container. Drag it onto a cargo sales pallet.
 ent-Wh40kQuestCargoCrateEngineering = { wh40k-story-cargo-crate-eng-name }
     .desc = { wh40k-story-cargo-crate-desc }
+    .suffix = WH40K, Story, Cargo crate
 ent-Wh40kQuestCargoCrateSecurity = { wh40k-story-cargo-crate-sec-name }
     .desc = { wh40k-story-cargo-crate-desc }
+    .suffix = WH40K, Story, Cargo crate
 ent-Wh40kQuestCargoCrateMedical = { wh40k-story-cargo-crate-med-name }
     .desc = { wh40k-story-cargo-crate-desc }
+    .suffix = WH40K, Story, Cargo crate
 
 wh40k-story-cargo-fizzo-box-name = tabletop games parcel
 wh40k-story-cargo-fizzo-box-desc = A neatly tied set of chessboards, playing cards, and dice tagged: Casey's Casino, personal for Fizzo.
 ent-Wh40kQuestFizzoGameBox = { wh40k-story-cargo-fizzo-box-name }
     .desc = { wh40k-story-cargo-fizzo-box-desc }
+    .suffix = WH40K, Story, Cargo parcel
 wh40k-story-cargo-parcel-wrong-recipient = This parcel is addressed to someone else: {$recipient}.
 
 wh40k-story-cargo-paper-name = reference note from Khres Van
 wh40k-story-cargo-paper-desc = A tidy supply form filled with a warm endorsement, signed by Khres Van and stamped with the red Quartermaster seal.
 ent-Wh40kQuestCargoReferencePaper = { wh40k-story-cargo-paper-name }
     .desc = { wh40k-story-cargo-paper-desc }
+    .suffix = WH40K, Story, RP paper
 
 wh40k-quest-act1-meet-cargo-title = Meet the Quartermaster
 wh40k-quest-act1-meet-cargo-summary = Maris Veyra wrote off the first chunk of your debt, granted permanent Cargo access, and sent you to Khres Van. Head over to the Cargo bay and talk to him.
@@ -653,91 +683,109 @@ wh40k-story-med-bed-name = ward medical bed
 wh40k-story-med-bed-desc = An assigned medbay ward bed holding an injured patient.
 ent-Wh40kQuestMedicalBed = { wh40k-story-med-bed-name }
     .desc = { wh40k-story-med-bed-desc }
+    .suffix = WH40K, Story, Medical
 
 wh40k-story-med-optable-name = operating table
 wh40k-story-med-optable-desc = A prepared surgical operating table in Footfall's medbay.
 ent-Wh40kQuestOperatingTable = { wh40k-story-med-optable-name }
     .desc = { wh40k-story-med-optable-desc }
+    .suffix = WH40K, Story, Medical
 
 wh40k-story-med-chemdispenser-name = training chemical dispenser
 wh40k-story-med-chemdispenser-desc = An automated reagent dispenser loaded with full cartridges of Silicon, Carbon, Oxygen, and Phosphorus.
 ent-Wh40kQuestChemDispenser = { wh40k-story-med-chemdispenser-name }
     .desc = { wh40k-story-med-chemdispenser-desc }
+    .suffix = WH40K, Story, Medical
 
 wh40k-story-med-patient-brute-name = wounded loader
 wh40k-story-med-patient-brute-desc = A dock worker with puncture wounds, cuts, and active bleeding. Scan with the health analyzer and bandage up.
 ent-MobWH40KStoryPatientBrute = { wh40k-story-med-patient-brute-name }
     .desc = { wh40k-story-med-patient-brute-desc }
+    .suffix = WH40K, Story, Medical
 
 wh40k-story-med-patient-burn-name = burned technician
 wh40k-story-med-patient-burn-desc = A technician suffering heavy thermal burns and electric shock. Needs regenerative mesh.
 ent-MobWH40KStoryPatientBurn = { wh40k-story-med-patient-burn-name }
     .desc = { wh40k-story-med-patient-burn-desc }
+    .suffix = WH40K, Story, Medical
 
 wh40k-story-med-patient-poison-name = poisoned deckhand
 wh40k-story-med-patient-poison-desc = A crewman suffering toxic poisoning and oxygen deprivation. Needs anti-toxin and asphyxiation treatment.
 ent-MobWH40KStoryPatientPoison = { wh40k-story-med-patient-poison-name }
     .desc = { wh40k-story-med-patient-poison-desc }
+    .suffix = WH40K, Story, Medical
 
 wh40k-story-med-patient-combo-name = injured docker
 wh40k-story-med-patient-combo-desc = A docker with bruises, burns, and bleeding after a deck accident. Scan and treat completely.
 ent-MobWH40KStoryPatientCombo = { wh40k-story-med-patient-combo-name }
     .desc = { wh40k-story-med-patient-combo-desc }
+    .suffix = WH40K, Story, Medical
 
 wh40k-story-med-pen-dylovene-name = dylovene autoinjector
 wh40k-story-med-pen-dylovene-desc = A single-use medical autoinjector filled with anti-toxin for treating poison.
 ent-Wh40kQuestMedipenDylovene = { wh40k-story-med-pen-dylovene-name }
     .desc = { wh40k-story-med-pen-dylovene-desc }
+    .suffix = WH40K, Story, Medical
 
 wh40k-story-med-pen-dexalin-name = dexalin autoinjector
 wh40k-story-med-pen-dexalin-desc = A single-use medical autoinjector that rapidly relieves oxygen loss and asphyxiation.
 ent-Wh40kQuestMedipenDexalin = { wh40k-story-med-pen-dexalin-name }
     .desc = { wh40k-story-med-pen-dexalin-desc }
+    .suffix = WH40K, Story, Medical
 
 wh40k-story-med-analyzer-name = medbay health analyzer
 wh40k-story-med-analyzer-desc = A portable medical scanner issued by Doctor Sera Holt. Reveals a patient's exact damage types.
 ent-Wh40kQuestLoanHealthAnalyzer = { wh40k-story-med-analyzer-name }
     .desc = { wh40k-story-med-analyzer-desc }
+    .suffix = WH40K, Story, Medical
 
 wh40k-story-med-triage-kit-name = duty triage medkit
 wh40k-story-med-triage-kit-desc = A stocked medical kit containing gauze, bruise packs, regenerative mesh, and dylovene and dexalin autoinjectors.
 ent-Wh40kQuestLoanTriageMedkit = { wh40k-story-med-triage-kit-name }
     .desc = { wh40k-story-med-triage-kit-desc }
+    .suffix = WH40K, Story, Medical
 
 wh40k-story-med-burned-lungs-name = scorched lungs
 wh40k-story-med-burned-lungs-desc = Severely burned lungs ruined by superheated steam. Must be removed.
 ent-Wh40kQuestBurnedLungs = { wh40k-story-med-burned-lungs-name }
     .desc = { wh40k-story-med-burned-lungs-desc }
+    .suffix = WH40K, Story, Medical
 
 wh40k-story-med-healthy-lungs-name = healthy donor lungs
 wh40k-story-med-healthy-lungs-desc = Prepared healthy human lungs ready for urgent transplant.
 ent-Wh40kQuestHealthyLungs = { wh40k-story-med-healthy-lungs-name }
     .desc = { wh40k-story-med-healthy-lungs-desc }
+    .suffix = WH40K, Story, Medical
 
 wh40k-story-med-surgery-patient-name = steam-burned worker
 wh40k-story-med-surgery-patient-desc = A boiler deck casualty strapped to the operating table. Requires an immediate lung transplant.
 ent-MobWH40KStorySurgeryPatient = { wh40k-story-med-surgery-patient-name }
     .desc = { wh40k-story-med-surgery-patient-desc }
+    .suffix = WH40K, Story, Medical
 
 wh40k-story-med-surgery-kit-name = Sera Holt's surgical kit
 wh40k-story-med-surgery-kit-desc = A complete sterile thoracic surgery kit packed alongside healthy donor lungs.
 ent-Wh40kQuestLoanSurgeryKit = { wh40k-story-med-surgery-kit-name }
     .desc = { wh40k-story-med-surgery-kit-desc }
+    .suffix = WH40K, Story, Medical
 
 wh40k-story-med-beaker-name = medbay laboratory beaker
 wh40k-story-med-beaker-desc = A clean graduated beaker for reagent synthesis in the chemistry lab.
 ent-Wh40kQuestLoanBeaker = { wh40k-story-med-beaker-name }
     .desc = { wh40k-story-med-beaker-desc }
+    .suffix = WH40K, Story, Medical
 
 wh40k-story-med-recipe-paper-name = Dermaline synthesis instructions
 wh40k-story-med-recipe-paper-desc = Clear step-by-step directions from Doctor Sera Holt on synthesizing Dermaline.
 ent-Wh40kQuestChemRecipePaper = { wh40k-story-med-recipe-paper-name }
     .desc = { wh40k-story-med-recipe-paper-desc }
+    .suffix = WH40K, Story, RP paper
 
 wh40k-story-med-paper-name = evaluation from Doctor Sera Holt
 wh40k-story-med-paper-desc = A crisp medical record bearing a dry commendation, Doctor Sera Holt's signature, and the blue Chief Medical Officer seal.
 ent-Wh40kQuestMedicalReferencePaper = { wh40k-story-med-paper-name }
     .desc = { wh40k-story-med-paper-desc }
+    .suffix = WH40K, Story, RP paper
 
 wh40k-quest-act1-meet-med-title = Meet the Chief Medical Officer
 wh40k-quest-act1-meet-med-summary = Maris Veyra wrote off another chunk of your debt, granted permanent Medical and Chemistry access, and sent you to Doctor Sera Holt. Head to her office in Medbay and report in.
@@ -926,46 +974,55 @@ wh40k-story-eng-techfab-name = Khepra's calibration techfab
 wh40k-story-eng-techfab-desc = A dedicated engineering techfab loaded strictly with the schematics required for Magos Omicron-7 Khepra's work order.
 ent-Wh40kQuestEngineeringTechFab = { wh40k-story-eng-techfab-name }
     .desc = { wh40k-story-eng-techfab-desc }
+    .suffix = WH40K, Story, Engineering
 
 wh40k-story-eng-steel-name = stamped requisition steel
 wh40k-story-eng-steel-desc = Engineering steel sheets bearing the Mechanicus cog stamp. Accepted only by Khepra's calibration techfab.
 ent-Wh40kQuestSteelStack = { wh40k-story-eng-steel-name }
     .desc = { wh40k-story-eng-steel-desc }
+    .suffix = WH40K, Story, Engineering
 
 wh40k-story-eng-glass-name = stamped requisition glass
 wh40k-story-eng-glass-desc = Technical glass sheets bearing the Mechanicus cog stamp. Accepted only by Khepra's calibration techfab.
 ent-Wh40kQuestGlassStack = { wh40k-story-eng-glass-name }
     .desc = { wh40k-story-eng-glass-desc }
+    .suffix = WH40K, Story, Engineering
 
 wh40k-story-eng-plastic-name = stamped requisition plastic
 wh40k-story-eng-plastic-desc = Polymer plastic sheets bearing the Mechanicus cog stamp. Accepted only by Khepra's calibration techfab.
 ent-Wh40kQuestPlasticStack = { wh40k-story-eng-plastic-name }
     .desc = { wh40k-story-eng-plastic-desc }
+    .suffix = WH40K, Story, Engineering
 
 wh40k-story-eng-broken-light-name = burned-out Kasballica fixture
 wh40k-story-eng-broken-light-desc = A shattered, flickering wall lamp inside the Kasballica quarters. Replace it using your issued light replacer.
 ent-Wh40kQuestBrokenLight = { wh40k-story-eng-broken-light-name }
     .desc = { wh40k-story-eng-broken-light-desc }
+    .suffix = WH40K, Story, Engineering
 
 wh40k-story-eng-light-replacer-name = ritual light replacer
 wh40k-story-eng-light-replacer-desc = An Adeptus Mechanicus light replacer loaded with consecrated tubes for restoring illumination in Kasballica.
 ent-Wh40kQuestLoanLightReplacer = { wh40k-story-eng-light-replacer-name }
     .desc = { wh40k-story-eng-light-replacer-desc }
+    .suffix = WH40K, Story, Engineering
 
 wh40k-story-eng-conduit-name = sparking distribution conduit
 wh40k-story-eng-conduit-desc = An unstable power node with an agitated Machine Spirit. Repair sequence: screwdriver, wirecutter, multitool.
 ent-Wh40kQuestFaultyConduit = { wh40k-story-eng-conduit-name }
     .desc = { wh40k-story-eng-conduit-desc }
+    .suffix = WH40K, Story, Engineering
 
 wh40k-story-eng-belt-name = Mechanicus acolyte utility belt
 wh40k-story-eng-belt-desc = An engineering belt stocked with a screwdriver, wirecutter, multitool, wrench, crowbar, and welder for conduit calibration.
 ent-Wh40kQuestLoanEngiBelt = { wh40k-story-eng-belt-name }
     .desc = { wh40k-story-eng-belt-desc }
+    .suffix = WH40K, Story, Engineering
 
 wh40k-story-eng-paper-name = technical certificate from Omicron-7 Khepra
 wh40k-story-eng-paper-desc = A perforated Adeptus Mechanicus slip bearing a technical assessment, Magos Omicron-7 Khepra's signature, and the gold Chief Engineer seal.
 ent-Wh40kQuestEngineeringReferencePaper = { wh40k-story-eng-paper-name }
     .desc = { wh40k-story-eng-paper-desc }
+    .suffix = WH40K, Story, RP paper
 
 wh40k-quest-act1-meet-eng-title = Audience with Magos Khepra
 wh40k-quest-act1-meet-eng-summary = Maris Veyra wrote off another chunk of your debt, granted permanent Engineering and Atmospherics access, and directed you to Magos Omicron-7 Khepra. Report to Engineering.
@@ -1013,14 +1070,19 @@ wh40k-story-eng-atmos-condenser-desc = A mixing-line condenser with a stuck cove
 
 ent-Wh40kQuestFaultyShieldRelay = { wh40k-story-eng-shield-relay-name }
     .desc = { wh40k-story-eng-shield-relay-desc }
+    .suffix = WH40K, Story, Engineering
 ent-Wh40kQuestFaultyRtgUnit = { wh40k-story-eng-rtg-unit-name }
     .desc = { wh40k-story-eng-rtg-unit-desc }
+    .suffix = WH40K, Story, Engineering
 ent-Wh40kQuestFaultyPowerControl = { wh40k-story-eng-power-control-name }
     .desc = { wh40k-story-eng-power-control-desc }
+    .suffix = WH40K, Story, Engineering
 ent-Wh40kQuestFaultyAtmosThermo = { wh40k-story-eng-atmos-thermo-name }
     .desc = { wh40k-story-eng-atmos-thermo-desc }
+    .suffix = WH40K, Story, Engineering
 ent-Wh40kQuestFaultyAtmosCondenser = { wh40k-story-eng-atmos-condenser-name }
     .desc = { wh40k-story-eng-atmos-condenser-desc }
+    .suffix = WH40K, Story, Engineering
 
 wh40k-act1-khepra-q1-accept-item = Component logged into the Omnissiah's ledger. Calibration within tolerance.
 wh40k-act1-khepra-q1-handin-choice = Crafted items are in my inventory. Log them against the order.
@@ -1234,26 +1296,36 @@ wh40k-story-sec-paper-desc = An official Footfall Security form covered in Muroc
 
 ent-Wh40kQuestLoanForensicScanner = { wh40k-story-sec-scanner-name }
     .desc = { wh40k-story-sec-scanner-desc }
+    .suffix = WH40K, Story, Security
 ent-Wh40kQuestClueCasing = { wh40k-story-sec-clue-casing-name }
     .desc = { wh40k-story-sec-clue-casing-desc }
+    .suffix = WH40K, Story, Security
 ent-Wh40kQuestClueGlass = { wh40k-story-sec-clue-glass-name }
     .desc = { wh40k-story-sec-clue-glass-desc }
+    .suffix = WH40K, Story, Security
 ent-Wh40kQuestClueCrate = { wh40k-story-sec-clue-crate-name }
     .desc = { wh40k-story-sec-clue-crate-desc }
+    .suffix = WH40K, Story, Security
 ent-Wh40kStoryBanditLeaderUniform = { ent-ClothingUniformJumpsuitVoidsman }
 ent-Wh40kStoryBanditVest = { ent-ClothingUniformJumpsuitImperialCitizenVest }
 ent-MobWH40KStoryBanditLeader = { wh40k-story-sec-bandit-leader-name }
     .desc = { wh40k-story-sec-bandit-leader-desc }
+    .suffix = WH40K, Story, Security
 ent-MobWH40KStoryBanditRenni = { wh40k-story-sec-bandit-renni-name }
     .desc = { wh40k-story-sec-bandit-renni-desc }
+    .suffix = WH40K, Story, Security
 ent-MobWH40KStoryBanditDex = { wh40k-story-sec-bandit-dex-name }
     .desc = { wh40k-story-sec-bandit-dex-desc }
+    .suffix = WH40K, Story, Security
 ent-Wh40kQuestStoryBaton = { wh40k-story-sec-baton-name }
     .desc = { wh40k-story-sec-baton-desc }
+    .suffix = WH40K, Story, Security
 ent-Wh40kQuestStoryCuffs = { wh40k-story-sec-cuffs-name }
     .desc = { wh40k-story-sec-cuffs-desc }
+    .suffix = WH40K, Story, Security
 ent-Wh40kQuestSecurityReferencePaper = { wh40k-story-sec-paper-name }
     .desc = { wh40k-story-sec-paper-desc }
+    .suffix = WH40K, Story, RP paper
 
 wh40k-quest-act1-meet-sec-title = Meet Murochka Hawkins
 wh40k-quest-act1-meet-sec-summary = Maris Veyra wrote off another 20% of your debt and granted permanent Security access. Only one department remains: find Security Chief Murochka Hawkins in her office.

@@ -131,3 +131,14 @@ heretek-dialogue-fizzo-rumors-choice-2-response = Quiet? Nowhere. But by the old
 heretek-dialogue-fizzo-rumors-choice-3 = Never mind, I should go
 heretek-dialogue-fizzo-rumors-003 = If you hear something you do not want to carry alone, come back. I will have a stool and exactly as much silence as you need.
 heretek-dialogue-ui-continue = >>>
+
+ent-MobHumanWH40KDialogueDummy = dialogue test dummy
+    .desc = A test NPC for previewing a dialogue scene.
+    .suffix = WH40K, Dialogue
+ent-MobHumanWH40KDialogueAutoDummy = automatic dialogue test dummy
+    .desc = A test NPC for checking automatic dialogue triggers and line of sight.
+    .suffix = WH40K, Dialogue, Auto
+ent-MobHumanWH40KDialogueParallelDummy = parallel dialogue test dummy
+ent-MobHumanWH40KDialogueSharedWorldDummy = shared world dialogue test dummy
+ent-MobHumanWH40KDialogueRequirementFallbackDummy = transaction fallback dialogue test dummy
+ent-WH40KDialoguePlayerDummy = dialogue player dummy

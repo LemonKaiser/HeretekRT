@@ -191,34 +191,34 @@ public sealed partial class Act1PrologueSystem : EntitySystem
     {
         if (HasCompletedAct1(session.UserId))
         {
-            message = "Акт I уже пройден. Повторный запуск запрещён.";
+            message = Loc.GetString("heretek-act1-already-completed");
             CancelClientTransition(session);
             return false;
         }
 
         if (_ticker.UserHasJoinedGame(session))
         {
-            message = "Нельзя начать Акт I для уже активного персонажа.";
+            message = Loc.GetString("heretek-act1-active-character");
             CancelClientTransition(session);
             return false;
         }
 
         if (_ticker.RunLevel != GameRunLevel.InRound)
         {
-            message = "Акт I можно начать только в идущем раунде.";
+            message = Loc.GetString("heretek-act1-round-required");
             CancelClientTransition(session);
             return false;
         }
 
         if (!ShouldStartNormally(session.UserId))
         {
-            message = "Для этого аккаунта Акт I сейчас недоступен.";
+            message = Loc.GetString("heretek-act1-unavailable");
             CancelClientTransition(session);
             return false;
         }
 
         _ticker.MakeJoinGame(session, EntityUid.Invalid, silent: true);
-        message = "Запуск Акта I подтверждён.";
+        message = Loc.GetString("heretek-act1-confirmed");
         return true;
     }
 
@@ -282,14 +282,14 @@ public sealed partial class Act1PrologueSystem : EntitySystem
     {
         if (HasCompletedAct1(session.UserId) || !ShouldStartNormally(session.UserId))
         {
-            reason = "Акт I уже завершён или недоступен этому аккаунту.";
+            reason = Loc.GetString("heretek-act1-completed-or-unavailable");
             CancelClientTransition(session);
             return false;
         }
 
         if (!TryFindFootfallArrival(out _))
         {
-            reason = "На Footfall не найдена точка возвращения из Акта I.";
+            reason = Loc.GetString("heretek-act1-return-missing");
             CancelClientTransition(session);
             return false;
         }
@@ -787,7 +787,7 @@ public sealed partial class Act1PrologueSystem : EntitySystem
 
         if (!EnsureSharedActMap(out var mapId))
         {
-            reason = "Не удалось создать общую карту Акта I.";
+            reason = Loc.GetString("heretek-act1-map-error");
             return false;
         }
 
@@ -795,7 +795,7 @@ public sealed partial class Act1PrologueSystem : EntitySystem
         var options = DeserializationOptions.Default with { InitializeMaps = true };
         if (!_mapLoader.TryLoadGrid(mapId, new ResPath(CorridorPath), out var grid, options, GetCorridorOffset(slot)))
         {
-            reason = $"Не удалось загрузить коридор Акта I по пути {CorridorPath}.";
+            reason = Loc.GetString("heretek-act1-corridor-error", ("path", CorridorPath));
             return false;
         }
 
@@ -833,7 +833,7 @@ public sealed partial class Act1PrologueSystem : EntitySystem
 
             if (!markers.TryAdd(marker.Role, transform.Coordinates))
             {
-                reason = $"На карте Акта I повторяется метка {marker.Role}.";
+                reason = Loc.GetString("heretek-act1-duplicate-marker", ("role", marker.Role.ToString()));
                 return false;
             }
 
@@ -844,7 +844,7 @@ public sealed partial class Act1PrologueSystem : EntitySystem
         {
             if (!markers.ContainsKey(role))
             {
-                reason = $"На карте Акта I нет обязательной метки {role}.";
+                reason = Loc.GetString("heretek-act1-missing-marker", ("role", role.ToString()));
                 return false;
             }
         }

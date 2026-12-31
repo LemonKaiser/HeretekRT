@@ -19,8 +19,10 @@ wh40k-footfall-arbites-detective-line-4 = За дверью можно дать 
 
 ent-MobWH40KFootfallArbitesDetective = { wh40k-footfall-arbites-detective-name }
     .desc = { wh40k-footfall-arbites-detective-desc }
+    .suffix = WH40K, Футфол, Сцена арбитров, Сидит
 ent-MarkerWH40KFootfallArbitesDetective = { wh40k-footfall-arbites-detective-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцена арбитров, Сидит
 
 wh40k-footfall-arbites-detainee-name = Виктор Крэйн
 wh40k-footfall-arbites-detainee-desc = Задержанный докер в наручниках. Старательно отводит взгляд от протокола и делает вид, что впервые слышит про доковые кражи.
@@ -32,8 +34,10 @@ wh40k-footfall-arbites-detainee-line-4 = Вы свидетелем пришли?
 
 ent-MobWH40KFootfallArbitesDetainee = { wh40k-footfall-arbites-detainee-name }
     .desc = { wh40k-footfall-arbites-detainee-desc }
+    .suffix = WH40K, Футфол, Сцена арбитров, Сидит
 ent-MarkerWH40KFootfallArbitesDetainee = { wh40k-footfall-arbites-detainee-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцена арбитров, Сидит
 
 wh40k-footfall-arbites-rookieone-name = Новобранец Арбитров
 wh40k-footfall-arbites-rookieone-desc = Лёгкая броня Арбитров, без шлема. Конспектирует инструктаж с излишним усердием.
@@ -45,8 +49,10 @@ wh40k-footfall-arbites-rookieone-line-4 = Я пока записываю. Есл
 
 ent-MobWH40KFootfallArbitesRookieOne = { wh40k-footfall-arbites-rookieone-name }
     .desc = { wh40k-footfall-arbites-rookieone-desc }
+    .suffix = WH40K, Футфол, Сцена арбитров, Сидит
 ent-MarkerWH40KFootfallArbitesRookieOne = { wh40k-footfall-arbites-rookieone-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцена арбитров, Сидит
 
 wh40k-footfall-arbites-rookietwo-name = Новобранец в шлеме
 wh40k-footfall-arbites-rookietwo-desc = Сидит в полном комплекте «Минорис» и старается выглядеть опытным.
@@ -58,8 +64,10 @@ wh40k-footfall-arbites-rookietwo-line-4 = Инструктор говорит, �
 
 ent-MobWH40KFootfallArbitesRookieTwo = { wh40k-footfall-arbites-rookietwo-name }
     .desc = { wh40k-footfall-arbites-rookietwo-desc }
+    .suffix = WH40K, Футфол, Сцена арбитров, Сидит
 ent-MarkerWH40KFootfallArbitesRookieTwo = { wh40k-footfall-arbites-rookietwo-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцена арбитров, Сидит
 
 wh40k-footfall-arbites-rookiethree-name = Новобранец с блокнотом
 wh40k-footfall-arbites-rookiethree-desc = В лёгкой броне и чёрной кепке. Подчёркивает в конспекте самые неудобные вопросы.
@@ -71,8 +79,10 @@ wh40k-footfall-arbites-rookiethree-line-4 = На службе всё должн�
 
 ent-MobWH40KFootfallArbitesRookieThree = { wh40k-footfall-arbites-rookiethree-name }
     .desc = { wh40k-footfall-arbites-rookiethree-desc }
+    .suffix = WH40K, Футфол, Сцена арбитров, Сидит
 ent-MarkerWH40KFootfallArbitesRookieThree = { wh40k-footfall-arbites-rookiethree-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцена арбитров, Сидит
 
 wh40k-footfall-arbites-instructor-name = Офицер-инструктор Арбитров
 wh40k-footfall-arbites-instructor-desc = Броня «Медиус», офицерская фуражка и планшет с разбором смены.
@@ -84,8 +94,10 @@ wh40k-footfall-arbites-instructor-line-4 = При задержании нужн�
 
 ent-MobWH40KFootfallArbitesInstructor = { wh40k-footfall-arbites-instructor-name }
     .desc = { wh40k-footfall-arbites-instructor-desc }
+    .suffix = WH40K, Футфол, Сцена арбитров, Сидит
 ent-MarkerWH40KFootfallArbitesInstructor = { wh40k-footfall-arbites-instructor-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцена арбитров, Сидит
 
 wh40k-footfall-arbites-receptionist-name = Дежурный на приёме
 wh40k-footfall-arbites-receptionist-desc = Арбитр в лёгкой броне и чёрной кепке. Принимает посетителей и заявления.
@@ -97,8 +109,10 @@ wh40k-footfall-arbites-receptionist-line-4 = Очередь стоит здес�
 
 ent-MobWH40KFootfallArbitesReceptionist = { wh40k-footfall-arbites-receptionist-name }
     .desc = { wh40k-footfall-arbites-receptionist-desc }
+    .suffix = WH40K, Футфол, Сцена арбитров, Сидит
 ent-MarkerWH40KFootfallArbitesReceptionist = { wh40k-footfall-arbites-receptionist-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцена арбитров, Сидит
 
 wh40k-footfall-arbites-cameraentrance-name = Наблюдатель у входа
 wh40k-footfall-arbites-cameraentrance-desc = Арбитр без шлема. Сверяет камеры входа с записями дежурной смены.
@@ -110,8 +124,10 @@ wh40k-footfall-arbites-cameraentrance-line-4 = У стойки принимаю�
 
 ent-MobWH40KFootfallArbitesCameraEntrance = { wh40k-footfall-arbites-cameraentrance-name }
     .desc = { wh40k-footfall-arbites-cameraentrance-desc }
+    .suffix = WH40K, Футфол, Сцена арбитров, Сидит
 ent-MarkerWH40KFootfallArbitesCameraEntrance = { wh40k-footfall-arbites-cameraentrance-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцена арбитров, Сидит
 
 wh40k-footfall-arbites-cameraoffice-name = Наблюдатель отдела
 wh40k-footfall-arbites-cameraoffice-desc = Арбитр в берете. Следит за внутренними коридорами и входом в оружейную.
@@ -123,8 +139,10 @@ wh40k-footfall-arbites-cameraoffice-line-4 = На записи всё выгля
 
 ent-MobWH40KFootfallArbitesCameraOffice = { wh40k-footfall-arbites-cameraoffice-name }
     .desc = { wh40k-footfall-arbites-cameraoffice-desc }
+    .suffix = WH40K, Футфол, Сцена арбитров, Сидит
 ent-MarkerWH40KFootfallArbitesCameraOffice = { wh40k-footfall-arbites-cameraoffice-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцена арбитров, Сидит
 
 wh40k-footfall-arbites-armourer-name = Оружейник Арбитров
 wh40k-footfall-arbites-armourer-desc = Стоя перебирает светошумовые гранаты. На столе у него порядок, на лице — недоверие.
@@ -136,8 +154,10 @@ wh40k-footfall-arbites-armourer-line-4 = Гранату возвращают с 
 
 ent-MobWH40KFootfallArbitesArmourer = { wh40k-footfall-arbites-armourer-name }
     .desc = { wh40k-footfall-arbites-armourer-desc }
+    .suffix = WH40K, Футфол, Сцена арбитров, Стоит
 ent-MarkerWH40KFootfallArbitesArmourer = { wh40k-footfall-arbites-armourer-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцена арбитров, Стоит
 
 wh40k-footfall-arbites-warden-name = Тюремщик Арбитров
 wh40k-footfall-arbites-warden-desc = Усиленная броня Арбитров и фуражка тюремщика. Следит за камерами и журналом содержания.
@@ -149,8 +169,10 @@ wh40k-footfall-arbites-warden-line-4 = Открываю по распоряже�
 
 ent-MobWH40KFootfallArbitesWarden = { wh40k-footfall-arbites-warden-name }
     .desc = { wh40k-footfall-arbites-warden-desc }
+    .suffix = WH40K, Футфол, Сцена арбитров, Стоит
 ent-MarkerWH40KFootfallArbitesWarden = { wh40k-footfall-arbites-warden-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцена арбитров, Стоит
 
 wh40k-footfall-arbites-prisonersleeper-name = Спящий заключённый
 wh40k-footfall-arbites-prisonersleeper-desc = Спит на койке в тюремной форме. Храп заменяет ему любые возражения.
@@ -162,8 +184,10 @@ wh40k-footfall-arbites-prisonersleeper-line-4 = Хр-р-р... Я дверь не
 
 ent-MobWH40KFootfallArbitesPrisonerSleeper = { wh40k-footfall-arbites-prisonersleeper-name }
     .desc = { wh40k-footfall-arbites-prisonersleeper-desc }
+    .suffix = WH40K, Футфол, Сцена арбитров, Лежит
 ent-MarkerWH40KFootfallArbitesPrisonerSleeper = { wh40k-footfall-arbites-prisonersleeper-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцена арбитров, Лежит
 
 wh40k-footfall-arbites-prisonerplanner-name = Заключённый-планировщик
 wh40k-footfall-arbites-prisonerplanner-desc = Изучает швы в стене с видом человека, который почти придумал выход.
@@ -175,8 +199,10 @@ wh40k-footfall-arbites-prisonerplanner-line-4 = Никакого тоннеля.
 
 ent-MobWH40KFootfallArbitesPrisonerPlanner = { wh40k-footfall-arbites-prisonerplanner-name }
     .desc = { wh40k-footfall-arbites-prisonerplanner-desc }
+    .suffix = WH40K, Футфол, Сцена арбитров, Стоит
 ent-MarkerWH40KFootfallArbitesPrisonerPlanner = { wh40k-footfall-arbites-prisonerplanner-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцена арбитров, Стоит
 
 wh40k-footfall-arbites-prisonerlookout-name = Заключённый-наблюдатель
 wh40k-footfall-arbites-prisonerlookout-desc = Услышал план побега и теперь особенно внимательно следит за раздачей еды.
@@ -188,8 +214,10 @@ wh40k-footfall-arbites-prisonerlookout-line-4 = Мы обсуждаем архи
 
 ent-MobWH40KFootfallArbitesPrisonerLookout = { wh40k-footfall-arbites-prisonerlookout-name }
     .desc = { wh40k-footfall-arbites-prisonerlookout-desc }
+    .suffix = WH40K, Футфол, Сцена арбитров, Стоит
 ent-MarkerWH40KFootfallArbitesPrisonerLookout = { wh40k-footfall-arbites-prisonerlookout-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцена арбитров, Стоит
 
 wh40k-footfall-arbites-guardone-name = Арбитр с дробовиком
 wh40k-footfall-arbites-guardone-desc = В броне и шлеме «Медиус». Охраняет проход с дробовиком наготове.
@@ -201,8 +229,10 @@ wh40k-footfall-arbites-guardone-line-4 = Если ищете начальник�
 
 ent-MobWH40KFootfallArbitesGuardOne = { wh40k-footfall-arbites-guardone-name }
     .desc = { wh40k-footfall-arbites-guardone-desc }
+    .suffix = WH40K, Футфол, Сцена арбитров, Стоит
 ent-MarkerWH40KFootfallArbitesGuardOne = { wh40k-footfall-arbites-guardone-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцена арбитров, Стоит
 
 wh40k-footfall-arbites-guardtwo-name = Арбитр тяжёлой охраны
 wh40k-footfall-arbites-guardtwo-desc = В полном комплекте «Майорис». Несёт охрану с компактным стаббером.
@@ -214,8 +244,10 @@ wh40k-footfall-arbites-guardtwo-line-4 = Спокойный коридор — �
 
 ent-MobWH40KFootfallArbitesGuardTwo = { wh40k-footfall-arbites-guardtwo-name }
     .desc = { wh40k-footfall-arbites-guardtwo-desc }
+    .suffix = WH40K, Футфол, Сцена арбитров, Стоит
 ent-MarkerWH40KFootfallArbitesGuardTwo = { wh40k-footfall-arbites-guardtwo-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцена арбитров, Стоит
 
 wh40k-footfall-arbites-guardthree-name = Арбитр-ветеран
 wh40k-footfall-arbites-guardthree-desc = В броне Арбитров и берете, без шлема. Предпочитает видеть собеседника до доклада.
@@ -227,8 +259,10 @@ wh40k-footfall-arbites-guardthree-line-4 = Спорить с табличкой 
 
 ent-MobWH40KFootfallArbitesGuardThree = { wh40k-footfall-arbites-guardthree-name }
     .desc = { wh40k-footfall-arbites-guardthree-desc }
+    .suffix = WH40K, Футфол, Сцена арбитров, Стоит
 ent-MarkerWH40KFootfallArbitesGuardThree = { wh40k-footfall-arbites-guardthree-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцена арбитров, Стоит
 
 wh40k-footfall-dialogue-lucanrho-intro = Мурочка Хоккинс, глава отдела. Присаживайтесь, если пришли с делом. Если с оправданием — сначала решим, к какому делу его подшить.
 wh40k-footfall-dialogue-lucanrho-service = Вопрос об Арбитрес или хотите подать заявление? По одному. Даже у закона здесь один стол.

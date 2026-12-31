@@ -19,8 +19,10 @@ wh40k-footfall-arbites-detective-line-4 = You can give a statement outside. Some
 
 ent-MobWH40KFootfallArbitesDetective = { wh40k-footfall-arbites-detective-name }
     .desc = { wh40k-footfall-arbites-detective-desc }
+    .suffix = WH40K, Footfall, Arbites scene, Seated
 ent-MarkerWH40KFootfallArbitesDetective = { wh40k-footfall-arbites-detective-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Footfall, Mapping, Arbites scene, Seated
 
 wh40k-footfall-arbites-detainee-name = Viktor Krane
 wh40k-footfall-arbites-detainee-desc = A handcuffed dockworker carefully avoiding the case file and pretending he has never heard of the dock thefts.
@@ -32,8 +34,10 @@ wh40k-footfall-arbites-detainee-line-4 = Here as a witness? Confirm I have been 
 
 ent-MobWH40KFootfallArbitesDetainee = { wh40k-footfall-arbites-detainee-name }
     .desc = { wh40k-footfall-arbites-detainee-desc }
+    .suffix = WH40K, Footfall, Arbites scene, Seated
 ent-MarkerWH40KFootfallArbitesDetainee = { wh40k-footfall-arbites-detainee-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Footfall, Mapping, Arbites scene, Seated
 
 wh40k-footfall-arbites-rookieone-name = Arbites recruit
 wh40k-footfall-arbites-rookieone-desc = Light Arbites armour, helmet off. Takes excessively diligent briefing notes.
@@ -45,8 +49,10 @@ wh40k-footfall-arbites-rookieone-line-4 = Still taking notes. If righteous indig
 
 ent-MobWH40KFootfallArbitesRookieOne = { wh40k-footfall-arbites-rookieone-name }
     .desc = { wh40k-footfall-arbites-rookieone-desc }
+    .suffix = WH40K, Footfall, Arbites scene, Seated
 ent-MarkerWH40KFootfallArbitesRookieOne = { wh40k-footfall-arbites-rookieone-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Footfall, Mapping, Arbites scene, Seated
 
 wh40k-footfall-arbites-rookietwo-name = Helmeted recruit
 wh40k-footfall-arbites-rookietwo-desc = Sits in full Minoris gear, trying to look experienced.
@@ -58,8 +64,10 @@ wh40k-footfall-arbites-rookietwo-line-4 = The instructor says armour cannot repl
 
 ent-MobWH40KFootfallArbitesRookieTwo = { wh40k-footfall-arbites-rookietwo-name }
     .desc = { wh40k-footfall-arbites-rookietwo-desc }
+    .suffix = WH40K, Footfall, Arbites scene, Seated
 ent-MarkerWH40KFootfallArbitesRookieTwo = { wh40k-footfall-arbites-rookietwo-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Footfall, Mapping, Arbites scene, Seated
 
 wh40k-footfall-arbites-rookiethree-name = Recruit with a notebook
 wh40k-footfall-arbites-rookiethree-desc = Light armour and a black cap. Underlines the awkward questions.
@@ -71,8 +79,10 @@ wh40k-footfall-arbites-rookiethree-line-4 = Everything on duty must be orderly. 
 
 ent-MobWH40KFootfallArbitesRookieThree = { wh40k-footfall-arbites-rookiethree-name }
     .desc = { wh40k-footfall-arbites-rookiethree-desc }
+    .suffix = WH40K, Footfall, Arbites scene, Seated
 ent-MarkerWH40KFootfallArbitesRookieThree = { wh40k-footfall-arbites-rookiethree-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Footfall, Mapping, Arbites scene, Seated
 
 wh40k-footfall-arbites-instructor-name = Arbites briefing officer
 wh40k-footfall-arbites-instructor-desc = Medius armour, an officer's cap and the shift briefing clipboard.
@@ -84,8 +94,10 @@ wh40k-footfall-arbites-instructor-line-4 = A detention needs grounds and a repor
 
 ent-MobWH40KFootfallArbitesInstructor = { wh40k-footfall-arbites-instructor-name }
     .desc = { wh40k-footfall-arbites-instructor-desc }
+    .suffix = WH40K, Footfall, Arbites scene, Seated
 ent-MarkerWH40KFootfallArbitesInstructor = { wh40k-footfall-arbites-instructor-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Footfall, Mapping, Arbites scene, Seated
 
 wh40k-footfall-arbites-receptionist-name = Arbites reception clerk
 wh40k-footfall-arbites-receptionist-desc = Light armour and a black cap. Receives visitors and statements.
@@ -97,8 +109,10 @@ wh40k-footfall-arbites-receptionist-line-4 = Queue here. Cutting through the arm
 
 ent-MobWH40KFootfallArbitesReceptionist = { wh40k-footfall-arbites-receptionist-name }
     .desc = { wh40k-footfall-arbites-receptionist-desc }
+    .suffix = WH40K, Footfall, Arbites scene, Seated
 ent-MarkerWH40KFootfallArbitesReceptionist = { wh40k-footfall-arbites-receptionist-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Footfall, Mapping, Arbites scene, Seated
 
 wh40k-footfall-arbites-cameraentrance-name = Entrance camera operator
 wh40k-footfall-arbites-cameraentrance-desc = Helmet off. Checks entrance cameras against the duty log.
@@ -110,8 +124,10 @@ wh40k-footfall-arbites-cameraentrance-line-4 = Reception takes statements. I onl
 
 ent-MobWH40KFootfallArbitesCameraEntrance = { wh40k-footfall-arbites-cameraentrance-name }
     .desc = { wh40k-footfall-arbites-cameraentrance-desc }
+    .suffix = WH40K, Footfall, Arbites scene, Seated
 ent-MarkerWH40KFootfallArbitesCameraEntrance = { wh40k-footfall-arbites-cameraentrance-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Footfall, Mapping, Arbites scene, Seated
 
 wh40k-footfall-arbites-cameraoffice-name = Department camera operator
 wh40k-footfall-arbites-cameraoffice-desc = An Arbites in a beret watching the inner passages and armoury entrance.
@@ -123,8 +139,10 @@ wh40k-footfall-arbites-cameraoffice-line-4 = Everything looks quieter on a recor
 
 ent-MobWH40KFootfallArbitesCameraOffice = { wh40k-footfall-arbites-cameraoffice-name }
     .desc = { wh40k-footfall-arbites-cameraoffice-desc }
+    .suffix = WH40K, Footfall, Arbites scene, Seated
 ent-MarkerWH40KFootfallArbitesCameraOffice = { wh40k-footfall-arbites-cameraoffice-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Footfall, Mapping, Arbites scene, Seated
 
 wh40k-footfall-arbites-armourer-name = Arbites armourer
 wh40k-footfall-arbites-armourer-desc = Sorts flashbangs while standing. An orderly workbench and a thoroughly suspicious expression.
@@ -136,8 +154,10 @@ wh40k-footfall-arbites-armourer-line-4 = Return grenades with their pins. An acc
 
 ent-MobWH40KFootfallArbitesArmourer = { wh40k-footfall-arbites-armourer-name }
     .desc = { wh40k-footfall-arbites-armourer-desc }
+    .suffix = WH40K, Footfall, Arbites scene, Standing
 ent-MarkerWH40KFootfallArbitesArmourer = { wh40k-footfall-arbites-armourer-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Footfall, Mapping, Arbites scene, Standing
 
 wh40k-footfall-arbites-warden-name = Arbites warden
 wh40k-footfall-arbites-warden-desc = Reinforced Arbites armour and a warden's cap. Watches cells and the custody register.
@@ -149,8 +169,10 @@ wh40k-footfall-arbites-warden-line-4 = I open on orders and check the register. 
 
 ent-MobWH40KFootfallArbitesWarden = { wh40k-footfall-arbites-warden-name }
     .desc = { wh40k-footfall-arbites-warden-desc }
+    .suffix = WH40K, Footfall, Arbites scene, Standing
 ent-MarkerWH40KFootfallArbitesWarden = { wh40k-footfall-arbites-warden-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Footfall, Mapping, Arbites scene, Standing
 
 wh40k-footfall-arbites-prisonersleeper-name = Sleeping prisoner
 wh40k-footfall-arbites-prisonersleeper-desc = Asleep on a bunk in prison clothes. Snoring stands in for all objections.
@@ -162,8 +184,10 @@ wh40k-footfall-arbites-prisonersleeper-line-4 = Hrrr... I did not take the door.
 
 ent-MobWH40KFootfallArbitesPrisonerSleeper = { wh40k-footfall-arbites-prisonersleeper-name }
     .desc = { wh40k-footfall-arbites-prisonersleeper-desc }
+    .suffix = WH40K, Footfall, Arbites scene, Lying
 ent-MarkerWH40KFootfallArbitesPrisonerSleeper = { wh40k-footfall-arbites-prisonersleeper-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Footfall, Mapping, Arbites scene, Lying
 
 wh40k-footfall-arbites-prisonerplanner-name = Scheming prisoner
 wh40k-footfall-arbites-prisonerplanner-desc = Studies wall seams with the air of someone who almost has an exit plan.
@@ -175,8 +199,10 @@ wh40k-footfall-arbites-prisonerplanner-line-4 = No tunnel. I am just checking th
 
 ent-MobWH40KFootfallArbitesPrisonerPlanner = { wh40k-footfall-arbites-prisonerplanner-name }
     .desc = { wh40k-footfall-arbites-prisonerplanner-desc }
+    .suffix = WH40K, Footfall, Arbites scene, Standing
 ent-MarkerWH40KFootfallArbitesPrisonerPlanner = { wh40k-footfall-arbites-prisonerplanner-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Footfall, Mapping, Arbites scene, Standing
 
 wh40k-footfall-arbites-prisonerlookout-name = Prisoner lookout
 wh40k-footfall-arbites-prisonerlookout-desc = Heard the escape plan and now watches meal deliveries particularly closely.
@@ -188,8 +214,10 @@ wh40k-footfall-arbites-prisonerlookout-line-4 = We discuss architecture. Such as
 
 ent-MobWH40KFootfallArbitesPrisonerLookout = { wh40k-footfall-arbites-prisonerlookout-name }
     .desc = { wh40k-footfall-arbites-prisonerlookout-desc }
+    .suffix = WH40K, Footfall, Arbites scene, Standing
 ent-MarkerWH40KFootfallArbitesPrisonerLookout = { wh40k-footfall-arbites-prisonerlookout-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Footfall, Mapping, Arbites scene, Standing
 
 wh40k-footfall-arbites-guardone-name = Shotgun Arbites guard
 wh40k-footfall-arbites-guardone-desc = Medius armour and helmet. Guards the passage with a shotgun.
@@ -201,8 +229,10 @@ wh40k-footfall-arbites-guardone-line-4 = Looking for the chief? His office. Look
 
 ent-MobWH40KFootfallArbitesGuardOne = { wh40k-footfall-arbites-guardone-name }
     .desc = { wh40k-footfall-arbites-guardone-desc }
+    .suffix = WH40K, Footfall, Arbites scene, Standing
 ent-MarkerWH40KFootfallArbitesGuardOne = { wh40k-footfall-arbites-guardone-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Footfall, Mapping, Arbites scene, Standing
 
 wh40k-footfall-arbites-guardtwo-name = Heavy Arbites guard
 wh40k-footfall-arbites-guardtwo-desc = Full Majoris gear. On guard with a compact stub weapon.
@@ -214,8 +244,10 @@ wh40k-footfall-arbites-guardtwo-line-4 = A quiet passage makes a good shift. Let
 
 ent-MobWH40KFootfallArbitesGuardTwo = { wh40k-footfall-arbites-guardtwo-name }
     .desc = { wh40k-footfall-arbites-guardtwo-desc }
+    .suffix = WH40K, Footfall, Arbites scene, Standing
 ent-MarkerWH40KFootfallArbitesGuardTwo = { wh40k-footfall-arbites-guardtwo-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Footfall, Mapping, Arbites scene, Standing
 
 wh40k-footfall-arbites-guardthree-name = Veteran Arbites guard
 wh40k-footfall-arbites-guardthree-desc = Arbites armour and a beret, helmet off. Prefers a good look at someone before writing a report.
@@ -227,8 +259,10 @@ wh40k-footfall-arbites-guardthree-line-4 = You may argue with the sign. You may 
 
 ent-MobWH40KFootfallArbitesGuardThree = { wh40k-footfall-arbites-guardthree-name }
     .desc = { wh40k-footfall-arbites-guardthree-desc }
+    .suffix = WH40K, Footfall, Arbites scene, Standing
 ent-MarkerWH40KFootfallArbitesGuardThree = { wh40k-footfall-arbites-guardthree-marker }
     .desc = { wh40k-footfall-arbites-department-marker-desc }
+    .suffix = WH40K, Footfall, Mapping, Arbites scene, Standing
 
 wh40k-footfall-dialogue-lucanrho-intro = Murochka Hawkins, department chief. Take a seat if you have a case. If you have an excuse, we shall first decide which case to file it under.
 wh40k-footfall-dialogue-lucanrho-service = The Arbites or how to make a report? One at a time. Even the law only has one desk here.

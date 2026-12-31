@@ -191,3 +191,9 @@ drydock-arm-hint = Destroys the stored on hostile capture.
 drydock-armed = Self-destruct armed on hostile capture
 drydock-disarm = Disarm
 drydock-security-denied = You cannot change this vessel's security!
+
+drydock-break = Break lock ({$cost})
+drydock-break-hint = Removes the security lock on this ship.
+drydock-break-materials = Each lock requires {$costs} from material storage.
+drydock-break-materials-missing = Deposit the required materials in the outpost storage first!
+drydock-material-cost = {$amount} × {$material}

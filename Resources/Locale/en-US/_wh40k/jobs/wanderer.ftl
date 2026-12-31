@@ -14,5 +14,6 @@ ent-ClothingOuterCloakWanderer = old cloak
     .desc = A worn cloak that keeps out the voidport wind and unwelcome questions. Its hems remember more worlds than its owner.
 ent-ClothingShoesBootsWanderer = old boots
     .desc = Worn but sturdy boots for long journeys. A knife is tucked into a hidden compartment for emergencies.
+    .suffix = WH40K, With knife
 ent-ClothingUniformJumpsuitWanderer = travel sweater and trousers
     .desc = A plain wool sweater and sturdy trousers. The fabric bears traces of roads that no map can name anymore.

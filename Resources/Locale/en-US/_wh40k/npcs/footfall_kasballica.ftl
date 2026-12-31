@@ -51,20 +51,28 @@ wh40k-footfall-ambient-kasballicaguard-line-6 = Our cargo moves quietly. That's 
 
 ent-MobWH40KFootfallKasballicaOfficer = { wh40k-footfall-npc-kasballicaofficer-name }
     .desc = { wh40k-footfall-npc-kasballicaofficer-desc }
+    .suffix = WH40K, Footfall, Kasballica, Officer
 ent-MarkerWH40KFootfallKasballicaOfficer = { wh40k-footfall-marker-kasballicaofficer-name }
     .desc = { wh40k-footfall-kasballica-marker-desc }
+    .suffix = WH40K, Footfall, Mapping, Kasballica, Officer
 
 ent-MobWH40KFootfallKasballicaMerchant = { wh40k-footfall-npc-kasballicamerchant-name }
     .desc = { wh40k-footfall-npc-kasballicamerchant-desc }
+    .suffix = WH40K, Footfall, Kasballica, Merchant
 ent-MarkerWH40KFootfallKasballicaMerchant = { wh40k-footfall-marker-kasballicamerchant-name }
     .desc = { wh40k-footfall-kasballica-marker-desc }
+    .suffix = WH40K, Footfall, Mapping, Kasballica, Merchant
 
 ent-MobWH40KFootfallKasballicaAmmunitionWorker = { wh40k-footfall-ambient-kasballicaammunitionworker-name }
     .desc = { wh40k-footfall-ambient-kasballicaammunitionworker-desc }
+    .suffix = WH40K, Footfall, Kasballica, Ammunition worker
 ent-MarkerWH40KFootfallKasballicaAmmunitionWorker = { wh40k-footfall-marker-kasballicaammunitionworker-name }
     .desc = { wh40k-footfall-kasballica-marker-desc }
+    .suffix = WH40K, Footfall, Mapping, Kasballica, Ammunition worker
 
 ent-MobWH40KFootfallKasballicaGuard = { wh40k-footfall-ambient-kasballicaguard-name }
     .desc = { wh40k-footfall-ambient-kasballicaguard-desc }
+    .suffix = WH40K, Footfall, Kasballica, Guard
 ent-MarkerWH40KFootfallKasballicaGuard = { wh40k-footfall-marker-kasballicaguard-name }
     .desc = { wh40k-footfall-kasballica-marker-desc }
+    .suffix = WH40K, Footfall, Mapping, Kasballica, Guard

@@ -33,12 +33,25 @@ vessel-chaosarvuswh40k-desc = Трофейный «Арвус», который 
 
 ent-WH40KChaosShipyardComputer = консоль верфи Хаоса
     .desc = Временный терминал верфи Алого Святилища.
+    .suffix = WH40K, Хаос
 ent-WH40KChaosFactionStorage = хранилище банды Хаоса
     .desc = Постоянное общее хранилище для офицеров банды Хаоса.
 ent-WH40KChaosPDA = КПК еретика
     .desc = Алый планшет, выданный бандой Хаоса.
+    .suffix = WH40K, Хаос
 ent-WH40KChaosIDCard = жетон банды Хаоса
     .desc = Жетон со стёртыми знаками отличия и выгравированной восьмиконечной звездой.
+    .suffix = WH40K, Хаос
 ent-SpawnPointWH40KHeretic = точка появления еретика
+    .suffix = WH40K, Точка появления по профессии
 ent-MarkerWH40KChaosQuartermaster = точка появления интенданта Хаоса
+    .suffix = WH40K, Хаос, Маппинг
 ent-MarkerWH40KChaosDockmaster = точка появления смотрителя причала Хаоса
+    .suffix = WH40K, Хаос, Маппинг
+
+ent-MobWH40KChaosQuartermaster = { wh40k-chaos-quartermaster-name }
+    .desc = { wh40k-chaos-quartermaster-desc }
+    .suffix = WH40K, Хаос, Торговец
+ent-MobWH40KChaosDockmaster = { wh40k-chaos-dockmaster-name }
+    .desc = { wh40k-chaos-dockmaster-desc }
+    .suffix = WH40K, Хаос

@@ -6,6 +6,8 @@ wh40k-footfall-solex-seven-farewell = May the Omnissiah guide your hand.
 
 ent-MobWH40KFootfallSolexSeven = { wh40k-footfall-solex-seven-name }
     .desc = { wh40k-footfall-solex-seven-desc }
+    .suffix = WH40K, Footfall, Augment merchant
 
 ent-MarkerWH40KFootfallSolexSeven = Solex-7 marker
     .desc = Spawn point for the Mechanicus augment merchant.
+    .suffix = WH40K, Footfall, Mapping

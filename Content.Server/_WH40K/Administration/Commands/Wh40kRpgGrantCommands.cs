@@ -19,8 +19,8 @@ public sealed partial class Wh40kGrantExperienceCommand : IConsoleCommand
     [Dependency] private IAdminAuthorizationManager _authorization = default!;
 
     public string Command => "wh40kgrantxp";
-    public string Description => "Выдаёт аккаунту WH40K RPG опыт с обязательной причиной и аудитом.";
-    public string Help => "wh40kgrantxp <игрок или UserId> <XP> <причина>";
+    public string Description => Loc.GetString("cmd-wh40kgrantxp-desc");
+    public string Help => Loc.GetString("cmd-wh40kgrantxp-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -40,8 +40,10 @@ public sealed partial class Wh40kGrantExperienceCommand : IConsoleCommand
                 target.Username,
                 amount,
                 CreateAudit(shell, args, 2));
-            shell.WriteLine(
-                $"Выдано {amount} XP аккаунту {target.Username}; уровень {result.Account.Progress.Level}.");
+            shell.WriteLine(Loc.GetString("wh40k-grantxp-success",
+                ("player", target.Username),
+                ("amount", amount),
+                ("level", result.Account.Progress.Level)));
         }
         catch (Exception exception)
         {
@@ -62,8 +64,8 @@ public sealed partial class Wh40kGrantLevelCommand : IConsoleCommand
     [Dependency] private IAdminAuthorizationManager _authorization = default!;
 
     public string Command => "wh40kgrantlevel";
-    public string Description => "Повышает аккаунт WH40K RPG до указанного уровня через XP-ledger.";
-    public string Help => "wh40kgrantlevel <игрок или UserId> <уровень 2-100> <причина>";
+    public string Description => Loc.GetString("cmd-wh40kgrantlevel-desc");
+    public string Help => Loc.GetString("cmd-wh40kgrantlevel-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -83,7 +85,9 @@ public sealed partial class Wh40kGrantLevelCommand : IConsoleCommand
                 target.Username,
                 level,
                 CreateAudit(shell, args, 2));
-            shell.WriteLine($"Аккаунт {target.Username} повышен до уровня {result.Account.Progress.Level}.");
+            shell.WriteLine(Loc.GetString("wh40k-grantlevel-success",
+                ("player", target.Username),
+                ("level", result.Account.Progress.Level)));
         }
         catch (Exception exception)
         {
@@ -104,8 +108,8 @@ public sealed partial class Wh40kGrantDevelopmentPointsCommand : IConsoleCommand
     [Dependency] private IAdminAuthorizationManager _authorization = default!;
 
     public string Command => "wh40kgrantpoints";
-    public string Description => "Выдаёт аккаунту WH40K RPG очки развития с обязательным аудитом.";
-    public string Help => "wh40kgrantpoints <игрок или UserId> <количество> <причина>";
+    public string Description => Loc.GetString("cmd-wh40kgrantpoints-desc");
+    public string Help => Loc.GetString("cmd-wh40kgrantpoints-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -125,9 +129,10 @@ public sealed partial class Wh40kGrantDevelopmentPointsCommand : IConsoleCommand
                 target.Username,
                 amount,
                 CreateAudit(shell, args, 2));
-            shell.WriteLine(
-                $"Аккаунту {target.Username} выдано {amount} очков; доступно " +
-                $"{result.Account.Progress.UnspentDevelopmentPoints}.");
+            shell.WriteLine(Loc.GetString("wh40k-grantpoints-success",
+                ("player", target.Username),
+                ("amount", amount),
+                ("available", result.Account.Progress.UnspentDevelopmentPoints)));
         }
         catch (Exception exception)
         {
@@ -148,8 +153,8 @@ public sealed partial class Wh40kCompensateCurrencyCommand : IConsoleCommand
     [Dependency] private IAdminAuthorizationManager _authorization = default!;
 
     public string Command => "wh40kcompensatecurrency";
-    public string Description => "Ставит денежную компенсацию WH40K RPG в постоянную очередь.";
-    public string Help => "wh40kcompensatecurrency <игрок или UserId> <сумма> <причина>";
+    public string Description => Loc.GetString("cmd-wh40kcompensatecurrency-desc");
+    public string Help => Loc.GetString("cmd-wh40kcompensatecurrency-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -169,7 +174,9 @@ public sealed partial class Wh40kCompensateCurrencyCommand : IConsoleCommand
                 target.Username,
                 amount,
                 CreateAudit(shell, args, 2));
-            shell.WriteLine($"Компенсация {amount} тронных гельтов поставлена для {target.Username}.");
+            shell.WriteLine(Loc.GetString("wh40k-compensatecurrency-success",
+                ("player", target.Username),
+                ("amount", amount)));
         }
         catch (Exception exception)
         {
@@ -190,8 +197,8 @@ public sealed partial class Wh40kCompensateItemCommand : IConsoleCommand
     [Dependency] private IAdminAuthorizationManager _authorization = default!;
 
     public string Command => "wh40kcompensateitem";
-    public string Description => "Ставит предметную компенсацию WH40K RPG в постоянную очередь.";
-    public string Help => "wh40kcompensateitem <игрок или UserId> <прототип> <1-100> <причина>";
+    public string Description => Loc.GetString("cmd-wh40kcompensateitem-desc");
+    public string Help => Loc.GetString("cmd-wh40kcompensateitem-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -213,7 +220,10 @@ public sealed partial class Wh40kCompensateItemCommand : IConsoleCommand
                 prototype,
                 count,
                 CreateAudit(shell, args, 3));
-            shell.WriteLine($"Компенсация {count} x {prototype} поставлена для {target.Username}.");
+            shell.WriteLine(Loc.GetString("wh40k-compensateitem-success",
+                ("player", target.Username),
+                ("count", count),
+                ("prototype", prototype)));
         }
         catch (Exception exception)
         {
@@ -230,14 +240,14 @@ internal static class Wh40kRpgGrantCommandHelpers
     public static async Task<LocatedPlayerData> ResolveTargetAsync(IPlayerLocator locator, string value)
     {
         return await locator.LookupIdByNameOrIdAsync(value)
-               ?? throw new InvalidOperationException($"Игрок или аккаунт '{value}' не найден.");
+               ?? throw new InvalidOperationException(Loc.GetString("wh40k-account-missing", ("value", value)));
     }
 
     public static Wh40kAdminAudit CreateAudit(IConsoleShell shell, string[] args, int reasonStart)
     {
         var reason = string.Join(' ', args.Skip(reasonStart)).Trim();
         if (string.IsNullOrWhiteSpace(reason))
-            throw new ArgumentException("Причина обязательна.");
+            throw new ArgumentException(Loc.GetString("wh40k-reason-required"));
 
         return shell.Player is { } player
             ? new Wh40kAdminAudit(player.UserId.UserId.ToString("N"), player.Name, reason)
@@ -266,6 +276,6 @@ internal static class Wh40kRpgGrantCommandHelpers
 
         return CompletionResult.FromHintOptions(
             players.Sessions.Select(player => player.Name).OrderBy(name => name),
-            "<игрок или UserId>");
+            Loc.GetString("wh40k-account-hint"));
     }
 }

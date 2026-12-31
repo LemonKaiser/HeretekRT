@@ -49,5 +49,7 @@ wh40k-quest-test-submit-signal = Submit the signal report
 wh40k-quest-test-submit-report = Submit the diagnostic report
 ent-MobHumanWH40KQuestTest = quest test officer
     .desc = Offers a simple relay inspection and accepts the report.
+    .suffix = WH40K, Quest test
 ent-WH40KQuestTestTerminal = quest test terminal
     .desc = Interact with an empty hand to read the report.
+    .suffix = WH40K, Quest test

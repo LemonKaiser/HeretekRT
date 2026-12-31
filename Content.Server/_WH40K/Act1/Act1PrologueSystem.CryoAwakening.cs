@@ -83,19 +83,19 @@ public sealed partial class Act1PrologueSystem
     {
         if (session.AttachedEntity is not { Valid: true } mob || TerminatingOrDeleted(mob))
         {
-            message = "У вас нет активного персонажа.";
+            message = Loc.GetString("heretek-act1-no-character");
             return false;
         }
 
         if (HasComp<Act1PrologueInstanceComponent>(mob))
         {
-            message = "Сцена Акта I уже активна для этого персонажа.";
+            message = Loc.GetString("heretek-act1-scene-active");
             return false;
         }
 
         if (!TryFindFootfallArrival(out _))
         {
-            message = "На карте не найден MarkerWH40KAct1FootfallArrival.";
+            message = Loc.GetString("heretek-act1-arrival-missing");
             return false;
         }
 
@@ -115,11 +115,11 @@ public sealed partial class Act1PrologueSystem
             RemComp<Act1PrologueControlLockComponent>(mob);
             RemComp<Act1PrologueComponent>(mob);
             RemComp<Act1PrologueInstanceComponent>(mob);
-            message = "Не удалось загрузить шаблон крио-комнаты Акта I.";
+            message = Loc.GetString("heretek-act1-cryo-load-error");
             return false;
         }
 
-        message = "Сцена пробуждения в стазисе запущена.";
+        message = Loc.GetString("heretek-act1-cryo-started");
         return true;
     }
 

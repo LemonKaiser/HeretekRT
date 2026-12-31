@@ -6,13 +6,16 @@ wh40k-footfall-arbites-shooter-chat = Stay behind the yellow line, citizen. Arou
 
 ent-MobWH40KFootfallArbitesShooter = { wh40k-footfall-arbites-shooter-name }
     .desc = { wh40k-footfall-arbites-shooter-desc }
+    .suffix = WH40K, Footfall, Arbites scene, Shooter, Standing
 ent-MarkerWH40KFootfallArbitesShooter = { wh40k-footfall-arbites-shooter-marker }
     .desc = { wh40k-footfall-arbites-marker-desc }
+    .suffix = WH40K, Footfall, Mapping, Arbites scene, Shooter, Standing
 
 wh40k-weapon-heavystub-practice-name = Arbites training stub pistol
 wh40k-weapon-heavystub-practice-desc = A specialized heavy stub pistol issued for target practice at the range. Fires non-lethal training cartridges dealing zero damage.
 ent-WeaponHeavyStubPistolArbitesPractice = { wh40k-weapon-heavystub-practice-name }
     .desc = { wh40k-weapon-heavystub-practice-desc }
+    .suffix = WH40K, Arbites practice, 0 damage
 
 wh40k-bullet-arbites-practice-name = training bullet
 ent-BulletArbitesPractice = { wh40k-bullet-arbites-practice-name }

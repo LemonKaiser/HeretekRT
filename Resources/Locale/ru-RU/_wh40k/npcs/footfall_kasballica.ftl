@@ -51,20 +51,28 @@ wh40k-footfall-ambient-kasballicaguard-line-6 = У нас груз проход�
 
 ent-MobWH40KFootfallKasballicaOfficer = { wh40k-footfall-npc-kasballicaofficer-name }
     .desc = { wh40k-footfall-npc-kasballicaofficer-desc }
+    .suffix = WH40K, Футфол, Касбаллика, Офицер
 ent-MarkerWH40KFootfallKasballicaOfficer = { wh40k-footfall-marker-kasballicaofficer-name }
     .desc = { wh40k-footfall-kasballica-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Касбаллика, Офицер
 
 ent-MobWH40KFootfallKasballicaMerchant = { wh40k-footfall-npc-kasballicamerchant-name }
     .desc = { wh40k-footfall-npc-kasballicamerchant-desc }
+    .suffix = WH40K, Футфол, Касбаллика, Торговец
 ent-MarkerWH40KFootfallKasballicaMerchant = { wh40k-footfall-marker-kasballicamerchant-name }
     .desc = { wh40k-footfall-kasballica-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Касбаллика, Торговец
 
 ent-MobWH40KFootfallKasballicaAmmunitionWorker = { wh40k-footfall-ambient-kasballicaammunitionworker-name }
     .desc = { wh40k-footfall-ambient-kasballicaammunitionworker-desc }
+    .suffix = WH40K, Футфол, Касбаллика, Изготовитель патронов
 ent-MarkerWH40KFootfallKasballicaAmmunitionWorker = { wh40k-footfall-marker-kasballicaammunitionworker-name }
     .desc = { wh40k-footfall-kasballica-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Касбаллика, Изготовитель патронов
 
 ent-MobWH40KFootfallKasballicaGuard = { wh40k-footfall-ambient-kasballicaguard-name }
     .desc = { wh40k-footfall-ambient-kasballicaguard-desc }
+    .suffix = WH40K, Футфол, Касбаллика, Охранник
 ent-MarkerWH40KFootfallKasballicaGuard = { wh40k-footfall-marker-kasballicaguard-name }
     .desc = { wh40k-footfall-kasballica-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Касбаллика, Охранник

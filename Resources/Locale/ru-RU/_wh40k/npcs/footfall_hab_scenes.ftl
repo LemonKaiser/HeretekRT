@@ -4,8 +4,10 @@ wh40k-footfall-hab-sleepingvagrant-marker = Спавнер: спящий бро�
 wh40k-footfall-hab-sleepingvagrant-chat = Хр-р-р... сапог не трогай... ZZZ
 ent-MobWH40KFootfallSleepingVagrant = { wh40k-footfall-hab-sleepingvagrant-name }
     .desc = { wh40k-footfall-hab-sleepingvagrant-desc }
+    .suffix = WH40K, Футфол, Сцена в жилом блоке, Лежит
 ent-MarkerWH40KFootfallSleepingVagrant = { wh40k-footfall-hab-sleepingvagrant-marker }
     .desc = { wh40k-footfall-hab-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцена в жилом блоке, Лежит
 
 wh40k-footfall-hab-standingvagrant-name = бродяга-философ
 wh40k-footfall-hab-standingvagrant-desc = Обитатель тёмных закоулков Футфола.
@@ -13,8 +15,10 @@ wh40k-footfall-hab-standingvagrant-marker = Спавнер: бродяга-фи�
 wh40k-footfall-hab-standingvagrant-chat = Если не приварено — это ничьё. А если приварено — нужен резак помощнее.
 ent-MobWH40KFootfallStandingVagrant = { wh40k-footfall-hab-standingvagrant-name }
     .desc = { wh40k-footfall-hab-standingvagrant-desc }
+    .suffix = WH40K, Футфол, Сцена в жилом блоке, Стоит
 ent-MarkerWH40KFootfallStandingVagrant = { wh40k-footfall-hab-standingvagrant-marker }
     .desc = { wh40k-footfall-hab-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцена в жилом блоке, Стоит
 
 wh40k-footfall-hab-cryopriest-name = отец Деклан
 wh40k-footfall-hab-cryopriest-desc = Проповедник обители Священного Стазиса.
@@ -33,7 +37,9 @@ wh40k-footfall-hab-cryopriest-blessing = Да хранит Бог-Императ
 wh40k-footfall-hab-cryopriest-farewell = Ступай с миром. Перед долгим сном дождись ответа ковчега: терпение обходится дешевле потерянного снаряжения.
 ent-MobWH40KFootfallCryoPriest = { wh40k-footfall-hab-cryopriest-name }
     .desc = { wh40k-footfall-hab-cryopriest-desc }
+    .suffix = WH40K, Футфол, Сцена в жилом блоке, Стоит
 ent-MarkerWH40KFootfallCryoPriest = { wh40k-footfall-hab-cryopriest-marker }
     .desc = { wh40k-footfall-hab-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцена в жилом блоке, Стоит
 
 wh40k-footfall-hab-marker-desc = Сохраняемый спавнер сцены жилых отсеков и криостазиса. Поворот стрелки задаёт направление спавна; сохраняйте карту до её инициализации.

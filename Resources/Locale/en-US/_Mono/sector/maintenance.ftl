@@ -14,3 +14,5 @@ machine-maintenance-hit = Hit!
 machine-maintenance-early = Too early!
 machine-maintenance-late = Too late!
 machine-maintenance-complete = Maintenance complete!
+
+machine-maintenance-ready = MAINTENANCE REQUIRED

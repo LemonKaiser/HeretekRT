@@ -17,6 +17,7 @@ ent-AdMechComputerModular = терминал
 
 ent-AirlockNecron = шлюз некронов
     .desc = Странно выглядащая дверь, от которой веет чем-то за гранью человеческого понимания. Вам не хочется трогать это.
+    .suffix = WH40K, Некроны
 
 ent-AppearanceAstartes = внешность астартес
 
@@ -34,6 +35,7 @@ ent-AutolatheMachineCircuitboardImperium = имперский автолат (м
 
 ent-AxeChaos = хаоситский топор
     .desc = Одноручный топорик хаоситов, чуток ржавый и побитый жизнью, но удар его все так же болезнен.
+    .suffix = WH40K, Хаос
 
 ent-BaseMagazineCombatShotgun = барабанный магазин (.50)
 
@@ -84,26 +86,33 @@ ent-Bullet825mmLong = { ent-BaseBullet }
 ent-BulletBolter = пуля болтера
 
 ent-BulletElectricArc = { ent-BaseBullet }
+    .suffix = WH40K, Адептус Механикус
 
 ent-BulletElectricArm = { ent-BaseBullet }
+    .suffix = WH40K, Адептус Механикус
 
 ent-BulletGalvanic = { ent-BaseBullet }
+    .suffix = WH40K, Адептус Механикус
 
 ent-BulletHeavyBolter = { ent-BaseBullet }
 
 ent-BulletHeavyElectricArc = { ent-BaseBullet }
+    .suffix = WH40K, Адептус Механикус
 
 ent-BulletLondoronMk2 = { ent-BaseBullet }
 
 ent-BulletLondoronMk2Possessed = { ent-BaseBullet }
 
 ent-BulletPhosphor = { ent-BaseBullet }
+    .suffix = WH40K, Адептус Механикус
 
 ent-BulletRadCarabin = урановая пуля
+    .suffix = WH40K, Адептус Механикус
 
 ent-BulletSentine = пуля часового
 
 ent-BulletSerpenta = { ent-BaseBullet }
+    .suffix = WH40K, Адептус Механикус
 
 ent-Cartridge10mm = патрон (10 мм)
 
@@ -123,10 +132,12 @@ ent-CartridgeBolter = патрон (.75 болт)
 
 ent-CartridgeElectricArc = патрон электродугового оружия
     .desc = Передаёт цели сокрушительный разряд электричества.
+    .suffix = WH40K, Адептус Механикус
 
 ent-CartridgeFlameThrower = метан
 
 ent-CartridgeGalvanic = гальванический патрон
+    .suffix = WH40K, Адептус Механикус
 
 ent-CartridgeHeavyBolter = патрон тяжёлого болтера
     .desc = Тяжёлый болт для станкового тяжёлого болтера.
@@ -142,8 +153,10 @@ ent-CartridgeLondoronMk2Possessed = одержимый патрон Лондор
 
 ent-CartridgePhosphor = патрон фосфорного оружия
     .desc = Испускает мощное свечение.
+    .suffix = WH40K, Адептус Механикус
 
 ent-CartridgeRadCarabin = радиоактивный патрон (.308)
+    .suffix = WH40K, Адептус Механикус
 
 ent-CartridgeRocketAP = бронебойная ракета
     .desc = Бронебойный ракетный выстрел для многоразовых РПГ.
@@ -153,15 +166,19 @@ ent-CartridgeRocketHE = осколочно-фугасная ракета
 
 ent-CartridgeSerpenta = патрон серпенты
     .desc = Излучает свет и сжигает
+    .suffix = WH40K, Адептус Механикус
 
 ent-CatachanKnife = катачанский нож
     .desc = Прочный боевой нож, любимый бойцами джунглей с Катачана.
+    .suffix = WH40K, Катачан
 
 ent-CatachanMachete = катачанское мачете
     .desc = Тяжёлое джунглевое мачете, которым удобно рубить и заросли, и врагов.
+    .suffix = WH40K, Катачан
 
 ent-ChPointLathe = очиститель данных Хаоса
     .desc = Старый станок для преобразования данных, сохранившийся в качестве декорации.
+    .suffix = WH40K, Еретики, Декор
 
 ent-Chainsword = пиломеч
     .desc = Врррррууум!
@@ -174,12 +191,15 @@ ent-ChainswordEvestiator = Эвисцератор
 
 ent-ChaosFlameThrowerGun = хаос-огнемёт
     .desc = Осквернённый огнемёт, изрыгающий липкий поток воспламенённого прометия. Любим еретиками за способность заливать траншеи и блиндажи очищающим, с их точки зрения, пламенем.
+    .suffix = WH40K, Хаос
 
 ent-ChaosMachete = хаоситское мачете
     .desc = Мачете, коим владеют культисты хаоса, оно сделано из заостренного куска металолома, но удар его все так же опасен.
+    .suffix = WH40K, Хаос
 
 ent-ChaosProp = комиссар
     .desc = Через 10 тысяч лет пусть галактика горит в огне.
+    .suffix = WH40K, Декорации
 
 ent-ChaosProp2 = полковник
     .desc = Мы вернулись! Смерть Ложному Императору!
@@ -195,6 +215,7 @@ ent-ChaosProp5 = ветераны
 
 ent-Chaosclub = молоток хаоса
     .desc = Киянка, созданная из куска металла. Используется хаоситами для борьбы с броней.
+    .suffix = WH40K, Хаос
 
 ent-ChaplainDogTag = { ent-StandardDogTag }
 
@@ -202,6 +223,7 @@ ent-ClothingBackpackAstartesBase = { ent-ClothingBackpack }
 
 ent-ClothingBackpackAstartesChaosPowerpack = силовой ранец Чёрного легиона
     .desc = Осквернённый силовой ранец брони Чёрного легиона, украшенный символами Хаоса.
+    .suffix = WH40K, Астартес, Хаос
 
 ent-ClothingBackpackAstartesMk23JumpPack = прыжковый ранец Mk II/III
     .desc = Ранний прыжковый ранец силовой брони космодесантника.
@@ -223,9 +245,11 @@ ent-ClothingBackpackAstartesMk6Powerpack = силовой ранец Mk VI
 
 ent-ClothingBackpackAstartesMk7BlackTemplarsPowerpack = силовой ранец Черных Храмовников
     .desc = Силовой ранец Астартес в цветах Черных Храмовников.
+    .suffix = WH40K, Астартес, Империум, Чёрные Храмовники
 
 ent-ClothingBackpackAstartesMk7EmperorsChildrenPowerpack = силовой ранец Детей Императора
     .desc = Силовой ранец Астартес, переоформленный в цвета Детей Императора.
+    .suffix = WH40K, Астартес, Хаос, Дети Императора
 
 ent-ClothingBackpackAstartesMk7JumpPack = прыжковый ранец Mk VII
     .desc = Прыжковый ранец силовой брони космодесантника.
@@ -235,6 +259,7 @@ ent-ClothingBackpackAstartesMk7Powerpack = силовой ранец Ультр�
 
 ent-ClothingBackpackAstartesAquilaPowerpack = силовой ранец «Аквила»
     .desc = Багровый силовой ранец для брони Адептус Астартес.
+    .suffix = WH40K, Астартес, Аквила
 
 ent-ClothingBackpackCULT1 = рюкзак культиста Хаоса
     .desc = Рюкзак, сотканный из кожи неведомого происхождения, вмещает припасы, оружие и тайные книги служителей Хаоса.
@@ -247,141 +272,183 @@ ent-ClothingBackpackGuard = рюкзак гвардейца
 
 ent-ClothingBackpackOrk = сумка бойза
     .desc = Сумка, что носят бойзы
+    .suffix = WH40K, Орки
 
 ent-ClothingBackpackOrkBoss = сумка босса
     .desc = Сумка, что носят боссы
+    .suffix = WH40K, Орки
 
 ent-ClothingBackpackPsykerSatchel = псайкана-сумка
     .desc = Полевая сумка для записей, фокусировочных печатей и расходников санкционированного псайкера.
 
 ent-ClothingBackpackSatchelChaosWheel = сумка с колесом Хаоса
     .desc = Потёртая сумка культиста, украшенная символом Колеса Хаоса. Знаки Варпа на её поверхности иногда вспыхивают, внушая страх и даруя странную защиту.
+    .suffix = WH40K, Культ Хаоса
 
 ent-ClothingBackpackSkitarii = радиевый ранец
     .desc = Ранец скитарийцев.
+    .suffix = WH40K, Адептус Механикус
 
 ent-ClothingBackpackTau = полевой ранец касты Огня
     .desc = Компактный ранец для запасов, пайков и всего необходимого в походе.
+    .suffix = WH40K, Тау
 
 ent-ClothingBackpackTechpriest = ранец техножреца
     .desc = Ранец, что пока не имеет особо выделяющихся модулей.
+    .suffix = WH40K, Адептус Механикус
 
 ent-ClothingBackpackTechpriestDendrite = ранец с дендритами
     .desc = Этот ранец техножрецов оснащён двумя дополнительными меха-дендритами
+    .suffix = WH40K, Адептус Механикус
 
 ent-ClothingBackpackTechpriestDendriteSlaanesh = ранец с дендритами Слаанеш
     .desc = Этот ранец техножрецов оснащён двумя дополнительными меха-дендритами
+    .suffix = WH40K, Тёмный Механикум, Слаанеш
 
 ent-ClothingBackpackVox = вокс рюкзак
     .desc = Рюкзак, оборудованный разного рода электронникой, позволяющей передавать в штаб разведданные и получать за это пополнение ваших запасов.
+    .suffix = WH40K, Гвардия
 
 ent-ClothingBackpackVoxChaos = хаос-вокс рюкзак
     .desc = Еретический полевой вокс-ранец. Поддерживает вызов снабжения только для фракции Еретиков и списывает средства из их общего бюджета.
+    .suffix = WH40K, Еретики
 
 ent-ClothingBeltChaplain = пояс клерика
     .desc = Одежна священнослужителя.
+    .suffix = WH40K, Священник
 
 ent-ClothingBeltKriegWebbing = разгрузка Крига
     .desc = Компактная окопная разгрузка с подсумками под запасные фильтры и полевой комплект.
+    .suffix = WH40K, Криг
 
 ent-ClothingBeltTau = разгрузочный пояс касты Огня
     .desc = Разгрузочный пояс для боеприпасов, инструментов и полевого снаряжения.
+    .suffix = WH40K, Тау
 
 ent-ClothingBeltTauEthereal = церемониальный пояс эфириала
     .desc = Украшенный пояс для личных принадлежностей и знаков статуса эфириала.
+    .suffix = WH40K, Тау
 
 ent-ClothingEyesHudGuard = тактические очки
     .desc = Защитят от осколков и грязи
+    .suffix = WH40K, Гвардия
 
 ent-ClothingEyesHudTechPriest = визор техножреца
-    .desc = Заглушка.
+    .desc = Защищает глаза техножреца от ярких вспышек.
+    .suffix = WH40K, Адептус Механикус
 
 ent-ClothingEyesHudTechPriestAdm = визор должностей
     .desc = Этот визор позволяет техножрецам отслеживать должности и доступы
+    .suffix = WH40K, Адептус Механикус
 
 ent-ClothingEyesHudTechPriestMed = визор повреждений
     .desc = Этот визор позволяет техножрецам лучше отслеживать урон и статус цели
+    .suffix = WH40K, Адептус Механикус
 
 ent-ClothingGasTechPriest = противогаз
     .desc = Противогаз оснащённый визором.
+    .suffix = WH40K, Адептус Механикус
 
 ent-ClothingHandsGlovesBloodPact = перчатки Армии Кровавого Договора
     .desc = боевые перчатки.
+    .suffix = WH40K, Кровавый пакт
 
 ent-ClothingHandsGlovesChirurgeonSaw = перчатка-пила хирургеона
     .desc = Жестокая наручная пила, которой полевые хирургеоны пилят, ампутируют и ведут лечение по-своему.
 
 ent-ClothingHandsGlovesCombatColonel = перчатки полковника
     .desc = Перчатки для старшего офицера Имперской Гвардии.
+    .suffix = WH40K, Гвардия
 
 ent-ClothingHandsGlovesCombatCommissar = перчатки комиссара
     .desc = Крайне удобны для одновременного удержания болт-пистолета и пиломеча в одних руках.
 
 ent-ClothingHandsGlovesCombatVoidsman = боевые перчатки
     .desc = Боевые перчатки флота.
+    .suffix = WH40K, Войдсмены
 
 ent-ClothingHandsGlovesCombatcult = боевые перчатки
     .desc = Боевые перчатки культиста.
+    .suffix = WH40K, Культ Хаоса
 
 ent-ClothingHandsGlovesInquisition = перчатки инквизиции
     .desc = боевые перчатки.
+    .suffix = WH40K, Инквизиция, BOOSTY
 
 ent-ClothingHandsGlovesKrieg = перчатки Крига
     .desc = Плотные окопные перчатки, защищающие руки от грязи, холода и тяжёлой службы.
+    .suffix = WH40K, Криг
 
 ent-ClothingHandsGlovesMoebian6 = Мёбиан-6 перчатки
     .desc = Перчатки полка Мёбиан-6 гвардейцев предателей.
+    .suffix = WH40K, Мёбиан-6
 
 ent-ClothingHandsGlovesTau = полевые перчатки касты Огня
     .desc = Лёгкие тактические перчатки для долгих маршей и уверенного обращения с оружием.
+    .suffix = WH40K, Тау
 
 ent-ClothingHandsGlovesTechpriest = перчатки техножреца
     .desc = Изолированные перчатки для работы.
+    .suffix = WH40K, Адептус Механикус
 
 ent-ClothingHandsGlovesTzeentch = перчатки культиста Тзинча
     .desc = Перчатки культиста Перемен.
+    .suffix = WH40K, Тзинч
 
 ent-ClothingHandsGlovesVst = перчатки востроянца
     .desc = Обычная униформа.
+    .suffix = WH40K, Востроянцы
 
 ent-ClothingHeadArafatkaChaos = хаоситская арафатка
     .desc = Тёмный полевой платок, который любят ренегаты, культисты и налётчики варбанда.
+    .suffix = WH40K, Хаос
 
 ent-ClothingHeadChaosSlaaneshChoisenHelmet = Шлем избранного Слаанеша
     .desc = Прочная броня избранного Слаанеша
+    .suffix = WH40K, Еретики, Тзинч
 
 ent-ClothingHeadCommissar = фуражка комиссара
     .desc = Идеальный головной убор для выкриков в духе 'ВПЕРЁД, СОБАКИ!'.
 
 ent-ClothingHeadHatCatachanBandana = катачанская бандана
     .desc = Ярко-красная бандана, которую носят бойцы джунглей.
+    .suffix = WH40K, Катачан
 
 ent-ClothingHeadHatCatachanBeret = катачанский берет
     .desc = Красный берет закалённых ветеранов Катачана.
+    .suffix = WH40K, Катачан
 
 ent-ClothingHeadHatCatachanCap = катачанское кепи
     .desc = Лёгкое полевое кепи, которое не мешает в джунглях и не цепляется за ветви.
+    .suffix = WH40K, Катачан
 
 ent-ClothingHeadHatCatachanHeadband = катачанская повязка
     .desc = Простая повязка, чтобы пот не лез в глаза в разгар боя.
+    .suffix = WH40K, Катачан
 
 ent-ClothingHeadHatValhallanCap = полевая фуражка вальхалльцев
     .desc = Практичная полевая фуражка, привычная для дисциплинированных вальхалльских частей вдали от самой злой стужи.
+    .suffix = WH40K, Валхалла
 
 ent-ClothingHeadHatValhallanPapakhaCaptain = папаха капитана вальхалльцев
     .desc = Богато отделанная папаха офицера, привычного руководить зимними кампаниями.
+    .suffix = WH40K, Валхалла
 
 ent-ClothingHeadHatValhallanPapakhaSergeant = папаха сержанта вальхалльцев
     .desc = Высокая меховая папаха ветерана-сержанта, заслужившего право командовать в снежной мясорубке.
+    .suffix = WH40K, Валхалла
 
 ent-ClothingHeadHatValhallanUshanka = ушанка вальхалльца
     .desc = Меховая ушанка, без которой в ледяных окопах Валхаллы долго не протянешь.
+    .suffix = WH40K, Валхалла
 
 ent-ClothingHeadHelldriverHelmet = шлем B-01 TACTICAL
     .desc = Это стандартная версия Суперземли, изготовленная из того же титана, что и корпус Уничтожителя.
+    .suffix = WH40K, Адская Бригада
 
 ent-ClothingHeadHelmetAstartesChaos = шлем Чёрного легиона
     .desc = Герметичный шлем осквернённой силовой брони Чёрного легиона, рассчитанный на анатомию Адептус Астартес.
+    .suffix = WH40K, Астартес, Хаос
 
 ent-ClothingHeadHelmetAstartesMk2 = шлем Mk II
     .desc = Герметичный шлем силовой брони космодесантника, рассчитанный на анатомию Адептус Астартес.
@@ -400,236 +467,314 @@ ent-ClothingHeadHelmetAstartesMk6 = шлем Mk VI
 
 ent-ClothingHeadHelmetAstartesMk7 = шлем Ультрамаринов Mk VII "Аквила"
     .desc = Герметичный шлем силовой брони Ультрамаринов, рассчитанный на анатомию Адептус Астартес.
+    .suffix = WH40K, Астартес
 
 ent-ClothingHeadHelmetAstartesAquila = шлем «Аквила»
     .desc = Герметичный багровый шлем силовой брони, рассчитанный на анатомию Адептус Астартес.
+    .suffix = WH40K, Астартес, Аквила
 
 ent-ClothingHeadHelmetAstartesMk7BlackTemplars = шлем Черных Храмовников
     .desc = Шлем Mk VII "Аквила" в цветах Черных Храмовников.
+    .suffix = WH40K, Астартес, Империум, Чёрные Храмовники
 
 ent-ClothingHeadHelmetAstartesMk7EmperorsChildren = шлем Детей Императора
     .desc = Шлем Mk VII "Аквила", расписанный в вычурных цветах Детей Императора.
+    .suffix = WH40K, Астартес, Хаос, Дети Императора
 
 ent-ClothingHeadHelmetBloodPact = шлем Армии Кровавого Договора
     .desc = Стандартный шлем
+    .suffix = WH40K, Кровавый пакт
 
 ent-ClothingHeadHelmetFlak = флак-шлем
     .desc = Стандартная каска, выдаваемая солдатам имперской гвардии.
+    .suffix = WH40K, Гвардия
 
 ent-ClothingHeadHelmetFlakAdv = панцирный шлем
     .desc = Продвинутый шлем имперской гвардии, оснащённой системой замкнутого дыхания, позволяющей солдату изолировать свои дыхательные пути от внешней среды и дышать из любого баллона.
+    .suffix = WH40K, Гвардия
 
 ent-ClothingHeadHelmetFlakAdvCyan = циановый панцирный шлем
     .desc = { ent-ClothingHeadHelmetFlakAdv.desc }
+    .suffix = WH40K, Гвардия, голубой
 
 ent-ClothingHeadHelmetFlakAdvHeresy = шлем адской бригады
     .desc = Тяжёлый шлем гвардейца-предателя панцирного образца, собранный из усиленных плит и трофейной герметизации для штурмовых атак.
+    .suffix = WH40K, Еретики, Адская Бригада
 
 ent-ClothingHeadHelmetFlakAdvInquisition = флак-шлем с респиратором инквизиции
     .desc = Стандартная каска, выдаваемая солдатам имперской гвардии, но с респиратором.
+    .suffix = WH40K, Инквизиция, BOOSTY
 
 ent-ClothingHeadHelmetFlakAdvSergVst = шлем сержанта востроянцев
     .desc = Обычная униформа.
+    .suffix = WH40K, Востроянцы
 
 ent-ClothingHeadHelmetFlakAdvVst = шлем востроянца
     .desc = Обычная униформа.
+    .suffix = WH40K, Востроянцы
 
 ent-ClothingHeadHelmetFlakCHAOS = композитный шлем культа Хаоса
     .desc = Стандартный шлем, выкованный из тёмного металла и осквернённый рунами Хаоса. Защищает голову культиста, но внушает ужас своим видом.
+    .suffix = WH40K, Культ Хаоса
 
 ent-ClothingHeadHelmetFlakCandle = шлем со свечкой
     .desc = это идиотизм или вынужденная мера?
+    .suffix = WH40K, Гвардия
 
 ent-ClothingHeadHelmetFlakCandleChaos = шлем со свечкой
     .desc = это идиотизм или вынужденная мера?
+    .suffix = WH40K, Еретики
 
 ent-ClothingHeadHelmetFlakCyan = циановый флак-шлем
     .desc = { ent-ClothingHeadHelmetFlak.desc }
+    .suffix = WH40K, Гвардия, голубой
 
 ent-ClothingHeadHelmetFlakInquisition = флак-шлем инквизиции
     .desc = Стандартная каска, выдаваемая солдатам имперской гвардии.
+    .suffix = WH40K, Инквизиция, BOOSTY
 
 ent-ClothingHeadHelmetFlakMed = шлем с визором
     .desc = Шлем с медицинским визором, что носят хирургеоны.
+    .suffix = WH40K, Гвардия
 
 ent-ClothingHeadHelmetFlakMedCyan = циановый шлем с визором
     .desc = { ent-ClothingHeadHelmetFlakMed.desc }
+    .suffix = WH40K, Гвардия
 
 ent-ClothingHeadHelmetFlakMedInquisition = шлем с визором инквизиции
     .desc = Шлем с медицинским визором, что носят хирургеоны.
+    .suffix = WH40K, Инквизиция, BOOSTY
 
 ent-ClothingHeadHelmetFlakResp = флак-шлем с респиратором
     .desc = Стандартная каска, выдаваемая солдатам имперской гвардии, но с респиратором.
+    .suffix = WH40K, Гвардия
 
 ent-ClothingHeadHelmetFlakWhiteDented = помятый флак-шлем Белого Щита
     .desc = Побитый резервный флак-шлем с белым щитом и заметными следами долгой службы.
+    .suffix = WH40K, Белый Щит, помятый
 
 ent-ClothingHeadHelmetFlakWhiteShield = флак-шлем Белого Щита
     .desc = Резервный флак-шлем с белым щитом, который выдают свежему подкреплению.
+    .suffix = WH40K, Белый Щит
 
 ent-ClothingHeadHelmetHardsuitTechpriest = шлем скафандра техножреца
     .desc = Шлем скафандра для техножрецов, что ещё слишком слабо оснащены бионикой.
+    .suffix = WH40K, Адептус Механикус
 
 ent-ClothingHeadHelmetHardsuitTechpriestMarsMagos = капюшон магоса
     .desc = Шлем скафандра магоса с капюшоном робы.
+    .suffix = WH40K, Адептус Механикус
 
 ent-ClothingHeadHelmetHardsuitUnremoableTechpriest = { ent-ClothingHeadHelmetHardsuitTechpriest }
+    .suffix = WH40K, Адептус Механикус
 
 ent-ClothingHeadHelmetHardsuitVoidsmanGrenadier = шлем гренадёра войдсмена
     .desc = Шлем гренадёрской модификации скафандра войдсмена.
+    .suffix = WH40K, Войдсмены
 
 ent-ClothingHeadHelmetHardsuitVoidsmanOfficer = шлем офицера войдсмена
     .desc = Шлем офицерской модификации скафандра войдсмена.
+    .suffix = WH40K, Войдсмены
 
 ent-ClothingHeadHelmetHardsuitVoidsmanSergeant = шлем сержанта войдсмена
     .desc = Шлем сержантской модификации скафандра войдсмена.
+    .suffix = WH40K, Войдсмены
 
 ent-ClothingHeadHelmetHardsuitVoidsmanStandard = шлем войдсмена
     .desc = Шлем стандартного скафандра войдсмена.
+    .suffix = WH40K, Войдсмены
 
 ent-ClothingHeadHelmetHardsuitAristocrat = аристократический шлем скафандра
     .desc = Выдвижной шлем скафандра с отделкой для знати.
+    .suffix = WH40K, Аристократия
 
 ent-ClothingHeadHelmetHeresiarchCardinal =  шлем кардинала ересиарха
     .desc = Шлем кардинала ересиарха.
+    .suffix = WH40K, Ересиарх
 
 ent-ClothingHeadHelmetHeresiarchKhorne = панцирный шлем ересиарха Кхорна
     .desc = Латунно-красный панцирный шлем с хищным силуэтом, собранный для лидера культа, идущего путём ярости и ближней бойни.
+    .suffix = WH40K, Ересиарх
 
 ent-ClothingHeadHelmetHeresiarchNurgle = панцирный шлем ересиарха Нургла
     .desc = Тяжёлый шлем, покрытый язвами, потускневшей бронзой и знаками разложения, но всё ещё удивительно прочный.
+    .suffix = WH40K, Ересиарх
 
 ent-ClothingHeadHelmetHeresiarchSlaanesh = панцирный шлем ересиарха Слаанеш
     .desc = Вычурный панцирный шлем с яркими лакированными пластинами и изящным профилем, созданный внушать восторг и ужас.
+    .suffix = WH40K, Ересиарх
 
 ent-ClothingHeadHelmetHeresiarchTzeentch = панцирный шлем ересиарха Тзинча
     .desc = Изломанный панцирный шлем, чьи синие пластины и текучие узоры будто меняются под разным углом зрения.
+    .suffix = WH40K, Ересиарх
 
 ent-ClothingHeadHelmetKrieg = шлем Крига
     .desc = Укреплённый окопный шлем кригского образца, созданный для пепла, грязи и осколков.
+    .suffix = WH40K, Криг
 
 ent-ClothingHeadHelmetMoebian6 = Мёбиан-6 шлем
     .desc = шлем полка Мёбиан-6 гвардейцев предателей.
+    .suffix = WH40K, Мёбиан-6
 
 ent-ClothingHeadHelmetOrk = шляпа бойза
     .desc = Шляпа, что носят бойзы
+    .suffix = WH40K, Орки
 
 ent-ClothingHeadHelmetPsyker = шлем псайкера
     .desc = Шлем, защищающий голову псайкера не только от физических, но и ментальных угроз.
+    .suffix = WH40K, Псайкер
 
 ent-ClothingHeadHelmetRager = шлем рейджера Мёбианского 6-го полка
     .desc = Шлем гвардейцев-предателей Мёбианского 6-го полка. Этот экземпляр отмечен следами боёв и грубого ремонта.
+    .suffix = WH40K, Мёбиан-6
 
 ent-ClothingHeadHelmetSavlar = савларский шлем
     .desc = Потасканный шлем савларцев, собранный с утилитарной жёсткостью и привычкой выживать в дряни.
+    .suffix = WH40K, Савлар
 
 ent-ClothingHeadHelmetSpecialist = шлем специалиста
     .desc = Улучшенный шлем специалиста с оптикой ночного видения и переключаемым отображателем жизненных показателей.
+    .suffix = WH40K, Специалист
 
 ent-ClothingHeadHelmetTau = шлем касты Огня
     .desc = Линейный боевой шлем воина касты Огня для затяжных перестрелок и манёвров.
+    .suffix = WH40K, Тау
 
 ent-ClothingHeadHelmetTauBreach = штурмовой шлем
     .desc = Усиленный шлем для штурмовых групп с улучшенной лобовой защитой и герметизацией.
+    .suffix = WH40K, Тау
 
 ent-ClothingHeadHelmetTechpriestMarsSkitarii = капюшон робы скитария
     .desc = Священное одеяние, что прикроет вашу бренную плоть.
+    .suffix = WH40K, Адептус Механикус
 
 ent-ClothingHeadHelmetTechpriestMarsSkitariiAvangard = шлем авангарда скитариев
     .desc = Священное одеяние, что защитит вашу голову от радиации.
+    .suffix = WH40K, Адептус Механикус
 
 ent-ClothingHeadHelmetTzeentch = шлем культиста Тзинча
     .desc = Шлем культиста Перемен.
+    .suffix = WH40K, Тзинч
 
 ent-ClothingHeadHelmetValhallan = шлем вальхалльца
     .desc = Утеплённый стальной шлем, способный пережить и осколки, и ледяной ветер Валхаллы.
+    .suffix = WH40K, Валхалла
 
 ent-ClothingHeadHelmetrHeresy = шлем еретика
     .desc = Стандартный шлем гвардейца-предателя
+    .suffix = WH40K, Еретики
 
 ent-ClothingHeadHoodChameleonChs = капюшон хамелеолинового плаща
     .desc = Капюшон, сотканный из хамелеолиновых волокон, несущий печать Хаоса.
+    .suffix = WH40K, Культ Хаоса
 
 ent-ClothingHeadHoodChameleonImp = капюшон хамелеолинового плаща
     .desc = Капюшон, сотканный из хамелеолиновых волокон.
+    .suffix = WH40K, Гвардия
 
 ent-ClothingHeadHoodRainChs = капюшон плаща-палатки
     .desc = Полезно при дожде.
+    .suffix = WH40K, Культ Хаоса
 
 ent-ClothingHeadHoodRainImp = капюшон плаща-палатки
     .desc = Полезно при дожде.
+    .suffix = WH40K, Гвардия
 
 ent-ClothingHeadHoodTzeentchLiet = капюшон избранного Тзинча
     .desc = Прочный доспех избранного Тзинча
+    .suffix = WH40K, Еретики, Тзинч
 
 ent-ClothingHeadHoodTzeentchSerg = капюшон чемпиона Тзинча
     .desc = Прочный капюшон чемпиона Тзинча
+    .suffix = WH40K, Еретики, Тзинч
 
 ent-ClothingHeadKhorne = Шлем Чемпиона Кхорна
     .desc = Крепкий шлем чемпиона Кхорна
+    .suffix = WH40K, Еретики, Кхорн
 
 ent-ClothingHeadMauler = шлем Маулера
     .desc = Крепкая броня, почти полностью покрывающее тело и дающая хорошую защиту от большинства видов повреждений.
+    .suffix = WH40K, Еретики, Маулер
 
 ent-ClothingHeadOfficer = фуражка офицера
     .desc = Самая обыкновенная фуражка, принадлежащая кому-то из офицеров.
+    .suffix = WH40K, Гвардия
 
 ent-ClothingHeadOfficerCyan = циановая фуражка офицера
     .desc = { ent-ClothingHeadOfficer.desc }
+    .suffix = WH40K, Гвардия, голубой
 
 ent-ClothingHeadScarfChaos = головной мешок
     .desc = Простой головной мешок, но его ткань пропитана символами Хаоса. Защищает голову и придаёт культисту жуткий вид.
+    .suffix = WH40K, Культ Хаоса
 
 ent-ClothingHeadSgt = кепка сержанта
     .desc = Самая обыкновенная кепка, принадлежащая кому-то из сержантов.
+    .suffix = WH40K, Гвардия
 
 ent-ClothingHeadSlaanesh = Шлем Чемпиона Слаанеш
     .desc = Какая роскошь! Специально для тех кто хочет сохранить лицо
+    .suffix = WH40K, Еретики, Слаанеш
 
 ent-ClothingHeadVet = берет
     .desc = Берет Гвардейца, что принадлежит ветерану или офицеру.
+    .suffix = WH40K, Гвардия
 
 ent-ClothingHeadVetInquisition = берет инквизиции
     .desc = Берет Гвардейца, что принадлежит ветерану или офицеру.
+    .suffix = WH40K, Инквизиция, BOOSTY
 
 ent-ClothingHeadsetVoxBackpack = гарнитура радиста
 
 ent-ClothingHeadsetVoxBackpackHeretics = еретическая гарнитура радиста
+    .suffix = WH40K, Еретики
 
 ent-ClothingHeadsetVoxBackpackImperium = имперская гарнитура радиста
+    .suffix = WH40K, Империум
 
 ent-ClothingMaskGasBloodPact = маска Армии Кровавого Договора
     .desc = Грубая боевая маска Кровавого Договора, скрывающая лицо и защищающая дыхание от пыли и газа.
+    .suffix = WH40K, Кровавый пакт
 
 ent-ClothingMaskGasChaosCultist1 = противогаз Хаоса
     .desc = Он вообще работает? Был омыт в крови детей.
+    .suffix = WH40K, Культ Хаоса
 
 ent-ClothingMaskGasChaosCultist2 = противогаз Хаоса
     .desc = Он вообще работает? Сделан из человеческой кожи.
+    .suffix = WH40K, Культ Хаоса
 
 ent-ClothingMaskGasCultist3 = респиратор культиста
     .desc = Зловещий респиратор, украшенный символами Хаоса. Он защищает дыхательные пути и изредка смягчает удары по лицу за счёт твёрдого каркаса.
+    .suffix = WH40K, Культ Хаоса
 
 ent-ClothingMaskGasGuardsman = респиратор
     .desc = Маска защищающая дыхательные пути.
+    .suffix = WH40K, Гвардия
 
 ent-ClothingMaskGasHellishForeman = респиратор адской бригады
     .desc = Стандартный респиратор, защищающий только дыхательные пути.
+    .suffix = WH40K, Культ Хаоса, Адская Бригада
 
 ent-ClothingMaskGasKrieg = противогаз Крига
     .desc = Герметичный окопный противогаз с широкими линзами и круглыми фильтрами для ядовитого тумана и смрадных фронтов.
+    .suffix = WH40K, Криг
 
 ent-ClothingMaskGasMoebian6 = Мёбиан-6 маска
     .desc = Маска полка Мёбиан-6 гвардейцев предателей.
+    .suffix = WH40K, Мёбиан-6
 
 ent-ClothingMaskGasOrk = маска бойза
     .desc = Маска, что носят бойзы
+    .suffix = WH40K, Орки
 
 ent-ClothingMaskGasTechPriest = респиратор
     .desc = Стандартный респиратор, защищающий только дыхательные пути.
+    .suffix = WH40K, Адептус Механикус
 
 ent-ClothingMaskGasVst = противогаз востроянца
     .desc = Герметичный противогаз с меховой отделкой, защищающий от ядовитого воздуха и пронизывающего холода.
+    .suffix = WH40K, Востроянцы
 
 ent-ClothingNeckChaosKhorneMedal = знак Кхорна
     .desc = Кровавый трофей в честь бога войны.
@@ -648,33 +793,42 @@ ent-ClothingNeckChaosUndividedMedal = знак неделимого Хаоса
 
 ent-ClothingNeckCloakChameleonChs = хамелеолиновый плащ
     .desc = Богохульный плащ, сотканный из хамелеолиновых волокон и благословлённый Тёмными Богами. Владелец исчезает из виду, пока остаётся неподвижным.
+    .suffix = WH40K, Культ Хаоса
 
 ent-ClothingNeckCloakChameleonImp = хамелеолиновый плащ
     .desc = Плащ, сотканный из хамелеолиновых волокон. При надетом виде владелец постепенно исчезает из виду, пока остаётся неподвижным.
+    .suffix = WH40K, Гвардия
 
 ent-ClothingNeckCloakFlesh = Плащ из плоти
     .desc = Среди множества лиц сотканных в единое полотно, вы узнаете одно.. Это ваше лицо!
+    .suffix = WH40K, Гвардия
 
 ent-ClothingNeckCloakRainChs = плащ-палатка
     .desc = Полезно при дожде.
+    .suffix = WH40K, Культ Хаоса
 
 ent-ClothingNeckCloakRainImp = плащ-палатка
     .desc = Полезно при дожде.
+    .suffix = WH40K, Гвардия
 
 ent-ClothingNeckCloakTauCommander = плащ шас'эль
     .desc = Знаковая командная мантия, подчёркивающая высокий ранг внутри кадра.
+    .suffix = WH40K, Тау
 
 ent-ClothingNeckCloakVst = накидка лейтенанта востроянцев
     .desc = Обычная униформа.
+    .suffix = WH40K, Востроянцы
 
 ent-ClothingNeckHelldriver = плащ "FOESMASHER"
     .desc = Прочные, водонепроницаемые и с теплоизоляционной подкладкой, оставшиеся после производства палаток.
+    .suffix = WH40K, Адская Бригада
 
 ent-ClothingNeckImperialAquilaMedal = медаль Аквилы
     .desc = Имперская награда с двуглавой Аквилой.
 
 ent-ClothingNeckImperialCatachanToken = катачанский жетон
     .desc = Простой армейский жетон на цепочке. Пластина плотная и даёт хотя бы немного лишней защиты.
+    .suffix = WH40K, Катачан
 
 ent-ClothingNeckImperialCrossMedal = крест заслуг
     .desc = Имперская награда за безупречную службу.
@@ -687,6 +841,7 @@ ent-ClothingNeckImperialInquisitionSeal = печать чистоты
 
 ent-ClothingNeckInqusition = цель Экклезиархии
     .desc = Цепочка с знаком Экклезиархии.
+    .suffix = WH40K, Священник
 
 ent-ClothingNeckRobeGenetorTechpriestMars = Роба генетуса
     .desc = Судя по цветам, этот генетус Марса...
@@ -694,6 +849,7 @@ ent-ClothingNeckRobeGenetorTechpriestMars = Роба генетуса
               Мощь Машинного Бога входит в тебя.
               Ненависть Машинного Бога ведёт тебя.
               Машинный Бог дарит тебе жизнь. Оживи!»
+    .suffix = WH40K, Адептус Механикус
 
 ent-ClothingNeckRobeGenetorTechpriestMarsChaos = Роба генетуса
     .desc = Судя по цветам, этот генетус хаоса...
@@ -701,12 +857,14 @@ ent-ClothingNeckRobeGenetorTechpriestMarsChaos = Роба генетуса
               Мощь Машинного Бога входит в тебя.
               Ненависть Машинного Бога ведёт тебя.
               Машинный Бог дарит тебе жизнь. Оживи!»
+    .suffix = WH40K, Тёмный Механикум
 
 ent-ClothingNeckRobeGenetorTechpriestSlaanesh = роба техножреца Слаанеш
     .desc = Судя по цветам, этот слаанешитский техножрец...
             «...Мы создаём инновации, пока вы копируете.
               Мы открываем, пока вы забиваетесь в угол.
               Мы познаём всё, тогда как вы отказываетесь выходить за рамки убогих ограничений...»
+    .suffix = WH40K, Тёмный Механикум, Слаанеш
 
 ent-ClothingNeckRobeTechpriestAgripinaa = Роба техножреца
     .desc = Судя по цветам, этот техножрец Агрипины...
@@ -714,6 +872,7 @@ ent-ClothingNeckRobeTechpriestAgripinaa = Роба техножреца
               Нет силы в плоти, только слабость.
               Нет постоянства в плоти, только распад.
               Нет определённости во плоти, только смерть.»
+    .suffix = WH40K, Адептус Механикус, Агрипинаа
 
 ent-ClothingNeckRobeTechpriestGraia = Роба техножреца
     .desc = Судя по цветам, этот техножрец Грайи...
@@ -721,6 +880,7 @@ ent-ClothingNeckRobeTechpriestGraia = Роба техножреца
               Нет силы в плоти, только слабость.
               Нет постоянства в плоти, только распад.
               Нет определённости во плоти, только смерть.»
+    .suffix = WH40K, Адептус Механикус, Грайя
 
 ent-ClothingNeckRobeTechpriestLucius = Роба техножреца
     .desc = Судя по цветам, этот техножрец Люции...
@@ -728,6 +888,7 @@ ent-ClothingNeckRobeTechpriestLucius = Роба техножреца
               Нет силы в плоти, только слабость.
               Нет постоянства в плоти, только распад.
               Нет определённости во плоти, только смерть.»
+    .suffix = WH40K, Адептус Механикус, Люций
 
 ent-ClothingNeckRobeTechpriestMars = Роба техножреца
     .desc = Судя по цветам, этот техножрец Марса...
@@ -735,12 +896,14 @@ ent-ClothingNeckRobeTechpriestMars = Роба техножреца
               Нет силы в плоти, только слабость.
               Нет постоянства в плоти, только распад.
               Нет определённости во плоти, только смерть.»
+    .suffix = WH40K, Адептус Механикус, Марс
 
 ent-ClothingNeckRobeTechpriestMarsChaos = Роба техножреца
     .desc = Судя по цветам, этот техножрец хаоса...
             «...Мы создаём инновации, пока вы копируете.
               Мы открываем, пока вы забиваетесь в угол.
               Мы познаём всё, тогда как вы отказываетесь выходить за рамки убогих ограничений...»
+    .suffix = WH40K, Тёмный Механикум, Марс
 
 ent-ClothingNeckRobeTechpriestMetalica = Роба техножреца
     .desc = Судя по цветам, этот техножрец Металики...
@@ -748,6 +911,7 @@ ent-ClothingNeckRobeTechpriestMetalica = Роба техножреца
               Нет силы в плоти, только слабость.
               Нет постоянства в плоти, только распад.
               Нет определённости во плоти, только смерть.»
+    .suffix = WH40K, Адептус Механикус, Металика
 
 ent-ClothingNeckRobeTechpriestRiza = Роба техножреца
     .desc = Судя по цветам, этот техножрец Ризы...
@@ -755,18 +919,21 @@ ent-ClothingNeckRobeTechpriestRiza = Роба техножреца
               Нет силы в плоти, только слабость.
               Нет постоянства в плоти, только распад.
               Нет определённости во плоти, только смерть.»
+    .suffix = WH40K, Адептус Механикус, Риза
 
 ent-ClothingNeckRobeTechpriestSamexChaos = Роба техножреца
     .desc = Судя по цветам, этот техножрец Самеха...
             «...Мы создаём инновации, пока вы копируете.
               Мы открываем, пока вы забиваетесь в угол.
               Мы познаём всё, тогда как вы отказываетесь выходить за рамки убогих ограничений...»
+    .suffix = WH40K, Тёмный Механикум, Самех
 
 ent-ClothingNeckRobeTechpriestSarumChaos = Роба техножреца
     .desc = Судя по цветам, этот техножрец Сарума...
             «...Мы создаём инновации, пока вы копируете.
               Мы открываем, пока вы забиваетесь в угол.
               Мы познаём всё, тогда как вы отказываетесь выходить за рамки убогих ограничений...»
+    .suffix = WH40K, Тёмный Механикум, Сарум
 
 ent-ClothingNeckRobeTechpriestStygiesVIII = Роба техножреца
     .desc = Судя по цветам, этот техножрец Стигии VIII...
@@ -774,24 +941,30 @@ ent-ClothingNeckRobeTechpriestStygiesVIII = Роба техножреца
               Нет силы в плоти, только слабость.
               Нет постоянства в плоти, только распад.
               Нет определённости во плоти, только смерть.»
+    .suffix = WH40K, Адептус Механикус, Стигий VIII
 
 ent-ClothingNeckRobeTechpriestXanaChaos = Роба техножреца
     .desc = Судя по цветам, этот техножрец Ксаны II...
             «...Мы создаём инновации, пока вы копируете.
               Мы открываем, пока вы забиваетесь в угол.
               Мы познаём всё, тогда как вы отказываетесь выходить за рамки убогих ограничений...»
+    .suffix = WH40K, Тёмный Механикум, Ксана II
 
 ent-ClothingOuterArmorAdvancedFlakVest = Панцирная броня
     .desc = Крепкая полноразмерная броня, почти полностью покрывающая тело и дающая хорошую защиту от большинства видов повреждений.
+    .suffix = WH40K, Гвардия
 
 ent-ClothingOuterArmorAdvancedFlakVestHeretic = Броня Адской Бригады
     .desc = Аналог брони Касркинов, полноценный панцирный комплект
+    .suffix = WH40K, Еретики, Адская Бригада
 
 ent-ClothingOuterArmorArd = "браня 'ард бойза"
     .desc = "Броня, что носят 'ард бойзы"
+    .suffix = WH40K, Орки
 
 ent-ClothingOuterArmorAstartesChaos = силовая броня Чёрного легиона
     .desc = Осквернённый комплект силовой брони Чёрного легиона, переделанный под анатомию Адептус Астартес и укреплённый варп-скверной.
+    .suffix = WH40K, Астартес, Хаос
 
 ent-ClothingOuterArmorAstartesMk2 = силовая броня Mk II
     .desc = Ранний комплект силовой брони космодесантника, рассчитанный на анатомию Адептус Астартес.
@@ -813,235 +986,309 @@ ent-ClothingOuterArmorAstartesMk6 = силовая броня Mk VI
 
 ent-ClothingOuterArmorAstartesMk7 = силовая броня Ультрамаринов Mk VII "Аквила"
     .desc = Сервоусиленный комплект силовой брони Ультрамаринов, защищающий лучше обычной панцирной брони и рассчитанный на тело космодесантника.
+    .suffix = WH40K, Астартес
 
 ent-ClothingOuterArmorAstartesAquila = силовая броня «Аквила»
     .desc = Багровый сервоусиленный комплект силовой брони, рассчитанный на анатомию Адептус Астартес.
+    .suffix = WH40K, Астартес, Аквила
 
 ent-ClothingOuterArmorAstartesMk7BlackTemplars = силовая броня Черных Храмовников
     .desc = Окрашенная в цвета Черных Храмовников силовая броня Mk VII "Аквила", подогнанная под анатомию Адептус Астартес.
+    .suffix = WH40K, Астартес, Империум, Чёрные Храмовники
 
 ent-ClothingOuterArmorAstartesMk7EmperorsChildren = силовая броня Детей Императора
     .desc = Роскошно окрашенная силовая броня Mk VII "Аквила", ныне оскверненная во славу Детей Императора.
+    .suffix = WH40K, Астартес, Хаос, Дети Императора
 
 ent-ClothingOuterArmorBloodpact = броня Армии Кровавого Договора
     .desc = Достаточно крепкая и лёгкая броня.
+    .suffix = WH40K, Кровавый пакт
 
 ent-ClothingOuterArmorCatachanLight = лёгкая броня катачанцев
     .desc = Лёгкая полевая броня для скорости и свободы движений.
+    .suffix = WH40K, Катачан
 
 ent-ClothingOuterArmorCatachanMedium = броня катачанцев
     .desc = Усиленная полевая броня для штурмов и ближнего боя.
+    .suffix = WH40K, Катачан
 
 ent-ClothingOuterArmorCatachanVest = катачанская разгрузка
     .desc = Практичная разгрузка с подсумками для долгих рейдов.
+    .suffix = WH40K, Катачан
 
 ent-ClothingOuterArmorChaosFlak = осквернённая флак-броня
     .desc = Флак-броня Имперской гвардии, осквернённая знаками Хаоса.
 ent-ClothingOuterArmorChaosVest = лёгкая броня ренегата Вракса
     .desc = Собранный из трофейных пластин и складского снаряжения комплект, подобный тому, что носило ополчение предателей Вракса во время Осады Вракса. Неказист, тяжёл и надёжен в окопной войне.
+    .suffix = WH40K, Культ Хаоса
 
 ent-ClothingOuterArmorCommissar = шинель комиссара
     .desc = Комиссарская шинель - вот он, символ НАСТОЯЩЕЙ власти на поле боя.
 
 ent-ClothingOuterArmorCultistCoat = шинель культиста
     .desc = Тёмная шинель, пропитанная символами Хаоса. Она внушает страх своим видом.
+    .suffix = WH40K, Культ Хаоса
 
 ent-ClothingOuterArmorFlakInquisition = флак-броня инквизиции
     .desc = Полный комплект флак-брони для среднестатестического гвардейца. Обеспечивает усреднённую защиту, но слегка стесняет движения из за своего веса.
+    .suffix = WH40K, Инквизиция, BOOSTY
 
 ent-ClothingOuterArmorFlakVest = флак-броня
     .desc = Полный комплект флак-брони для среднестатестического гвардейца. Обеспечивает усреднённую защиту, но слегка стесняет движения из за своего веса.
+    .suffix = WH40K, Гвардия
 
 ent-ClothingOuterArmorFlakVestCyan = циановая флак-броня
     .desc = { ent-ClothingOuterArmorFlakVest.desc }
+    .suffix = WH40K, Гвардия, голубой
 
 ent-ClothingOuterArmorFlakVestGen = панцирный нагрудник
     .desc = Высококачественный позолоченый панцирный нагрудник офицера, покажет вашим подчинённым статус и власть, а врагу - в кого стрелять.
+    .suffix = WH40K, Гвардия
 
 ent-ClothingOuterArmorFlakVestHeretic = броня еретика
     .desc = Флак-жилет гвардейца-предателя, отличающийся только раскраской и символами.
+    .suffix = WH40K, Еретики
 
 ent-ClothingOuterArmorFlakVestLietVst = броня лейтенанта востроянцев
     .desc = Обычная униформа.
+    .suffix = WH40K, Востроянцы
 
 ent-ClothingOuterArmorFlakVestLight = флак-жилет
     .desc = Облегчённая версия стандартной имперской флак-брони, используется в основном разведчиками.
+    .suffix = WH40K, Гвардия
 
 ent-ClothingOuterArmorFlakVestLightCyan = циановый флак-жилет
     .desc = { ent-ClothingOuterArmorFlakVestLight.desc }
+    .suffix = WH40K, Гвардия, голубой
 
 ent-ClothingOuterArmorFlakVestLightInquisition = флак-жилет инквизиции
     .desc = Облегчённая версия стандартной имперской флак-брони, используется в основном разведчиками.
+    .suffix = WH40K, Инквизиция, BOOSTY
 
 ent-ClothingOuterArmorFlakVestMed = флак-жилет медика
     .desc = Стандартный противоосколочный жилет Имперского Гвардейца с пометкой медика на плече, Кадийского образца. Защитит от осколков, слабых лазеров и мелкокалиберных пуль.
 
 ent-ClothingOuterArmorFlakVestOld = старый флак-жилет
     .desc = Устаревший флак-жилет из старых запасов Муниторума. Защищает, но хуже штатной гвардейской брони.
+    .suffix = WH40K, Старый образец
 
 ent-ClothingOuterArmorFlakVestVst = броня востроянца
     .desc = Обычная униформа.
+    .suffix = WH40K, Востроянцы
 
 ent-ClothingOuterArmorFlaksmug = Кольчуга
     .desc = Кольчуга из промышленного мусора, столь любимая жителями низов улья
+    .suffix = WH40K, Контрабандист
 
 ent-ClothingOuterArmorHeresiarchCardinal = броня ересиарха Кардинала
     .desc = броня ересиарха Кардинала.
+    .suffix = WH40K, Ересиарх
 
 ent-ClothingOuterArmorHeresiarchChaos = броня ересиарха
     .desc = Чёрный панцирный доспех лидера хаоситского культа. По защитным качествам он соответствует офицерскому нагруднику, но выглядит так, словно его закаляли в Варпе.
+    .suffix = WH40K, Ересиарх
 
 ent-ClothingOuterArmorHeresiarchKhorne = броня ересиарха Кхорна
     .desc = Тяжёлый культовый доспех, залитый багрянцем и латунью, рассчитанный на то, чтобы вести паству Кхорна в рубку лицом к лицу.
+    .suffix = WH40K, Ересиарх
 
 ent-ClothingOuterArmorHeresiarchNurgle = броня ересиарха Нургла
     .desc = Раздутая, потемневшая броня, увешанная символами тления. Она выглядит гнилой, но держит удар с мерзкой неотвратимостью.
+    .suffix = WH40K, Ересиарх
 
 ent-ClothingOuterArmorHeresiarchSlaanesh = броня ересиарха Слаанеш
     .desc = Яркий, почти театральный панцирь с выверенными линиями и дерзкими оттенками, созданный для тех, кто превращает бой в спектакль из боли и экстаза.
+    .suffix = WH40K, Ересиарх
 
 ent-ClothingOuterArmorHeresiarchTzeentch = броня ересиарха Тзинча
     .desc = Сине-золотой культовый доспех, покрытый изменчивыми узорами и тайными знаками, будто скрывающими очередной слой замысла.
+    .suffix = WH40K, Ересиарх
 
 ent-ClothingOuterArmorJuniorOfficerArmoredJacket = китель младшего офицера
     .desc = Именно этот прекрасный костюм даётся младшим офицерам флота - достойная награда за вашу службу, не правда ли?
+    .suffix = WH40K, Флот
 
 ent-ClothingOuterArmorKhornechampion = Доспех Чемпиона Кхорна
     .desc = Прочный доспех чемпиона Кхорна
+    .suffix = WH40K, Еретики, Кхорн
 
 ent-ClothingOuterArmorKini = бронебикини
     .desc = Лёгкая полевая броня для скорости и свободы движений.
+    .suffix = WH40K, Еретики, Слаанеш
 
 ent-ClothingOuterArmorKriegCoat = шинель Крига
     .desc = Длинная шинель кригского образца поверх полевой брони, чтобы идти вперёд сквозь грязь, холод и осколки.
+    .suffix = WH40K, Криг
 
 ent-ClothingOuterArmorMajorFlakCoat = флак-плащ майора
     .desc = Старый командирский флак-плащ, доставшийся в наследство от легаси майоров.
+    .suffix = WH40K, Майор, старый образец
 
 ent-ClothingOuterArmorMauler = броня Маулера
     .desc = Крепкая броня, почти полностью покрывающее тело и дающая хорошую защиту от большинства видов повреждений.
+    .suffix = WH40K, Еретики, Маулер
 
 ent-ClothingOuterArmorMoebian6 = Мёбиан-6 броня
     .desc = броня полка Мёбиан-6 гвардейцев предателей.
+    .suffix = WH40K, Мёбиан-6
 
 ent-ClothingOuterArmorMunitorumCoat = муниторумский плащ
     .desc = Служебный плащ снабженца с лёгкими броневставками и креплениями под утилитарное снаряжение.
+    .suffix = WH40K, Муниторум
 
 ent-ClothingOuterArmorMunitorumGreatcoat = усиленный муниторумский плащ
     .desc = Более тяжёлый вариант муниторумского плаща для тех, кто держит на себе весь тыл полка.
+    .suffix = WH40K, Муниторум
 
 ent-ClothingOuterArmorMunitorumRig = муниторумская разгрузка
     .desc = Рабочая разгрузка Муниторума с бронепластинами, инструментальными креплениями и служебной маркировкой.
+    .suffix = WH40K, Муниторум
 
 ent-ClothingOuterArmorMunitorumVest = муниторумский бронежилет
     .desc = Компактный бронежилет для логистов и складских команд Муниторума.
+    .suffix = WH40K, Муниторум
 
 ent-ClothingOuterArmorOfficer = шинель офицера
     .desc = Офицерская шинель - вот он, символ власти на поле боя.
 
 ent-ClothingOuterArmorSavlar = савларская броня
     .desc = Тяжёлая савларская броня, больше ценящая выносливость и практичность, чем строевую красоту.
+    .suffix = WH40K, Савлар
 
 ent-ClothingOuterArmorSavlarVest = савларский жилет
     .desc = Лёгкий боевой жилет савларцев для долгих рейдов, мусорных свалок и грязной пехотной работы.
+    .suffix = WH40K, Савлар
 
 ent-ClothingOuterArmorSeniorOfficerArmoredJacket = китель старшего офицера
     .desc = Китель старшего офицера флота - удобный и крепкий, идеальный символ вашей власти.
+    .suffix = WH40K, Флот
 
 ent-ClothingOuterArmorShoota = браня шутта бойза
     .desc = Броня, что носят шутта бойзы
+    .suffix = WH40K, Орки
 
 ent-ClothingOuterArmorSkar = браня скар бойза
     .desc = Броня, что носят скар бойзы
+    .suffix = WH40K, Орки
 
 ent-ClothingOuterArmorSlaanech = броня Слаанеш
     .desc = Полный комплект брони, обеспечивает усреднённую защиту, но слегка стесняет движения из-за своего веса.
+    .suffix = WH40K, Еретики, Слаанеш
 
 ent-ClothingOuterArmorSlaaneshchampion = Броня Чемпиона Слаанеш
     .desc = Крепкий, а что самое главное, красивый доспех.
+    .suffix = WH40K, Еретики, Слаанеш
 
 ent-ClothingOuterArmorSlugga = браня слугга бойза
     .desc = Броня, что носят слугга бойзы
+    .suffix = WH40K, Орки
 
 ent-ClothingOuterArmorTauCommander = командная броня шас'эль
     .desc = Усиленный командный доспех, достойный предводителя кадра благородного ранга.
+    .suffix = WH40K, Тау
 
 ent-ClothingOuterArmorTauEthereal = церемониальный доспех эфириала
     .desc = Парадный, но всё ещё защищённый доспех, созданный для правящей касты Империи Тау.
+    .suffix = WH40K, Тау
 
 ent-ClothingOuterArmorTauOfficer = командная броня шас'уи
     .desc = Командный доспех, предназначенный для ветеранов и младших лидеров касты Огня.
+    .suffix = WH40K, Тау
 
 ent-ClothingOuterArmorTauPathfinder = разведброня следопыта
     .desc = Лёгкий разведывательный доспех, который носят передовые следопыты касты Огня.
+    .suffix = WH40K, Тау
 
 ent-ClothingOuterArmorTauStandard = броня касты Огня
     .desc = Стандартный линейный доспех касты Огня, усиленный дополнительными нанокристаллическими пластинами.
+    .suffix = WH40K, Тау
 
 ent-ClothingOuterArmorTzeentch = броня культиста Тзинча
     .desc = броня культиста Перемен.
+    .suffix = WH40K, Тзинч
 
 ent-ClothingOuterArmorTzeentchLiet = доспех избранного Тзинча
     .desc = Прочный доспех избранного Тзинча
+    .suffix = WH40K, Еретики, Тзинч
 
 ent-ClothingOuterArmorTzeentchSerg = доспех чемпиона Тзинча
     .desc = Прочный доспех чемпиона Тзинча
+    .suffix = WH40K, Еретики, Тзинч
 
 ent-ClothingOuterArmorValhallanCaptainCoat = шинель капитана вальхалльцев
     .desc = Офицерская шинель, подбитая для зимней войны и выделяющая командира на замёрзшем фронте.
+    .suffix = WH40K, Валхалла
 
 ent-ClothingOuterArmorValhallanCoat = шинель вальхалльца
     .desc = Тяжёлая шинель поверх полевого снаряжения, созданная, чтобы вести вальхалльца через снег, грязь и изматывающую бойню.
+    .suffix = WH40K, Валхалла
 
 ent-ClothingOuterArmorValhallanHeavy = зимняя броня вальхалльцев
     .desc = Слоистая зимняя броня с флак-защитой поверх тёплого обмундирования, которую надевают, когда линия вот-вот превратится в мясорубку.
+    .suffix = WH40K, Валхалла
 
 ent-ClothingOuterArmorValhallanSergeantCoat = шинель сержанта вальхалльцев
     .desc = Командирская шинель для сержанта, который обязан сохранять дисциплину, когда мороз и потери давят сильнее всего.
+    .suffix = WH40K, Валхалла
 
 ent-ClothingOuterArmorsmugCoat = Плащ контрабандиста
     .desc = Крепкий плащ. В нём вы выглядите загадочно.
+    .suffix = WH40K, Хаос
 
 ent-ClothingOuterChaosSlaaneshChoisenArmor = Броня избранного Слаанеша
     .desc = Прочная броня избранного Слаанеша
+    .suffix = WH40K, Еретики, Слаанеш
 
 ent-ClothingOuterChaosSlaaneshCultistArmor = Броня культиста Слаанеша
     .desc = Прочная броня культиста Слаанеша
+    .suffix = WH40K, Еретики, Слаанеш
 
 ent-ClothingOuterChaplainRobe = роба клерика
     .desc = Одежна священнослужителя.
+    .suffix = WH40K, Священник
 
 ent-ClothingOuterHardsuitTechpriest = скафандр техножреца
     .desc = Скафандр для техножрецов, что ещё слишком слабо оснащены бионикой.
+    .suffix = WH40K, Адептус Механикус
 
 ent-ClothingOuterHardsuitTechpriestMarsMagos = роба магоса
     .desc = Роба магоса Марса...
+    .suffix = WH40K, Адептус Механикус
 
 ent-ClothingOuterHardsuitTechpriestMarsSkitarii = роба скитария
     .desc = Священное одеяние, что защитит и скроет от лишних глаз священное слияние машины и плоти.
+    .suffix = WH40K, Адептус Механикус, Егери
 
 ent-ClothingOuterHardsuitTechpriestMarsSkitariiAvangard = роба авангарда скитариев
     .desc = Священное одеяние, что защитит вас от сильной радиации, излучаемой вашим орудием.
+    .suffix = WH40K, Адептус Механикус, Авангард
 
 ent-ClothingOuterHardsuitTechpriestUnremoveadble = { ent-ClothingOuterHardsuitTechpriest }
+    .suffix = WH40K, Адептус Механикус
 
 ent-ClothingOuterHardsuitVoidsmanGrenadier = скафандр гренадёра войдсмена
     .desc = Грёнадёрский скафандр на поле боя - знак того, что скоро что-нибудь рванёт.
+    .suffix = WH40K, Войдсмены
 
 ent-ClothingOuterHardsuitVoidsmanOfficer = скафандр офицера войдсмена
     .desc = Офицерский скафандр войдсмена - атрибут лучших командиров в полевых условиях.
+    .suffix = WH40K, Войдсмены
 
 ent-ClothingOuterHardsuitVoidsmanSergeant = скафандр сержанта войдсмена
     .desc = Укреплённая сержантская версия скафандра войдсмена.
+    .suffix = WH40K, Войдсмены
 
 ent-ClothingOuterHardsuitVoidsmanStandard = скафандр войдсмена
     .desc = Базовый скафандр войдсмена. Достаточно удобен для комфортного использования в безатмосферных областях.
+    .suffix = WH40K, Войдсмены
 
 ent-ClothingOuterHardsuitAristocrat = аристократический скафандр
     .desc = Изысканный скафандр для знати. Шлем убирается в воротник, когда не используется.
+    .suffix = WH40K, Аристократия
 
 ent-ClothingOuterHelldriverArmor = броня "Infiltrator"
     .desc = Эта броня — стандартная броня Суперземли, изготовленная из того же титанового сплава, что и корпус Уничтожителя.
+    .suffix = WH40K, Адская Бригада
 
 ent-ClothingOuterPsykerWardCoat = защитная риза псайкера
     .desc = Освящённая риза с защитными швами и слоями, помогающими держать дисциплину под давлением Варпа.
@@ -1051,69 +1298,91 @@ ent-ClothingOuterPsykerWardCoatPremium = форма Схоластики Пса�
 
 ent-ClothingShoesAnkleBoots = боевые сапоги
     .desc = Боевые сапоги имперской гвардии.
+    .suffix = WH40K, Войдсмены
 
 ent-ClothingShoesAnkleBootsCyan = циановые боевые сапоги
     .desc = { ent-ClothingShoesAnkleBoots.desc }
+    .suffix = WH40K, Гвардия, голубой
 
 ent-ClothingShoesAnkleBootsInquisition = ботинки инквизиции
     .desc = Ботинки без каких либо дополнений.
+    .suffix = WH40K, Инквизиция, BOOSTY
 
 ent-ClothingShoesArmoredWorkbootsTechpriest = бронированные рабочие ботинки
     .desc = Рабочие сапоги оснащённые бронёй для работ в не самых благоприятных условиях.
+    .suffix = WH40K, Адептус Механикус
 
 ent-ClothingShoesAstartesChaosBoots = сабатоны Чёрного легиона
     .desc = Осквернённые сабатоны силовой брони, подогнанные под анатомию еретика-Астартес.
+    .suffix = WH40K, Астартес, Хаос
 
 ent-ClothingShoesAstartesImperiumBoots = сабатоны Ультрамаринов
     .desc = Усиленные сабатоны из комплекта силовой брони Ультрамаринов, рассчитанные на анатомию Адептус Астартес.
+    .suffix = WH40K, Астартес, Империум
 
 ent-ClothingShoesBootsBloodPact = Ботинки Армии Кровавого Договора
     .desc = Ботинки без каких либо дополнений.
+    .suffix = WH40K, Кровавый пакт
 
 ent-ClothingShoesBootsChaplain = ботинки клерика
     .desc = Одежна священнослужителя.
+    .suffix = WH40K, Священник
 
 ent-ClothingShoesBootsKhorne = Сабатоны Кхорнита
     .desc = Тяжёлые, крепкие сабатоны для уднржания владельца в стойке даже под градом ударов
+    .suffix = WH40K, Культ Хаоса, Кхорн
 
 ent-ClothingShoesBootsMagTechpriest = магнитные сапоги
     .desc = Магнитные сапоги, используемые во время деятельности вне корабля, чтобы оставаться надёжно прикреплённым к поверхности.
+    .suffix = WH40K, Адептус Механикус
 
 ent-ClothingShoesBootsMauler = ботинки Маулера
     .desc = Крепкая броня, почти полностью покрывающее тело и дающая хорошую защиту от большинства видов повреждений.
+    .suffix = WH40K, Культ Хаоса, Маулер
 
 ent-ClothingShoesBootsMoebian6 = Мёбиан-6 ботинки
     .desc = Ботинки полка Мёбиан-6 гвардейцев предателей.
+    .suffix = WH40K, Мёбиан-6
 
 ent-ClothingShoesBootsOrk = батинки бойза
     .desc = Ботинки, что носят бойзы
+    .suffix = WH40K, Орки
 
 ent-ClothingShoesBootsSlaanesh = ботинки Чемпиона Слаанеш
     .desc = Изысканные сапоги, специально для самых утончённых чемпионов Слаанеша
+    .suffix = WH40K, Культ Хаоса, Слаанеш
 
 ent-ClothingShoesBootsTau = полевые сапоги касты Огня
     .desc = Военные сапоги для быстрых манёвров, марш-бросков и боевой службы.
+    .suffix = WH40K, Тау
 
 ent-ClothingShoesBootsTzeentch = ботинки культиста Тзинча
     .desc = Ботинки культиста Перемен.
+    .suffix = WH40K, Тзинч
 
 ent-ClothingShoesBootsValhallan = сапоги вальхалльца
     .desc = Тяжёлые армейские сапоги для мёрзлой жижи, траншейных настилов и долгих маршей по льду.
+    .suffix = WH40K, Валхалла
 
 ent-ClothingShoesBootsVst = ботинки востроянца
     .desc = Обычная униформа.
+    .suffix = WH40K, Востроянцы
 
 ent-ClothingShoesBootsworkTechpriest = рабочие ботинки
     .desc = Рабочие ботинки без каких либо дополнений.
+    .suffix = WH40K, Адептус Механикус
 
 ent-ClothingShoesChaosBoots1 = ботинки культиста Хаоса
     .desc = Жуткие ботинки, сшитые из неизвестной кожи и пропитанные шёпотом Варпа. Они служат не только защитой, но и символом преданности Хаосу.
+    .suffix = WH40K, Культ Хаоса
 
 ent-ClothingShoesChaosBoots2 = сапоги культиста Хаоса
     .desc = Сапоги культиста, сделанные из странно мягкой и нежной кожи, чья гладкость вызывает ужас, словно она всё ещё хранит тепло своих владельцев.
+    .suffix = WH40K, Культ Хаоса
 
 ent-ClothingShoesChaosSlaaneshChoisenBoots = Ботинки избранного Слаанеша
     .desc = Прочная броня избранного Слаанеша
+    .suffix = WH40K, Культ Хаоса, Слаанеш
 
 ent-ClothingShoesCommissarBoots = сапоги комиссара
     .desc = Мы лёд под ногами комиссара...
@@ -1123,121 +1392,156 @@ ent-ClothingShoesGenBoots = сапоги офицера
 
 ent-ClothingShoesHelldriverBoots = ботинки хеллдайвера
     .desc = Стандартные ботинки хеллдайвера.
+    .suffix = WH40K, Адская Бригада
 
 ent-ClothingShoesPsykerBoots = сапоги псайкера
     .desc = Тяжёлые сапоги с внутренними печатями, чтобы держать стойку даже под давлением астрала.
 
 ent-ClothingUniformJumpskirtSlaanesh = форма Слаанеш
     .desc = Хорошая вентиляция!
+    .suffix = WH40K, Еретики, Слаанеш
 
 ent-ClothingUniformJumpsuitAstartes = поддоспешник Ультрамаринов
     .desc = Усиленный поддоспешник, который носят под силовой бронёй Ультрамаринов.
+    .suffix = WH40K, Астартес
 
 ent-ClothingUniformJumpsuitAstartesChaos = поддоспешник Чёрного легиона
     .desc = Осквернённый поддоспешник, который носят под силовой бронёй Чёрного легиона.
+    .suffix = WH40K, Астартес, Хаос
 
 ent-ClothingUniformJumpsuitBloodPact = униформа Армии Кровавого Договора
     .desc = Обычная униформа.
+    .suffix = WH40K, Кровавый пакт
 
 ent-ClothingUniformJumpsuitCatachan1 = катачанская униформа
     .desc = Лёгкая полевая форма для жары, грязи и ближнего боя.
+    .suffix = WH40K, Катачан
 
 ent-ClothingUniformJumpsuitCatachan2 = катачанская полевая униформа
     .desc = Грубая полевая форма, облегчённая для рейдов в джунглях.
+    .suffix = WH40K, Катачан
 
 ent-ClothingUniformJumpsuitCatachan3 = катачанская майка
     .desc = Упрощённая верхняя часть формы для самых жарких фронтов.
+    .suffix = WH40K, Катачан
 
 ent-ClothingUniformJumpsuitCatachanPants = катачанские камуфляжные штаны
     .desc = Лёгкие камуфляжные штаны с подтяжками для джунглевых операций и дальних маршей.
+    .suffix = WH40K, Катачан
 
 ent-ClothingUniformJumpsuitColonel = униформа полковника
     .desc = Обычная униформа полковника Имперской Гвардии.
+    .suffix = WH40K, Гвардия
 
 ent-ClothingUniformJumpsuitCommandUniform = форма флота
     .desc = Самая обыкновенная флотская униформа - строго и без изысков.
+    .suffix = WH40K, Флот
 
 ent-ClothingUniformJumpsuitCommissar = униформа комиссара
     .desc = Униформа боевого командира Астра Милитарум - комиссара. От неё пахнет ужасом врагов и подчинённых.
 
 ent-ClothingUniformJumpsuitCultist1 = униформа культиста
     .desc = Тёмный комбинезон, испещрённый символами Хаоса. Он внушает страх своим видом, но не даёт никакой защиты.
+    .suffix = WH40K, Культ Хаоса
 
 ent-ClothingUniformJumpsuitCultist2 = облачение культиста
     .desc = Зловещий комбинезон, сотканный из тёмных тканей и испещрённый рунами Варпа. Его вид внушает трепет и подчёркивает преданность культу Хаоса.
+    .suffix = WH40K, Культ Хаоса
 
 ent-ClothingUniformJumpsuitGuardsman = униформа гвардейца
     .desc = Униформа, выдающаяся членам регулярной армии империума - имперской гвардии.
+    .suffix = WH40K, Гвардия
 
 ent-ClothingUniformJumpsuitGuardsmanVst = униформа востроянцев
     .desc = Обычная униформа.
+    .suffix = WH40K, Востроянцы
 
 ent-ClothingUniformJumpsuitHelldriverUniform = форма хеллдайвера
     .desc = Стандартная форма хеллдайвера.
+    .suffix = WH40K, Адская Бригада
 
 ent-ClothingUniformJumpsuitInquisition = униформа инквизиции
     .desc = Униформа, выдающаяся членам регулярной армии империума - имперской гвардии.
+    .suffix = WH40K, Инквизиция, BOOSTY
 
 ent-ClothingUniformJumpsuitKrieg = униформа Крига
     .desc = Строгая полевая форма кригского образца, созданная для окопной войны и бесконечных маршей.
+    .suffix = WH40K, Криг
 
 ent-ClothingUniformJumpsuitMoebian6 = Мёбиан-6 униформа
     .desc = Униформа полка Мёбиан-6 гвардейцев предателей.
+    .suffix = WH40K, Мёбиан-6
 
 ent-ClothingUniformJumpsuitOfficer = униформа офицера
     .desc = Обычная униформа офицера Имперской Гвардии.
+    .suffix = WH40K, Гвардия
 
 ent-ClothingUniformJumpsuitOrk = форма орков
     .desc = переделайте потом.
+    .suffix = WH40K, Орки
 
 ent-ClothingUniformJumpsuitOrks = одежда бойза
     .desc = Одежда, что носят бойзы
+    .suffix = WH40K, Орки
 
 ent-ClothingUniformJumpsuitPsykerSanctioned = санкционированное облачение псайкера
     .desc = Форменное облачение, выданное имперскому псайкеру для службы под надзором и в строю.
 
 ent-ClothingUniformJumpsuitSmug = Комбинезон Контрабандиста
     .desc = Товар будет доставлен в срок
+    .suffix = WH40K, Контрабандист
 
 ent-ClothingUniformJumpsuitTau = поддоспешник касты Огня
     .desc = Практичный поддоспешник, который носят под бронёй воины касты Огня.
+    .suffix = WH40K, Тау
 
 ent-ClothingUniformJumpsuitTauEthereal = облачение эфириала
     .desc = Торжественное облачение, которое носят представители правящей касты Империи Тау.
+    .suffix = WH40K, Тау
 
 ent-ClothingUniformJumpsuitTechpriest = комбинезон техножреца
     .desc = Комбинезон, выдающийся всем техножрецам, что ещё имеют гуманоидную форму тела.
+    .suffix = WH40K, Адептус Механикус
 
 ent-ClothingUniformJumpsuitTzeentch = униформа культиста Тзинча
     .desc = Униформа культиста Перемен.
+    .suffix = WH40K, Тзинч
 
 ent-ClothingUniformJumpsuitValhallan = униформа вальхалльца
     .desc = Полевая униформа, сшитая для убийственного холода Валхаллы и железной строевой дисциплины её Ледяных Воинов.
+    .suffix = WH40K, Валхалла
 
 ent-ClothingUniformJumpsuitValhallanCaptain = униформа капитана вальхалльцев
     .desc = Офицерская зимняя униформа, рассчитанная на ледяные поля боя и суровую выучку Валхаллы.
+    .suffix = WH40K, Валхалла
 
 ent-ClothingUniformJumpsuitValhallanSergeant = униформа сержанта вальхалльцев
     .desc = Вальхалльская полевая униформа с сержантскими знаками отличия для того, кто удерживает строй среди метелей и разрывов.
+    .suffix = WH40K, Валхалла
 
 ent-ClothingUniformJumpsuitVoidsman = униформа войдсменов
     .desc = Строгий тёмный комбинезон флота - самая необходимая вещь для службы в рядах войдсменов.
+    .suffix = WH40K, Войдсмены
 
 ent-ClothingUniformJumpsuitslaanesh = Одеяние Чемпиона Слаанеш
     .desc = Шикарный пурпурный костюм, очень дорогой, изысканный и украшенный всем чем только можно и нельзя
+    .suffix = WH40K, Слаанеш, Еретики
 
 ent-ColonelDogTag = { ent-StandardDogTag }
 
 ent-Colonelcloak = плащ полковника
     .desc = Великолепно вышитый плащ старшего офицера Имперской Гвардии, одним своим видом показывает авторитет, власть, богатство... и куда стрелять противнику.
+    .suffix = WH40K, Гвардия
 
 ent-Comibelt = пояс комиссара
     .desc = Шикарно вышитый дорогой и прочный пояс комиссара, вместителен.
+    .suffix = WH40K, Гвардия
 
 ent-CommissarDogTag = { ent-StandardDogTag }
 
 ent-CrateNecron = некронский ящик
     .desc = Это хранилище, принадлежащее загадочной цивилизации машин из живой стали - некронам. Хватит ли у вас воли открыть его?
+    .suffix = WH40K, Некроны
 
 ent-WH40KCrateChaosBlood = ящик хаоса с кровью
     .desc = Запятнанный кровью ящик со знаком Хаоса.
@@ -1301,15 +1605,19 @@ ent-DoubleAirlock = шлюз
 
 ent-DrinkGuardsmanFlask = армейская фляга
     .desc = Обычная стальная фляга для хранения и переноски воды.
+    .suffix = WH40K, Полный
 
 ent-DrinkImperialNutriCan = банка с питательной жидкостью
     .desc = Содержит большое количество электролитов, белков и полезных микроэлементов!
+    .suffix = WH40K, Полный
 
 ent-DrinkTauFlask = походная фляга
     .desc = Надёжная служебная фляга, входящая в стандартный полевой комплект кадра.
+    .suffix = WH40K, Тау, Полный
 
 ent-DrinkTauNutriLiquid = питательный раствор
     .desc = Разбавленная питательная смесь, помогающая переносить голод и жажду в долгом походе.
+    .suffix = WH40K, Тау
 
 ent-EnginseerDogTag = { ent-StandardDogTag }
 
@@ -1355,9 +1663,11 @@ ent-FoodSnackImperialNutriBarOpen = питательный батончик
 
 ent-FoodTauSublimatedMeat = мясной паёк
     .desc = Компактный консервированный паёк, рассчитанный на долгие переброски и задержки снабжения.
+    .suffix = WH40K, Тау
 
 ent-FoodTauSublimatedVegetables = овощной паёк
     .desc = Сухой рацион, позволяющий быстро поддержать силы на марше.
+    .suffix = WH40K, Тау
 
 ent-FoodTinGroxMeat = законсервированное мясо грокса
     .desc = Вам очень крупно повезло с консервой.
@@ -1414,17 +1724,22 @@ ent-GenaWH40 = Гена
     .desc = Гена шкаф 2,5 метра.
 
 ent-GeneratorJupiter = плазменный генератор
+    .suffix = WH40K, 250 кВт
 
 ent-GeneratorJupiterDamaged = { ent-GeneratorJupiter }
+    .suffix = WH40K, 250 кВт, Средне повреждённый
 
 ent-GeneratorJupiterHardDamaged = { ent-GeneratorJupiter }
+    .suffix = WH40K, 250 кВт, Сильно повреждённый
 
 ent-GeneratorJupiterLiteDamaged = { ent-GeneratorJupiter }
+    .suffix = WH40K, 250 кВт, Слабо повреждённый
 
 ent-GenetorDogTag = { ent-StandardDogTag }
 
 ent-Gorjet = горжет
     .desc = Отличительный знак офицера со встроенным силовым полем, отталкивающим снаряды. Какое-то там попадание в голову не должно отвлекать офицера от мудрых планов!
+    .suffix = WH40K, Гвардия
 
 ent-GuardsmanDogTag = { ent-StandardDogTag }
 
@@ -1464,6 +1779,7 @@ ent-HeadTau = голова тау
 
 ent-ImpPointLathe = очиститель данных
     .desc = Убирает ошибки и лишние данные в чипах.
+    .suffix = WH40K, Империум, Декор
 
 ent-KrakGrenade = крак граната
     .desc = Взрывная бронебойная граната, используемая силами Империума для подрыва легкой техники и фортификаций
@@ -1537,28 +1853,37 @@ ent-MagazineLondoronMk2 = магазин Лондорона MK2
 
 ent-MagazineOgrynChaosHeavyStubber = короб тяжёлого стаббера предателя
     .desc = Коробчатый магазин для тяжёлого стаббера предателя-огрина.
+    .suffix = WH40K, Огрин, Хаос
 
 ent-MagazineOgrynChaosRipper = магазин потрошителя предателя
     .desc = Грубый магазин для потрошителей, которыми пользуются огрины-предатели.
+    .suffix = WH40K, Огрин, Хаос
 
 ent-MagazineOgrynChaosTwinHeavyStubber = короб спаренного тяжёлого стаббера предателя
     .desc = Увеличенный короб для осквернённой спарки тяжёлых стабберов.
+    .suffix = WH40K, Огрин, Хаос
 
 ent-MagazineOgrynLoyalHeavyStubber = короб тяжёлого стаббера огрина
     .desc = Коробчатый магазин с боеприпасами для огринского тяжёлого стаббера.
+    .suffix = WH40K, Огрин, Лоялист
 
 ent-MagazineOgrynLoyalRipper = магазин потрошителя
     .desc = Крупный коробчатый магазин для огринского потрошителя.
+    .suffix = WH40K, Огрин, Лоялист
 
 ent-MagazineOgrynLoyalTwinHeavyStubber = короб спаренного тяжёлого стаббера
     .desc = Увеличенный короб с боеприпасами для спаренного тяжёлого стаббера огрина.
+    .suffix = WH40K, Огрин, Лоялист
 
 ent-MagazineRadCarabin = оцинкованный магазин
     .desc = Цинк магазина лишь частично уменьшает радиацию боеприпасов внутри.
+    .suffix = WH40K, Адептус Механикус
 
 ent-MagazineScreamerPistol = { ent-BaseItem }
+    .suffix = WH40K, Шумовой десантник
 
 ent-MagazineSonicBlaster = { ent-BaseItem }
+    .suffix = WH40K, Шумовой десантник
 
 ent-MagazineStabLMG = магазин (8,25 мм удлинённый)
 
@@ -1595,9 +1920,11 @@ ent-MapPropCoil = катушка
 
 ent-MapPropCrates = ящики
     .desc = Какие-то бесхозные ящики.
+    .suffix = WH40K, Декорации
 
 ent-MapPropFallout = мешки с мусором
     .desc = интересно, в них есть что-то сьедобное?
+    .suffix = WH40K, Декорации
 
 ent-MapPropFallout2 = мешки с мусором
     .desc = интересно, в них есть что-то сьедобное?
@@ -1616,9 +1943,11 @@ ent-MapPropFallout6 = мешки с мусором
 
 ent-MapPropFallout7 = табличка
     .desc = ОСТОРОЖНО! МИНЫ!
+    .suffix = WH40K, Декорации
 
 ent-MapPropFallout8 = скелет
     .desc = тяжело.
+    .suffix = WH40K, Декорации
 
 ent-MapPropRock = камень
     .desc = Просто камень.
@@ -1631,6 +1960,7 @@ ent-MatchstickGuardsman = спичка
 
 ent-MaterialWH40KBarbedWire = { wh40k-barbed-wire-item-name }
     .desc = { wh40k-barbed-wire-item-desc }
+    .suffix = Полный
 
 ent-MaterialWH40KBarbedWire1 = { ent-MaterialWH40KBarbedWire }
     .suffix = 1
@@ -1642,38 +1972,52 @@ ent-MeltaGrenade = мельта заряд
     .desc = Короткодействующая противотанковая граната, создающая мощный расплавляющий взрыв, способный уничтожать тяжело бронированные цели.
 
 ent-MobAstartes = Урист МакАстартес
+    .suffix = Астартес
 
 ent-MobAstartesDummy = { ent-BaseSpeciesDummy }
+    .desc = Манекен астартес для настройки внешности персонажа.
 
 ent-MobGenestealer = генокрад
     .desc = Перед вами находится одно из наиболее смертоносных существ роя тиранидов - генокрады, чьи острые когти и безумные рефлексы стали причиной гибели множества людей.
+    .suffix = WH40K, Тираниды
 
 ent-MobGretchin = гретчин
     .desc = Небольшой зеленокожий родственник орков.
+    .suffix = WH40K, Орки
 
 ent-MobHormagaunt = Хормагаунт
     .desc = Кажется, он уже почувствовал запах твоей крови...
+    .suffix = WH40K, Тираниды
 
 ent-MobHumanWH40KHereticReinforcement = гвардеец подкрепления еретиков
+    .suffix = WH40K, Скрыто
 
 ent-MobHumanWH40KImperiumReinforcement = гвардеец имперского подкрепления
+    .suffix = WH40K, Скрыто
 
 ent-MobOrk = Урист МакГриб
+    .suffix = Орк
 
 ent-MobOrkDummy = { ent-BaseSpeciesDummy }
+    .desc = Манекен орка для настройки внешности персонажа.
 
 ent-MobQueenChrysalis = королева Кризалис
     .desc = Пони оборотень, который может принимать самые разные формы.
+    .suffix = WH40K, Ксенос
 
 ent-MobQueenChrysalisImperium = королева Кризалис
     .desc = Пони оборотень, который может принимать самые разные формы.
+    .suffix = WH40K, Империум
 
 ent-MobRavener = Равенер
     .desc = Змееподобное чудище, использующее свои передние лезвиеподобные конечности для разрывания врагов, стен и грунта.
+    .suffix = WH40K, Тираниды
 
 ent-MobTau = Урист Т'ау
+    .suffix = Тау
 
 ent-MobTauDummy = { ent-BaseSpeciesDummy }
+    .desc = Манекен тау для настройки внешности персонажа.
 
 ent-MobWH40KNecronDeathmark = смертоуказатель
     .desc = Неумирающий охотник некронов, сближающийся с жертвой для сокрушительного удара.
@@ -1725,11 +2069,13 @@ ent-MobWH40KWarpTankAlpha = исполинский варп-громила
 
 ent-MobZoanthrope = зоантроп
     .desc = Крайне опасная тварь, использующая свои пси-силы для уничтожения врагов.
+    .suffix = WH40K, Тираниды
 
 ent-MunitorumOfficerDogTag = { ent-StandardDogTag }
 
 ent-NecklaceChaosCultistReflectWeak = ожерелье культиста
     .desc = Зловещее ожерелье, украшенное символами Хаоса. Оно вспыхивает энергией Варпа и разворачивает слабый защитный щит.
+    .suffix = WH40K, Культ Хаоса
 
 ent-NoizeMarineBlastmasterGrenade = заряд бластмастера
     .desc = Компактный звуковой боеприпас для бластмастера, высвобождающий разрушительный резонанс при попадании.
@@ -1741,8 +2087,10 @@ ent-NoizeMarineBulletScreamerPistol = { ent-BaseBullet }
 ent-NoizeMarineBulletSonicBlaster = { ent-BaseBullet }
 
 ent-NoizeMarineCartridgeScreamerPistol = { ent-BaseCartridgePistol }
+    .suffix = WH40K, Шумовой десантник
 
 ent-NoizeMarineCartridgeSonicBlaster = { ent-BaseCartridgePistol }
+    .suffix = WH40K, Шумовой десантник
 
 ent-NoviceDogTag = { ent-StandardDogTag }
 
@@ -1855,6 +2203,7 @@ ent-OrganTauTorso = { ent-OrganTauExternal }
 
 ent-OrkGrenade = крутая граната
     .desc = Большие взрывы для большого Ваагха!
+    .suffix = WH40K, Орк
 
 ent-PartAstartes = часть тела астартес
 
@@ -1867,6 +2216,7 @@ ent-PlushieAcic = Acic
 
 ent-PlushieBiomass = череп в красной плесени
     .desc = Это точно самый обыкновенный череп никак не отсылающийся на некого ._biomass_.
+    .suffix = WH40K, точно не biomass
 
 ent-PlushieCarbon = Carbonium
     .desc = Пахнет Супом и отлыниванием от работы, П.С. спасибо Endr-у за плюшевую игрушку и  за то что держал проект на своих плечах долгое время.
@@ -1933,6 +2283,7 @@ ent-PsykerDogTag = { ent-StandardDogTag }
 
 ent-RagerMachete = Рейджер Мачете
     .desc = Пара грубо изготовленных рубящих клинков из подручных материалов. Кажется что с ними в руках можно бегать и атаковать быстрее.
+    .suffix = WH40K, Хаос
 
 ent-RedLaserAccatranLong = лазер
 
@@ -1968,6 +2319,7 @@ ent-RightLegTau = правая нога тау
 
 ent-Rosarius = розарий
     .desc = Священный знак веры со встроенным силовым полем, отталкивающим снаряды. Его благословенное сияние напоминает владельцу, что Император наблюдает.
+    .suffix = WH40K, Империум
 
 ent-SergeantDogTag = { ent-StandardDogTag }
 
@@ -1990,22 +2342,26 @@ ent-SpeedLoaderElectricArc = cпидлоадер электродугового 
 
 ent-SpeedLoaderElectricArcEmpty = cпидлоадер электродугового пистолета
     .desc = Пустой магазин для электродугового пистолета.
+    .suffix = WH40K, Пустой
 
 ent-SpeedLoaderGalvanic = спидлоадер гальванических патрон
 
 ent-SpeedLoaderGalvanicEmpty = спидлоадер гальванических патрон
+    .suffix = WH40K, Пустой
 
 ent-SpeedLoaderPhosphor = cпидлоадер фосфорного бласт-пистолета
     .desc = Магазин для фосфорног бласт-пистолета.
 
 ent-SpeedLoaderPhosphorEmpty = cпидлоадер фосфорного бласт-пистолета
     .desc = Пустой магазин для фосфорног бласт-пистолета.
+    .suffix = WH40K, Пустой
 
 ent-SpeedLoaderSerpenta = cпидлоадер серпенты
     .desc = Магазин для фосфорной серпенты.
 
 ent-SpeedLoaderSerpentaEmpty = cпидлоадер серпенты
     .desc = Пустой магазин для фосфорной серпенты.
+    .suffix = WH40K, Пустой
 
 ent-StatueWH = статуя
     .desc = Одна из великого множества статуй, что веками стоят безмолвно, услаждая взор каждого, кто созерцает их.
@@ -2024,33 +2380,43 @@ ent-StatueWH4 = статуя
 
 ent-StrangeToster = Странный тостер
     .desc = В нём обитает ленивый дух, так что вы не сможете заставить этот тостер работать. Этот ленивый дух точно не сделал себе вторую плюшевую игрушку в виде эндермена.
+    .suffix = WH40K, точно не endr_animet
 
 ent-StructureAltar = алтарь хаоса
     .desc = Алтарь, на котором еретики приносят жертвы богам Хаоса в обмен на их благосклонность. Кажется, он шевелится...
+    .suffix = WH40K, Еретики, Декорация
 
 ent-StructureLogisticsConsoleHereticsCmd = командный терминал Еретиков
     .desc = Декоративный корпус командного терминала еретиков.
+    .suffix = WH40K, Еретики, Декор
 
 ent-StructureLogisticsConsoleHereticsMissionBoard = терминал миссий еретиков
     .desc = Декоративный корпус терминала миссий еретиков.
+    .suffix = WH40K, Еретики, Декор
 
 ent-StructureLogisticsConsoleHereticsReinforcement = терминал подкрепления еретиков
     .desc = Декоративный корпус терминала подкрепления еретиков.
+    .suffix = WH40K, Еретики, Декор
 
 ent-StructureLogisticsConsoleHereticsUpgradeTree = терминал улучшений еретиков
     .desc = Декоративный корпус терминала улучшений еретиков.
+    .suffix = WH40K, Еретики, Декор
 
 ent-StructureLogisticsConsoleImperiumCmd = командный терминал Империума
     .desc = Декоративный корпус имперского командного терминала.
+    .suffix = WH40K, Империум, Декор
 
 ent-StructureLogisticsConsoleImperiumMissionBoard = имперский терминал миссий
     .desc = Декоративный корпус имперского терминала миссий.
+    .suffix = WH40K, Империум, Декор
 
 ent-StructureLogisticsConsoleImperiumReinforcement = имперский терминал подкрепления
     .desc = Декоративный корпус имперского терминала подкрепления.
+    .suffix = WH40K, Империум, Декор
 
 ent-StructureLogisticsConsoleImperiumUpgradeTree = имперский терминал улучшений
     .desc = Декоративный корпус имперского терминала улучшений.
+    .suffix = WH40K, Империум, Декор
 
 ent-TauAirCasteDogTag = { ent-StandardDogTag }
 
@@ -2064,18 +2430,23 @@ ent-TauOfficerDogTag = { ent-StandardDogTag }
 
 ent-TauPulseCellBlaster = импульсный боепак бластера
     .desc = Усиленный импульсный энергомодуль для штурмовых бластеров ближнего боя.
+    .suffix = WH40K, Тау
 
 ent-TauPulseCellCarbine = импульсный боепак карабина
     .desc = Импульсный энергомодуль ускоренного разряда для карабинов тау.
+    .suffix = WH40K, Тау
 
 ent-TauPulseCellRifle = импульсный боепак винтовки
     .desc = Стандартный энергомодуль с импульсным зарядом для винтовок тау.
+    .suffix = WH40K, Тау
 
 ent-TauPulseCellSniper = импульсный боепак снайперской винтовки
     .desc = Точный импульсный энергомодуль, откалиброванный под марксманские винтовки тау.
+    .suffix = WH40K, Тау
 
 ent-TauRailgunCell = боепак рэйлгана
     .desc = Плотный зарядный модуль для рэйлгана тау, рассчитанный на несколько сокрушительных выстрелов.
+    .suffix = WH40K, Тау
 
 ent-TauWaterCasteDogTag = { ent-StandardDogTag }
 
@@ -2089,46 +2460,66 @@ ent-TorsoTau = торс тау
 
 ent-TrenchKnifeChaos = хаоситский окопный нож
     .desc = Старый и ржавый нож, который слуги хаоса используют в бою. Он туп и ржав, но вам стоит опосатся его и его владельца.
+    .suffix = WH40K, Хаос
 
 ent-VoxScoutDogTag = { ent-StandardDogTag }
 
 ent-WH40KAirlockAssemblyChaos = { ent-AirlockAssembly }
+    .suffix = WH40K, Хаос
 
 ent-WH40KAirlockAssemblyImperium = { ent-AirlockAssembly }
+    .suffix = WH40K, Империум
 
 ent-WH40KAirlockChaos = шлюз Хаоса
+    .suffix = WH40K, Хаос
 
 ent-WH40KAirlockChaosCargoLocked = { ent-WH40KAirlockChaos }
+    .suffix = WH40K, Хаос, Грузовой отдел, Заперто
 
 ent-WH40KAirlockChaosCommandLocked = { ent-WH40KAirlockChaos }
+    .suffix = WH40K, Хаос, Командование, Заперто
 
 ent-WH40KAirlockChaosEngineeringLocked = { ent-WH40KAirlockChaos }
+    .suffix = WH40K, Хаос, Инженерия, Заперто
 
 ent-WH40KAirlockChaosMedicalLocked = { ent-WH40KAirlockChaos }
+    .suffix = WH40K, Хаос, Медицина, Заперто
 
 ent-WH40KAirlockChaosResearchLocked = { ent-WH40KAirlockChaos }
+    .suffix = WH40K, Хаос, Исследования, Заперто
 
 ent-WH40KAirlockImperium = имперский шлюз
+    .suffix = WH40K, Империум
 
 ent-WH40KAirlockImperiumCargoLocked = { ent-WH40KAirlockImperium }
+    .suffix = WH40K, Империум, Грузовой отдел, Заперто
 
 ent-WH40KAirlockImperiumCommandLocked = { ent-WH40KAirlockImperium }
+    .suffix = WH40K, Империум, Командование, Заперто
 
 ent-WH40KAirlockImperiumEngineeringLocked = { ent-WH40KAirlockImperium }
+    .suffix = WH40K, Империум, Инженерия, Заперто
 
 ent-WH40KAirlockImperiumMedicalLocked = { ent-WH40KAirlockImperium }
+    .suffix = WH40K, Империум, Медицина, Заперто
 
 ent-WH40KAirlockImperiumResearchLocked = { ent-WH40KAirlockImperium }
+    .suffix = WH40K, Империум, Исследования, Заперто
 
 ent-WH40KAirlockNecronCargoLocked = { ent-AirlockNecron }
+    .suffix = WH40K, Некрон, Грузовой отдел, Заперто
 
 ent-WH40KAirlockNecronCommandLocked = { ent-AirlockNecron }
+    .suffix = WH40K, Некрон, Командование, Заперто
 
 ent-WH40KAirlockNecronEngineeringLocked = { ent-AirlockNecron }
+    .suffix = WH40K, Некрон, Инженерия, Заперто
 
 ent-WH40KAirlockNecronMedicalLocked = { ent-AirlockNecron }
+    .suffix = WH40K, Некрон, Медицина, Заперто
 
 ent-WH40KAirlockNecronResearchLocked = { ent-AirlockNecron }
+    .suffix = WH40K, Некрон, Исследования, Заперто
 
 ent-WH40KAmmoBox10mm = ящик автопатрон (10mm)
 
@@ -2185,6 +2576,7 @@ ent-WH40KArtifactTriangle4 = треугольный артефакт x4
 
 ent-WH40KAstartesPowerSword = силовой меч Астартес
     .desc = Силовой клинок под трансчеловеческую руку. Включенное поле вгрызается в цель, будто запертая буря.
+    .suffix = WH40K, Астартес
 
 ent-WH40KAstartesToxicSpitGun = железа ядовитого плевка астартес
 
@@ -2192,9 +2584,11 @@ ent-WH40KAstartesToxicSpitProjectile = ядовитый плевок
 
 ent-WH40KAutocannon = станковая автопушка
     .desc = Экипажный автопушка. Разверните, займите позицию позади и подавляйте направление.
+    .suffix = WH40K, Стационарное
 
 ent-WH40KAutocannonChs = станковая автопушка
     .desc = Экипажный автопушка. Разверните, займите позицию позади и подавляйте направление.
+    .suffix = WH40K, Еретики, Стационарное
 
 ent-WH40KAutogunAmmoCrate = ящик автопатронов
     .desc = Армейский ящик снабжения. Внутри лежат коробки с патронами 8,25 мм для автоматов.
@@ -2210,9 +2604,11 @@ ent-WH40KBasaltPlatformEdge = край базальтовой платформы
 
 ent-WH40KBasaltPlatformEdgeBroken = сломанный край базальтовой платформы
     .desc = Базальтовая кромка платформы, расколотая временем, обстрелом или и тем и другим.
+    .suffix = WH40K, Сломано
 
 ent-WH40KBasaltPlatformEdgeDeco = обломки базальтовой кромки
     .desc = Рассыпавшиеся фрагменты базальтового края платформы.
+    .suffix = WH40K, Обломки
 
 ent-WH40KBaseLatheMachine = { ent-BaseStructure }
 
@@ -2241,6 +2637,7 @@ ent-WH40KBulletRocketHE = { ent-BulletRocket }
 
 ent-WH40KCartridgeAstartesBoltPistol = патрон болт-пистолета Астартес
     .desc = Жестокий самодвижущийся болт-патрон для оружия Астартес.
+    .suffix = WH40K, Астартес
 
 ent-WH40KChaosKhorneStealerBlade = клинок избранного
     .desc = Живой геноклинок, сотканный из ярости и голода Кхорна.
@@ -2249,6 +2646,7 @@ ent-WH40KChaosKhorneStealerBladeEx = клинок экзальтации
     .desc = Экзальтированный геноклинок, безумно жаждущий плоти и ответного огня.
 
 ent-WH40KChaosWallGirder = { ent-Girder }
+    .suffix = WH40K, Кирпич Хаоса
 
 ent-WH40KClothingHeadToggleableHoodBase = { ent-ClothingHeadBase }
 
@@ -2256,30 +2654,39 @@ ent-WH40KClothingNeckToggleableCloakBase = { ent-ClothingNeckBase }
 
 ent-WH40KClothingUniformJumpsuitChaplain = униформа Эклезиарии
     .desc = Одежна священнослужителей малых чинов.
+    .suffix = WH40K, Священник
 
 ent-WH40KCommandTacticalMapConsole = имперская командная консоль тактической карты
     .desc = Командная тактическая консоль на имперском шасси с доступом к пометкам и редактированию командной сводки.
+    .suffix = WH40K, Консоль, Командование
 
 ent-WH40KCommandTacticalMapConsoleHeretics = еретическая командная консоль тактической карты
     .desc = Командная тактическая консоль на еретическом шасси с доступом к пометкам и редактированию командной сводки.
+    .suffix = WH40K, Консоль, Командование, Еретики
 
 ent-WH40KCommandTacticalMapConsoleImperium = имперская командная консоль тактической карты
     .desc = Командная тактическая консоль на имперском шасси с доступом к пометкам и редактированию командной сводки.
+    .suffix = WH40K, Консоль, Командование, Империум
 
 ent-WH40KCommandTacticalMapTablet = командный тактический планшет
     .desc = Тактический планшет командования с доступом к пометкам и редактированию командной сводки.
+    .suffix = WH40K, Переносной, Командование
 
 ent-WH40KCommissarStatue = статуя комиссара
     .desc = Суровый монумент дисциплине, долгу и цене трусости.
+    .suffix = WH40K, Декорации
 
 ent-WH40KComputerResearchAndDevelopmentHeretics = консоль R&D Еретиков
     .desc = Консоль исследований, привязанная к Еретикам.
+    .suffix = WH40K, Еретики, Декор
 
 ent-WH40KComputerResearchAndDevelopmentImperium = консоль R&D Империума
     .desc = Консоль исследований, привязанная к Империуму.
+    .suffix = WH40K, Империум, Декор
 
 ent-WH40KConveyorManipulator = конвейерный манипулятор
     .desc = Переносит предметы с левого тайла на правый и умеет умно подавать материалы в перерабатывающие машины.
+    .suffix = WH40K, Декор
 
 ent-WH40KDecorBarrelBlue = синяя бочка
     .desc = Декоративная синяя бочка.
@@ -2396,14 +2803,19 @@ ent-WH40KDeployableMineKit = комплект для установки мины
     .desc = Упакованная взрывная мина для быстрой установки в полевых условиях.
 
 ent-WH40KDoubleAirlockCargoLocked = { ent-DoubleAirlock }
+    .suffix = WH40K, Двойная, Грузовой отдел, Заперто
 
 ent-WH40KDoubleAirlockCommandLocked = { ent-DoubleAirlock }
+    .suffix = WH40K, Двойная, Командование, Заперто
 
 ent-WH40KDoubleAirlockEngineeringLocked = { ent-DoubleAirlock }
+    .suffix = WH40K, Двойная, Инженерия, Заперто
 
 ent-WH40KDoubleAirlockMedicalLocked = { ent-DoubleAirlock }
+    .suffix = WH40K, Двойная, Медицина, Заперто
 
 ent-WH40KDoubleAirlockResearchLocked = { ent-DoubleAirlock }
+    .suffix = WH40K, Двойная, Исследования, Заперто
 
 ent-WH40KFloodlight = прожектор
 
@@ -2415,9 +2827,11 @@ ent-WH40KGenericTank = универсальный бак
 
 ent-WH40KHeavyBolter = станковый тяжелый болтер
     .desc = Экипажный тяжелый болтер. Разверните, займите позицию позади и подавляйте направление.
+    .suffix = WH40K, Стационарное
 
 ent-WH40KHeavyBolterChs = станковый тяжелый болтер
     .desc = Экипажный тяжелый болтер. Разверните, займите позицию позади и подавляйте направление.
+    .suffix = WH40K, Еретики, Стационарное
 
 ent-WH40KHeavyBolterPlacementPreview = предварительное размещение тяжёлого болтера
 
@@ -2425,15 +2839,19 @@ ent-WH40KHeavyLightning = мощная молния
 
 ent-WH40KImperialColumn = имперская колонна
     .desc = Тяжёлая готическая колонна для имперских залов и плацев.
+    .suffix = WH40K, Декорации
 
 ent-WH40KImperialColumn2 = имперская колонна
     .desc = Тяжёлая готическая колонна для имперских залов и плацев.
+    .suffix = WH40K, Декорации
 
 ent-WH40KImperialColumn3 = разрушенная имперская колонна
     .desc = Повреждённая готическая колонна, всё ещё держащая вес имперской архитектуры.
+    .suffix = WH40K, Декорации
 
 ent-WH40KImperialLightPost = имперский фонарный столб
     .desc = Высокий фонарный столб, заливающий имперские улицы тёплым предупреждающим светом.
+    .suffix = WH40K, Декорации, Постоянное питание
 
 ent-WH40KInflatableCoverKitHeretics = еретический комплект надувных укрытий
     .desc = Инженерный набор с надувными стенами и дверью.
@@ -2454,6 +2872,7 @@ ent-WH40KInflatableDoorStackHeretics1 = { ent-WH40KInflatableDoorStackHeretics }
 
 ent-WH40KInflatableDoorStackImperium = имперский комплект надувных дверей
     .desc = Сложенная мембрана для быстрого развертывания прохода на фронте.
+    .suffix = Полный
 
 ent-WH40KInflatableDoorStackImperium1 = { ent-WH40KInflatableDoorStackImperium }
 
@@ -2470,6 +2889,7 @@ ent-WH40KInflatableWallStackHeretics1 = { ent-WH40KInflatableWallStackHeretics }
 
 ent-WH40KInflatableWallStackImperium = имперский комплект надувных стен
     .desc = Сложенная мембрана для быстрого развертывания укрытий на фронте.
+    .suffix = Полный
 
 ent-WH40KInflatableWallStackImperium1 = { ent-WH40KInflatableWallStackImperium }
 
@@ -2487,14 +2907,17 @@ ent-WH40KIntelDetectorImperium = имперский датчик разведд�
 
 ent-WH40KLascannon = станковая лазпушка
     .desc = Экипажный лазпушка. Разверните, займите позицию позади и подавляйте направление.
+    .suffix = WH40K, Стационарное
 
 ent-WH40KLascannonChs = станковая лазпушка
     .desc = Экипажный лазпушка. Разверните, займите позицию позади и подавляйте направление.
+    .suffix = WH40K, Еретики, Стационарное
 
 ent-WH40KLightning = молния
 
 ent-WH40KMagazineAstartesBoltPistol = магазин болт-пистолета Астартес
     .desc = Компактный магазин с тяжелыми болт-патронами.
+    .suffix = WH40K, Астартес
 
 ent-WH40KMagazineAutocannon = короб автопушки
     .desc = Короб с лентой на 50 патронов для автопушки.
@@ -2549,9 +2972,11 @@ ent-WH40KMissionPinpointerRelayImperium = имперский пинпоинте�
 
 ent-WH40KMultilas = станковый мультилазер
     .desc = Экипажный мультилазер. Разверните, займите позицию позади и подавляйте направление.
+    .suffix = WH40K, Стационарное
 
 ent-WH40KMultilasChs = станковый мультилазер
     .desc = Экипажный мультилазер. Разверните, займите позицию позади и подавляйте направление.
+    .suffix = WH40K, Еретики, Стационарное
 
 ent-WH40KMurderMysterySheriffPinpointer = пинпоинтер револьвера шерифа
     .desc = Портативный трекер, который выдается каждому участнику раунда Murder Mystery. Захватывается на револьвер шерифа, только пока тот лежит без присмотра на полу — если револьвер у кого-то в руках, устройство молчит, чтобы не выдать шерифа.
@@ -2563,19 +2988,24 @@ ent-WH40KObjectiveDecorBase = { ent-BaseStructure }
 
 ent-WH40KObjectiveHeretics = Командный узел Еретиков
     .desc = Главный узел Еретиков. Защитите любой ценой.
+    .suffix = WH40K, Еретики, Декор
 
 ent-WH40KObjectiveImperium = Командный узел Империума
     .desc = Главный узел Империума. Защитите любой ценой.
+    .suffix = WH40K, Империум, Декор
 
 ent-WH40KOreExtractor = добытчик руды
     .desc = Питаемый от сети бур, добывающий 1 руду каждые 4 секунды и выдающий её на передний тайл.
+    .suffix = WH40K, Общее наследие, Декор
 
 ent-WH40KOreExtractorBase = рудный экстрактор
     .desc = Корпус рудного экстрактора, сохранённый в качестве декоративного оборудования.
 
 ent-WH40KOreExtractorHeretics = { ent-WH40KOreExtractorBase }
+    .suffix = WH40K, Еретики, Декор
 
 ent-WH40KOreExtractorImperium = { ent-WH40KOreExtractorBase }
+    .suffix = WH40K, Империум, Декор
 
 ent-WH40KOreProcessorHeretics = переработчик руды Еретиков
     .desc = { ent-OreProcessor.desc }
@@ -2587,15 +3017,19 @@ ent-WH40KPelletClusterIncendiary = пуля (зажигательная)
 
 ent-WH40KPlaceholderConsoleChaos = полевая консоль Хаоса
     .desc = Каркас консоли WH40K, подготовленный под будущую функциональность.
+    .suffix = WH40K, Макет
 
 ent-WH40KPlaceholderConsoleImperium = полевая консоль Империума
     .desc = Каркас консоли WH40K, подготовленный под будущую функциональность.
+    .suffix = WH40K, Макет
 
 ent-WH40KPlaceholderVehicleConsoleChaos = консоль техники Хаоса
     .desc = Заготовка консоли техники, подготовленная под будущие системы танков и шагоходов.
+    .suffix = WH40K, Макет, Транспорт
 
 ent-WH40KPlaceholderVehicleConsoleImperium = консоль техники Империума
     .desc = Заготовка консоли техники, подготовленная под будущие системы танков и шагоходов.
+    .suffix = WH40K, Макет, Транспорт
 
 ent-WH40KPlasticFlapsAirtightClear = герметичные прозрачные пластиковые шторки
 
@@ -2641,6 +3075,7 @@ ent-WH40KProjectilePsykerWarpfireBolt = варп-огненный заряд
 
 ent-WH40KPropHuntMorphProjector = морф-проектор
     .desc = Сохранившийся корпус проектора из старого набора для охоты на предметы.
+    .suffix = WH40K, Скрыто
 
 ent-WH40KProtolatheHeretics = протолат Еретиков
     .desc = { ent-Protolathe.desc }
@@ -2657,53 +3092,76 @@ ent-WH40KRedMediumLaserLasgunLucius = { ent-RedMediumLaser }
 ent-WH40KRedMediumLaserVoss = { ent-RedMediumLaser }
 
 ent-WH40KReinforcementPreviewHereticsAstartes = предпросмотр подкрепления: астартес еретиков
+    .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewHereticsBandSupplier = предпросмотр подкрепления: снабженец варбанды
+    .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewHereticsGuardsman = предпросмотр подкрепления: гвардеец еретиков
+    .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewHereticsHellishForeman = предпросмотр подкрепления: адский старшина
+    .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewHereticsLexmechanic = предпросмотр подкрепления: лексмеханик еретиков
+    .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewHereticsLieutenant = предпросмотр подкрепления: лейтенант еретиков
+    .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewHereticsSergeant = предпросмотр подкрепления: сержант еретиков
+    .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewImperiumAstartes = предпросмотр подкрепления: имперский астартес
+    .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewImperiumChaplain = предпросмотр подкрепления: имперский капеллан
+    .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewImperiumCommissar = предпросмотр подкрепления: имперский комиссар
+    .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewImperiumGuardsman = предпросмотр подкрепления: имперский гвардеец
+    .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewImperiumKasrkin = предпросмотр подкрепления: касркин
+    .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewImperiumLexmechanic = предпросмотр подкрепления: имперский лексмеханик
+    .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewImperiumLieutenant = предпросмотр подкрепления: имперский лейтенант
+    .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewImperiumMedic = предпросмотр подкрепления: имперский медик
+    .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewImperiumMunitorumOfficer = предпросмотр подкрепления: офицер Муниторума
+    .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewImperiumPsyker = предпросмотр подкрепления: имперский псайкер
+    .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewImperiumSergeant = предпросмотр подкрепления: имперский сержант
+    .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewImperiumTitheSupplier = предпросмотр подкрепления: снабженец десятины
+    .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewImperiumVoxScout = предпросмотр подкрепления: имперский вокс-разведчик
+    .suffix = WH40K, Скрыто
 
 ent-WH40KResearchAndDevelopmentServer = сервер R&D
     .desc = Хранит и обслуживает данные исследований.
+    .suffix = WH40K, Декор
 
 ent-WH40KResearchAndDevelopmentServerHeretics = сервер R&D Еретиков
     .desc = Фракционный сервер исследований Еретиков.
+    .suffix = WH40K, Еретики, Декор
 
 ent-WH40KResearchAndDevelopmentServerImperium = сервер R&D Империума
     .desc = Фракционный сервер исследований Империума.
+    .suffix = WH40K, Империум, Декор
 
 ent-WH40KRuneSkrizhalBase = скрижаль-руна
     .desc = Руническая скрижаль.
@@ -2723,6 +3181,7 @@ ent-WH40KServoSkull = сервочереп
 
 ent-WH40KServoSkullChassis = шасси сервочерепа
     .desc = Незавершённая рама сервочерепа, которой нужен добытый череп.
+    .suffix = WH40K, Не завершено
 
 ent-WH40KServoSkullMelta = сервочереп с мельта-зарядом
     .desc = Сервочереп, снаряжённый мельта-зарядом. Разверни его, и он сам пойдёт на врага твоей команды.
@@ -2738,9 +3197,11 @@ ent-WH40KServoSkullMobBase = сервочереп
 
 ent-WH40KServoSkullMobSlaanesh = Сервочереп Слаанеш
     .desc = Вы серьёзно потратили человека и антигравитационный двигатель для "эстетичного" фонарика? Вы идиот?
+    .suffix = WH40K, Слаанеш
 
 ent-WH40KServoSkullSlaanesh = Сервочереп Слаанеш
     .desc = Вы серьёзно потратили человека и антигравитационный двигатель для "эстетичного" фонарика? Вы идиот?
+    .suffix = WH40K, Слаанеш
 
 ent-WH40KShortlasBeam = { ent-WH40KRedHeavyLaserAstartesPistol }
 
@@ -2760,6 +3221,7 @@ ent-WH40KSignalFlareImperium = сигнальный фаер Империума
 
 ent-WH40KSquadConsoleController = контроллер консоли отряда
     .desc = Сохранившийся корпус контроллера командной консоли отряда.
+    .suffix = WH40K, Скрыто
 
 ent-WH40KStairsDark = тёмная лестница
 
@@ -2779,44 +3241,57 @@ ent-WH40KStairsWoodStage = деревянная сценическая лест�
 
 ent-WH40KStandardTacticalMapConsole = имперская полевая консоль тактической карты
     .desc = Полевая тактическая консоль на имперском шасси с доступом только на чтение к командной сводке.
+    .suffix = WH40K, Консоль, Стандарт
 
 ent-WH40KStandardTacticalMapConsoleHeretics = еретическая полевая консоль тактической карты
     .desc = Полевая тактическая консоль на еретическом шасси с доступом только на чтение к командной сводке.
+    .suffix = WH40K, Консоль, Стандарт, Еретики
 
 ent-WH40KStandardTacticalMapConsoleImperium = имперская полевая консоль тактической карты
     .desc = Полевая тактическая консоль на имперском шасси с доступом только на чтение к командной сводке.
+    .suffix = WH40K, Консоль, Стандарт, Империум
 
 ent-WH40KStandardTacticalMapTablet = полевой тактический планшет
     .desc = Стандартный тактический планшет поля боя с доступом только на чтение к командной сводке.
+    .suffix = WH40K, Переносной, Стандарт
 
 ent-WH40KStrategicPointAnchorInfluence = площадка влияния
     .desc = Пустая площадка точки влияния. Постройте здесь точку влияния, чтобы занять сектор.
+    .suffix = WH40K, Стратегическая точка, Влияние, T0
 
 ent-WH40KStrategicPointAnchorResearch = ноктолит
     .desc = Декоративный ноктолит отмечает место для исследовательской точки. Исследовательский узел строится на соседней плитке.
+    .suffix = WH40K, Стратегическая точка, Исследования, T0
 
 ent-WH40KStrategicPointAnchorResource = буровая площадка
     .desc = Пустая буровая площадка. Постройте здесь ресурсную точку, чтобы занять месторождение.
+    .suffix = WH40K, Стратегическая точка, Ресурс, T0
 
 ent-WH40KStrategicPointDecorBase = { ent-BaseStructure }
 
 ent-WH40KStrategicPointInfluenceT1 = точка влияния
     .desc = Закреплённая точка влияния. Даёт команде влияние и опыт.
+    .suffix = WH40K, Стратегическая точка, Влияние, T1
 
 ent-WH40KStrategicPointInfluenceT1PreviewHeretics = знамя влияния еретиков
     .desc = Декоративное сооружение стратегического влияния.
+    .suffix = WH40K, Стратегическая точка, Влияние, T1, Еретики
 
 ent-WH40KStrategicPointResearchT1 = исследовательская точка
     .desc = Закреплённая исследовательская точка. Даёт команде исследования и опыт.
+    .suffix = WH40K, Стратегическая точка, Исследования, T1
 
 ent-WH40KStrategicPointResearchT1PreviewHeretics = исследовательское святилище еретиков
     .desc = Декоративное сооружение для стратегических исследований.
+    .suffix = WH40K, Стратегическая точка, Исследования, T1, Еретики
 
 ent-WH40KStrategicPointResourceT1 = ресурсная точка
     .desc = Закреплённая ресурсная точка. Даёт команде трон-гельты и опыт.
+    .suffix = WH40K, Стратегическая точка, Ресурс, T1
 
 ent-WH40KStrategicPointResourceT1PreviewHeretics = ресурсный аванпост еретиков
     .desc = Декоративный стратегический ресурсный объект.
+    .suffix = WH40K, Стратегическая точка, Ресурс, T1, Еретики
 
 ent-WH40KSupplyDropAmmoCrate = фронтовой ящик боеприпасов
     .desc = Десантируемый контейнер, набитый энергоячейками для лазганов.
@@ -2833,6 +3308,7 @@ ent-WH40KTacticalFultonImperium = имперский тактический «Ф
 
 ent-WH40KTacticalMapScannerEye = сканер тактической карты
     .desc = Вспомогательное устройство тактической карты.
+    .suffix = WH40K, Скрыто
 
 ent-WH40KTacticalWhistle = тактический свисток
     .desc = Компактный командный свисток для перегруппировки и координации отрядов.
@@ -2868,6 +3344,7 @@ ent-WH40KVselechinTank = резервуар вселечина
     .desc = Укреплённый фронтовой резервуар с препаратами для стабилизации раненых.
 
 ent-WH40KWallReinforcedDiagonalDark = { ent-WallReinforcedDiagonal }
+    .suffix = WH40K, Тёмная, Диагональная, Укреплённая
 
 ent-WH40KWeaponPsykerForceStaffBase = { ent-WeaponStaffBase }
 
@@ -2878,26 +3355,36 @@ ent-WH40KWeaponTurretDmrBase = полевая стрелковая турель
     .desc = Высокоточная турель для дальнего огня по защищённым целям.
 
 ent-WH40KWeaponTurretHeretics = { ent-WH40KWeaponTurretBallisticBase }
+    .suffix = WH40K, Еретики
 
 ent-WH40KWeaponTurretHereticsDmr = { ent-WH40KWeaponTurretDmrBase }
+    .suffix = WH40K, Еретики, Марксманская винтовка
 
 ent-WH40KWeaponTurretHereticsLaser = лазерная полевая турель
     .desc = Лазерная турель со встроенной заряженной батареей на 25 выстрелов. Заряжается от электросети через кабельный приёмник.
+    .suffix = WH40K, Еретики, Лазер
 
 ent-WH40KWeaponTurretHereticsMini = { ent-WH40KWeaponTurretMiniBase }
+    .suffix = WH40K, Еретики, Мини
 
 ent-WH40KWeaponTurretHereticsShotgun = { ent-WH40KWeaponTurretShotgunBase }
+    .suffix = WH40K, Еретики, Дробовик
 
 ent-WH40KWeaponTurretImperium = { ent-WH40KWeaponTurretBallisticBase }
+    .suffix = WH40K, Империум
 
 ent-WH40KWeaponTurretImperiumDmr = { ent-WH40KWeaponTurretDmrBase }
+    .suffix = WH40K, Империум, Марксманская винтовка
 
 ent-WH40KWeaponTurretImperiumLaser = лазерная полевая турель
     .desc = Лазерная турель со встроенной заряженной батареей на 25 выстрелов. Заряжается от электросети через кабельный приёмник.
+    .suffix = WH40K, Империум, Лазер
 
 ent-WH40KWeaponTurretImperiumMini = { ent-WH40KWeaponTurretMiniBase }
+    .suffix = WH40K, Империум, Мини
 
 ent-WH40KWeaponTurretImperiumShotgun = { ent-WH40KWeaponTurretShotgunBase }
+    .suffix = WH40K, Империум, Дробовик
 
 ent-WH40KWeaponTurretLaserBase = лазерная полевая турель
     .desc = Лазерная турель со встроенной заряженной батареей. Заряжается от электросети через кабельный приёмник.
@@ -2965,56 +3452,77 @@ ent-WHSoupNurgl = Нурглитский чан
     .desc = Чан наполненный... А лучше и не знать.
 
 ent-WallMetal = металлическая стена
+    .suffix = WH40K, Сверхукреплённая
 
 ent-WallMetalChaosBrick = кирпичная стена Хаоса
+    .suffix = WH40K, Хаос, Кирпич
 
 ent-WallMetalChaosSteel = укреплённая стальная стена Хаоса
+    .suffix = WH40K, Хаос, Укреплённая сталь
 
 ent-WallMetalDiagonal = металлическая стена
+    .suffix = WH40K, Диагональная, Сверхукреплённая
 
 ent-WallMetalImperiumArmory = стена имперского оружейного склада
+    .suffix = WH40K, Оружейная
 
 ent-WallMetalImperiumCommand = стена имперского командного центра
+    .suffix = WH40K, Командование
 
 ent-WallMetalImperiumCommon = имперская стена
+    .suffix = WH40K, Общий доступ
 
 ent-WallMetalImperiumMedical = стена имперского медпункта
+    .suffix = WH40K, Медицина
 
 ent-WallMetalImperiumMess = стена имперской столовой
+    .suffix = WH40K, Столовая
 
 ent-WallMetalImperiumSupply = стена имперского склада снабжения
+    .suffix = WH40K, Снабжение
 
 ent-WallNecron = стена некронов
+    .suffix = WH40K, Некроны
 
 ent-WallSolidChaosSteel = стальная стена Хаоса
+    .suffix = WH40K, Хаос, Сталь
 
 ent-WeaponBlastmaster = бластмастер
     .desc = Тяжёлое двуручное звуковое оружие нойз-маринов. Бьёт низкими басовыми импульсами и сокрушительными звуковыми крещендо, способными лопать глаза, рвать органы и швырять жертв ударной волной.
+    .suffix = WH40K, Шумовой десантник
 
 ent-WeaponChsCombatShotgun = боевой дробовик Аккатран Мk. XI
     .desc = Помповый дробовик с угловатым дизайном, изготавливаемый на Аккатране для нужд Имперской Гвардии. Использует 12 мм.
+    .suffix = WH40K, Хаос
 
 ent-WeaponChsStubSMG2 = осквернённый Стабб-пистолет пулемёт
     .desc = Пистолет пулемёт, модель которого не определить, похоже, оно является самодельным.
+    .suffix = WH40K, Хаос
 
 ent-WeaponChsStubSMG3 = осквернённый "Разбрызгиватель"
     .desc = Кустарный стаб-автомат, собираемый каким-то подпольным мануфакторумом. Пользуется популярностью у культистов и отбросов подулья.
+    .suffix = WH40K, Хаос
 
 ent-WeaponChsStubShotgun = осквернённый М18 "Физзо"
     .desc = Помповый боевой дробовик, производимый для наёмников и частной охраны.
+    .suffix = WH40K, Хаос
 
 ent-WeaponCombatShotgun = боевой дробовик Аккатран Мk. XI
     .desc = Помповый дробовик с угловатым дизайном, изготавливаемый на Аккатране для нужд Имперской Гвардии. Использует 12 мм.
+    .suffix = WH40K, Общий
 
 ent-WeaponHeavyStubPistolAquila = тяжёлый стаб-пистолет M36 "Аквила"
     .desc = Крупнокалиберный магазинный стаб-пистолет, который бьёт как револьвер, но даёт больше выстрелов в рукояти.
+    .suffix = WH40K, Империум
 
 ent-WeaponHeavyStubPistolBase = тяжёлый стаб-пистолет
 
 ent-WeaponHeavyStubPistolBloodPact = тяжёлый стаб-пистолет M36 "Кровавый пакт"
     .desc = Красно-чёрная еретическая версия M36, созданная для жестоких ближних казней.
+    .suffix = WH40K, Еретики
 
 ent-WeaponHellDiverCarabin = карабин хеллдайвера
+    .suffix = WH40K, Адская Бригада
 
 ent-WeaponHellgun = Пробивная лазвинтовка Mk. II
     .desc = Тяжёлая пробивная лазвинтовка. Питается от энергетического ранца хеллгана, надетого на спину стрелка. Для стрельбы возьмите оружие обеими руками.
@@ -3024,9 +3532,11 @@ ent-WeaponHereticLaserLasgun = Еретический М36 Кантраэль
 
 ent-WeaponHereticLaserLasgunPink = Еретический М36 Кантраэль (розовый)
     .desc = проклятое оружие еретических войск, окрашенное в ярко-розовый цвет.
+    .suffix = WH40K, Розовый
 
 ent-WeaponHereticLaserLasgunTriplex = еретический лазган шаблона Триплекс
     .desc = Осквернённый лазган шаблона Триплекс, выдающий дисциплинированную очередь по три выстрела через изношенную раму Кантраэля.
+    .suffix = WH40K, Триплекс
 
 ent-WeaponHereticShortlas = шортлаз
     .desc = укороченный еретический лазган со встроенной батареей, выпускающий сразу три жгучих луча.
@@ -3041,12 +3551,15 @@ ent-WeaponLaserLasgunAccatran = Аккатран VI D
 
 ent-WeaponLaserLasgunKrieg = люций лазган
     .desc = Лазган модели Люций, подготовленный для жёсткой окопной службы и долгих переходов по мёртвым фронтам.
+    .suffix = WH40K, Криг
 
 ent-WeaponLaserLasgunPink = М36 Кантраэль (розовый)
     .desc = стандартное оружие Кадианских штурмовых войск, окрашенное в ярко-розовый цвет.
+    .suffix = WH40K, Розовый
 
 ent-WeaponLaserLasgunTriplex = лазган шаблона Триплекс
     .desc = Лазган шаблона Триплекс, настроенный на контролируемую очередь по три выстрела при привычной для Кантраэля общей посадке.
+    .suffix = WH40K, Триплекс
 
 ent-WeaponLaserLasgunVoss = М8 Восс
     .desc = Вариант лазгана с повышенной скорострельностью, используемый полками Восс.
@@ -3073,179 +3586,233 @@ ent-WeaponLaserWH40KEnergy = базовое лаз-оружие Механику
 
 ent-WeaponLauncherCadia = гранатомёт образца Кадии
     .desc = Гранатомёт применяемый Кадианскими штурмовыми войсками Астра Милитарум. На крепежном замке для приклада вы видите надпись "Убивай всех! Император узнает своих!".
+    .suffix = WH40K, Империум
 
 ent-WeaponLauncherChs = гранатомёт неизвестного образца
     .desc = Черный гранатомёт повидавший не мало заданий, хорошая конструкция не приводит к клину! Эй.. А что это.. Какой мудак приклеил сюда череп?!
+    .suffix = WH40K, Хаос
 
 ent-WeaponMeleeChaosNailBoard = хаоситская доска с гвоздями
     .desc = Доска с гвоздями. Самое простое самодельное оружие, который, однако, обеспечивает относительно высокий урон по цели.
+    .suffix = WH40K, Хаос
 
 ent-WeaponMeleePilokosa = пилокоса
     .desc = Грубый гибрид косы и цепного лезвия. Без анимаций, зато с намерением резать.
 
 ent-WeaponMeleeSerpChaos = серп Слаанеш
     .desc = Серп, созданный из куска металла. Используется слаанешитами для борьбы с броней.
+    .suffix = WH40K, Хаос, Слаанеш
 
 ent-WeaponOgrynChaosHeavyStubber = тяжёлый стаббер предателя-огрина
     .desc = Грубый тяжёлый стаббер в руках предателя-огрина. Неотёсан, неудобен и зато отлично подходит для бессмысленно плотного подавляющего огня.
+    .suffix = WH40K, Огрин, Хаос
 
 ent-WeaponOgrynChaosRipperGun = потрошитель огрина-предателя
     .desc = Осквернённый потрошитель, которым пользуются огрины-предатели и выродки варбанды. Грубый, громкий и предельно жестокий на короткой дистанции.
+    .suffix = WH40K, Огрин, Хаос
 
 ent-WeaponOgrynChaosTwinHeavyStubber = спаренный тяжёлый стаббер предателя-огрина
     .desc = Осквернённая спарка тяжёлых стабберов для предателя-огрина. Сумасшедшая отдача и безумный темп стрельбы делают её идеальным оружием для хаотичной бойни.
+    .suffix = WH40K, Огрин, Хаос
 
 ent-WeaponOgrynCleaver = тесак огрина
     .desc = Тяжёлый клинок-мясник, который в лапе огрина служит обычным ножом. Грубый, массивный и пугающе практичный.
+    .suffix = WH40K, Огрин
 
 ent-WeaponOgrynCombatKnife = боевой нож огрина
     .desc = Огромный боевой нож, рассчитанный на руку абхума такого размера, что для обычного человека он уже почти короткий меч.
+    .suffix = WH40K, Огрин
 
 ent-WeaponOgrynLoyalHeavyStubber = тяжёлый стаббер огрина
     .desc = Тяжёлый стаббер, переделанный под габариты и хватку огрина. Простое и надёжное оружие, заливающее цель плотным потоком крупнокалиберных пуль.
+    .suffix = WH40K, Огрин, Лоялист
 
 ent-WeaponOgrynLoyalRipperGun = огринский потрошитель
     .desc = Чудовищно тяжёлое огнестрельное оружие, рассчитанное на силу и хватку огрина. По сути это огромный штурмовой дробовик, ценимый за сокрушительную отдачу и убийственную работу в ближнем бою.
+    .suffix = WH40K, Огрин, Лоялист
 
 ent-WeaponOgrynLoyalTwinHeavyStubber = спаренный тяжёлый стаббер огрина
     .desc = Пара тяжёлых стабберов, сведённых в один чудовищный блок. Даже по меркам огринов это шумное и тяжёлое оружие, созданное ради одного: утопить сектор в свинце.
+    .suffix = WH40K, Огрин, Лоялист
 
 ent-WeaponPistolAstartesBolt = лазерный пистолет Астартес
     .desc = Трансчеловеческий пистолет, переведённый на мощный лазерный энергоблок и бьющий тяжёлыми тепловыми импульсами из руки космодесантника.
+    .suffix = WH40K, Астартес
 
 ent-WeaponPistolBolter = болт-пистолет
     .desc = Даже неавтоматическая пистолетная версия болтера всё равно поражает разрушительной мощью - снаряды уничтожают врагов всё так же эффективно, а использовать его теперь можно и одной рукой!
 
 ent-WeaponPsykerForceStaffBiomantic = биомантический силовой посох
     .desc = Психоактивный силовой посох, которым санкционированные псайкеры направляют биомантию. Выпускает снаряды, впрыскивающие целительный омнизин при попадании.
+    .suffix = WH40K, Псайкер
 
 ent-WeaponPsykerForceStaffPsychic = психический силовой посох
     .desc = Силовой посох, служащий прямым проводником дисциплинированного разряда Варпа. Такими орудиями имперские псайкеры обрушивают на врага компактные сгустки ментальной силы на ближней дистанции.
+    .suffix = WH40K, Псайкер
 
 ent-WeaponPsykerForceStaffPyromantic = пиромантический силовой посох
     .desc = Силовой посох, настроенный на пиромантию. Переключение режимов позволяет выбирать между потоком варп-огня и огненным шаром — одной из самых зрелищных и разрушительных боевых дисциплин санкционированного псайкера.
+    .suffix = WH40K, Псайкер
 
 ent-WeaponPsykerForceStaffTelekinetic = телекинетический силовой посох
     .desc = Силовой посох, выверенный под телекинетическую практику. Его ударная волна бьёт словно невидимый молот, отшвыривая врага сжатой силой, вырванной из Имматериума.
+    .suffix = WH40K, Псайкер
 
 ent-WeaponRevolverElectricArc = электродуговой пистолет
     .desc = Электродуговое оружие проще всего узнать по громоздкому пермаконденсатору на стволе, что передаёт цели сокрушительный разряд электричества.
+    .suffix = WH40K, Адептус Механикус
 
 ent-WeaponRevolverElectricArcDarkMech = осквернённый электродуговой пистолет
     .desc = Электродуговое оружие проще всего узнать по громоздкому пермаконденсатору на стволе, что передаёт цели сокрушительный разряд электричества.
+    .suffix = WH40K, Тёмный Механикум
 
 ent-WeaponRevolverPhosphorBlast = фосфорный бласт-пистолет
     .desc = Горящие шарики, которыми стреляет фосфорное оружие, испускают мощное свечение, наводя на цель ближайших скитариев.
+    .suffix = WH40K, Адептус Механикус
 
 ent-WeaponRevolverPhosphorBlastDarkMech = осквернённый фосфорный бласт-пистолет
     .desc = Горящие шарики, которыми стреляет фосфорное оружие, испускают мощное свечение, наводя на цель ближайших скитариев.
+    .suffix = WH40K, Тёмный Механикум
 
 ent-WeaponRevolverPhosphorSerpenta = фосфорная серпента
     .desc = Горящие шарики, которыми стреляет фосфорное оружие, испускают мощное свечение, наводя на цель ближайших скитариев.
+    .suffix = WH40K, Адептус Механикус
 
 ent-WeaponRifleBolter = болтер
     .desc = Одно из самых разрушительных видов оружия Империума, стреляющее взрывающимися мини-ракетами - болтами. Данный экземпляр был модифицирован для комфортного использования обычными людьми, что не могло не сказаться на его скорострельности.
 
 ent-WeaponRifleGalvanic = гальвалическое ружьё
     .desc = традиционное вооружение егерей скитариев.Оно обычно орнаментировано (согласно чертежам Машинного бога) медными завитками, которые изображают волны песчаных дюн Марса.
+    .suffix = WH40K, Адептус Механикус
 
 ent-WeaponRifleRadCarabin = радиевый карабин
     .desc = На вид может напомнить старомодое ружьё средневековья, но части выдают в нём современное оружие. Использует чрезвычано радиоактивные снаряды калибра .308 винтовочные.
+    .suffix = WH40K, Адептус Механикус
 
 ent-WeaponRocketLauncher = ракетомёт
 
 ent-WeaponRocketLauncherChaos = хаоситский ракетомёт
     .desc = Многоразовый ракетомёт со щитком, любимый варбандами Хаоса.
+    .suffix = WH40K, Хаос
 
 ent-WeaponRocketLauncherChaosDisposable = одноразовый хаоситский РПГ
     .desc = Одноразовая хаоситская пусковая труба. Грубая, злая и неперезаряжаемая.
+    .suffix = WH40K, Хаос
 
 ent-WeaponRocketLauncherImperial = имперский ракетомёт
     .desc = Многоразовый ракетомёт со щитком для тяжёлых расчётов Империума.
+    .suffix = WH40K, Империум
 
 ent-WeaponRocketLauncherImperialDisposable = одноразовый имперский РПГ
     .desc = Одноразовая имперская пусковая труба. После выстрела больше не перезаряжается.
+    .suffix = WH40K, Империум
 
 ent-WeaponScreamerPistol = скример-пистолет
     .desc = Компактный звуковой пистолет, которым часто пользуются чемпионы и командиры Детей Императора. Выплёвывает короткие визгливые аккорды и протяжные диссонирующие завывания, буквально распарывающие цель звуком.
+    .suffix = WH40K, Шумовой десантник
 
 ent-WeaponSniperLondoronMk2 = Лондорон MK2
     .desc = Распространённая в секторе снайперская стаб-винтовка нехилого калибра. Особенно полюбилась охотникам на диких гроксов.
+    .suffix = WH40K, Нейтральное
 
 ent-WeaponSniperLondoronMk2Aquila = Лондорон MK2 "Аквила"
     .desc = Распространённая в секторе снайперская стаб-винтовка нехилого калибра. Особенно полюбилась охотникам на диких гроксов. Теперь в раскраске Гвардии!
+    .suffix = WH40K, Империум
 
 ent-WeaponSniperLondoronMk2BloodPact = Лондорон MK2 Кровавого Договора
     .desc = Распространённая в секторе снайперская стаб-винтовка нехилого калибра. Особенно полюбилась охотникам на диких гроксов. Теперь в раскраске Кровавого Договора!
+    .suffix = WH40K, Кровавый пакт
 
 ent-WeaponSniperLondoronMk2Possessed = Одержимый Лондорон MK2
     .desc = Винтовка Лондорон MK2 с заключённым внутри демоном. Его ненависть обжигает саму цель при попадании, а мясистое нутро порождает новые боеприпасы.
+    .suffix = WH40K, Одержимый
 
 ent-WeaponSniperLondoronMk2Vengeance = Лондорон MK2 "Месть"
     .desc = Распространённая в секторе снайперская стаб-винтовка нехилого калибра. Особенно полюбилась охотникам на диких гроксов. Теперь в раскраске Ренегатов!
+    .suffix = WH40K, Еретики
 
 ent-WeaponSonicBlaster = соник-бластер
     .desc = Излюбленное звуковое оружие нойз-маринов Слаанеш. Извергает волны искажённых гармоник, разрывающих плоть и дробящих внутренности чудовищным давлением.
+    .suffix = WH40K, Шумовой десантник
 
 ent-WeaponStubLMG = М58 "Горбун"
     .desc = Лёгкий взводный тяжёлый стаббер неизвестного, но массового происхождения.
+    .suffix = WH40K, Общий
 
 ent-WeaponStubMG = "Пила"
     .desc = Дешёвый, но надёжный тяжёлый стаббер, предназначенный для точечного огня на подавление.
+    .suffix = WH40K, Общий
 
 ent-WeaponStubPistol = Стабб пистолет
     .desc = Лёгкий автопистолет, производимый для частного использования во многих уголках сектора. Использует 10мм.
+    .suffix = WH40K, Общий
 
 ent-WeaponStubRevolver = Стаб-револьвер M748 "Взломщик"
     .desc = Тяжёлый шестизарядный стаб-револьвер, которым банды подулья вскрывают замки. Использует револьверные патроны M748 (11 мм), по одному или через спидлоадер M748.
 
 ent-WeaponStubRifle = автомат Агрипинаа Mk.III
     .desc = Тяжёлый автомат модели «Агрипинаа» является переработанной версией Mk. II, фактически ничем не отличается от Mk. II, за исключением более стабильной отдачи взамен на вес. Использует 8,25 "Лонг".
+    .suffix = WH40K, Общий
 
 ent-WeaponAutogunKalashnikov = автоган «Калашников»
     .desc = Надёжный автомат старого образца, переоснащённый для суровых условий сорок первого тысячелетия. Использует патроны 7,62×39 мм.
+    .suffix = WH40K, Общий
 
 ent-WeaponStubSMG = М49 "Шпатель"
     .desc = Качественный пистолет-пулемёт для "шпаклевания" дыр в обороне.
+    .suffix = WH40K, Хаос
 
 ent-WeaponStubSMG2 = Стабб-пистолет пулемёт
     .desc = Пистолет пулемёт, модель которого не определить, похоже, оно является самодельным.
+    .suffix = WH40K, Общий
 
 ent-WeaponStubSMG3 = "Разбрызгиватель"
     .desc = Кустарный стаб-автомат, собираемый каким-то подпольным мануфакторумом. Пользуется популярностью у культистов и отбросов подулья.
+    .suffix = WH40K, Общий
 
 ent-WeaponStubShotgun = М18 "Физзо"
     .desc = Помповый боевой дробовик, производимый для наёмников и частной охраны.
+    .suffix = WH40K, Общий
 
 ent-WeaponTauPulseBlaster = импульсный бластер
     .desc = Тяжёлое короткобойное импульсное оружие для штурмовых групп и элитных прорывов.
+    .suffix = WH40K, Тау
 
 ent-WeaponTauPulseCarbine = импульсный карабин
     .desc = Более скорострельное импульсное оружие, уступающее винтовке в дальности и пробивной силе.
+    .suffix = WH40K, Тау
 
 ent-WeaponTauPulseCarbineVeteran = ветеранский импульсный карабин
     .desc = Доработанный импульсный карабин для ветеранов касты Огня, предпочитающих агрессивный темп стрельбы.
+    .suffix = WH40K, Тау, Ветеран
 
 ent-WeaponTauPulsePistol = импульсный пистолет
     .desc = Компактное импульсное оружие, которое часто носят лидеры и специалисты касты Огня.
+    .suffix = WH40K, Тау
 
 ent-WeaponTauPulseRifle = импульсная винтовка
     .desc = Знаковое линейное оружие касты Огня, рассчитанное на точный и дисциплинированный огонь.
+    .suffix = WH40K, Тау
 
 ent-WeaponTauPulseRifleVeteran = ветеранская импульсная винтовка
     .desc = Улучшенная импульсная винтовка, которой пользуются опытные шас'уи, умеющие выжать максимум из каждого залпа.
+    .suffix = WH40K, Тау, Ветеран
 
 ent-WeaponTauPulseSniperRifle = импульсная снайперская винтовка
     .desc = Точная импульсная винтовка с более тяжёлым зарядом и увеличенной дистанцией уверенного огня.
+    .suffix = WH40K, Тау
 
 ent-WeaponTauPulseSniperRifleVeteran = ветеранская импульсная снайперская винтовка
     .desc = Ветеранский вариант импульсной снайперской винтовки, отлаженный под выверенный огонь шас'уи.
+    .suffix = WH40K, Тау, Ветеран
 
 ent-WeaponTauRailgun = рэйлган
     .desc = Тяжёлая рельсовая винтовка, посылающая разрушительный гиперскоростной заряд сквозь броню и укрытия.
+    .suffix = WH40K, Тау
 
 ent-WeaponVraksHandBlade = Клинок ренегата Вракса
     .desc = Короткий колющий клинок окопной работы, подобный тем, что носили враксианские ренегаты как резервное оружие в траншейной мясорубке Осады Вракса. Дёшев, груб и опасен на расстоянии вытянутой руки.
+    .suffix = WH40K, Вракс, Хаос
 
 ent-WeaponWH40KCyberTozik = кибертозик
     .desc = Грубый кибернетический двуствольный дробовик. Использует ружейные патроны .50.
@@ -3260,68 +3827,89 @@ ent-ZoanthropeLighting = молния зоантропа
 
 ent-chaosbelt = ритуальная разгрузка Хаоса
     .desc = Жуткий пояс, сшитый из неизвестной кожи и пропитанный шёпотом Варпа.
+    .suffix = WH40K, Культ Хаоса
 
 ent-chaosbelt2 = пояс культа Хаоса
     .desc = Жуткий пояс, сшитый из неизвестной кожи и пропитанный кровью.
+    .suffix = WH40K, Культ Хаоса
 
 ent-colbelt = пояс полковника
     .desc = Шикарно вышитый дорогой и прочный пояс Полковника, вместителен блестит.
+    .suffix = WH40K, Гвардия
 
 ent-guardbelt = разгрузочный жилет
     .desc = Грубая боевая разгрузка, созданная для гвардейцев.
+    .suffix = WH40K, Гвардия
 
 ent-offbelt = пояс офицера
     .desc = Качественный пояс для хранения всего необходимого офицеру.
+    .suffix = WH40K, Гвардия
 
 ent-psybelt = пояс псайкера
     .desc = Пояс, принадлежащий санкционированному псайкеру.
+    .suffix = WH40K, Гвардия
 ent-ClothingBackpackAstartesAquilaRaptorsPowerpack = силовой ранец «Аквила» ордена Рапторов
     .desc = Компактный силовой ранец в расцветке ордена Рапторов: питает броню и оставляет руки владельца свободными для охоты.
+    .suffix = WH40K, Астартес, Империум, Рапторы
 
 ent-ClothingBeltImperialFleetOfficer = парадный пояс офицера Имперского Военного Флота
     .desc = Форменный пояс с начищенной пряжкой и золотым кантом. В нём хватит места для необходимого офицеру снаряжения.
+    .suffix = WH40K, Имперский Военный Флот
 
 ent-ClothingHeadHatImperialCitizen = фуражка гражданина улья
     .desc = Форменная фуражка для человека, которому ещё есть куда идти после смены.
+    .suffix = WH40K, Гражданские
 
 ent-ClothingHeadHatImperialFleetOfficer = фуражка офицера Имперского Военного Флота
     .desc = Фуражка с золотым кантом, обозначающая право отдавать приказы от мостика до нижней орудийной палубы.
+    .suffix = WH40K, Имперский Военный Флот
 
 ent-ClothingHeadHelmetAstartesAquilaRaptors = шлем «Аквила» ордена Рапторов
     .desc = Шлем Mk.VII «Аквила» в приглушённой расцветке ордена Рапторов. Его автосенсоры служат терпеливому охотнику и в пустоте, и в тени.
+    .suffix = WH40K, Астартес, Империум, Рапторы
 
 ent-ClothingHeadHoodImperialPilgrim = капюшон имперского паломника
     .desc = Скромный капюшон, защищающий лицо паломника от пыли и лишнего внимания.
+    .suffix = WH40K, Паломник
 
 ent-ClothingOuterArmorAstartesAquilaRaptors = силовая броня «Аквила» ордена Рапторов
     .desc = Камуфлированная силовая броня Mk.VII «Аквила» лояльного ордена Рапторов. Её приглушённые цвета созданы для терпеливого охотника, а не для парадного плаца.
+    .suffix = WH40K, Астартес, Империум, Рапторы
 
 ent-ClothingOuterCoatImperialCitizen = пальто гражданина улья
     .desc = Скромное пальто, защищающее лишь от сквозняка в коридорах улья.
+    .suffix = WH40K, Гражданские
 
 ent-ClothingOuterCoatImperialFleetOfficer = китель офицера Имперского Военного Флота
     .desc = Парадный китель Имперского Военного Флота. Сложите его в руках, чтобы носить как накидку на шее и освободить слот брони.
+    .suffix = WH40K, Имперский Военный Флот
 
 ent-ClothingOuterRobeImperialPilgrim = одеяние имперского паломника
     .desc = Простая мантия, истёртая дорожной пылью, ступенями святынь и долгими молитвами Богу-Императору. Вшитый капюшон можно надеть или откинуть.
+    .suffix = WH40K, Паломник
 
 ent-ClothingOuterWorkSuitImperialCitizen = рабочий комбинезон гражданина улья
     .desc = Выносливая рабочая одежда для доков и фабрик. На ней нет ни брони, ни герметизации.
+    .suffix = WH40K, Гражданские
 
 ent-ClothingShoesImperialPilgrim = башмаки имперского паломника
     .desc = Крепкие башмаки для следующей тысячи шагов к далёкой святыне.
+    .suffix = WH40K, Паломник
 
 ent-ActionWH40KTogglePilgrimHood = Переключить капюшон
     .desc = Надеть капюшон робы паломника или убрать его обратно.
 
 ent-ClothingUniformJumpsuitImperialCitizen = одежда гражданина улья
     .desc = Простая рубаха и брюки, сшитые для повседневной жизни в тесных кварталах улья.
+    .suffix = WH40K, Гражданские
 
 ent-ClothingUniformJumpsuitImperialCitizenVest = жилет гражданина улья
     .desc = Неброская рубаха с жилетом. Не защитит от опасностей Империума, но выглядит опрятнее рабочего комбинезона.
+    .suffix = WH40K, Гражданские
 
 ent-ClothingUniformJumpsuitImperialFleetOfficer = униформа офицера Имперского Военного Флота
     .desc = Тёмная, безукоризненно сшитая форма с золотым кантом, который должен быть замечен раньше, чем офицер заговорит.
+    .suffix = WH40K, Имперский Военный Флот
 
 ent-WH40KBarrelBioWaste = бочка с биоотходами
     .desc = Герметичная бочка для органических отходов. Её можно наполнить снова, но к содержимому лучше не прикасаться.
@@ -3346,6 +3934,7 @@ ent-WH40KBarrelTrash3 = бочка с ломом
 
 ent-WH40KClothingEyesGogglesKoronusMercenary = тактические очки Вольной роты Коронуса
     .desc = Прочные очки, защищающие глаза владельца от пыли и боевых вспышек.
+    .suffix = WH40K, Вольная рота Коронуса
 
 ent-WH40KClothingHandsGlovesKoronusMercenary = перчатки Вольной роты Коронуса
     .desc = Прочные перчатки с усиленными ладонями для работы с оружием, кабелями и грузами.
@@ -3406,6 +3995,7 @@ ent-WH40KClothingOuterVestKoronusMercenarySoldier = флак-жилет Воль
 
 ent-WH40KClothingShoesBootsKoronusMercenary = ботинки Вольной роты Коронуса
     .desc = Износостойкие абордажные ботинки, держащиеся за палубу шаттла и феррокрит улья.
+    .suffix = WH40K, Вольная рота Коронуса
 
 ent-WH40KClothingUniformJumpsuitKoronusMercenary = полевая форма Вольной роты Коронуса
     .desc = Практичная форма вольных рот, продающих свои услуги по Простору Коронуса.
@@ -3436,3 +4026,8 @@ ent-WH40KAmmoBoxBolter_100 = ящик болтерных патронов
 
 ent-WH40KAmmoBoxShellShotgun_100 = ящик ружейных патронов (.50, картечь)
     .desc = Ящик со 100 ружейными патронами калибра .50 с картечью.
+
+ent-Wh40kBaseFabricationSilo = хранилище производственных материалов
+ent-WH40KHaloOrbBase = заряд «Короны»
+    .desc = Нестабильный янтарный заряд завис в воздухе. До взрыва остались считаные секунды.
+ent-BiomeSourceKoronusPlanet = источник планетарного биома Коронуса

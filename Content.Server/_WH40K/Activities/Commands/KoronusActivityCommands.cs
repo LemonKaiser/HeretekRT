@@ -12,8 +12,8 @@ public sealed partial class KoronusActivityStatusCommand : IConsoleCommand
     [Dependency] private IEntitySystemManager _systems = default!;
 
     public string Command => "koronusactivity_status";
-    public string Description => "Показывает read-only состояние director-а активностей Koronus.";
-    public string Help => "Использование: koronusactivity_status";
+    public string Description => Loc.GetString("cmd-koronusactivity_status-desc");
+    public string Help => Loc.GetString("cmd-koronusactivity_status-help");
 
     public void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -26,7 +26,7 @@ public sealed partial class KoronusActivityStatusCommand : IConsoleCommand
         var director = _systems.GetEntitySystem<KoronusActivityDirectorSystem>();
         if (!director.TryGetStatus(out var status))
         {
-            shell.WriteError("Director активностей не запущен: нужен активный раунд Rogue Trader.");
+            shell.WriteError(Loc.GetString("wh40k-koronus-no-round"));
             return;
         }
 
@@ -53,8 +53,8 @@ public sealed partial class KoronusActivityResolveCommand : IConsoleCommand
     [Dependency] private IEntitySystemManager _systems = default!;
 
     public string Command => "koronusactivity_resolve";
-    public string Description => "Безопасно завершает data-only активность Koronus для проверки lifecycle.";
-    public string Help => "Использование: koronusactivity_resolve <instanceId> <complete|abandon>";
+    public string Description => Loc.GetString("cmd-koronusactivity_resolve-desc");
+    public string Help => Loc.GetString("cmd-koronusactivity_resolve-help");
 
     public void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -79,11 +79,13 @@ public sealed partial class KoronusActivityResolveCommand : IConsoleCommand
         var director = _systems.GetEntitySystem<KoronusActivityDirectorSystem>();
         if (!director.TryResolve(instanceId, reason))
         {
-            shell.WriteError("Активность не найдена, уже завершена или director не запущен.");
+            shell.WriteError(Loc.GetString("wh40k-koronus-unavailable"));
             return;
         }
 
-        shell.WriteLine($"Активность #{instanceId} завершена с исходом {reason}.");
+        shell.WriteLine(Loc.GetString("wh40k-koronus-resolved",
+            ("id", instanceId.ToString()),
+            ("reason", reason.ToString())));
     }
 
     public CompletionResult GetCompletion(IConsoleShell shell, string[] args) => CompletionResult.Empty;

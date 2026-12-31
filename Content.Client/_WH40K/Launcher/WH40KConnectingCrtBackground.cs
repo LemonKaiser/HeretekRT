@@ -17,9 +17,9 @@ namespace Content.Client._WH40K.Launcher;
 public sealed class WH40KConnectingCrtBackground : Control
 {
     private const string UplinkPrompt = "[guard@battlefleet uplink]$ ";
-    private const string HandshakeText = "awaiting handshake";
-    private const string GratitudeMessage =
-        "Спасибо всем разработчиками Heretek, lemon_kaiser, gadosex, the_walking_rad, fizzoghoster, wickerler2, hos7719, suslik2331, comradlie, londorondondon, litoryionn, endr_animet, myr04ka, .car_bon, igornoopi и всем другим за работу и помощь проекту!";
+    private readonly string _handshakeText = Loc.GetString("heretek-connect-handshake");
+    private readonly string _gratitudeMessage = Loc.GetString("heretek-connect-thanks");
+    private readonly string _signalNoise = Loc.GetString("heretek-connect-noise");
     private const float HandshakeHoldSeconds = 60f;
     private const float BackspaceCharsPerSecond = 8f;
     private const float TypeCharsPerSecond = 16f;
@@ -31,22 +31,22 @@ public sealed class WH40KConnectingCrtBackground : Control
     private static readonly Color TerminalGold = Color.FromHex("#d7b65a");
     private static readonly Color TerminalGoldSoft = Color.FromHex("#8d7440");
 
-    private static readonly string[] BootLines =
+    private readonly string[] _bootLines =
     {
         "[guard@battlefleet Documents]$ ./wh14k_connect.sh",
-        "Starting Program...",
-        "Noospheric uplink engaged.",
-        "Authenticating astropathic route...",
+        Loc.GetString("heretek-connect-start"),
+        Loc.GetString("heretek-connect-uplink"),
+        Loc.GetString("heretek-connect-route"),
     };
 
-    private static readonly string[] SigilLines =
+    private readonly string[] _sigilLines =
     {
         "############################################################################",
         "###                                                                      ###",
         "###                    Heretek Warhammer 40k                             ###",
         "###                                                                      ###",
         "############################################################################",
-        "###        NOOSPHERIC COMMAND CHANNEL // DARK FORGE TELEMETRY            ###",
+        "###        " + Loc.GetString("heretek-connect-channel").PadRight(62) + "###",
         "############################################################################",
     };
 
@@ -129,20 +129,20 @@ public sealed class WH40KConnectingCrtBackground : Control
         var color = TerminalGold.WithAlpha(Math.Clamp(flicker, 0.72f, 1.0f));
         var dim = TerminalGoldSoft.WithAlpha(0.5f * flicker);
 
-        for (var i = 0; i < BootLines.Length; i++)
+        for (var i = 0; i < _bootLines.Length; i++)
         {
-            DrawGlowString(handle, _terminalFont, origin + new Vector2(0f, i * 24f), BootLines[i], color, 0.2f);
+            DrawGlowString(handle, _terminalFont, origin + new Vector2(0f, i * 24f), _bootLines[i], color, 0.2f);
         }
 
         var sigilY = MathF.Max(90f, size.Y * 0.13f);
-        for (var i = 0; i < SigilLines.Length; i++)
+        for (var i = 0; i < _sigilLines.Length; i++)
         {
-            DrawGlowString(handle, _terminalFont, new Vector2(20f, sigilY + i * 26f), SigilLines[i], color, 0.16f);
+            DrawGlowString(handle, _terminalFont, new Vector2(20f, sigilY + i * 26f), _sigilLines[i], color, 0.16f);
         }
 
         DrawUplinkMessage(handle, size, time, elapsedTime, color);
 
-        var rightText = $"SIGNAL NOISE {Hash01((int) (time * 7f)) * 100f:00.0}%";
+        var rightText = $"{_signalNoise} {Hash01((int) (time * 7f)) * 100f:00.0}%";
         var rightPos = new Vector2(MathF.Max(24f, size.X - 265f), 18f);
         DrawGlowString(handle, _smallFont, rightPos, rightText, dim, 0.12f);
     }
@@ -151,7 +151,7 @@ public sealed class WH40KConnectingCrtBackground : Control
     {
         const float lineHeight = 22f;
         var messageTime = elapsedTime - HandshakeHoldSeconds;
-        var backspaceDuration = HandshakeText.Length / BackspaceCharsPerSecond;
+        var backspaceDuration = _handshakeText.Length / BackspaceCharsPerSecond;
         var typeStart = backspaceDuration + 0.45f;
 
         if (messageTime < 0f)
@@ -161,7 +161,7 @@ public sealed class WH40KConnectingCrtBackground : Control
                 handle,
                 _terminalFont,
                 new Vector2(24f, MathF.Max(size.Y - 38f, 110f)),
-                $"{UplinkPrompt}{HandshakeText}{pulse}",
+                $"{UplinkPrompt}{_handshakeText}{pulse}",
                 color,
                 0.22f);
             return;
@@ -169,12 +169,12 @@ public sealed class WH40KConnectingCrtBackground : Control
 
         if (messageTime < backspaceDuration)
         {
-            var visibleChars = Math.Max(0, HandshakeText.Length - (int) MathF.Floor(messageTime * BackspaceCharsPerSecond));
+            var visibleChars = Math.Max(0, _handshakeText.Length - (int) MathF.Floor(messageTime * BackspaceCharsPerSecond));
             DrawGlowString(
                 handle,
                 _terminalFont,
                 new Vector2(24f, MathF.Max(size.Y - 38f, 110f)),
-                $"{UplinkPrompt}{HandshakeText[..visibleChars]}_",
+                $"{UplinkPrompt}{_handshakeText[..visibleChars]}_",
                 color,
                 0.22f);
             return;
@@ -193,13 +193,13 @@ public sealed class WH40KConnectingCrtBackground : Control
         }
 
         var typedChars = Math.Min(
-            GratitudeMessage.Length,
+            _gratitudeMessage.Length,
             (int) MathF.Floor((messageTime - typeStart) * TypeCharsPerSecond));
         var maxChars = Math.Clamp((int) ((size.X - 80f) / 10.5f), 72, 150);
-        var typingComplete = typedChars >= GratitudeMessage.Length;
-        var heartVisible = messageTime >= typeStart + GratitudeMessage.Length / TypeCharsPerSecond + HeartRevealDelaySeconds;
+        var typingComplete = typedChars >= _gratitudeMessage.Length;
+        var heartVisible = messageTime >= typeStart + _gratitudeMessage.Length / TypeCharsPerSecond + HeartRevealDelaySeconds;
         var cursor = !typingComplete || MathF.Sin(time * 5.8f) > -0.25f ? "_" : " ";
-        var typedMessage = GratitudeMessage[..typedChars];
+        var typedMessage = _gratitudeMessage[..typedChars];
         var lines = WrapTerminalText(typedMessage, maxChars);
         var displayedLineCount = lines.Length;
         var heartHeight = heartVisible ? HeartLines.Length * HeartScale * HeartLineHeight : 0f;

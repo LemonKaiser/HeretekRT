@@ -162,7 +162,7 @@ public sealed partial class Wh40kClassProgressManager
         {
             var persistentSkillId = ResolvePersistentSkillId(skillId);
             if (persistentSkillId == null)
-                throw new ArgumentException($"Навык '{skillId}' не найден.", nameof(request));
+                throw new ArgumentException(Loc.GetString("wh40k-rpg-admin-skill-missing", ("skill", skillId)), nameof(request));
             persistentSkillIds.Add(persistentSkillId);
         }
         request = request with { NewSkillIds = persistentSkillIds.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray() };
@@ -190,7 +190,7 @@ public sealed partial class Wh40kClassProgressManager
     public void ValidateAdminMutation(Wh40kClassAdminMutationRequest request)
     {
         if (!_prototypes.TryIndex<Wh40kCharacterClassPrototype>(request.NewClassId, out var accountClass))
-            throw new ArgumentException($"Класс '{request.NewClassId}' не найден.", nameof(request));
+            throw new ArgumentException(Loc.GetString("wh40k-rpg-admin-class-missing", ("class", request.NewClassId)), nameof(request));
 
         var allowedSpecializations = accountClass.Specializations
             .Select(id => id.Id)
@@ -199,17 +199,17 @@ public sealed partial class Wh40kClassProgressManager
         foreach (var skillId in requested)
         {
             if (!_prototypes.TryIndex<Wh40kClassSkillPrototype>(skillId, out var skill))
-                throw new ArgumentException($"Навык '{skillId}' не найден.", nameof(request));
+                throw new ArgumentException(Loc.GetString("wh40k-rpg-admin-skill-missing", ("skill", skillId)), nameof(request));
             if (!allowedSpecializations.Contains(skill.Specialization.Id))
             {
                 throw new ArgumentException(
-                    $"Навык '{skillId}' не принадлежит классу '{request.NewClassId}'.",
+                    Loc.GetString("wh40k-rpg-admin-skill-class", ("skill", skillId), ("class", request.NewClassId)),
                     nameof(request));
             }
             if (skill.Prerequisite is { } prerequisite && !requested.Contains(ResolvePersistentSkillId(prerequisite.Id)!))
             {
                 throw new ArgumentException(
-                    $"Для навыка '{skillId}' отсутствует prerequisite '{prerequisite.Id}'.",
+                    Loc.GetString("wh40k-rpg-admin-prerequisite", ("skill", skillId), ("required", prerequisite.Id)),
                     nameof(request));
             }
         }

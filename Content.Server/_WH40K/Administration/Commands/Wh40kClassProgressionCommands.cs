@@ -17,8 +17,8 @@ public sealed partial class Wh40kSetClassCommand : IConsoleCommand
     [Dependency] private IAdminAuthorizationManager _authorization = default!;
 
     public string Command => "wh40ksetclass";
-    public string Description => "Меняет постоянный класс аккаунта, очищает его дерево и пишет аудит.";
-    public string Help => "wh40ksetclass <игрок или UserId> <classId> <причина>";
+    public string Description => Loc.GetString("cmd-wh40ksetclass-desc");
+    public string Help => Loc.GetString("cmd-wh40ksetclass-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -38,7 +38,9 @@ public sealed partial class Wh40kSetClassCommand : IConsoleCommand
                 target.Username,
                 args[1],
                 CreateAudit(shell, args, 2));
-            shell.WriteLine($"Класс аккаунта {target.Username} изменён на {result.Account!.Foundation.ClassId}.");
+            shell.WriteLine(Loc.GetString("wh40k-setclass-success",
+                ("player", target.Username),
+                ("class", result.Account!.Foundation.ClassId)));
         }
         catch (Exception exception)
         {
@@ -58,8 +60,8 @@ public sealed partial class Wh40kReplaceSkillsCommand : IConsoleCommand
     [Dependency] private IAdminAuthorizationManager _authorization = default!;
 
     public string Command => "wh40kreplaceskills";
-    public string Description => "Атомарно заменяет постоянный набор навыков класса и пишет аудит.";
-    public string Help => "wh40kreplaceskills <игрок или UserId> <skillId,... или -> <причина>";
+    public string Description => Loc.GetString("cmd-wh40kreplaceskills-desc");
+    public string Help => Loc.GetString("cmd-wh40kreplaceskills-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -82,7 +84,9 @@ public sealed partial class Wh40kReplaceSkillsCommand : IConsoleCommand
                 target.Username,
                 skillIds,
                 CreateAudit(shell, args, 2));
-            shell.WriteLine($"У аккаунта {target.Username} теперь {result.ClassProgress!.Skills.Count} навыков класса.");
+            shell.WriteLine(Loc.GetString("wh40k-replaceskills-success",
+                ("player", target.Username),
+                ("count", result.ClassProgress!.Skills.Count)));
         }
         catch (Exception exception)
         {
@@ -102,8 +106,8 @@ public sealed partial class Wh40kGrantSkillCommand : IConsoleCommand
     [Dependency] private IAdminAuthorizationManager _authorization = default!;
 
     public string Command => "wh40kgrantskill";
-    public string Description => "Выдаёт постоянный навык класса с проверкой prerequisite и аудитом.";
-    public string Help => "wh40kgrantskill <игрок или UserId> <skillId> <причина>";
+    public string Description => Loc.GetString("cmd-wh40kgrantskill-desc");
+    public string Help => Loc.GetString("cmd-wh40kgrantskill-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -123,7 +127,10 @@ public sealed partial class Wh40kGrantSkillCommand : IConsoleCommand
                 target.Username,
                 args[1],
                 CreateAudit(shell, args, 2));
-            shell.WriteLine($"Навык {args[1]} выдан аккаунту {target.Username}; revision={result.ClassProgress!.Revision}.");
+            shell.WriteLine(Loc.GetString("wh40k-grantskill-success",
+                ("player", target.Username),
+                ("skill", args[1]),
+                ("revision", result.ClassProgress!.Revision)));
         }
         catch (Exception exception)
         {
@@ -143,8 +150,8 @@ public sealed partial class Wh40kRevokeSkillCommand : IConsoleCommand
     [Dependency] private IAdminAuthorizationManager _authorization = default!;
 
     public string Command => "wh40krevokeskill";
-    public string Description => "Отзывает навык и зависимые от него навыки с постоянным аудитом.";
-    public string Help => "wh40krevokeskill <игрок или UserId> <skillId> <причина>";
+    public string Description => Loc.GetString("cmd-wh40krevokeskill-desc");
+    public string Help => Loc.GetString("cmd-wh40krevokeskill-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -164,7 +171,10 @@ public sealed partial class Wh40kRevokeSkillCommand : IConsoleCommand
                 target.Username,
                 args[1],
                 CreateAudit(shell, args, 2));
-            shell.WriteLine($"Навык {args[1]} отозван у {target.Username}; revision={result.ClassProgress!.Revision}.");
+            shell.WriteLine(Loc.GetString("wh40k-revokeskill-success",
+                ("player", target.Username),
+                ("skill", args[1]),
+                ("revision", result.ClassProgress!.Revision)));
         }
         catch (Exception exception)
         {

@@ -27,8 +27,8 @@ public sealed partial class Wh40kProfileCommand : IConsoleCommand
     [Dependency] private IAdminAuthorizationManager _authorization = default!;
 
     public string Command => "wh40kprofile";
-    public string Description => "Показывает сохранённый профиль персонажа WH40K.";
-    public string Help => "wh40kprofile <игрок или UserId>";
+    public string Description => Loc.GetString("cmd-wh40kprofile-desc");
+    public string Help => Loc.GetString("cmd-wh40kprofile-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -41,7 +41,7 @@ public sealed partial class Wh40kProfileCommand : IConsoleCommand
         var located = await _locator.LookupIdByNameOrIdAsync(args[0]);
         if (located == null)
         {
-            shell.WriteError($"Игрок '{args[0]}' не найден.");
+            shell.WriteError(Loc.GetString("wh40k-profile-missing", ("player", args[0])));
             return;
         }
 
@@ -63,7 +63,7 @@ public sealed partial class Wh40kProfileCommand : IConsoleCommand
             !preferences.Characters.TryGetValue(preferences.SelectedCharacterIndex, out var profile) ||
             profile is not HumanoidCharacterProfile humanoid)
         {
-            shell.WriteError($"У игрока '{located.Username}' нет выбранного гуманоидного профиля.");
+            shell.WriteError(Loc.GetString("wh40k-profile-no-humanoid", ("player", located.Username)));
             return;
         }
 
@@ -79,18 +79,30 @@ public sealed partial class Wh40kProfileCommand : IConsoleCommand
         if (build.ClassId is { } classId)
             _prototypes.TryIndex(classId, out characterClass);
 
-        shell.WriteLine($"WH40K-профиль: {located.Username} ({located.UserId})");
-        shell.WriteLine($"Слот: {preferences.SelectedCharacterIndex}; персонаж: {humanoid.Name}; вид: {humanoid.Species}; возраст: {humanoid.Age}; пол: {humanoid.Sex}; гендер: {humanoid.Gender}.");
+        shell.WriteLine(Loc.GetString("wh40k-profile-title", ("player", located.Username), ("id", located.UserId.ToString())));
+        shell.WriteLine(Loc.GetString("wh40k-profile-character",
+            ("slot", preferences.SelectedCharacterIndex),
+            ("name", humanoid.Name),
+            ("species", humanoid.Species.ToString()),
+            ("age", humanoid.Age),
+            ("sex", humanoid.Sex.ToString()),
+            ("gender", humanoid.Gender.ToString())));
         shell.WriteLine(progress is null
-            ? "Прогресс анкеты: отсутствует (старый профиль)."
-            : $"Прогресс анкеты: акт {progress.Value.ActStage}; состояние {progress.Value.OnboardingStatus}; стартовый слот {progress.Value.OnboardingProfileSlot}.");
-        shell.WriteLine($"Родной мир: {FormatSelection(build.HomeworldId, homeworld?.Name)}.");
-        shell.WriteLine($"Происхождение: {FormatSelection(build.OriginId, origin?.Name)}.");
-        shell.WriteLine($"Класс: {FormatSelection(build.ClassId, characterClass?.Name)}.");
-        shell.WriteLine($"Портрет: {build.PortraitId ?? "не выбран"}.");
-        shell.WriteLine($"Черты: {(humanoid.TraitPreferences.Count == 0 ? "не выбраны" : string.Join(", ", humanoid.TraitPreferences.OrderBy(id => id)))}.");
+            ? Loc.GetString("wh40k-profile-legacy")
+            : Loc.GetString("wh40k-profile-progress",
+                ("act", progress.Value.ActStage.ToString()),
+                ("status", progress.Value.OnboardingStatus.ToString()),
+                ("slot", progress.Value.OnboardingProfileSlot)));
+        shell.WriteLine(Loc.GetString("wh40k-profile-homeworld", ("value", FormatSelection(build.HomeworldId, homeworld?.Name))));
+        shell.WriteLine(Loc.GetString("wh40k-profile-origin", ("value", FormatSelection(build.OriginId, origin?.Name))));
+        shell.WriteLine(Loc.GetString("wh40k-profile-class", ("value", FormatSelection(build.ClassId, characterClass?.Name))));
+        shell.WriteLine(Loc.GetString("wh40k-profile-portrait", ("value", build.PortraitId ?? Loc.GetString("wh40k-profile-none"))));
+        var traits = humanoid.TraitPreferences.Count == 0
+            ? Loc.GetString("wh40k-profile-none")
+            : string.Join(", ", humanoid.TraitPreferences.OrderBy(id => id));
+        shell.WriteLine(Loc.GetString("wh40k-profile-traits", ("value", traits)));
 
-        shell.WriteLine("Характеристики (распределено / итог с модификаторами):");
+        shell.WriteLine(Loc.GetString("wh40k-profile-stats"));
         foreach (var characteristic in Enum.GetValues<Wh40kCharacteristic>())
         {
             var allocated = build.CharacteristicPoints.GetValueOrDefault(characteristic);
@@ -99,7 +111,7 @@ public sealed partial class Wh40kProfileCommand : IConsoleCommand
         }
 
         if (!string.IsNullOrWhiteSpace(humanoid.FlavorText))
-            shell.WriteLine($"Описание: {humanoid.FlavorText}");
+            shell.WriteLine(Loc.GetString("wh40k-profile-description", ("text", humanoid.FlavorText)));
     }
 
     public CompletionResult GetCompletion(IConsoleShell shell, string[] args)
@@ -109,23 +121,28 @@ public sealed partial class Wh40kProfileCommand : IConsoleCommand
 
         return CompletionResult.FromHintOptions(
             _players.Sessions.Select(player => player.Name).OrderBy(name => name),
-            "<игрок или UserId>");
+            Loc.GetString("wh40k-account-hint"));
     }
 
     private static string FormatSelection(string? id, string? name)
     {
-        return id == null ? "не выбрано" : name == null ? $"{id} (прототип не найден)" : $"{name} ({id})";
+        if (id == null)
+            return Loc.GetString("wh40k-profile-none");
+
+        return name == null
+            ? Loc.GetString("wh40k-profile-missing-prototype", ("id", id))
+            : $"{Loc.GetString(name)} ({id})";
     }
 
     private static string CharacteristicName(Wh40kCharacteristic characteristic)
     {
         return characteristic switch
         {
-            Wh40kCharacteristic.Melee => "Ближний бой",
-            Wh40kCharacteristic.Ranged => "Дальний бой",
-            Wh40kCharacteristic.Endurance => "Выносливость",
-            Wh40kCharacteristic.Intelligence => "Интеллект",
-            Wh40kCharacteristic.Agility => "Ловкость",
+            Wh40kCharacteristic.Melee => Loc.GetString("heretek-characteristic-melee-name"),
+            Wh40kCharacteristic.Ranged => Loc.GetString("heretek-characteristic-ranged-name"),
+            Wh40kCharacteristic.Endurance => Loc.GetString("heretek-characteristic-endurance-name"),
+            Wh40kCharacteristic.Intelligence => Loc.GetString("heretek-characteristic-intelligence-name"),
+            Wh40kCharacteristic.Agility => Loc.GetString("heretek-characteristic-agility-name"),
             _ => characteristic.ToString(),
         };
     }

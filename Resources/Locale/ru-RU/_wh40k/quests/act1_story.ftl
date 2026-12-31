@@ -13,11 +13,13 @@ wh40k-story-voucher-aquila-name = именной купон на шаттл «А
 wh40k-story-voucher-aquila-desc = Одноразовый портовый ваучер администрации Футфола на получение штурмового шаттла модели «Аквила». Привязан к владельцу, продаже не подлежит.
 ent-Wh40kStoryStarterShipVoucher = { wh40k-story-voucher-aquila-name }
     .desc = { wh40k-story-voucher-aquila-desc }
+    .suffix = WH40K, Сюжет, Личное
 wh40k-story-voucher-wrong-owner = Этот купон выписан на другого владельца. Терминал верфи отклонил его.
 wh40k-story-voucher-personal-examine = На печати указано: действителен только для именного владельца.
 
 ent-MobWH40KStoryPrivateMaris = { wh40k-footfall-npc-marisveyra-name }
     .desc = { wh40k-footfall-npc-marisveyra-desc }
+    .suffix = WH40K, Сюжет, Индивидуальная сцена
 
 wh40k-act1-maris-p1-01 = [action]Марис откладывает перо и оценивающе смотрит на тебя.[/action]
     Отец Деклан предупредил, что ты зайдёшь. На ногах уже держишься, и то хорошо. Садись или стой, как удобнее. Нам надо разобраться, кто ты вообще такой.
@@ -180,21 +182,25 @@ wh40k-story-quest-anchor-name = служебная точка задания
 wh40k-story-quest-anchor-desc = Скрытый маркер зоны сюжетного задания на Футфоле.
 ent-MarkerWH40KStoryQuestAnchor = { wh40k-story-quest-anchor-name }
     .desc = { wh40k-story-quest-anchor-desc }
+    .suffix = WH40K, Сюжет, Точка привязки задания
 
 wh40k-story-janitor-trashbag-name = мусорный мешок Гаррена
 wh40k-story-janitor-trashbag-desc = Используй мешок на мусоре из задания, чтобы собрать его. После уборки Гаррен заберёт мешок обратно.
 ent-Wh40kQuestLoanTrashBag = { wh40k-story-janitor-trashbag-name }
     .desc = { wh40k-story-janitor-trashbag-desc }
+    .suffix = WH40K, Сюжет, Снаряжение на время задания
 
 wh40k-story-janitor-cleaner-name = баллон очистителя граффити
 wh40k-story-janitor-cleaner-desc = Распылитель Гаррена для удаления граффити с палубы. Держи баллон в руке и нажимай на рисунок, чтобы оттереть его.
 ent-Wh40kQuestLoanGraffitiCleaner = { wh40k-story-janitor-cleaner-name }
     .desc = { wh40k-story-janitor-cleaner-desc }
+    .suffix = WH40K, Сюжет, Снаряжение на время задания
 
 wh40k-story-janitor-mop-name = швабра Гаррена
 wh40k-story-janitor-mop-desc = Старая, но удивительно живучая швабра со впитывающей насадкой. Выдержит даже прорыв трубы на жилой палубе.
 ent-Wh40kQuestLoanMop = { wh40k-story-janitor-mop-name }
     .desc = { wh40k-story-janitor-mop-desc }
+    .suffix = WH40K, Сюжет, Снаряжение на время задания
 
 wh40k-story-janitor-trash-chips-name = смятый пакет от чипсов
 wh40k-story-janitor-trash-chocolate-name = фантик от шоколадки
@@ -204,14 +210,19 @@ wh40k-story-janitor-trash-candy-name = скомканный кулёк от ко
 wh40k-story-janitor-trash-desc = Брошенный кем-то мусор. Возьми мешок уборщика в руку и убери его.
 ent-Wh40kQuestTrashChips = { wh40k-story-janitor-trash-chips-name }
     .desc = { wh40k-story-janitor-trash-desc }
+    .suffix = WH40K, Сюжет, Уборка
 ent-Wh40kQuestTrashChocolate = { wh40k-story-janitor-trash-chocolate-name }
     .desc = { wh40k-story-janitor-trash-desc }
+    .suffix = WH40K, Сюжет, Уборка
 ent-Wh40kQuestTrashEnergy = { wh40k-story-janitor-trash-energy-name }
     .desc = { wh40k-story-janitor-trash-desc }
+    .suffix = WH40K, Сюжет, Уборка
 ent-Wh40kQuestTrashBoritos = { wh40k-story-janitor-trash-boritos-name }
     .desc = { wh40k-story-janitor-trash-desc }
+    .suffix = WH40K, Сюжет, Уборка
 ent-Wh40kQuestTrashCandy = { wh40k-story-janitor-trash-candy-name }
     .desc = { wh40k-story-janitor-trash-desc }
+    .suffix = WH40K, Сюжет, Уборка
 
 wh40k-story-janitor-graffiti-name = свежее граффити
 wh40k-story-janitor-graffiti-desc = Кривой рисунок местной шпаны. Возьми очиститель в руку и сотри его.
@@ -227,24 +238,31 @@ wh40k-story-janitor-graffiti-gib-name = грубый лозунг нижних �
 wh40k-story-janitor-graffiti-gib-desc = Блестящая краска, кривой череп и пара непечатных слов. Сотри очистителем Гаррена.
 ent-Wh40kQuestGraffitiBlasto = { wh40k-story-janitor-graffiti-blasto-name }
     .desc = { wh40k-story-janitor-graffiti-blasto-desc }
+    .suffix = WH40K, Сюжет, Уборка
 ent-Wh40kQuestGraffitiClandestine = { wh40k-story-janitor-graffiti-clandestine-name }
     .desc = { wh40k-story-janitor-graffiti-clandestine-desc }
+    .suffix = WH40K, Сюжет, Уборка
 ent-Wh40kQuestGraffitiCyber = { wh40k-story-janitor-graffiti-cyber-name }
     .desc = { wh40k-story-janitor-graffiti-cyber-desc }
+    .suffix = WH40K, Сюжет, Уборка
 ent-Wh40kQuestGraffitiDiablo = { wh40k-story-janitor-graffiti-diablo-name }
     .desc = { wh40k-story-janitor-graffiti-diablo-desc }
+    .suffix = WH40K, Сюжет, Уборка
 ent-Wh40kQuestGraffitiGib = { wh40k-story-janitor-graffiti-gib-name }
     .desc = { wh40k-story-janitor-graffiti-gib-desc }
+    .suffix = WH40K, Сюжет, Уборка
 
 wh40k-story-janitor-puddle-name = грязная лужа из трубы
 wh40k-story-janitor-puddle-desc = Мутная вода из прохудившейся магистрали. Протри её шваброй Гаррена.
 ent-Wh40kQuestPipePuddle = { wh40k-story-janitor-puddle-name }
     .desc = { wh40k-story-janitor-puddle-desc }
+    .suffix = WH40K, Сюжет, Уборка
 
 wh40k-story-janitor-paper-name = характеристика от Гаррена Келла
 wh40k-story-janitor-paper-desc = Помятый бланк администрации, исписанный размашистым почерком старшего уборщика и скреплённый его подписью.
 ent-Wh40kQuestJanitorReferencePaper = { wh40k-story-janitor-paper-name }
     .desc = { wh40k-story-janitor-paper-desc }
+    .suffix = WH40K, Сюжет, Ролевой документ
 
 wh40k-quest-act1-janitor-receiver = Гаррен Келл
 wh40k-quest-act1-janitor-q1-title = Генеральная уборка у бара
@@ -394,6 +412,7 @@ wh40k-act1-garren-paper-content = СЛУЖЕБНАЯ ХАРАКТЕРИСТИК�
 
 ent-MobWH40KStoryPrivateFizzo = { wh40k-footfall-npc-fizzo-name }
     .desc = { wh40k-footfall-npc-fizzo-desc }
+    .suffix = WH40K, Сюжет, Индивидуальная сцена
 
 wh40k-story-cargo-parcel-sticker-name = { $base } (кому: { $recipient })
 wh40k-story-cargo-parcel-1-name = карантинная посылка
@@ -405,16 +424,22 @@ wh40k-story-cargo-parcel-6-name = коробка со светильниками
 wh40k-story-cargo-parcel-desc = Запечатанная коробка со склада Хреса Вана. Сверху наклеен стикер с именем получателя. Отдай её адресату прямо в руки.
 ent-Wh40kQuestParcel1 = { wh40k-story-cargo-parcel-1-name }
     .desc = { wh40k-story-cargo-parcel-desc }
+    .suffix = WH40K, Сюжет, Посылка
 ent-Wh40kQuestParcel2 = { wh40k-story-cargo-parcel-2-name }
     .desc = { wh40k-story-cargo-parcel-desc }
+    .suffix = WH40K, Сюжет, Посылка
 ent-Wh40kQuestParcel3 = { wh40k-story-cargo-parcel-3-name }
     .desc = { wh40k-story-cargo-parcel-desc }
+    .suffix = WH40K, Сюжет, Посылка
 ent-Wh40kQuestParcel4 = { wh40k-story-cargo-parcel-4-name }
     .desc = { wh40k-story-cargo-parcel-desc }
+    .suffix = WH40K, Сюжет, Посылка
 ent-Wh40kQuestParcel5 = { wh40k-story-cargo-parcel-5-name }
     .desc = { wh40k-story-cargo-parcel-desc }
+    .suffix = WH40K, Сюжет, Посылка
 ent-Wh40kQuestParcel6 = { wh40k-story-cargo-parcel-6-name }
     .desc = { wh40k-story-cargo-parcel-desc }
+    .suffix = WH40K, Сюжет, Посылка
 
 wh40k-story-cargo-crate-eng-name = опломбированный инженерный ящик
 wh40k-story-cargo-crate-sec-name = опломбированный ящик СБ
@@ -422,21 +447,26 @@ wh40k-story-cargo-crate-med-name = опломбированный медицин
 wh40k-story-cargo-crate-desc = Тяжёлый опечатанный контейнер отдела снабжения. Дотащи его на продающий грузовой поддон.
 ent-Wh40kQuestCargoCrateEngineering = { wh40k-story-cargo-crate-eng-name }
     .desc = { wh40k-story-cargo-crate-desc }
+    .suffix = WH40K, Сюжет, Грузовой ящик
 ent-Wh40kQuestCargoCrateSecurity = { wh40k-story-cargo-crate-sec-name }
     .desc = { wh40k-story-cargo-crate-desc }
+    .suffix = WH40K, Сюжет, Грузовой ящик
 ent-Wh40kQuestCargoCrateMedical = { wh40k-story-cargo-crate-med-name }
     .desc = { wh40k-story-cargo-crate-desc }
+    .suffix = WH40K, Сюжет, Грузовой ящик
 
 wh40k-story-cargo-fizzo-box-name = коробка с настольными играми
 wh40k-story-cargo-fizzo-box-desc = Аккуратно перевязанный набор шахмат, карт и игральных костей с биркой: Казино Кейси, лично Физзо.
 ent-Wh40kQuestFizzoGameBox = { wh40k-story-cargo-fizzo-box-name }
     .desc = { wh40k-story-cargo-fizzo-box-desc }
+    .suffix = WH40K, Сюжет, Посылка
 wh40k-story-cargo-parcel-wrong-recipient = Эта посылка выписана на другого адресата: {$recipient}.
 
 wh40k-story-cargo-paper-name = характеристика от Хреса Вана
 wh40k-story-cargo-paper-desc = Ровно заполненный складской бланк с тёплым отзывом, подписью Хреса Вана и красной печатью квартирмейстера.
 ent-Wh40kQuestCargoReferencePaper = { wh40k-story-cargo-paper-name }
     .desc = { wh40k-story-cargo-paper-desc }
+    .suffix = WH40K, Сюжет, Ролевой документ
 
 wh40k-quest-act1-meet-cargo-title = Знакомство с квартирмейстером
 wh40k-quest-act1-meet-cargo-summary = Марис Вейра списала первую часть долга, выдала постоянный доступ в отдел снабжения и направила к Хресу Вану. Зайди на склад Карго и поговори с ним.
@@ -653,91 +683,109 @@ wh40k-story-med-bed-name = больничная койка палаты
 wh40k-story-med-bed-desc = Выделенная койка в палате медотсека для пострадавшего пациента.
 ent-Wh40kQuestMedicalBed = { wh40k-story-med-bed-name }
     .desc = { wh40k-story-med-bed-desc }
+    .suffix = WH40K, Сюжет, Медицина
 
 wh40k-story-med-optable-name = операционный стол
 wh40k-story-med-optable-desc = Подготовленный операционный стол медотсека Футфола.
 ent-Wh40kQuestOperatingTable = { wh40k-story-med-optable-name }
     .desc = { wh40k-story-med-optable-desc }
+    .suffix = WH40K, Сюжет, Медицина
 
 wh40k-story-med-chemdispenser-name = учебный химраздатчик
 wh40k-story-med-chemdispenser-desc = Автоматический раздатчик реагентов, заряженный полными картриджами кремния, углерода, кислорода и фосфора.
 ent-Wh40kQuestChemDispenser = { wh40k-story-med-chemdispenser-name }
     .desc = { wh40k-story-med-chemdispenser-desc }
+    .suffix = WH40K, Сюжет, Медицина
 
 wh40k-story-med-patient-brute-name = раненый грузчик
 wh40k-story-med-patient-brute-desc = Портовый рабочий с колото-резаными ранами и активным кровотечением. Осмотрите анализатором и перевяжите.
 ent-MobWH40KStoryPatientBrute = { wh40k-story-med-patient-brute-name }
     .desc = { wh40k-story-med-patient-brute-desc }
+    .suffix = WH40K, Сюжет, Медицина
 
 wh40k-story-med-patient-burn-name = обожжённый техник
 wh40k-story-med-patient-burn-desc = Техник с тяжёлыми термическими ожогами и ударом током. Требуется регенеративная сетка.
 ent-MobWH40KStoryPatientBurn = { wh40k-story-med-patient-burn-name }
     .desc = { wh40k-story-med-patient-burn-desc }
+    .suffix = WH40K, Сюжет, Медицина
 
 wh40k-story-med-patient-poison-name = отравленный матрос
 wh40k-story-med-patient-poison-desc = Член команды с токсическим отравлением и нехваткой кислорода. Нужны антитоксин и средство от удушья.
 ent-MobWH40KStoryPatientPoison = { wh40k-story-med-patient-poison-name }
     .desc = { wh40k-story-med-patient-poison-desc }
+    .suffix = WH40K, Сюжет, Медицина
 
 wh40k-story-med-patient-combo-name = пострадавший докер
 wh40k-story-med-patient-combo-desc = Докер с ушибами, ожогами и кровотечением после аварии на палубе. Проверьте сканером и полностью залечите.
 ent-MobWH40KStoryPatientCombo = { wh40k-story-med-patient-combo-name }
     .desc = { wh40k-story-med-patient-combo-desc }
+    .suffix = WH40K, Сюжет, Медицина
 
 wh40k-story-med-pen-dylovene-name = автоинжектор диловена
 wh40k-story-med-pen-dylovene-desc = Одноразовый медицинский инжектор с антитоксином против отравлений.
 ent-Wh40kQuestMedipenDylovene = { wh40k-story-med-pen-dylovene-name }
     .desc = { wh40k-story-med-pen-dylovene-desc }
+    .suffix = WH40K, Сюжет, Медицина
 
 wh40k-story-med-pen-dexalin-name = автоинжектор дексалина
 wh40k-story-med-pen-dexalin-desc = Одноразовый медицинский инжектор для быстрого снятия удушья и нехватки кислорода.
 ent-Wh40kQuestMedipenDexalin = { wh40k-story-med-pen-dexalin-name }
     .desc = { wh40k-story-med-pen-dexalin-desc }
+    .suffix = WH40K, Сюжет, Медицина
 
 wh40k-story-med-analyzer-name = анализатор здоровья медотсека
 wh40k-story-med-analyzer-desc = Портативный медицинский сканер, выданный доктором Серой Холт. Показывает точные типы травм пациента.
 ent-Wh40kQuestLoanHealthAnalyzer = { wh40k-story-med-analyzer-name }
     .desc = { wh40k-story-med-analyzer-desc }
+    .suffix = WH40K, Сюжет, Медицина
 
 wh40k-story-med-triage-kit-name = дежурная аптечка триажа
 wh40k-story-med-triage-kit-desc = Укомплектованная аптечка с бинтами, пакетами от травм, регенеративной сеткой, а также автоинжекторами диловена и дексалина.
 ent-Wh40kQuestLoanTriageMedkit = { wh40k-story-med-triage-kit-name }
     .desc = { wh40k-story-med-triage-kit-desc }
+    .suffix = WH40K, Сюжет, Медицина
 
 wh40k-story-med-burned-lungs-name = выжженные лёгкие
 wh40k-story-med-burned-lungs-desc = Сильно обожжённые лёгкие, повреждённые ядовитым паром. Подлежат удалению.
 ent-Wh40kQuestBurnedLungs = { wh40k-story-med-burned-lungs-name }
     .desc = { wh40k-story-med-burned-lungs-desc }
+    .suffix = WH40K, Сюжет, Медицина
 
 wh40k-story-med-healthy-lungs-name = донорские здоровые лёгкие
 wh40k-story-med-healthy-lungs-desc = Подготовленные здоровые лёгкие для срочной пересадки.
 ent-Wh40kQuestHealthyLungs = { wh40k-story-med-healthy-lungs-name }
     .desc = { wh40k-story-med-healthy-lungs-desc }
+    .suffix = WH40K, Сюжет, Медицина
 
 wh40k-story-med-surgery-patient-name = рабочий с ожогом лёгких
 wh40k-story-med-surgery-patient-desc = Пострадавший из котельного отсека, пристёгнутый к операционному столу. Необходима срочная замена лёгких.
 ent-MobWH40KStorySurgeryPatient = { wh40k-story-med-surgery-patient-name }
     .desc = { wh40k-story-med-surgery-patient-desc }
+    .suffix = WH40K, Сюжет, Медицина
 
 wh40k-story-med-surgery-kit-name = хирургический набор Сера Холт
 wh40k-story-med-surgery-kit-desc = Полный стерильный комплект для торакальной операции и контейнер со здоровыми донорскими лёгкими.
 ent-Wh40kQuestLoanSurgeryKit = { wh40k-story-med-surgery-kit-name }
     .desc = { wh40k-story-med-surgery-kit-desc }
+    .suffix = WH40K, Сюжет, Медицина
 
 wh40k-story-med-beaker-name = лабораторный стакан медотсека
 wh40k-story-med-beaker-desc = Чистый мерный стакан для синтеза реагентов в химлаборатории.
 ent-Wh40kQuestLoanBeaker = { wh40k-story-med-beaker-name }
     .desc = { wh40k-story-med-beaker-desc }
+    .suffix = WH40K, Сюжет, Медицина
 
 wh40k-story-med-recipe-paper-name = памятка по синтезу Дермалина
 wh40k-story-med-recipe-paper-desc = Чёткая пошаговая инструкция от доктора Серы Холт по приготовлению Дермалина.
 ent-Wh40kQuestChemRecipePaper = { wh40k-story-med-recipe-paper-name }
     .desc = { wh40k-story-med-recipe-paper-desc }
+    .suffix = WH40K, Сюжет, Ролевой документ
 
 wh40k-story-med-paper-name = заключение от доктора Серы Холт
 wh40k-story-med-paper-desc = Строгий врачебный бланк с сухим отзывом, подписью доктора Серы Холт и голубой печатью главного врача.
 ent-Wh40kQuestMedicalReferencePaper = { wh40k-story-med-paper-name }
     .desc = { wh40k-story-med-paper-desc }
+    .suffix = WH40K, Сюжет, Ролевой документ
 
 wh40k-quest-act1-meet-med-title = Знакомство с главврачом
 wh40k-quest-act1-meet-med-summary = Марис Вейра списала ещё часть долга, открыла постоянный доступ в медотсек и химлабораторию и направила к доктору Сере Холт. Зайди в её кабинет и представься.
@@ -926,46 +974,55 @@ wh40k-story-eng-techfab-name = калибровочный техфаб Хепр�
 wh40k-story-eng-techfab-desc = Выделенный инженерный техфаб с ограниченным каталогом чертежей для выполнения производственной разнарядки магоса Омикрон-7 Хепры.
 ent-Wh40kQuestEngineeringTechFab = { wh40k-story-eng-techfab-name }
     .desc = { wh40k-story-eng-techfab-desc }
+    .suffix = WH40K, Сюжет, Инженерия
 
 wh40k-story-eng-steel-name = клеймёная сталь разнарядки
 wh40k-story-eng-steel-desc = Листы инженерной стали с печатью Механикус. Принимаются только калибровочным техфабом Хепры.
 ent-Wh40kQuestSteelStack = { wh40k-story-eng-steel-name }
     .desc = { wh40k-story-eng-steel-desc }
+    .suffix = WH40K, Сюжет, Инженерия
 
 wh40k-story-eng-glass-name = клеймёное стекло разнарядки
 wh40k-story-eng-glass-desc = Листы технического стекла с печатью Механикус. Принимаются только калибровочным техфабом Хепры.
 ent-Wh40kQuestGlassStack = { wh40k-story-eng-glass-name }
     .desc = { wh40k-story-eng-glass-desc }
+    .suffix = WH40K, Сюжет, Инженерия
 
 wh40k-story-eng-plastic-name = клеймёный пластик разнарядки
 wh40k-story-eng-plastic-desc = Листы полимерного пластика с печатью Механикус. Принимаются только калибровочным техфабом Хепры.
 ent-Wh40kQuestPlasticStack = { wh40k-story-eng-plastic-name }
     .desc = { wh40k-story-eng-plastic-desc }
+    .suffix = WH40K, Сюжет, Инженерия
 
 wh40k-story-eng-broken-light-name = перегоревший светильник Касбалики
 wh40k-story-eng-broken-light-desc = Разбитая и мерцающая настенная лампа внутри помещения Касбалики. Замените с помощью выданного заменителя ламп.
 ent-Wh40kQuestBrokenLight = { wh40k-story-eng-broken-light-name }
     .desc = { wh40k-story-eng-broken-light-desc }
+    .suffix = WH40K, Сюжет, Инженерия
 
 wh40k-story-eng-light-replacer-name = ритуальный заменитель ламп
 wh40k-story-eng-light-replacer-desc = Инструмент Адептус Механикус с освящённым запасом ламп для восстановления освещения в Касбалике.
 ent-Wh40kQuestLoanLightReplacer = { wh40k-story-eng-light-replacer-name }
     .desc = { wh40k-story-eng-light-replacer-desc }
+    .suffix = WH40K, Сюжет, Инженерия
 
 wh40k-story-eng-conduit-name = искрящий распределительный узел
 wh40k-story-eng-conduit-desc = Нестабильный энергощиток с возмущённым Духом Машины. Порядок ремонта: отвёртка, кусачки, мультитул.
 ent-Wh40kQuestFaultyConduit = { wh40k-story-eng-conduit-name }
     .desc = { wh40k-story-eng-conduit-desc }
+    .suffix = WH40K, Сюжет, Инженерия
 
 wh40k-story-eng-belt-name = пояс послушника Механикус
 wh40k-story-eng-belt-desc = Инженерный пояс с отвёрткой, кусачками, мультитулом, гаечным ключом, монтировкой и сваркой для калибровки узлов.
 ent-Wh40kQuestLoanEngiBelt = { wh40k-story-eng-belt-name }
     .desc = { wh40k-story-eng-belt-desc }
+    .suffix = WH40K, Сюжет, Инженерия
 
 wh40k-story-eng-paper-name = техническое свидетельство Омикрон-7 Хепры
 wh40k-story-eng-paper-desc = Перфорированный бланк Адептус Механикус с техническим заключением, подписью магоса Омикрон-7 Хепры и золотой печатью старшего инженера.
 ent-Wh40kQuestEngineeringReferencePaper = { wh40k-story-eng-paper-name }
     .desc = { wh40k-story-eng-paper-desc }
+    .suffix = WH40K, Сюжет, Ролевой документ
 
 wh40k-quest-act1-meet-eng-title = Аудиенция у магоса Хепры
 wh40k-quest-act1-meet-eng-summary = Марис Вейра списала очередную часть долга, открыла постоянный доступ в инженерный и атмосферный отсеки и направила к магосу Омикрон-7 Хепра. Зайди в инженерку и представься.
@@ -1013,14 +1070,19 @@ wh40k-story-eng-atmos-condenser-desc = Конденсатор линии сме�
 
 ent-Wh40kQuestFaultyShieldRelay = { wh40k-story-eng-shield-relay-name }
     .desc = { wh40k-story-eng-shield-relay-desc }
+    .suffix = WH40K, Сюжет, Инженерия
 ent-Wh40kQuestFaultyRtgUnit = { wh40k-story-eng-rtg-unit-name }
     .desc = { wh40k-story-eng-rtg-unit-desc }
+    .suffix = WH40K, Сюжет, Инженерия
 ent-Wh40kQuestFaultyPowerControl = { wh40k-story-eng-power-control-name }
     .desc = { wh40k-story-eng-power-control-desc }
+    .suffix = WH40K, Сюжет, Инженерия
 ent-Wh40kQuestFaultyAtmosThermo = { wh40k-story-eng-atmos-thermo-name }
     .desc = { wh40k-story-eng-atmos-thermo-desc }
+    .suffix = WH40K, Сюжет, Инженерия
 ent-Wh40kQuestFaultyAtmosCondenser = { wh40k-story-eng-atmos-condenser-name }
     .desc = { wh40k-story-eng-atmos-condenser-desc }
+    .suffix = WH40K, Сюжет, Инженерия
 
 wh40k-act1-khepra-q1-accept-item = Изделие принято в реестр Омниссии. Калибровка соответствует допуску.
 wh40k-act1-khepra-q1-handin-choice = Готовая партия деталей в инвентаре. Примите по описи.
@@ -1234,26 +1296,36 @@ wh40k-story-sec-paper-desc = Официальный служебный блан�
 
 ent-Wh40kQuestLoanForensicScanner = { wh40k-story-sec-scanner-name }
     .desc = { wh40k-story-sec-scanner-desc }
+    .suffix = WH40K, Сюжет, Безопасность
 ent-Wh40kQuestClueCasing = { wh40k-story-sec-clue-casing-name }
     .desc = { wh40k-story-sec-clue-casing-desc }
+    .suffix = WH40K, Сюжет, Безопасность
 ent-Wh40kQuestClueGlass = { wh40k-story-sec-clue-glass-name }
     .desc = { wh40k-story-sec-clue-glass-desc }
+    .suffix = WH40K, Сюжет, Безопасность
 ent-Wh40kQuestClueCrate = { wh40k-story-sec-clue-crate-name }
     .desc = { wh40k-story-sec-clue-crate-desc }
+    .suffix = WH40K, Сюжет, Безопасность
 ent-Wh40kStoryBanditLeaderUniform = { ent-ClothingUniformJumpsuitVoidsman }
 ent-Wh40kStoryBanditVest = { ent-ClothingUniformJumpsuitImperialCitizenVest }
 ent-MobWH40KStoryBanditLeader = { wh40k-story-sec-bandit-leader-name }
     .desc = { wh40k-story-sec-bandit-leader-desc }
+    .suffix = WH40K, Сюжет, Безопасность
 ent-MobWH40KStoryBanditRenni = { wh40k-story-sec-bandit-renni-name }
     .desc = { wh40k-story-sec-bandit-renni-desc }
+    .suffix = WH40K, Сюжет, Безопасность
 ent-MobWH40KStoryBanditDex = { wh40k-story-sec-bandit-dex-name }
     .desc = { wh40k-story-sec-bandit-dex-desc }
+    .suffix = WH40K, Сюжет, Безопасность
 ent-Wh40kQuestStoryBaton = { wh40k-story-sec-baton-name }
     .desc = { wh40k-story-sec-baton-desc }
+    .suffix = WH40K, Сюжет, Безопасность
 ent-Wh40kQuestStoryCuffs = { wh40k-story-sec-cuffs-name }
     .desc = { wh40k-story-sec-cuffs-desc }
+    .suffix = WH40K, Сюжет, Безопасность
 ent-Wh40kQuestSecurityReferencePaper = { wh40k-story-sec-paper-name }
     .desc = { wh40k-story-sec-paper-desc }
+    .suffix = WH40K, Сюжет, Ролевой документ
 
 wh40k-quest-act1-meet-sec-title = Встретиться с Мурочкой Хоккинс
 wh40k-quest-act1-meet-sec-summary = Марис Вейра списала ещё 20% долга и выдала постоянный допуск в Службу безопасности. Остался последний отдел: найди главу СБ Мурочку Хоккинс в её кабинете.

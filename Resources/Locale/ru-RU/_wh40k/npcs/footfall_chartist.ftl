@@ -6,18 +6,22 @@ wh40k-footfall-npc-chartistofficer-name = Северин Холт
 wh40k-footfall-npc-chartistofficer-desc = Офицер флота Торговой Хартии в парадной форме. Следит за порядком разгрузки макротранспортов и соблюдением имперских морских регламентов.
 ent-MobWH40KFootfallChartistOfficer = { wh40k-footfall-npc-chartistofficer-name }
     .desc = { wh40k-footfall-npc-chartistofficer-desc }
+    .suffix = WH40K, Футфол, Хартист
 wh40k-footfall-marker-chartistofficer-name = Маркер офицера Хартийцев
 ent-MarkerWH40KFootfallChartistOfficer = { wh40k-footfall-marker-chartistofficer-name }
     .desc = Служебный маркер размещения офицера Торгового Флота Хартии.
+    .suffix = WH40K, Футфол, Маппинг, Хартист
 
 # Снабженец (Торговец) Хартийцев
 wh40k-footfall-npc-chartistmerchant-name = Ливия Дорн
 wh40k-footfall-npc-chartistmerchant-desc = Младший офицер флота, заведующий судовым довольствием и припасами. Реализует излишки флотской униформы и снаряжения.
 ent-MobWH40KFootfallChartistMerchant = { wh40k-footfall-npc-chartistmerchant-name }
     .desc = { wh40k-footfall-npc-chartistmerchant-desc }
+    .suffix = WH40K, Футфол, Хартист
 wh40k-footfall-marker-chartistmerchant-name = Маркер торговца Хартийцев
 ent-MarkerWH40KFootfallChartistMerchant = { wh40k-footfall-marker-chartistmerchant-name }
     .desc = Служебный маркер размещения торговца Торгового Флота Хартии.
+    .suffix = WH40K, Футфол, Маппинг, Хартист
 wh40k-footfall-merchant-chartist-title = Снабжение Торгового Флота
 wh40k-footfall-merchant-chartist-intro = Форма, припасы и снаряжение с наших транспортов. Короткая накладная, зато каждую позицию проверили ещё до разгрузки. Что вам нужно?
 
@@ -26,18 +30,22 @@ wh40k-footfall-ambient-chartistcrewman-name = Матрос Хартийцев
 wh40k-footfall-ambient-chartistcrewman-desc = Пустотник Торгового Флота в синем рабочем комбинезоне и противоосколочном жилете. Проводит жизнь на огромных макротранспортах.
 ent-MobWH40KFootfallChartistCrewman = { wh40k-footfall-ambient-chartistcrewman-name }
     .desc = { wh40k-footfall-ambient-chartistcrewman-desc }
+    .suffix = WH40K, Футфол, Хартист, Член экипажа
 wh40k-footfall-marker-chartistcrewman-name = Маркер матроса Хартийцев
 ent-MarkerWH40KFootfallChartistCrewman = { wh40k-footfall-marker-chartistcrewman-name }
     .desc = Служебный маркер размещения матроса Торгового Флота Хартии.
+    .suffix = WH40K, Футфол, Маппинг, Хартист, Член экипажа
 
 # Охранник Хартийцев
 wh40k-footfall-ambient-chartistguard-name = Охранник Хартийцев
 wh40k-footfall-ambient-chartistguard-desc = Вооружённый пустотник в гвардейском флак-шлеме и бронежилете. Несёт караульную службу с автоматом АКМС.
 ent-MobWH40KFootfallChartistGuard = { wh40k-footfall-ambient-chartistguard-name }
     .desc = { wh40k-footfall-ambient-chartistguard-desc }
+    .suffix = WH40K, Футфол, Хартист, Охранник
 wh40k-footfall-marker-chartistguard-name = Маркер охранника Хартийцев
 ent-MarkerWH40KFootfallChartistGuard = { wh40k-footfall-marker-chartistguard-name }
     .desc = Служебный маркер размещения охранника Торгового Флота Хартии.
+    .suffix = WH40K, Футфол, Маппинг, Хартист, Охранник
 
 # Реплики матроса (Chatter)
 wh40k-footfall-ambient-chartistcrewman-line-1 = Четыре поколения моей семьи служили на одном транспорте. Дед оставил мне койку, инструменты и незаконченный спор с кладовщиком.

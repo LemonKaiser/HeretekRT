@@ -10,6 +10,7 @@ lathe-menu-loop = Повторять
 lathe-menu-skip = Пропускать при нехватке
 lathe-menu-reagent-slot-examine = Сбоку имеется слот для мензурки.
 lathe-menu-material-display = { $material } { $amount }
+lathe-menu-result-reagent-display = { $reagent } ({ $amount } ед.)
 lathe-menu-tooltip-display = { $amount } { $material }
 lathe-menu-description-display = [italic]{ $description }[/italic]
 lathe-menu-material-amount =

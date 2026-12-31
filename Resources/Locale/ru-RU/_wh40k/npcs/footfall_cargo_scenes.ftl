@@ -64,43 +64,59 @@ wh40k-footfall-dialogue-hestvarn-mining-reply = Утильцентр прини�
 
 ent-MobWH40KFootfallCargoWaitingResidentOne = { wh40k-footfall-cargo-cargowaitingresidentone-name }
     .desc = { wh40k-footfall-cargo-cargowaitingresidentone-desc }
+    .suffix = WH40K, Футфол, Сцены на складе, Сидит
 ent-MarkerWH40KFootfallCargoWaitingResidentOne = { wh40k-footfall-cargo-cargowaitingresidentone-marker }
     .desc = { wh40k-footfall-cargo-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцены на складе, Сидит
 
 ent-MobWH40KFootfallCargoWaitingResidentTwo = { wh40k-footfall-cargo-cargowaitingresidenttwo-name }
     .desc = { wh40k-footfall-cargo-cargowaitingresidenttwo-desc }
+    .suffix = WH40K, Футфол, Сцены на складе, Сидит
 ent-MarkerWH40KFootfallCargoWaitingResidentTwo = { wh40k-footfall-cargo-cargowaitingresidenttwo-marker }
     .desc = { wh40k-footfall-cargo-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцены на складе, Сидит
 
 ent-MobWH40KFootfallCargoWaitingResidentThree = { wh40k-footfall-cargo-cargowaitingresidentthree-name }
     .desc = { wh40k-footfall-cargo-cargowaitingresidentthree-desc }
+    .suffix = WH40K, Футфол, Сцены на складе, Сидит
 ent-MarkerWH40KFootfallCargoWaitingResidentThree = { wh40k-footfall-cargo-cargowaitingresidentthree-marker }
     .desc = { wh40k-footfall-cargo-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцены на складе, Сидит
 
 ent-MobWH40KFootfallCargoDispatchWorker = { wh40k-footfall-cargo-cargodispatchworker-name }
     .desc = { wh40k-footfall-cargo-cargodispatchworker-desc }
+    .suffix = WH40K, Футфол, Сцены на складе, Стоит
 ent-MarkerWH40KFootfallCargoDispatchWorker = { wh40k-footfall-cargo-cargodispatchworker-marker }
     .desc = { wh40k-footfall-cargo-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцены на складе, Стоит
 
 ent-MobWH40KFootfallCargoWarehouseSorter = { wh40k-footfall-cargo-cargowarehousesorter-name }
     .desc = { wh40k-footfall-cargo-cargowarehousesorter-desc }
+    .suffix = WH40K, Футфол, Сцены на складе, Стоит
 ent-MarkerWH40KFootfallCargoWarehouseSorter = { wh40k-footfall-cargo-cargowarehousesorter-marker }
     .desc = { wh40k-footfall-cargo-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцены на складе, Стоит
 
 ent-MobWH40KFootfallCargoWarehousePacker = { wh40k-footfall-cargo-cargowarehousepacker-name }
     .desc = { wh40k-footfall-cargo-cargowarehousepacker-desc }
+    .suffix = WH40K, Футфол, Сцены на складе, Стоит
 ent-MarkerWH40KFootfallCargoWarehousePacker = { wh40k-footfall-cargo-cargowarehousepacker-marker }
     .desc = { wh40k-footfall-cargo-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцены на складе, Стоит
 
 ent-MobWH40KFootfallCargoReturningMiner = { wh40k-footfall-cargo-cargoreturningminer-name }
     .desc = { wh40k-footfall-cargo-cargoreturningminer-desc }
+    .suffix = WH40K, Футфол, Сцены на складе, Сидит
 ent-MarkerWH40KFootfallCargoReturningMiner = { wh40k-footfall-cargo-cargoreturningminer-marker }
     .desc = { wh40k-footfall-cargo-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцены на складе, Сидит
 
 ent-MobWH40KFootfallWorkshopSolderingEngineer = { wh40k-footfall-cargo-workshopsolderingengineer-name }
     .desc = { wh40k-footfall-cargo-workshopsolderingengineer-desc }
+    .suffix = WH40K, Футфол, Сцены на складе, Сидит
 ent-MarkerWH40KFootfallWorkshopSolderingEngineer = { wh40k-footfall-cargo-workshopsolderingengineer-marker }
     .desc = { wh40k-footfall-cargo-marker-desc }
+    .suffix = WH40K, Футфол, Маппинг, Сцены на складе, Сидит
 
 wh40k-footfall-cargo-shop-appraisal-name = оценщик грузов
 wh40k-footfall-cargo-shop-appraisal-desc = Показывает рыночную стоимость предмета и помогает проверить, собран ли заказ в ящике. Цифры полезнее надписи «вроде всё».

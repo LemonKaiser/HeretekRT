@@ -6,18 +6,22 @@ wh40k-footfall-npc-chartistofficer-name = Severin Holt
 wh40k-footfall-npc-chartistofficer-desc = An officer of the Chartist Merchant Fleet in full dress uniform. Oversees macro-transport freight discharge and naval regulations.
 ent-MobWH40KFootfallChartistOfficer = { wh40k-footfall-npc-chartistofficer-name }
     .desc = { wh40k-footfall-npc-chartistofficer-desc }
+    .suffix = WH40K, Footfall, Chartist
 wh40k-footfall-marker-chartistofficer-name = Chartist Officer Marker
 ent-MarkerWH40KFootfallChartistOfficer = { wh40k-footfall-marker-chartistofficer-name }
     .desc = Internal mapping marker for the Chartist Fleet Officer.
+    .suffix = WH40K, Footfall, Mapping, Chartist
 
 # Chartist Purser (Merchant)
 wh40k-footfall-npc-chartistmerchant-name = Livia Dorn
 wh40k-footfall-npc-chartistmerchant-desc = A junior naval officer managing ship stores and rations. Trades surplus fleet uniforms, armor, and void supplies.
 ent-MobWH40KFootfallChartistMerchant = { wh40k-footfall-npc-chartistmerchant-name }
     .desc = { wh40k-footfall-npc-chartistmerchant-desc }
+    .suffix = WH40K, Footfall, Chartist
 wh40k-footfall-marker-chartistmerchant-name = Chartist Merchant Marker
 ent-MarkerWH40KFootfallChartistMerchant = { wh40k-footfall-marker-chartistmerchant-name }
     .desc = Internal mapping marker for the Chartist Fleet Purser.
+    .suffix = WH40K, Footfall, Mapping, Chartist
 wh40k-footfall-merchant-chartist-title = Chartist Fleet Supplies
 wh40k-footfall-merchant-chartist-intro = Uniforms, provisions and equipment from our transports. A short manifest, with every entry checked before unloading. What do you need?
 
@@ -26,18 +30,22 @@ wh40k-footfall-ambient-chartistcrewman-name = Chartist Crewman
 wh40k-footfall-ambient-chartistcrewman-desc = A voidfarer of the Merchant Fleet clad in naval jumpsuit and flak vest. Has spent their life deep within macro-transport decks.
 ent-MobWH40KFootfallChartistCrewman = { wh40k-footfall-ambient-chartistcrewman-name }
     .desc = { wh40k-footfall-ambient-chartistcrewman-desc }
+    .suffix = WH40K, Footfall, Chartist, Crewman
 wh40k-footfall-marker-chartistcrewman-name = Chartist Crewman Marker
 ent-MarkerWH40KFootfallChartistCrewman = { wh40k-footfall-marker-chartistcrewman-name }
     .desc = Internal mapping marker for the Chartist Crewman.
+    .suffix = WH40K, Footfall, Mapping, Chartist, Crewman
 
 # Chartist Guard
 wh40k-footfall-ambient-chartistguard-name = Chartist Armsman
 wh40k-footfall-ambient-chartistguard-desc = An armed voidfarer wearing a Guardsman flak helmet and flak vest, standing sentry with an AKMS rifle.
 ent-MobWH40KFootfallChartistGuard = { wh40k-footfall-ambient-chartistguard-name }
     .desc = { wh40k-footfall-ambient-chartistguard-desc }
+    .suffix = WH40K, Footfall, Chartist, Guard
 wh40k-footfall-marker-chartistguard-name = Chartist Guard Marker
 ent-MarkerWH40KFootfallChartistGuard = { wh40k-footfall-marker-chartistguard-name }
     .desc = Internal mapping marker for the Chartist Armsman.
+    .suffix = WH40K, Footfall, Mapping, Chartist, Guard
 
 # Crewman Chatter
 wh40k-footfall-ambient-chartistcrewman-line-1 = Four generations of my family served aboard one transport. Grandfather left me his bunk, his tools and his argument with the storekeeper.

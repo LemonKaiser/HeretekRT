@@ -33,3 +33,4 @@ ent-Wh40kBong = bong
     .desc = A water pipe. Fill it with water, load the bowl, light it, and take a hit.
 ent-Wh40kBongFilled = { ent-Wh40kBong }
     .desc = { ent-Wh40kBong.desc }
+    .suffix = Water

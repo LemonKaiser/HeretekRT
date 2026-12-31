@@ -14,7 +14,7 @@ public sealed partial class Wh40kAct1CryoCommand : IConsoleCommand
     [Dependency] private IEntityManager _entities = default!;
 
     public string Command => "wh40kact1cryo";
-    public string Description => "Проигрывает сцену пробуждения в стазисе Футфола без сброса прогресса Акта I.";
+    public string Description => Loc.GetString("heretek-act1-cmd-cryo");
     public string Help => "wh40kact1cryo";
 
     public void Execute(IConsoleShell shell, string argStr, string[] args)
@@ -27,7 +27,7 @@ public sealed partial class Wh40kAct1CryoCommand : IConsoleCommand
 
         if (shell.Player == null)
         {
-            shell.WriteError("Эту команду нужно запускать от имени игрока.");
+            shell.WriteError(Loc.GetString("shell-only-players-can-run-this-command"));
             return;
         }
 
