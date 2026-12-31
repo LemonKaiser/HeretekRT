@@ -72,9 +72,20 @@ ussp-cm2 = StPol.
 ussp-cm3 = BKom.
 
 ### VG ranks
-vg-infanteer = Inf.
-vg-lieutenant = Lt.
-vg-commander = Commander
+### VG loadout ranks
+
+### Infanteer Ranks
+vg-infanteer1 = Viper Pvt.
+vg-infanteer2 = Viper Inf.
+
+## Lieutenant Ranks
+vg-lieutenant1 = Viper 1st Lt.
+vg-lieutenant2 = Viper 2nd Lt.
+
+### Commander Ranks
+vg-commander1 = Viper Commander
+vg-commander2 = Viper Deputy Commander
+vg-commander3 = Vipers Handler
 
 ### MMC ranks
 mmc-employee = Employee

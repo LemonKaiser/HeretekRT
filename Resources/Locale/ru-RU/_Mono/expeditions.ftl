@@ -20,6 +20,7 @@ expedition-contract-collect = Забрать ${$reward}
 expedition-contract-pending = По возвращении: ${$reward}
 expedition-contract-earned = После эвакуации заберите ${$reward} на экспедиционной консоли своего корабля.
 expedition-district-idle = Экспедиция недоступна.
+expedition-medical-location = место проведения экспедиции
 expedition-district-lab = Доставьте обратно синюю папку с документами.
 expedition-district-surplus = Доставьте обратно красную книгу учёта продаж.
 expedition-district-freight = Доставьте обратно жёлтую грузовую ведомость.

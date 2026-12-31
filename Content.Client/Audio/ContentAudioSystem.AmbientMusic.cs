@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Client.Gameplay;
+using Content.Client._Mono.Expeditions; // Mono
 using Content.Shared._Crescent.SpaceBiomes;
 using Content.Shared.Audio;
 using Content.Shared.CCVar;
@@ -120,6 +121,62 @@ public sealed partial class ContentAudioSystem
     // Combat works the same way: choose a track on entry and keep it until combat mode is disabled.
     private string? _combatMusicTrack;
 
+    // Mono Start
+    private TimeSpan _nextDistrictCheck;
+    private TimeSpan? _districtDeadline;
+    private float _districtVolume;
+
+    private void UpdateDistrictMusic()
+    {
+        var now = _timing.CurTime;
+        if (now < _nextDistrictCheck)
+            return;
+        _nextDistrictCheck = now + TimeSpan.FromSeconds(1);
+
+        var chart = _state.CurrentState is GameplayState
+            ? EntityManager.System<DistrictMapSystem>().LocalChart(out _, out _)
+            : null;
+        if (chart?.CountdownMusic is not { } music || now < chart.MusicStart)
+        {
+            if (_districtDeadline == null)
+                return;
+
+            _districtDeadline = null;
+            DisableAmbientMusic();
+            _currentlyPlaying = MusicType.None;
+            var combat = _lastCombatState;
+            _lastCombatState = false;
+            if (_state.CurrentState is GameplayState && _player.LocalEntity != null)
+                SetMusic(_lastGrid, _lastBiome, combat);
+            return;
+        }
+
+        if (_districtDeadline == chart.Deadline && _ambientMusicStream != null)
+            return;
+
+        var offset = now - chart.MusicStart;
+        if (offset >= _audio.GetAudioLength(music))
+            return;
+
+        var ambientMusicEvent = new PlayAmbientMusicEvent();
+        RaiseLocalEvent(ref ambientMusicEvent);
+        if (ambientMusicEvent.Cancelled)
+            return;
+
+        DisableAmbientMusic();
+        _districtDeadline = chart.Deadline;
+        _districtVolume = chart.MusicVolume;
+        _isCombatMusicPlaying = false;
+        _replayAmbientMusicBool = false;
+        _replayAmbientMusicTimer = 0;
+        _replayCombatMusicBool = false;
+        _replayCombatMusicTimer = 0;
+        var parameters = AudioParams.Default.WithVolume(_districtVolume + _volumeSliderAmbient).WithPlayOffset((float) offset.TotalSeconds);
+        _ambientMusicStream = _audio.PlayGlobal(music, Filter.Local(), false, parameters)?.Entity;
+        ApplyMusicDuckState();
+    }
+    // Mono End
+
     public void UpdateAmbientMusic(float frameTime)
     {
         base.Update(frameTime);
@@ -127,6 +184,7 @@ public sealed partial class ContentAudioSystem
         if (!_timing.IsFirstTimePredicted) //otherwise this will tick like 5x faster on client. thanks prediction
             return;
 
+        UpdateDistrictMusic(); // Mono
         var paused = IsWh40kMusicPaused(_ambientMusicStream);
         if (_initialStationMusicBool && !paused)
         {
@@ -301,6 +359,14 @@ public sealed partial class ContentAudioSystem
     /// <param name="newCombatState"></param>
     private void SetMusic(EntityUid? newGrid, ProtoId<SpaceBiomePrototype>? newBiome, bool newCombatState)
     {
+        if (_districtDeadline != null)
+        {
+            _lastGrid = newGrid;
+            _lastBiome = newBiome;
+            _lastCombatState = newCombatState;
+            return;
+        }
+
         //Log.Info("SETMUSIC: - GRID: " + newGrid.ToString() + " BIOME: " + newBiome.ToString() + " COMBAT: " + newCombatState.ToString());
         // priority list:
         // 1. (not implemented yet :godo:) ship combat music
@@ -471,6 +537,9 @@ public sealed partial class ContentAudioSystem
     /// <param name="fadein"> Seconds for the music to fade in. Put 0 for no fadein. </param>
     private void PlayMusicTrack(string path, float volume, float fadein, bool combatMode)
     {
+        if (_districtDeadline != null)
+            return;
+
         var ambientMusicEvent = new PlayAmbientMusicEvent();
         RaiseLocalEvent(ref ambientMusicEvent);
         if (ambientMusicEvent.Cancelled)
@@ -542,7 +611,10 @@ public sealed partial class ContentAudioSystem
 
         //this changes the music volume live, while the music is playing. otherwise, the line above that changes the slider is the one that matters.
 
-        if (_ambientMusicStream != null && _musicProto != null && !_isCombatMusicPlaying)
+        // Mono
+        if (_ambientMusicStream != null && _districtDeadline != null)
+            _audio.SetVolume(_ambientMusicStream, _districtVolume + _volumeSliderAmbient);
+        else if (_ambientMusicStream != null && _musicProto != null && !_isCombatMusicPlaying)
         {
             _audio.SetVolume(_ambientMusicStream, _musicProto.Sound.Params.Volume + _volumeSliderAmbient);
         }

@@ -131,6 +131,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
         // Mono Start
         var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
         var vision = _npcCombat.VisionRadius(owner, blackboard, out _);
+        (EntityUid Target, float Range) counter = default;
         // Mono End
 
         foreach (var query in weh.Query)
@@ -141,7 +142,19 @@ public sealed partial class NPCUtilitySystem : EntitySystem
                     Filter(blackboard, ents, filter);
                     break;
                 default:
-                    Add(owner, ents, query, vision); // Mono
+                    // Mono Start
+                    Add(owner, ents, query, vision);
+                    if (query is NearbyHostilesQuery)
+                    {
+                        counter = _npcCombat.Counterfire(owner);
+                        if (counter.Range > vision && !_npcFaction.IsEntityFriendly(owner, counter.Target) &&
+                            !_npcFaction.IsIgnored(owner, counter.Target) &&
+                            !_safety.ShouldBlockNpcTargeting(owner, counter.Target) &&
+                            (!HasComp<HostileDroneGridComponent>(Transform(owner).GridUid) ||
+                             !_safety.IsProtectedSpaceTarget(counter.Target)))
+                            ents.Add(counter.Target);
+                    }
+                    // Mono End
                     break;
             }
         }
@@ -163,10 +176,11 @@ public sealed partial class NPCUtilitySystem : EntitySystem
                 break;
 
             var score = 1f;
+            var radius = ent == counter.Target ? Math.Max(vision, counter.Range) : vision; // Mono
 
             foreach (var con in weh.Considerations)
             {
-                var conScore = GetScore(blackboard, owner, ent, con, vision); // Mono
+                var conScore = GetScore(blackboard, owner, ent, con, radius); // Mono
                 var curve = con.Curve;
                 var curveScore = GetScore(curve, conScore);
 
