@@ -107,6 +107,7 @@ ent-MobWH40KFootfallOdranPell = { wh40k-footfall-npc-odranpell-name }
     .suffix = WH40K, Footfall
 
 ent-MarkerWH40KFootfallOdranPell = Spawn: { wh40k-footfall-npc-odranpell-name }
+    .desc = { "" }
     .suffix = WH40K, Footfall, Mapping
 
 ent-MobWH40KFootfallKappaSpanner = { wh40k-footfall-npc-kappaspanner-name }
@@ -114,6 +115,7 @@ ent-MobWH40KFootfallKappaSpanner = { wh40k-footfall-npc-kappaspanner-name }
     .suffix = WH40K, Footfall
 
 ent-MarkerWH40KFootfallKappaSpanner = Spawn: { wh40k-footfall-npc-kappaspanner-name }
+    .desc = { "" }
     .suffix = WH40K, Footfall, Mapping
 
 ent-MobWH40KFootfallVennOrs = { wh40k-footfall-npc-vennors-name }
@@ -121,6 +123,7 @@ ent-MobWH40KFootfallVennOrs = { wh40k-footfall-npc-vennors-name }
     .suffix = WH40K, Footfall
 
 ent-MarkerWH40KFootfallVennOrs = Spawn: { wh40k-footfall-npc-vennors-name }
+    .desc = { "" }
     .suffix = WH40K, Footfall, Mapping
 
 ent-MobWH40KFootfallBrannaKest = { wh40k-footfall-npc-brannakest-name }
@@ -128,6 +131,7 @@ ent-MobWH40KFootfallBrannaKest = { wh40k-footfall-npc-brannakest-name }
     .suffix = WH40K, Footfall
 
 ent-MarkerWH40KFootfallBrannaKest = Spawn: { wh40k-footfall-npc-brannakest-name }
+    .desc = { "" }
     .suffix = WH40K, Footfall, Mapping
 
 ent-MobWH40KFootfallMaraSevrin = { wh40k-footfall-npc-marasevrin-name }
@@ -135,6 +139,7 @@ ent-MobWH40KFootfallMaraSevrin = { wh40k-footfall-npc-marasevrin-name }
     .suffix = WH40K, Footfall
 
 ent-MarkerWH40KFootfallMaraSevrin = Spawn: { wh40k-footfall-npc-marasevrin-name }
+    .desc = { "" }
     .suffix = WH40K, Footfall, Mapping
 
 ent-MobWH40KFootfallDorianBale = { wh40k-footfall-npc-dorianbale-name }
@@ -142,9 +147,11 @@ ent-MobWH40KFootfallDorianBale = { wh40k-footfall-npc-dorianbale-name }
     .suffix = WH40K, Footfall
 
 ent-MarkerWH40KFootfallDorianBale = Spawn: { wh40k-footfall-npc-dorianbale-name }
+    .desc = { "" }
     .suffix = WH40K, Footfall, Mapping
 
 ent-MarkerWH40KFootfallFizzo = { wh40k-service-fizzo-marker }
+    .desc = { "" }
     .suffix = WH40K, Footfall, Mapping
 
 ent-MobWH40KFootfallLucanRho = { wh40k-footfall-npc-lucanrho-name }
@@ -152,5 +159,6 @@ ent-MobWH40KFootfallLucanRho = { wh40k-footfall-npc-lucanrho-name }
     .suffix = WH40K, Footfall
 
 ent-MarkerWH40KFootfallLucanRho = { wh40k-footfall-marker-lucanrho-name }
+    .desc = { "" }
     .suffix = WH40K, Footfall, Mapping
 

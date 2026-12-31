@@ -15,8 +15,8 @@ public sealed partial class AutoVendingRestockCommand : IConsoleCommand
     [Dependency] private IEntitySystemManager _systems = default!;
 
     public string Command => "autovend_restock";
-    public string Description => "Queues vending machines for an automatic-style restock.";
-    public string Help => "autovend_restock [all|here|entity uid]";
+    public string Description => Loc.GetString("cmd-autovend_restock-desc");
+    public string Help => Loc.GetString("cmd-autovend_restock-help");
 
     public void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -31,17 +31,17 @@ public sealed partial class AutoVendingRestockCommand : IConsoleCommand
         {
             if (shell.Player?.AttachedEntity is not { } attached || !TryGetGrid(attached, out var grid))
             {
-                shell.WriteError("Stand on a station grid or provide an entity UID.");
+                shell.WriteError(Loc.GetString("wh40k-autovend-need-grid"));
                 return;
             }
 
-            shell.WriteLine($"Queued {restock.QueueMachinesOnGrid(grid)} vending machines on this grid.");
+            shell.WriteLine(Loc.GetString("wh40k-autovend-queued-here", ("count", restock.QueueMachinesOnGrid(grid))));
             return;
         }
 
         if (args[0].Equals("all", StringComparison.OrdinalIgnoreCase))
         {
-            shell.WriteLine($"Queued {restock.QueueConfiguredMachines()} vending machines on configured grids.");
+            shell.WriteLine(Loc.GetString("wh40k-autovend-queued-all", ("count", restock.QueueConfiguredMachines())));
             return;
         }
 
@@ -50,11 +50,11 @@ public sealed partial class AutoVendingRestockCommand : IConsoleCommand
             targetNullable is not { } target ||
             !TryGetGrid(target, out var targetGrid))
         {
-            shell.WriteError("Invalid entity UID or entity is not on a station grid.");
+            shell.WriteError(Loc.GetString("wh40k-autovend-invalid-grid"));
             return;
         }
 
-        shell.WriteLine($"Queued {restock.QueueMachinesOnGrid(targetGrid)} vending machines on the target grid.");
+        shell.WriteLine(Loc.GetString("wh40k-autovend-queued-target", ("count", restock.QueueMachinesOnGrid(targetGrid))));
     }
 
     public CompletionResult GetCompletion(IConsoleShell shell, string[] args)
@@ -91,8 +91,8 @@ public sealed partial class AutoVendingRestockToggleCommand : IConsoleCommand
     [Dependency] private IEntitySystemManager _systems = default!;
 
     public string Command => "autovend_schedule";
-    public string Description => "Enables or disables scheduled vending restock on a grid.";
-    public string Help => "autovend_schedule <on|off> [here|entity uid]";
+    public string Description => Loc.GetString("cmd-autovend_schedule-desc");
+    public string Help => Loc.GetString("cmd-autovend_schedule-help");
 
     public void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -109,7 +109,7 @@ public sealed partial class AutoVendingRestockToggleCommand : IConsoleCommand
         {
             if (shell.Player?.AttachedEntity is not { } attached)
             {
-                shell.WriteError("Stand on a station grid or provide an entity UID.");
+                shell.WriteError(Loc.GetString("wh40k-autovend-need-grid"));
                 return;
             }
 
@@ -119,7 +119,7 @@ public sealed partial class AutoVendingRestockToggleCommand : IConsoleCommand
                  !_entities.TryGetEntity(netEntity, out var targetNullable) ||
                  targetNullable is not { } resolvedTarget)
         {
-            shell.WriteError("Invalid entity UID.");
+            shell.WriteError(Loc.GetString("wh40k-autovend-invalid-uid"));
             return;
         }
         else
@@ -135,7 +135,7 @@ public sealed partial class AutoVendingRestockToggleCommand : IConsoleCommand
 
         if (!target.IsValid() || !_entities.HasComponent<MapGridComponent>(target))
         {
-            shell.WriteError("Target is not on a station grid.");
+            shell.WriteError(Loc.GetString("wh40k-autovend-not-on-grid"));
             return;
         }
 
@@ -143,11 +143,13 @@ public sealed partial class AutoVendingRestockToggleCommand : IConsoleCommand
         var restock = _systems.GetEntitySystem<AutoVendingRestockSystem>();
         if (!restock.SetGridEnabled(target, enabled))
         {
-            shell.WriteError("Could not change the grid schedule.");
+            shell.WriteError(Loc.GetString("wh40k-autovend-schedule-failed"));
             return;
         }
 
-        shell.WriteLine($"Scheduled vending restock {(enabled ? "enabled" : "disabled")} on grid {target}.");
+        shell.WriteLine(Loc.GetString(
+            enabled ? "wh40k-autovend-schedule-enabled" : "wh40k-autovend-schedule-disabled",
+            ("grid", target.ToString())));
     }
 
     public CompletionResult GetCompletion(IConsoleShell shell, string[] args) =>

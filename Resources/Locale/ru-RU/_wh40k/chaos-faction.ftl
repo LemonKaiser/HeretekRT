@@ -43,10 +43,13 @@ ent-WH40KChaosIDCard = жетон банды Хаоса
     .desc = Жетон со стёртыми знаками отличия и выгравированной восьмиконечной звездой.
     .suffix = WH40K, Хаос
 ent-SpawnPointWH40KHeretic = точка появления еретика
+    .desc = { ent-SpawnPointJobBase.desc }
     .suffix = WH40K, Точка появления по профессии
 ent-MarkerWH40KChaosQuartermaster = точка появления интенданта Хаоса
+    .desc = { ent-MarkerBase.desc }
     .suffix = WH40K, Хаос, Маппинг
 ent-MarkerWH40KChaosDockmaster = точка появления смотрителя причала Хаоса
+    .desc = { ent-MarkerBase.desc }
     .suffix = WH40K, Хаос, Маппинг
 
 ent-MobWH40KChaosQuartermaster = { wh40k-chaos-quartermaster-name }

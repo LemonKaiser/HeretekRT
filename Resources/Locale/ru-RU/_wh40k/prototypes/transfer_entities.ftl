@@ -86,17 +86,21 @@ ent-Bullet825mmLong = { ent-BaseBullet }
 ent-BulletBolter = пуля болтера
 
 ent-BulletElectricArc = { ent-BaseBullet }
+    .desc = { ent-BaseBullet.desc }
     .suffix = WH40K, Адептус Механикус
 
 ent-BulletElectricArm = { ent-BaseBullet }
+    .desc = { ent-BaseBullet.desc }
     .suffix = WH40K, Адептус Механикус
 
 ent-BulletGalvanic = { ent-BaseBullet }
+    .desc = { ent-BaseBullet.desc }
     .suffix = WH40K, Адептус Механикус
 
 ent-BulletHeavyBolter = { ent-BaseBullet }
 
 ent-BulletHeavyElectricArc = { ent-BaseBullet }
+    .desc = { ent-BaseBullet.desc }
     .suffix = WH40K, Адептус Механикус
 
 ent-BulletLondoronMk2 = { ent-BaseBullet }
@@ -104,14 +108,17 @@ ent-BulletLondoronMk2 = { ent-BaseBullet }
 ent-BulletLondoronMk2Possessed = { ent-BaseBullet }
 
 ent-BulletPhosphor = { ent-BaseBullet }
+    .desc = { ent-BaseBullet.desc }
     .suffix = WH40K, Адептус Механикус
 
 ent-BulletRadCarabin = урановая пуля
+    .desc = { ent-BaseBullet.desc }
     .suffix = WH40K, Адептус Механикус
 
 ent-BulletSentine = пуля часового
 
 ent-BulletSerpenta = { ent-BaseBullet }
+    .desc = { ent-BaseBullet.desc }
     .suffix = WH40K, Адептус Механикус
 
 ent-Cartridge10mm = патрон (10 мм)
@@ -137,6 +144,7 @@ ent-CartridgeElectricArc = патрон электродугового оруж�
 ent-CartridgeFlameThrower = метан
 
 ent-CartridgeGalvanic = гальванический патрон
+    .desc = { ent-BaseCartridge.desc }
     .suffix = WH40K, Адептус Механикус
 
 ent-CartridgeHeavyBolter = патрон тяжёлого болтера
@@ -156,6 +164,7 @@ ent-CartridgePhosphor = патрон фосфорного оружия
     .suffix = WH40K, Адептус Механикус
 
 ent-CartridgeRadCarabin = радиоактивный патрон (.308)
+    .desc = { ent-BaseCartridge.desc }
     .suffix = WH40K, Адептус Механикус
 
 ent-CartridgeRocketAP = бронебойная ракета
@@ -566,6 +575,7 @@ ent-ClothingHeadHelmetHardsuitTechpriestMarsMagos = капюшон магоса
     .suffix = WH40K, Адептус Механикус
 
 ent-ClothingHeadHelmetHardsuitUnremoableTechpriest = { ent-ClothingHeadHelmetHardsuitTechpriest }
+    .desc = { ent-ClothingHeadHelmetHardsuitTechpriest.desc }
     .suffix = WH40K, Адептус Механикус
 
 ent-ClothingHeadHelmetHardsuitVoidsmanGrenadier = шлем гренадёра войдсмена
@@ -727,9 +737,11 @@ ent-ClothingHeadVetInquisition = берет инквизиции
 ent-ClothingHeadsetVoxBackpack = гарнитура радиста
 
 ent-ClothingHeadsetVoxBackpackHeretics = еретическая гарнитура радиста
+    .desc = { ent-ClothingHeadset.desc }
     .suffix = WH40K, Еретики
 
 ent-ClothingHeadsetVoxBackpackImperium = имперская гарнитура радиста
+    .desc = { ent-ClothingHeadset.desc }
     .suffix = WH40K, Империум
 
 ent-ClothingMaskGasBloodPact = маска Армии Кровавого Договора
@@ -1264,6 +1276,7 @@ ent-ClothingOuterHardsuitTechpriestMarsSkitariiAvangard = роба аванга�
     .suffix = WH40K, Адептус Механикус, Авангард
 
 ent-ClothingOuterHardsuitTechpriestUnremoveadble = { ent-ClothingOuterHardsuitTechpriest }
+    .desc = { ent-ClothingOuterHardsuitTechpriest.desc }
     .suffix = WH40K, Адептус Механикус
 
 ent-ClothingOuterHardsuitVoidsmanGrenadier = скафандр гренадёра войдсмена
@@ -1724,15 +1737,19 @@ ent-GenaWH40 = Гена
     .desc = Гена шкаф 2,5 метра.
 
 ent-GeneratorJupiter = плазменный генератор
+    .desc = { ent-BaseGenerator.desc }
     .suffix = WH40K, 250 кВт
 
 ent-GeneratorJupiterDamaged = { ent-GeneratorJupiter }
+    .desc = { ent-BaseGenerator.desc }
     .suffix = WH40K, 250 кВт, Средне повреждённый
 
 ent-GeneratorJupiterHardDamaged = { ent-GeneratorJupiter }
+    .desc = { ent-BaseGenerator.desc }
     .suffix = WH40K, 250 кВт, Сильно повреждённый
 
 ent-GeneratorJupiterLiteDamaged = { ent-GeneratorJupiter }
+    .desc = { ent-BaseGenerator.desc }
     .suffix = WH40K, 250 кВт, Слабо повреждённый
 
 ent-GenetorDogTag = { ent-StandardDogTag }
@@ -1880,9 +1897,11 @@ ent-MagazineRadCarabin = оцинкованный магазин
     .suffix = WH40K, Адептус Механикус
 
 ent-MagazineScreamerPistol = { ent-BaseItem }
+    .desc = { ent-BaseItem.desc }
     .suffix = WH40K, Шумовой десантник
 
 ent-MagazineSonicBlaster = { ent-BaseItem }
+    .desc = { ent-BaseItem.desc }
     .suffix = WH40K, Шумовой десантник
 
 ent-MagazineStabLMG = магазин (8,25 мм удлинённый)
@@ -1972,6 +1991,7 @@ ent-MeltaGrenade = мельта заряд
     .desc = Короткодействующая противотанковая граната, создающая мощный расплавляющий взрыв, способный уничтожать тяжело бронированные цели.
 
 ent-MobAstartes = Урист МакАстартес
+    .desc = { ent-BaseMobHuman.desc }
     .suffix = Астартес
 
 ent-MobAstartesDummy = { ent-BaseSpeciesDummy }
@@ -1990,12 +2010,15 @@ ent-MobHormagaunt = Хормагаунт
     .suffix = WH40K, Тираниды
 
 ent-MobHumanWH40KHereticReinforcement = гвардеец подкрепления еретиков
+    .desc = { ent-MobHumanDummy.desc }
     .suffix = WH40K, Скрыто
 
 ent-MobHumanWH40KImperiumReinforcement = гвардеец имперского подкрепления
+    .desc = { ent-MobHumanDummy.desc }
     .suffix = WH40K, Скрыто
 
 ent-MobOrk = Урист МакГриб
+    .desc = { ent-BaseMobHuman.desc }
     .suffix = Орк
 
 ent-MobOrkDummy = { ent-BaseSpeciesDummy }
@@ -2014,6 +2037,7 @@ ent-MobRavener = Равенер
     .suffix = WH40K, Тираниды
 
 ent-MobTau = Урист Т'ау
+    .desc = { ent-BaseMobHuman.desc }
     .suffix = Тау
 
 ent-MobTauDummy = { ent-BaseSpeciesDummy }
@@ -2087,9 +2111,11 @@ ent-NoizeMarineBulletScreamerPistol = { ent-BaseBullet }
 ent-NoizeMarineBulletSonicBlaster = { ent-BaseBullet }
 
 ent-NoizeMarineCartridgeScreamerPistol = { ent-BaseCartridgePistol }
+    .desc = { ent-BaseCartridgePistol.desc }
     .suffix = WH40K, Шумовой десантник
 
 ent-NoizeMarineCartridgeSonicBlaster = { ent-BaseCartridgePistol }
+    .desc = { ent-BaseCartridgePistol.desc }
     .suffix = WH40K, Шумовой десантник
 
 ent-NoviceDogTag = { ent-StandardDogTag }
@@ -2347,6 +2373,7 @@ ent-SpeedLoaderElectricArcEmpty = cпидлоадер электродугово
 ent-SpeedLoaderGalvanic = спидлоадер гальванических патрон
 
 ent-SpeedLoaderGalvanicEmpty = спидлоадер гальванических патрон
+    .desc = { ent-BaseItem.desc }
     .suffix = WH40K, Пустой
 
 ent-SpeedLoaderPhosphor = cпидлоадер фосфорного бласт-пистолета
@@ -2465,60 +2492,79 @@ ent-TrenchKnifeChaos = хаоситский окопный нож
 ent-VoxScoutDogTag = { ent-StandardDogTag }
 
 ent-WH40KAirlockAssemblyChaos = { ent-AirlockAssembly }
+    .desc = { ent-AirlockAssembly.desc }
     .suffix = WH40K, Хаос
 
 ent-WH40KAirlockAssemblyImperium = { ent-AirlockAssembly }
+    .desc = { ent-AirlockAssembly.desc }
     .suffix = WH40K, Империум
 
 ent-WH40KAirlockChaos = шлюз Хаоса
+    .desc = { ent-Airlock.desc }
     .suffix = WH40K, Хаос
 
 ent-WH40KAirlockChaosCargoLocked = { ent-WH40KAirlockChaos }
+    .desc = { ent-Airlock.desc }
     .suffix = WH40K, Хаос, Грузовой отдел, Заперто
 
 ent-WH40KAirlockChaosCommandLocked = { ent-WH40KAirlockChaos }
+    .desc = { ent-Airlock.desc }
     .suffix = WH40K, Хаос, Командование, Заперто
 
 ent-WH40KAirlockChaosEngineeringLocked = { ent-WH40KAirlockChaos }
+    .desc = { ent-Airlock.desc }
     .suffix = WH40K, Хаос, Инженерия, Заперто
 
 ent-WH40KAirlockChaosMedicalLocked = { ent-WH40KAirlockChaos }
+    .desc = { ent-Airlock.desc }
     .suffix = WH40K, Хаос, Медицина, Заперто
 
 ent-WH40KAirlockChaosResearchLocked = { ent-WH40KAirlockChaos }
+    .desc = { ent-Airlock.desc }
     .suffix = WH40K, Хаос, Исследования, Заперто
 
 ent-WH40KAirlockImperium = имперский шлюз
+    .desc = { ent-Airlock.desc }
     .suffix = WH40K, Империум
 
 ent-WH40KAirlockImperiumCargoLocked = { ent-WH40KAirlockImperium }
+    .desc = { ent-Airlock.desc }
     .suffix = WH40K, Империум, Грузовой отдел, Заперто
 
 ent-WH40KAirlockImperiumCommandLocked = { ent-WH40KAirlockImperium }
+    .desc = { ent-Airlock.desc }
     .suffix = WH40K, Империум, Командование, Заперто
 
 ent-WH40KAirlockImperiumEngineeringLocked = { ent-WH40KAirlockImperium }
+    .desc = { ent-Airlock.desc }
     .suffix = WH40K, Империум, Инженерия, Заперто
 
 ent-WH40KAirlockImperiumMedicalLocked = { ent-WH40KAirlockImperium }
+    .desc = { ent-Airlock.desc }
     .suffix = WH40K, Империум, Медицина, Заперто
 
 ent-WH40KAirlockImperiumResearchLocked = { ent-WH40KAirlockImperium }
+    .desc = { ent-Airlock.desc }
     .suffix = WH40K, Империум, Исследования, Заперто
 
 ent-WH40KAirlockNecronCargoLocked = { ent-AirlockNecron }
+    .desc = { ent-AirlockNecron.desc }
     .suffix = WH40K, Некрон, Грузовой отдел, Заперто
 
 ent-WH40KAirlockNecronCommandLocked = { ent-AirlockNecron }
+    .desc = { ent-AirlockNecron.desc }
     .suffix = WH40K, Некрон, Командование, Заперто
 
 ent-WH40KAirlockNecronEngineeringLocked = { ent-AirlockNecron }
+    .desc = { ent-AirlockNecron.desc }
     .suffix = WH40K, Некрон, Инженерия, Заперто
 
 ent-WH40KAirlockNecronMedicalLocked = { ent-AirlockNecron }
+    .desc = { ent-AirlockNecron.desc }
     .suffix = WH40K, Некрон, Медицина, Заперто
 
 ent-WH40KAirlockNecronResearchLocked = { ent-AirlockNecron }
+    .desc = { ent-AirlockNecron.desc }
     .suffix = WH40K, Некрон, Исследования, Заперто
 
 ent-WH40KAmmoBox10mm = ящик автопатрон (10mm)
@@ -2646,6 +2692,7 @@ ent-WH40KChaosKhorneStealerBladeEx = клинок экзальтации
     .desc = Экзальтированный геноклинок, безумно жаждущий плоти и ответного огня.
 
 ent-WH40KChaosWallGirder = { ent-Girder }
+    .desc = { ent-Girder.desc }
     .suffix = WH40K, Кирпич Хаоса
 
 ent-WH40KClothingHeadToggleableHoodBase = { ent-ClothingHeadBase }
@@ -2803,18 +2850,23 @@ ent-WH40KDeployableMineKit = комплект для установки мины
     .desc = Упакованная взрывная мина для быстрой установки в полевых условиях.
 
 ent-WH40KDoubleAirlockCargoLocked = { ent-DoubleAirlock }
+    .desc = { ent-Airlock.desc }
     .suffix = WH40K, Двойная, Грузовой отдел, Заперто
 
 ent-WH40KDoubleAirlockCommandLocked = { ent-DoubleAirlock }
+    .desc = { ent-Airlock.desc }
     .suffix = WH40K, Двойная, Командование, Заперто
 
 ent-WH40KDoubleAirlockEngineeringLocked = { ent-DoubleAirlock }
+    .desc = { ent-Airlock.desc }
     .suffix = WH40K, Двойная, Инженерия, Заперто
 
 ent-WH40KDoubleAirlockMedicalLocked = { ent-DoubleAirlock }
+    .desc = { ent-Airlock.desc }
     .suffix = WH40K, Двойная, Медицина, Заперто
 
 ent-WH40KDoubleAirlockResearchLocked = { ent-DoubleAirlock }
+    .desc = { ent-Airlock.desc }
     .suffix = WH40K, Двойная, Исследования, Заперто
 
 ent-WH40KFloodlight = прожектор
@@ -3002,9 +3054,11 @@ ent-WH40KOreExtractorBase = рудный экстрактор
     .desc = Корпус рудного экстрактора, сохранённый в качестве декоративного оборудования.
 
 ent-WH40KOreExtractorHeretics = { ent-WH40KOreExtractorBase }
+    .desc = { ent-WH40KOreExtractorBase.desc }
     .suffix = WH40K, Еретики, Декор
 
 ent-WH40KOreExtractorImperium = { ent-WH40KOreExtractorBase }
+    .desc = { ent-WH40KOreExtractorBase.desc }
     .suffix = WH40K, Империум, Декор
 
 ent-WH40KOreProcessorHeretics = переработчик руды Еретиков
@@ -3092,63 +3146,83 @@ ent-WH40KRedMediumLaserLasgunLucius = { ent-RedMediumLaser }
 ent-WH40KRedMediumLaserVoss = { ent-RedMediumLaser }
 
 ent-WH40KReinforcementPreviewHereticsAstartes = предпросмотр подкрепления: астартес еретиков
+    .desc = { ent-MobHumanDummy.desc }
     .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewHereticsBandSupplier = предпросмотр подкрепления: снабженец варбанды
+    .desc = { ent-MobHumanDummy.desc }
     .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewHereticsGuardsman = предпросмотр подкрепления: гвардеец еретиков
+    .desc = { ent-MobHumanDummy.desc }
     .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewHereticsHellishForeman = предпросмотр подкрепления: адский старшина
+    .desc = { ent-MobHumanDummy.desc }
     .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewHereticsLexmechanic = предпросмотр подкрепления: лексмеханик еретиков
+    .desc = { ent-MobHumanDummy.desc }
     .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewHereticsLieutenant = предпросмотр подкрепления: лейтенант еретиков
+    .desc = { ent-MobHumanDummy.desc }
     .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewHereticsSergeant = предпросмотр подкрепления: сержант еретиков
+    .desc = { ent-MobHumanDummy.desc }
     .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewImperiumAstartes = предпросмотр подкрепления: имперский астартес
+    .desc = { ent-MobHumanDummy.desc }
     .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewImperiumChaplain = предпросмотр подкрепления: имперский капеллан
+    .desc = { ent-MobHumanDummy.desc }
     .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewImperiumCommissar = предпросмотр подкрепления: имперский комиссар
+    .desc = { ent-MobHumanDummy.desc }
     .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewImperiumGuardsman = предпросмотр подкрепления: имперский гвардеец
+    .desc = { ent-MobHumanDummy.desc }
     .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewImperiumKasrkin = предпросмотр подкрепления: касркин
+    .desc = { ent-MobHumanDummy.desc }
     .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewImperiumLexmechanic = предпросмотр подкрепления: имперский лексмеханик
+    .desc = { ent-MobHumanDummy.desc }
     .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewImperiumLieutenant = предпросмотр подкрепления: имперский лейтенант
+    .desc = { ent-MobHumanDummy.desc }
     .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewImperiumMedic = предпросмотр подкрепления: имперский медик
+    .desc = { ent-MobHumanDummy.desc }
     .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewImperiumMunitorumOfficer = предпросмотр подкрепления: офицер Муниторума
+    .desc = { ent-MobHumanDummy.desc }
     .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewImperiumPsyker = предпросмотр подкрепления: имперский псайкер
+    .desc = { ent-MobHumanDummy.desc }
     .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewImperiumSergeant = предпросмотр подкрепления: имперский сержант
+    .desc = { ent-MobHumanDummy.desc }
     .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewImperiumTitheSupplier = предпросмотр подкрепления: снабженец десятины
+    .desc = { ent-MobHumanDummy.desc }
     .suffix = WH40K, Скрыто
 
 ent-WH40KReinforcementPreviewImperiumVoxScout = предпросмотр подкрепления: имперский вокс-разведчик
+    .desc = { ent-MobHumanDummy.desc }
     .suffix = WH40K, Скрыто
 
 ent-WH40KResearchAndDevelopmentServer = сервер R&D
@@ -3344,6 +3418,7 @@ ent-WH40KVselechinTank = резервуар вселечина
     .desc = Укреплённый фронтовой резервуар с препаратами для стабилизации раненых.
 
 ent-WH40KWallReinforcedDiagonalDark = { ent-WallReinforcedDiagonal }
+    .desc = { ent-WallReinforcedDiagonal.desc }
     .suffix = WH40K, Тёмная, Диагональная, Укреплённая
 
 ent-WH40KWeaponPsykerForceStaffBase = { ent-WeaponStaffBase }
@@ -3355,9 +3430,11 @@ ent-WH40KWeaponTurretDmrBase = полевая стрелковая турель
     .desc = Высокоточная турель для дальнего огня по защищённым целям.
 
 ent-WH40KWeaponTurretHeretics = { ent-WH40KWeaponTurretBallisticBase }
+    .desc = { ent-WH40KWeaponTurretBallisticBase.desc }
     .suffix = WH40K, Еретики
 
 ent-WH40KWeaponTurretHereticsDmr = { ent-WH40KWeaponTurretDmrBase }
+    .desc = { ent-WH40KWeaponTurretDmrBase.desc }
     .suffix = WH40K, Еретики, Марксманская винтовка
 
 ent-WH40KWeaponTurretHereticsLaser = лазерная полевая турель
@@ -3365,15 +3442,19 @@ ent-WH40KWeaponTurretHereticsLaser = лазерная полевая турел�
     .suffix = WH40K, Еретики, Лазер
 
 ent-WH40KWeaponTurretHereticsMini = { ent-WH40KWeaponTurretMiniBase }
+    .desc = { ent-WH40KWeaponTurretMiniBase.desc }
     .suffix = WH40K, Еретики, Мини
 
 ent-WH40KWeaponTurretHereticsShotgun = { ent-WH40KWeaponTurretShotgunBase }
+    .desc = { ent-WH40KWeaponTurretShotgunBase.desc }
     .suffix = WH40K, Еретики, Дробовик
 
 ent-WH40KWeaponTurretImperium = { ent-WH40KWeaponTurretBallisticBase }
+    .desc = { ent-WH40KWeaponTurretBallisticBase.desc }
     .suffix = WH40K, Империум
 
 ent-WH40KWeaponTurretImperiumDmr = { ent-WH40KWeaponTurretDmrBase }
+    .desc = { ent-WH40KWeaponTurretDmrBase.desc }
     .suffix = WH40K, Империум, Марксманская винтовка
 
 ent-WH40KWeaponTurretImperiumLaser = лазерная полевая турель
@@ -3381,9 +3462,11 @@ ent-WH40KWeaponTurretImperiumLaser = лазерная полевая турел�
     .suffix = WH40K, Империум, Лазер
 
 ent-WH40KWeaponTurretImperiumMini = { ent-WH40KWeaponTurretMiniBase }
+    .desc = { ent-WH40KWeaponTurretMiniBase.desc }
     .suffix = WH40K, Империум, Мини
 
 ent-WH40KWeaponTurretImperiumShotgun = { ent-WH40KWeaponTurretShotgunBase }
+    .desc = { ent-WH40KWeaponTurretShotgunBase.desc }
     .suffix = WH40K, Империум, Дробовик
 
 ent-WH40KWeaponTurretLaserBase = лазерная полевая турель
@@ -3452,39 +3535,51 @@ ent-WHSoupNurgl = Нурглитский чан
     .desc = Чан наполненный... А лучше и не знать.
 
 ent-WallMetal = металлическая стена
+    .desc = { ent-BaseWall.desc }
     .suffix = WH40K, Сверхукреплённая
 
 ent-WallMetalChaosBrick = кирпичная стена Хаоса
+    .desc = { ent-BaseWall.desc }
     .suffix = WH40K, Хаос, Кирпич
 
 ent-WallMetalChaosSteel = укреплённая стальная стена Хаоса
+    .desc = { ent-BaseWall.desc }
     .suffix = WH40K, Хаос, Укреплённая сталь
 
 ent-WallMetalDiagonal = металлическая стена
+    .desc = { ent-WallShuttleDiagonal.desc }
     .suffix = WH40K, Диагональная, Сверхукреплённая
 
 ent-WallMetalImperiumArmory = стена имперского оружейного склада
+    .desc = { ent-BaseWall.desc }
     .suffix = WH40K, Оружейная
 
 ent-WallMetalImperiumCommand = стена имперского командного центра
+    .desc = { ent-BaseWall.desc }
     .suffix = WH40K, Командование
 
 ent-WallMetalImperiumCommon = имперская стена
+    .desc = { ent-BaseWall.desc }
     .suffix = WH40K, Общий доступ
 
 ent-WallMetalImperiumMedical = стена имперского медпункта
+    .desc = { ent-BaseWall.desc }
     .suffix = WH40K, Медицина
 
 ent-WallMetalImperiumMess = стена имперской столовой
+    .desc = { ent-BaseWall.desc }
     .suffix = WH40K, Столовая
 
 ent-WallMetalImperiumSupply = стена имперского склада снабжения
+    .desc = { ent-BaseWall.desc }
     .suffix = WH40K, Снабжение
 
 ent-WallNecron = стена некронов
+    .desc = { ent-BaseWall.desc }
     .suffix = WH40K, Некроны
 
 ent-WallSolidChaosSteel = стальная стена Хаоса
+    .desc = { ent-WallSolid.desc }
     .suffix = WH40K, Хаос, Сталь
 
 ent-WeaponBlastmaster = бластмастер
@@ -3522,6 +3617,7 @@ ent-WeaponHeavyStubPistolBloodPact = тяжёлый стаб-пистолет M3
     .suffix = WH40K, Еретики
 
 ent-WeaponHellDiverCarabin = карабин хеллдайвера
+    .desc = { ent-BaseItem.desc }
     .suffix = WH40K, Адская Бригада
 
 ent-WeaponHellgun = Пробивная лазвинтовка Mk. II

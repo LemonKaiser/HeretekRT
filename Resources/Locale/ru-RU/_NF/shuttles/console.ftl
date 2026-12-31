@@ -26,3 +26,14 @@ shuttle-console-company-unknown = БЕЗ ФРАКЦИИ
 
 shuttle-console-signature-radar-lock = { $label } ({ $strength }%)
 shuttle-console-signature-em = ЭМ-сигнатура
+
+shuttle-console-force-anchored = Невозможно совершить БС-прыжок аванпоста.
+shuttle-console-signature-unknown =
+    { $mass ->
+        [small] Малый неизвестный
+        [medium] Средний неизвестный
+        [large] Крупный неизвестный
+        [huge] Огромный неизвестный
+        [supermassive] Сверхмассивный неизвестный
+       *[other] Неизвестный
+    }

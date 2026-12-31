@@ -17,8 +17,8 @@ public sealed partial class GhostPermissionGrantCommand : IConsoleCommand
     [Dependency] private IAdminAuthorizationManager _authorization = default!;
 
     public string Command => "ghostpermgrant";
-    public string Description => "Grants a limited ghost permission to a player.";
-    public string Help => "Usage: ghostpermgrant <playerNameOrUserId> <uses> [duration|permanent]";
+    public string Description => Loc.GetString("cmd-ghostpermgrant-desc");
+    public string Help => Loc.GetString("cmd-ghostpermgrant-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -28,7 +28,7 @@ public sealed partial class GhostPermissionGrantCommand : IConsoleCommand
         var player = await _playerLocator.LookupIdByNameOrIdAsync(playerIdentifier);
         if (player == null)
         {
-            shell.WriteError("Player not found.");
+            shell.WriteError(Loc.GetString("wh40k-ghostperm-player-not-found"));
             return;
         }
 
@@ -45,14 +45,19 @@ public sealed partial class GhostPermissionGrantCommand : IConsoleCommand
         DateTime? expiresAt = duration == null ? null : DateTime.UtcNow + duration.Value;
         var permission = new GhostPermissionData(uses, expiresAt);
         await _systems.GetEntitySystem<GhostPermissionSystem>().SetPermissionAsync(player.UserId, permission);
-        var durationText = expiresAt == null ? "permanent" : $"until {expiresAt:O}";
-        shell.WriteLine($"Ghost permission granted to {player.Username}: {uses} use(s), {durationText}.");
+        var durationText = expiresAt == null
+            ? Loc.GetString("wh40k-ghostperm-permanent")
+            : Loc.GetString("wh40k-ghostperm-until", ("time", expiresAt.Value.ToString("O")));
+        shell.WriteLine(Loc.GetString("wh40k-ghostperm-granted",
+            ("player", player.Username),
+            ("uses", uses),
+            ("duration", durationText)));
     }
 
     public CompletionResult GetCompletion(IConsoleShell shell, string[] args)
     {
         return args.Length == 1
-            ? CompletionResult.FromHintOptions(CompletionHelper.SessionNames(), "<playerNameOrUserId>")
+            ? CompletionResult.FromHintOptions(CompletionHelper.SessionNames(), Loc.GetString("wh40k-ghostperm-hint-player"))
             : CompletionResult.Empty;
     }
 
@@ -69,13 +74,13 @@ public sealed partial class GhostPermissionGrantCommand : IConsoleCommand
 
         if (args.Length is < 2 or > 3)
         {
-            shell.WriteError("Expected a player, a positive number of uses, and optionally a duration.");
+            shell.WriteError(Loc.GetString("wh40k-ghostperm-bad-args"));
             return false;
         }
 
         if (!int.TryParse(args[1], out uses) || uses <= 0)
         {
-            shell.WriteError("Uses must be a positive whole number.");
+            shell.WriteError(Loc.GetString("wh40k-ghostperm-bad-uses"));
             return false;
         }
 
@@ -84,7 +89,7 @@ public sealed partial class GhostPermissionGrantCommand : IConsoleCommand
         {
             if (!TimeSpan.TryParse(args[2], out var parsedDuration) || parsedDuration <= TimeSpan.Zero)
             {
-                shell.WriteError("Duration must be positive and use TimeSpan format, for example 01:30:00.");
+                shell.WriteError(Loc.GetString("wh40k-ghostperm-bad-duration"));
                 return false;
             }
 
@@ -104,8 +109,8 @@ public sealed partial class GhostPermissionRevokeCommand : IConsoleCommand
     [Dependency] private IAdminAuthorizationManager _authorization = default!;
 
     public string Command => "ghostpermrevoke";
-    public string Description => "Revokes a player's ghost permission.";
-    public string Help => "Usage: ghostpermrevoke <playerNameOrUserId>";
+    public string Description => Loc.GetString("cmd-ghostpermrevoke-desc");
+    public string Help => Loc.GetString("cmd-ghostpermrevoke-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -118,7 +123,7 @@ public sealed partial class GhostPermissionRevokeCommand : IConsoleCommand
         var player = await _playerLocator.LookupIdByNameOrIdAsync(args[0]);
         if (player == null)
         {
-            shell.WriteError("Player not found.");
+            shell.WriteError(Loc.GetString("wh40k-ghostperm-player-not-found"));
             return;
         }
 
@@ -133,13 +138,13 @@ public sealed partial class GhostPermissionRevokeCommand : IConsoleCommand
         }
 
         await _systems.GetEntitySystem<GhostPermissionSystem>().RemovePermissionAsync(player.UserId);
-        shell.WriteLine($"Ghost permission revoked for {player.Username}.");
+        shell.WriteLine(Loc.GetString("wh40k-ghostperm-revoked", ("player", player.Username)));
     }
 
     public CompletionResult GetCompletion(IConsoleShell shell, string[] args)
     {
         return args.Length == 1
-            ? CompletionResult.FromHintOptions(CompletionHelper.SessionNames(), "<playerNameOrUserId>")
+            ? CompletionResult.FromHintOptions(CompletionHelper.SessionNames(), Loc.GetString("wh40k-ghostperm-hint-player"))
             : CompletionResult.Empty;
     }
 }
@@ -152,8 +157,8 @@ public sealed partial class GhostPermissionGetCommand : IConsoleCommand
     [Dependency] private IAdminAuthorizationManager _authorization = default!;
 
     public string Command => "ghostpermget";
-    public string Description => "Shows a player's active ghost permission.";
-    public string Help => "Usage: ghostpermget <playerNameOrUserId>";
+    public string Description => Loc.GetString("cmd-ghostpermget-desc");
+    public string Help => Loc.GetString("cmd-ghostpermget-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -166,7 +171,7 @@ public sealed partial class GhostPermissionGetCommand : IConsoleCommand
         var player = await _playerLocator.LookupIdByNameOrIdAsync(args[0]);
         if (player == null)
         {
-            shell.WriteError("Player not found.");
+            shell.WriteError(Loc.GetString("wh40k-ghostperm-player-not-found"));
             return;
         }
 
@@ -184,18 +189,23 @@ public sealed partial class GhostPermissionGetCommand : IConsoleCommand
             .GetStoredPermissionAsync(player.UserId);
         if (permission == null)
         {
-            shell.WriteLine($"{player.Username} has no active ghost permission.");
+            shell.WriteLine(Loc.GetString("wh40k-ghostperm-none", ("player", player.Username)));
             return;
         }
 
-        var durationText = permission.ExpiresAt == null ? "permanent" : $"until {permission.ExpiresAt:O}";
-        shell.WriteLine($"{player.Username}: {permission.RemainingUses} use(s), {durationText}.");
+        var durationText = permission.ExpiresAt == null
+            ? Loc.GetString("wh40k-ghostperm-permanent")
+            : Loc.GetString("wh40k-ghostperm-until", ("time", permission.ExpiresAt.Value.ToString("O")));
+        shell.WriteLine(Loc.GetString("wh40k-ghostperm-status",
+            ("player", player.Username),
+            ("uses", permission.RemainingUses),
+            ("duration", durationText)));
     }
 
     public CompletionResult GetCompletion(IConsoleShell shell, string[] args)
     {
         return args.Length == 1
-            ? CompletionResult.FromHintOptions(CompletionHelper.SessionNames(), "<playerNameOrUserId>")
+            ? CompletionResult.FromHintOptions(CompletionHelper.SessionNames(), Loc.GetString("wh40k-ghostperm-hint-player"))
             : CompletionResult.Empty;
     }
 }

@@ -971,7 +971,7 @@ public sealed partial class Act1PrologueSystem : EntitySystem
             if (spawnPoint.SpawnType != SpawnPointType.LateJoin || transform.MapID == _actMapId)
                 continue;
 
-            Log.Warning("На Footfall нет MarkerWH40KAct1FootfallArrival. Используется точка late join как место возврата из Акта I.");
+            Log.Warning("Footfall has no MarkerWH40KAct1FootfallArrival. Using a late-join spawn point as the Act I return destination.");
             arrival = transform.Coordinates;
             return true;
         }

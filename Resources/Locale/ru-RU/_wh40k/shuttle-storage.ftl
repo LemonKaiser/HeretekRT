@@ -9,7 +9,7 @@ wh40k-shuttle-storage-berth-view = Верфь
 wh40k-shuttle-storage-hangar-view = Ангар
 wh40k-shuttle-storage-projection = СХЕМАТИЧНАЯ ПРОЕКЦИЯ
 wh40k-shuttle-storage-bay-id = ОТСЕК A-01
-wh40k-shuttle-storage-projection-loading = Подготовка схемы…
+wh40k-shuttle-storage-projection-loading = Подготовка схемы...
 wh40k-shuttle-storage-projection-empty = Отсек свободен
 wh40k-shuttle-storage-projection-unavailable = Схема недоступна
 wh40k-shuttle-storage-manifest-stored = СУДНО В АНГАРЕ
@@ -31,7 +31,7 @@ wh40k-shuttle-storage-saved-info = Габариты: { $width } × { $height } �
     Объём сохранения: { $bytes } / 1 000 000 байт.
     Сдан: { $date }
 wh40k-shuttle-storage-limits = Максимальные габариты: 64 × 96 тайлов.
-    Размер после распаковки — до 1 МБ. Проверяется при сдаче.
+    Размер после распаковки: до 1 МБ. Проверяется при сдаче.
 wh40k-shuttle-storage-store = Сдать в ангар
 wh40k-shuttle-storage-retrieve = Забрать из ангара
 wh40k-shuttle-storage-confirm = Подтвердить
@@ -58,3 +58,8 @@ wh40k-shuttle-storage-result-recoveryrequired = Операция требует 
 wh40k-shuttle-storage-result-stored = Шаттл вместе с содержимым сохранён в ангаре.
 wh40k-shuttle-storage-result-retrieved = Шаттл выдан на верфь станции. Слот ангара снова свободен.
 wh40k-shuttle-storage-result-cooldown = Подождите несколько секунд перед следующим переносом.
+
+cmd-shuttlestorage-desc = Проверяет или завершает перенос шаттла в личном ангаре.
+cmd-shuttlestorage-help = shuttlestorage inspect <UUID аккаунта> | shuttlestorage <recover|restore|discard> <UUID аккаунта> <причина> | shuttlestorage return <UUID аккаунта> <сущность консоли> <причина>
+wh40k-shuttle-storage-cmd-none = Сохранённого шаттла нет.
+wh40k-shuttle-storage-cmd-inspect = { $owner }: { $state }, ревизия { $revision }, операция { $operation }, authorized={ $authorized }, корабль={ $ship }, { $width }x{ $height }, { $bytes } байт.

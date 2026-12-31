@@ -16,7 +16,7 @@ public sealed partial class KoronusLandingPadConsoleComponent : Component
     public string? PadId;
 
     [DataField]
-    public string PadName = "Площадка";
+    public string PadName = string.Empty;
 
     /// <summary>Zero disables forced departure; otherwise the accepted range is 1..3600 seconds.</summary>
     [DataField]

@@ -974,13 +974,10 @@ public sealed partial class PersistentInventorySnapshotSerializer : EntitySystem
                     .FirstOrDefault(IsProtectedGraphComponent);
         if (protectedComponent != null)
         {
-            return
-                $"Нельзя сохранить профиль: внутри инвентаря найден защищённый мировой объект " +
-                $"{prototypeId} с компонентом {protectedComponent} по пути {path}. " +
-                $"Уберите игроков, живых мобов, занятые разумом носители, карты, шаттлы " +
-                $"и другие мировые сущности из контейнеров. / " +
-                $"Cannot save profile: protected world entity {prototypeId} with component " +
-                $"{protectedComponent} was found at {path}.";
+            return Loc.GetString("persistentinv-save-protected-entity",
+                ("prototype", prototypeId),
+                ("component", protectedComponent),
+                ("path", path));
         }
 
         if (!TryComp(uid, out ContainerManagerComponent? containerManager))

@@ -34,3 +34,11 @@ chem-master-window-sort-type-none = Сортировка: Сначала ста�
 chem-master-window-sort-type-alphabetical = Сортировка: По алфавиту
 chem-master-window-sort-type-quantity = Сортировка: По количеству
 chem-master-window-sort-type-latest = Сортировка: Сначала новые
+
+chem-master-output-buffer-draw = Буфер
+chem-master-output-beaker-draw = Ёмкость
+chem-master-window-no-beaker-text = Ёмкость не вставлена
+chem-master-window-beaker-empty-text = Ёмкость пуста
+chem-master-window-beaker-low-text = Недостаточно раствора в ёмкости
+chem-master-output-source = Источник фасовки:
+chem-master-no-source = Нет источника

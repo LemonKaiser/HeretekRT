@@ -1,0 +1,14 @@
+claws-lizard-declawed = Когти вырваны.
+claws-lizard-tiny = Когти едва заметны.
+claws-lizard-small = У существа небольшие когти.
+claws-lizard-medium = У существа когти средней длины.
+claws-lizard-big = У существа длинные когти.
+claws-lizard-huge = У существа аномально длинные когти.
+clawed-shoot-fail = Когти не помещаются в спусковую скобу.
+declaw-success = Ваши когти вырваны!
+declaw-item-drop = Вы чувствуете резкую боль в кончиках пальцев!
+has-no-claws-popup = У цели нет когтей.
+claws-too-short-popup = Когти слишком короткие.
+claws-clipping-doafter = Вы начинаете подстригать когти.
+claws-clipping-success = Вы чувствуете, что ваши когти стали короче.
+claws-growth = Вы чувствуете, как ваши когти подросли...

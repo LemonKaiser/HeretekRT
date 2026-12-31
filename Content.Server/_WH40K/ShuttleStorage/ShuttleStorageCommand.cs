@@ -14,8 +14,8 @@ public sealed partial class ShuttleStorageCommand : IConsoleCommand
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private ITaskManager _tasks = default!;
     public string Command => "shuttlestorage";
-    public string Description => "Inspect or resolve a personal shuttle hangar transfer.";
-    public string Help => "shuttlestorage inspect <account UUID> | shuttlestorage <recover|restore|discard> <account UUID> <reason> | shuttlestorage return <account UUID> <console entity> <reason>";
+    public string Description => Loc.GetString("cmd-shuttlestorage-desc");
+    public string Help => Loc.GetString("cmd-shuttlestorage-help");
 
     public void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -41,8 +41,18 @@ public sealed partial class ShuttleStorageCommand : IConsoleCommand
             if (mode == "inspect")
             {
                 var row = await system.InspectAccountAsync(account);
-                var text = row == null ? "No saved shuttle." :
-                    $"{row.Owner}: {row.State}, revision {row.Revision}, operation {row.Operation}, authorized={row.Authorized}, ship={row.Ship}, {row.Width}x{row.Height}, {row.Bytes} bytes.";
+                var text = row == null
+                    ? Loc.GetString("wh40k-shuttle-storage-cmd-none")
+                    : Loc.GetString("wh40k-shuttle-storage-cmd-inspect",
+                        ("owner", row.Owner.ToString()),
+                        ("state", row.State.ToString()),
+                        ("revision", row.Revision),
+                        ("operation", row.Operation.ToString()),
+                        ("authorized", row.Authorized),
+                        ("ship", row.Ship),
+                        ("width", row.Width),
+                        ("height", row.Height),
+                        ("bytes", row.Bytes));
                 _tasks.RunOnMainThread(() => shell.WriteLine(text));
             }
             else

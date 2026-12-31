@@ -18,12 +18,8 @@ public sealed partial class PersistentInventoryStatusCommand : IConsoleCommand
     [Dependency] private IAdminAuthorizationManager _authorization = default!;
 
     public string Command => "persistentinv_status";
-    public string Description =>
-        "Показывает серверное состояние persistent inventory аккаунта. / " +
-        "Shows the account's server-side persistent inventory state.";
-    public string Help =>
-        "Использование: persistentinv_status <игрок|UserId>\n" +
-        "Usage: persistentinv_status <player|UserId>";
+    public string Description => Loc.GetString("cmd-persistentinv_status-desc");
+    public string Help => Loc.GetString("cmd-persistentinv_status-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -35,7 +31,7 @@ public sealed partial class PersistentInventoryStatusCommand : IConsoleCommand
             var player = await _locator.LookupIdByNameOrIdAsync(target);
             if (player == null)
             {
-                shell.WriteError("Игрок или UserId не найден.");
+                shell.WriteError(Loc.GetString("persistentinv-cmd-player-not-found"));
                 return;
             }
 
@@ -52,7 +48,7 @@ public sealed partial class PersistentInventoryStatusCommand : IConsoleCommand
             var header = await _db.GetPersistentInventoryHeaderAsync(player.UserId);
             if (header == null)
             {
-                shell.WriteLine($"{player.Username} ({player.UserId}): снимка нет.");
+                shell.WriteLine(Loc.GetString("persistentinv-cmd-no-snapshot", ("player", player.Username), ("id", player.UserId.ToString())));
                 return;
             }
 
@@ -67,13 +63,13 @@ public sealed partial class PersistentInventoryStatusCommand : IConsoleCommand
             shell.WriteLine($"  Staging={PersistentInventoryCommandHelpers.Format(header.Staging?.SnapshotId)}");
             shell.WriteLine($"  ServerEpoch={PersistentInventoryCommandHelpers.Format(header.ServerEpoch)}");
             shell.WriteLine($"  StagingServerEpoch={PersistentInventoryCommandHelpers.Format(header.StagingServerEpoch)}");
-            shell.WriteLine($"  WorldCleanupAuthorizedAt={header.WorldCleanupAuthorizedAt?.ToString("O") ?? "<нет>"}");
+            shell.WriteLine($"  WorldCleanupAuthorizedAt={header.WorldCleanupAuthorizedAt?.ToString("O") ?? Loc.GetString("persistentinv-cmd-none")}");
             shell.WriteLine($"  LifeId={PersistentInventoryCommandHelpers.Format(header.LifeId)}");
             shell.WriteLine($"  UpdatedAt={header.UpdatedAt:O}");
         }
         catch (Exception exception)
         {
-            shell.WriteError($"Не удалось прочитать persistent inventory: {exception.GetType().Name}.");
+            shell.WriteError(Loc.GetString("persistentinv-cmd-read-failed", ("error", exception.GetType().Name)));
         }
     }
 
@@ -91,12 +87,8 @@ public sealed partial class PersistentInventoryHistoryCommand : IConsoleCommand
     [Dependency] private IAdminAuthorizationManager _authorization = default!;
 
     public string Command => "persistentinv_history";
-    public string Description =>
-        "Показывает неизменяемую историю persistent inventory аккаунта. / " +
-        "Shows the account's append-only persistent inventory audit.";
-    public string Help =>
-        "Использование: persistentinv_history <игрок|UserId> [1..100]\n" +
-        "Usage: persistentinv_history <player|UserId> [1..100]";
+    public string Description => Loc.GetString("cmd-persistentinv_history-desc");
+    public string Help => Loc.GetString("cmd-persistentinv_history-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -109,7 +101,7 @@ public sealed partial class PersistentInventoryHistoryCommand : IConsoleCommand
         var limit = 50;
         if (args.Length == 2 && (!int.TryParse(args[1], out limit) || limit is < 1 or > 100))
         {
-            shell.WriteError("Лимит истории должен быть целым числом от 1 до 100.");
+            shell.WriteError(Loc.GetString("persistentinv-cmd-invalid-history-limit"));
             return;
         }
 
@@ -118,7 +110,7 @@ public sealed partial class PersistentInventoryHistoryCommand : IConsoleCommand
             var player = await _locator.LookupIdByNameOrIdAsync(args[0]);
             if (player == null)
             {
-                shell.WriteError("Игрок или UserId не найден.");
+                shell.WriteError(Loc.GetString("persistentinv-cmd-player-not-found"));
                 return;
             }
 
@@ -135,23 +127,24 @@ public sealed partial class PersistentInventoryHistoryCommand : IConsoleCommand
             var history = await _db.GetPersistentInventoryAuditAsync(player.UserId, limit);
             if (history.Count == 0)
             {
-                shell.WriteLine($"{player.Username} ({player.UserId}): история пуста.");
+                shell.WriteLine(Loc.GetString("persistentinv-cmd-history-empty", ("player", player.Username), ("id", player.UserId.ToString())));
                 return;
             }
 
-            shell.WriteLine($"Persistent inventory audit для {player.Username} ({player.UserId}):");
+            var noneText = Loc.GetString("persistentinv-cmd-none");
+            shell.WriteLine(Loc.GetString("persistentinv-cmd-history-header", ("player", player.Username), ("id", player.UserId.ToString())));
             foreach (var entry in history)
             {
                 shell.WriteLine(
                     $"  [{entry.Id}] {entry.CreatedAt:O} {entry.Action} " +
                     $"{entry.OldState}->{entry.NewState} rev={entry.Revision} " +
                     $"snapshot={PersistentInventoryCommandHelpers.Format(entry.SnapshotId)} " +
-                    $"op={entry.OperationId} actor={entry.Actor} reason={entry.Reason ?? "<нет>"}");
+                    $"op={entry.OperationId} actor={entry.Actor} reason={entry.Reason ?? noneText}");
             }
         }
         catch (Exception exception)
         {
-            shell.WriteError($"Не удалось прочитать audit persistent inventory: {exception.GetType().Name}.");
+            shell.WriteError(Loc.GetString("persistentinv-cmd-audit-read-failed", ("error", exception.GetType().Name)));
         }
     }
 
@@ -169,12 +162,8 @@ public sealed partial class PersistentInventoryQuarantineReasonCommand : IConsol
     [Dependency] private IAdminAuthorizationManager _authorization = default!;
 
     public string Command => "persistentinv_quarantine_reason";
-    public string Description =>
-        "Показывает причину карантина persistent inventory аккаунта. / " +
-        "Shows why the account's persistent inventory was quarantined.";
-    public string Help =>
-        "Использование: persistentinv_quarantine_reason <игрок|UserId>\n" +
-        "Usage: persistentinv_quarantine_reason <player|UserId>";
+    public string Description => Loc.GetString("cmd-persistentinv_quarantine_reason-desc");
+    public string Help => Loc.GetString("cmd-persistentinv_quarantine_reason-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -186,7 +175,7 @@ public sealed partial class PersistentInventoryQuarantineReasonCommand : IConsol
             var player = await _locator.LookupIdByNameOrIdAsync(target);
             if (player == null)
             {
-                shell.WriteError("Игрок или UserId не найден.");
+                shell.WriteError(Loc.GetString("persistentinv-cmd-player-not-found"));
                 return;
             }
 
@@ -203,24 +192,26 @@ public sealed partial class PersistentInventoryQuarantineReasonCommand : IConsol
             var header = await _db.GetPersistentInventoryHeaderAsync(player.UserId);
             if (header == null)
             {
-                shell.WriteLine($"{player.Username} ({player.UserId}): снимка нет.");
+                shell.WriteLine(Loc.GetString("persistentinv-cmd-no-snapshot", ("player", player.Username), ("id", player.UserId.ToString())));
                 return;
             }
 
             if (header.State != PersistentInventorySnapshotState.Quarantined)
             {
-                shell.WriteLine(
-                    $"{player.Username} ({player.UserId}): state={header.State}, снимок не находится в карантине.");
+                shell.WriteLine(Loc.GetString("persistentinv-cmd-not-quarantined",
+                    ("player", player.Username),
+                    ("id", player.UserId.ToString()),
+                    ("state", header.State.ToString())));
                 return;
             }
 
             shell.WriteLine(
                 $"{player.Username} ({player.UserId}): quarantine={header.QuarantineReason}, " +
-                $"details={header.ReasonDetails ?? "<нет>"}.");
+                $"details={header.ReasonDetails ?? Loc.GetString("persistentinv-cmd-none")}.");
         }
         catch (Exception exception)
         {
-            shell.WriteError($"Не удалось прочитать причину карантина: {exception.GetType().Name}.");
+            shell.WriteError(Loc.GetString("persistentinv-cmd-quarantine-read-failed", ("error", exception.GetType().Name)));
         }
     }
 
@@ -238,12 +229,8 @@ public sealed partial class PersistentInventoryInvalidateCommand : IConsoleComma
     [Dependency] private IAdminAuthorizationManager _authorization = default!;
 
     public string Command => "persistentinv_invalidate";
-    public string Description =>
-        "Инвалидирует persistent inventory без удаления предметов мира. / " +
-        "Invalidates persistent inventory without deleting world items.";
-    public string Help =>
-        "Использование: persistentinv_invalidate <игрок|UserId> [причина]\n" +
-        "Usage: persistentinv_invalidate <player|UserId> [reason]";
+    public string Description => Loc.GetString("cmd-persistentinv_invalidate-desc");
+    public string Help => Loc.GetString("cmd-persistentinv_invalidate-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -271,12 +258,8 @@ public sealed partial class PersistentInventoryQuarantineCommand : IConsoleComma
     [Dependency] private IAdminAuthorizationManager _authorization = default!;
 
     public string Command => "persistentinv_quarantine";
-    public string Description =>
-        "Помещает persistent inventory в карантин без выдачи или удаления предметов. / " +
-        "Quarantines persistent inventory without granting or deleting items.";
-    public string Help =>
-        "Использование: persistentinv_quarantine <игрок|UserId> [причина]\n" +
-        "Usage: persistentinv_quarantine <player|UserId> [reason]";
+    public string Description => Loc.GetString("cmd-persistentinv_quarantine-desc");
+    public string Help => Loc.GetString("cmd-persistentinv_quarantine-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -304,12 +287,8 @@ public sealed partial class PersistentInventoryRollbackCommand : IConsoleCommand
     [Dependency] private IAdminAuthorizationManager _authorization = default!;
 
     public string Command => "persistentinv_rollback";
-    public string Description =>
-        "Переключает persistent inventory на указанный подтверждённый snapshot. / " +
-        "Switches persistent inventory to the specified verified snapshot.";
-    public string Help =>
-        "Использование: persistentinv_rollback <игрок|UserId> <snapshotId> [причина]\n" +
-        "Usage: persistentinv_rollback <player|UserId> <snapshotId> [reason]";
+    public string Description => Loc.GetString("cmd-persistentinv_rollback-desc");
+    public string Help => Loc.GetString("cmd-persistentinv_rollback-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -330,12 +309,8 @@ public sealed partial class PersistentInventoryRecoverLostCommand : IConsoleComm
     [Dependency] private IAdminAuthorizationManager _authorization = default!;
 
     public string Command => "persistentinv_recover_lost";
-    public string Description =>
-        "Восстанавливает последний доступный LostByDisconnect snapshot. / " +
-        "Restores the latest available LostByDisconnect snapshot.";
-    public string Help =>
-        "Использование: persistentinv_recover_lost <игрок|UserId> [причина]\n" +
-        "Usage: persistentinv_recover_lost <player|UserId> [reason]";
+    public string Description => Loc.GetString("cmd-persistentinv_recover_lost-desc");
+    public string Help => Loc.GetString("cmd-persistentinv_recover_lost-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -357,14 +332,14 @@ public sealed partial class PersistentInventoryRecoverLostCommand : IConsoleComm
 
 internal static class PersistentInventoryCommandHelpers
 {
-    internal const string DefaultReason = "Причина не указана.";
+    internal static string DefaultReason => Loc.GetString("persistentinv-cmd-default-reason");
 
     public static bool TryGetTarget(IConsoleShell shell, string[] args, out string target)
     {
         target = string.Empty;
         if (args.Length != 1)
         {
-            shell.WriteError("Ожидался ровно один аргумент: имя игрока или UserId.");
+            shell.WriteError(Loc.GetString("persistentinv-cmd-expected-target"));
             return false;
         }
 
@@ -377,7 +352,7 @@ internal static class PersistentInventoryCommandHelpers
         return args.Length == 1
             ? CompletionResult.FromHintOptions(
                 CompletionHelper.SessionNames(),
-                "<player|UserId / игрок|UserId>")
+                Loc.GetString("persistentinv-cmd-hint-target"))
             : CompletionResult.Empty;
     }
 
@@ -387,10 +362,10 @@ internal static class PersistentInventoryCommandHelpers
         {
             return CompletionResult.FromHintOptions(
                 CompletionHelper.SessionNames(),
-                "<player|UserId / игрок|UserId>");
+                Loc.GetString("persistentinv-cmd-hint-target"));
         }
 
-        return CompletionResult.FromHint("<reason / причина>");
+        return CompletionResult.FromHint(Loc.GetString("persistentinv-cmd-hint-reason"));
     }
 
     public static CompletionResult CompleteRollback(string[] args)
@@ -399,12 +374,12 @@ internal static class PersistentInventoryCommandHelpers
         {
             return CompletionResult.FromHintOptions(
                 CompletionHelper.SessionNames(),
-                "<player|UserId / игрок|UserId>");
+                Loc.GetString("persistentinv-cmd-hint-target"));
         }
 
         return args.Length == 2
-            ? CompletionResult.FromHint("<snapshotId>")
-            : CompletionResult.FromHint("<reason / причина>");
+            ? CompletionResult.FromHint(Loc.GetString("persistentinv-cmd-hint-snapshot"))
+            : CompletionResult.FromHint(Loc.GetString("persistentinv-cmd-hint-reason"));
     }
 
     public static async Task ExecuteRollback(
@@ -430,7 +405,7 @@ internal static class PersistentInventoryCommandHelpers
             var player = await locator.LookupIdByNameOrIdAsync(target);
             if (player == null)
             {
-                shell.WriteError("Игрок или UserId не найден.");
+                shell.WriteError(Loc.GetString("persistentinv-cmd-player-not-found"));
                 return;
             }
 
@@ -461,7 +436,7 @@ internal static class PersistentInventoryCommandHelpers
         }
         catch (Exception exception)
         {
-            shell.WriteError($"Rollback persistent inventory не выполнен: {exception.GetType().Name}.");
+            shell.WriteError(Loc.GetString("persistentinv-cmd-rollback-failed", ("error", exception.GetType().Name)));
         }
     }
 
@@ -490,7 +465,7 @@ internal static class PersistentInventoryCommandHelpers
             var player = await locator.LookupIdByNameOrIdAsync(target);
             if (player == null)
             {
-                shell.WriteError("Игрок или UserId не найден.");
+                shell.WriteError(Loc.GetString("persistentinv-cmd-player-not-found"));
                 return;
             }
 
@@ -519,7 +494,7 @@ internal static class PersistentInventoryCommandHelpers
         }
         catch (Exception exception)
         {
-            shell.WriteError($"Операция persistent inventory не выполнена: {exception.GetType().Name}.");
+            shell.WriteError(Loc.GetString("persistentinv-cmd-operation-failed", ("error", exception.GetType().Name)));
         }
     }
 
@@ -534,7 +509,7 @@ internal static class PersistentInventoryCommandHelpers
         error = string.Empty;
         if (args.Count < 1 || string.IsNullOrWhiteSpace(args[0]))
         {
-            error = "Ожидался игрок или UserId.";
+            error = Loc.GetString("persistentinv-cmd-expected-player");
             return false;
         }
 
@@ -551,7 +526,7 @@ internal static class PersistentInventoryCommandHelpers
 
         if (reason.Length > 512)
         {
-            error = "Причина не может превышать 512 символов.";
+            error = Loc.GetString("persistentinv-cmd-reason-too-long");
             return false;
         }
 
@@ -571,14 +546,14 @@ internal static class PersistentInventoryCommandHelpers
         error = string.Empty;
         if (args.Count < 2 || string.IsNullOrWhiteSpace(args[0]))
         {
-            error = "Ожидались игрок или UserId и snapshotId.";
+            error = Loc.GetString("persistentinv-cmd-expected-rollback-args");
             return false;
         }
 
         target = args[0];
         if (!Guid.TryParse(args[1], out var parsedSnapshotId) || parsedSnapshotId == Guid.Empty)
         {
-            error = "snapshotId должен быть непустым UUID.";
+            error = Loc.GetString("persistentinv-cmd-invalid-snapshot-id");
             return false;
         }
 
@@ -595,7 +570,7 @@ internal static class PersistentInventoryCommandHelpers
 
         if (reason.Length > 512)
         {
-            error = "Причина не может превышать 512 символов.";
+            error = Loc.GetString("persistentinv-cmd-reason-too-long");
             return false;
         }
 
@@ -604,6 +579,6 @@ internal static class PersistentInventoryCommandHelpers
 
     public static string Format<T>(T? value) where T : struct
     {
-        return value?.ToString() ?? "<нет>";
+        return value?.ToString() ?? Loc.GetString("persistentinv-cmd-none");
     }
 }

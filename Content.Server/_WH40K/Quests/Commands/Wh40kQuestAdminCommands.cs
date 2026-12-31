@@ -18,8 +18,8 @@ public sealed partial class Wh40kQuestStatusCommand : IConsoleCommand
     [Dependency] private ILogManager _logs = default!;
 
     public string Command => "wh40kquest_status";
-    public string Description => "Shows persisted quest attempts and active runtime state for a player.";
-    public string Help => "Usage: wh40kquest_status <playerNameOrUserId> [questId]";
+    public string Description => Loc.GetString("cmd-wh40kquest_status-desc");
+    public string Help => Loc.GetString("cmd-wh40kquest_status-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -34,7 +34,7 @@ public sealed partial class Wh40kQuestStatusCommand : IConsoleCommand
             var player = await _locator.LookupIdByNameOrIdAsync(args[0]);
             if (player == null)
             {
-                shell.WriteError("Unable to find a player with that name or user ID.");
+                shell.WriteError(Loc.GetString("wh40k-quest-cmd-player-not-found"));
                 return;
             }
 
@@ -44,7 +44,7 @@ public sealed partial class Wh40kQuestStatusCommand : IConsoleCommand
 
             var filter = args.Length == 2 ? args[1] : null;
             var snapshot = await _systems.GetEntitySystem<Wh40kQuestSystem>().GetAdminStatusAsync(player.UserId, filter);
-            shell.WriteLine($"Quest status for {player.Username} ({player.UserId}):");
+            shell.WriteLine(Loc.GetString("wh40k-quest-cmd-status-header", ("player", player.Username), ("id", player.UserId.ToString())));
             shell.WriteLine($"  Revision={snapshot.Revision} Online={snapshot.Online} Scenes={snapshot.ActiveScenes} Loans={snapshot.ActiveLoans} Attempts={snapshot.Attempts.Count}");
             foreach (var attempt in snapshot.Attempts)
             {
@@ -83,8 +83,8 @@ public sealed partial class Wh40kQuestGrantCommand : IConsoleCommand
     [Dependency] private ILogManager _logs = default!;
 
     public string Command => "wh40kquest_grant";
-    public string Description => "Grants a quest attempt to a player with an audit reason.";
-    public string Help => "Usage: wh40kquest_grant <playerNameOrUserId> <questId> <reason>";
+    public string Description => Loc.GetString("cmd-wh40kquest_grant-desc");
+    public string Help => Loc.GetString("cmd-wh40kquest_grant-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -96,7 +96,7 @@ public sealed partial class Wh40kQuestGrantCommand : IConsoleCommand
             var player = await _locator.LookupIdByNameOrIdAsync(playerId);
             if (player == null)
             {
-                shell.WriteError("Unable to find a player with that name or user ID.");
+                shell.WriteError(Loc.GetString("wh40k-quest-cmd-player-not-found"));
                 return;
             }
 
@@ -129,8 +129,8 @@ public sealed partial class Wh40kQuestCompleteCommand : IConsoleCommand
     [Dependency] private ILogManager _logs = default!;
 
     public string Command => "wh40kquest_complete";
-    public string Description => "Completes an open quest attempt for a player and enqueues its rewards.";
-    public string Help => "Usage: wh40kquest_complete <playerNameOrUserId> <questId> <reason>";
+    public string Description => Loc.GetString("cmd-wh40kquest_complete-desc");
+    public string Help => Loc.GetString("cmd-wh40kquest_complete-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -142,7 +142,7 @@ public sealed partial class Wh40kQuestCompleteCommand : IConsoleCommand
             var player = await _locator.LookupIdByNameOrIdAsync(playerId);
             if (player == null)
             {
-                shell.WriteError("Unable to find a player with that name or user ID.");
+                shell.WriteError(Loc.GetString("wh40k-quest-cmd-player-not-found"));
                 return;
             }
 
@@ -175,8 +175,8 @@ public sealed partial class Wh40kQuestResetCommand : IConsoleCommand
     [Dependency] private ILogManager _logs = default!;
 
     public string Command => "wh40kquest_reset";
-    public string Description => "Resets one quest or all quests for a player and cleans up active scenes/loans.";
-    public string Help => "Usage: wh40kquest_reset <playerNameOrUserId> <questId|all> <reason>";
+    public string Description => Loc.GetString("cmd-wh40kquest_reset-desc");
+    public string Help => Loc.GetString("cmd-wh40kquest_reset-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -188,7 +188,7 @@ public sealed partial class Wh40kQuestResetCommand : IConsoleCommand
             var player = await _locator.LookupIdByNameOrIdAsync(playerId);
             if (player == null)
             {
-                shell.WriteError("Unable to find a player with that name or user ID.");
+                shell.WriteError(Loc.GetString("wh40k-quest-cmd-player-not-found"));
                 return;
             }
 
@@ -222,8 +222,8 @@ public sealed partial class Wh40kQuestRestartCommand : IConsoleCommand
     [Dependency] private ILogManager _logs = default!;
 
     public string Command => "wh40kquest_restart";
-    public string Description => "Atomically replaces current-period attempts for a quest with a fresh active attempt.";
-    public string Help => "Usage: wh40kquest_restart <playerNameOrUserId> <questId> <reason>";
+    public string Description => Loc.GetString("cmd-wh40kquest_restart-desc");
+    public string Help => Loc.GetString("cmd-wh40kquest_restart-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -235,7 +235,7 @@ public sealed partial class Wh40kQuestRestartCommand : IConsoleCommand
             var player = await _locator.LookupIdByNameOrIdAsync(playerId);
             if (player == null)
             {
-                shell.WriteError("Unable to find a player with that name or user ID.");
+                shell.WriteError(Loc.GetString("wh40k-quest-cmd-player-not-found"));
                 return;
             }
 
@@ -301,7 +301,7 @@ internal static class Wh40kQuestCommandHelpers
     public static CompletionResult CompletePlayerAndQuest(IPrototypeManager prototypes, string[] args, bool includeAll)
     {
         if (args.Length == 1)
-            return CompletionResult.FromHintOptions(CompletionHelper.SessionNames(), "<playerNameOrUserId>");
+            return CompletionResult.FromHintOptions(CompletionHelper.SessionNames(), Loc.GetString("wh40k-ghostperm-hint-player"));
 
         if (args.Length == 2)
         {
@@ -310,7 +310,7 @@ internal static class Wh40kQuestCommandHelpers
                 .OrderBy(id => id, StringComparer.Ordinal);
             if (includeAll)
                 options = options.Prepend("all").OrderBy(id => id, StringComparer.Ordinal);
-            return CompletionResult.FromHintOptions(options, includeAll ? "<questId|all>" : "<questId>");
+            return CompletionResult.FromHintOptions(options, Loc.GetString(includeAll ? "wh40k-quest-cmd-hint-quest-all" : "wh40k-quest-cmd-hint-quest"));
         }
 
         return CompletionResult.Empty;

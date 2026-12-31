@@ -13,8 +13,8 @@ namespace Content.Client._WH40K.Progression;
 public sealed class Wh40kClassTreePreviewCommand : IConsoleCommand
 {
     public string Command => "wh40k-preview-class-tree";
-    public string Description => "Opens a prototype-backed class-tree preview for the requested class.";
-    public string Help => $"Usage: {Command} <class-id|list>. Available class IDs are printed by '{Command} list'.";
+    public string Description => Loc.GetString("cmd-wh40k-preview-class-tree-desc");
+    public string Help => Loc.GetString("cmd-wh40k-preview-class-tree-help", ("command", Command));
 
     public void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -25,7 +25,8 @@ public sealed class Wh40kClassTreePreviewCommand : IConsoleCommand
 
         if (args.Length == 1 && string.Equals(args[0], "list", StringComparison.OrdinalIgnoreCase))
         {
-            shell.WriteLine($"Class-tree preview IDs: {string.Join(", ", classes.Select(characterClass => characterClass.ID))}");
+            shell.WriteLine(Loc.GetString("wh40k-preview-class-tree-list",
+                ("classes", string.Join(", ", classes.Select(characterClass => characterClass.ID)))));
             return;
         }
 
@@ -40,7 +41,9 @@ public sealed class Wh40kClassTreePreviewCommand : IConsoleCommand
             string.Equals(characterClass.ID, requestedClassId, StringComparison.OrdinalIgnoreCase));
         if (selectedClass == null)
         {
-            shell.WriteError($"Unknown class '{requestedClassId}'. Use '{Command} list' to see available IDs.");
+            shell.WriteError(Loc.GetString("wh40k-preview-class-tree-unknown",
+                ("class", requestedClassId),
+                ("command", Command)));
             return;
         }
 
@@ -69,7 +72,7 @@ public sealed class Wh40kClassTreePreviewCommand : IConsoleCommand
             .FirstOrDefault();
         if (initialSkillId == null)
         {
-            shell.WriteError($"Class '{selectedClass.ID}' has no class-tree skills to preview.");
+            shell.WriteError(Loc.GetString("wh40k-preview-class-tree-empty", ("class", selectedClass.ID)));
             return;
         }
 
@@ -92,6 +95,6 @@ public sealed class Wh40kClassTreePreviewCommand : IConsoleCommand
             initialSkillId);
         window.OpenCentered();
         window.FocusSpecializationOnOpen(null);
-        shell.WriteLine($"Opened class-tree preview for '{selectedClass.ID}'.");
+        shell.WriteLine(Loc.GetString("wh40k-preview-class-tree-opened", ("class", selectedClass.ID)));
     }
 }

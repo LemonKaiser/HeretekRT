@@ -109,7 +109,7 @@ public sealed partial class PersistentInventoryManager : IPostInjectInit
             catch (Exception exception)
             {
                 _sawmill?.Error(
-                    $"Не удалось загрузить header persistent inventory для {userId}: {exception.GetType().Name}.");
+                    $"Failed to load persistent inventory header for {userId}: {exception.GetType().Name}.");
                 entry = new PersistentInventoryCacheEntry(
                     PersistentInventoryCacheStatus.Unavailable,
                     null,

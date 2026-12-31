@@ -21,8 +21,8 @@ public sealed partial class DialogueMemoryCommand : IConsoleCommand
     [Dependency] private IAdminAuthorizationManager _authorization = default!;
 
     public string Command => "dialogue_memory";
-    public string Description => "Shows persisted dialogue flags, counters, and completed dialogues for a player.";
-    public string Help => "Usage: dialogue_memory <playerNameOrUserId> <persistentMemoryKey>";
+    public string Description => Loc.GetString("cmd-dialogue_memory-desc");
+    public string Help => Loc.GetString("cmd-dialogue_memory-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -33,7 +33,7 @@ public sealed partial class DialogueMemoryCommand : IConsoleCommand
 
         if (player == null)
         {
-            shell.WriteError("Unable to find a player with that name or user ID.");
+            shell.WriteError(Loc.GetString("wh40k-dialogue-memory-player-not-found"));
             return;
         }
 
@@ -51,20 +51,26 @@ public sealed partial class DialogueMemoryCommand : IConsoleCommand
 
         if (memory == null)
         {
-            shell.WriteLine($"No persistent dialogue memory exists for {player.Username} ({player.UserId}) and key '{memoryKey}'.");
+            shell.WriteLine(Loc.GetString("wh40k-dialogue-memory-empty",
+                ("player", player.Username),
+                ("id", player.UserId.ToString()),
+                ("key", memoryKey)));
             return;
         }
 
-        shell.WriteLine($"Dialogue memory for {player.Username} ({player.UserId}), key '{memoryKey}':");
-        shell.WriteLine($"  Flags: {FormatValues(memory.Flags)}");
-        shell.WriteLine($"  Counters: {FormatCounters(memory.Counters)}");
-        shell.WriteLine($"  Completed: {FormatValues(memory.CompletedDialogues)}");
+        shell.WriteLine(Loc.GetString("wh40k-dialogue-memory-header",
+            ("player", player.Username),
+            ("id", player.UserId.ToString()),
+            ("key", memoryKey)));
+        shell.WriteLine("  " + Loc.GetString("wh40k-dialogue-memory-flags", ("values", FormatValues(memory.Flags))));
+        shell.WriteLine("  " + Loc.GetString("wh40k-dialogue-memory-counters", ("values", FormatCounters(memory.Counters))));
+        shell.WriteLine("  " + Loc.GetString("wh40k-dialogue-memory-completed", ("values", FormatValues(memory.CompletedDialogues))));
     }
 
     public CompletionResult GetCompletion(IConsoleShell shell, string[] args)
     {
         return args.Length == 1
-            ? CompletionResult.FromHintOptions(CompletionHelper.SessionNames(), "<playerNameOrUserId>")
+            ? CompletionResult.FromHintOptions(CompletionHelper.SessionNames(), Loc.GetString("wh40k-ghostperm-hint-player"))
             : CompletionResult.Empty;
     }
 
@@ -79,13 +85,13 @@ public sealed partial class DialogueMemoryCommand : IConsoleCommand
 
         if (args.Count != 2)
         {
-            shell.WriteError("Expected a player name/user ID and a persistent-memory key.");
+            shell.WriteError(Loc.GetString("wh40k-dialogue-memory-bad-args"));
             return false;
         }
 
         if (string.IsNullOrWhiteSpace(args[1]) || args[1].Length > 128)
         {
-            shell.WriteError("The persistent-memory key must contain 1 to 128 characters.");
+            shell.WriteError(Loc.GetString("wh40k-dialogue-memory-bad-key"));
             return false;
         }
 
@@ -97,7 +103,7 @@ public sealed partial class DialogueMemoryCommand : IConsoleCommand
     internal static string FormatValues(IEnumerable<string> values)
     {
         var formatted = values.OrderBy(value => value, StringComparer.Ordinal).ToArray();
-        return formatted.Length == 0 ? "<none>" : string.Join(", ", formatted);
+        return formatted.Length == 0 ? Loc.GetString("wh40k-dialogue-memory-none") : string.Join(", ", formatted);
     }
 
     internal static string FormatCounters(IReadOnlyDictionary<string, int> counters)
@@ -106,7 +112,7 @@ public sealed partial class DialogueMemoryCommand : IConsoleCommand
             .OrderBy(pair => pair.Key, StringComparer.Ordinal)
             .Select(pair => $"{pair.Key}={pair.Value}")
             .ToArray();
-        return formatted.Length == 0 ? "<none>" : string.Join(", ", formatted);
+        return formatted.Length == 0 ? Loc.GetString("wh40k-dialogue-memory-none") : string.Join(", ", formatted);
     }
 }
 
@@ -121,8 +127,8 @@ public sealed partial class ResetDialogueMemoryCommand : IConsoleCommand
     [Dependency] private IAdminAuthorizationManager _authorization = default!;
 
     public string Command => "dialogue_memory_reset";
-    public string Description => "Clears persisted dialogue memory for a player and dialogue-memory key.";
-    public string Help => "Usage: dialogue_memory_reset <playerNameOrUserId> <persistentMemoryKey>";
+    public string Description => Loc.GetString("cmd-dialogue_memory_reset-desc");
+    public string Help => Loc.GetString("cmd-dialogue_memory_reset-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -133,7 +139,7 @@ public sealed partial class ResetDialogueMemoryCommand : IConsoleCommand
 
         if (player == null)
         {
-            shell.WriteError("Unable to find a player with that name or user ID.");
+            shell.WriteError(Loc.GetString("wh40k-dialogue-memory-player-not-found"));
             return;
         }
 
@@ -149,13 +155,16 @@ public sealed partial class ResetDialogueMemoryCommand : IConsoleCommand
 
         var dialogue = _entitySystems.GetEntitySystem<DialogueSystem>();
         await dialogue.ResetPersistentMemoryAsync(player.UserId, memoryKey);
-        shell.WriteLine($"Cleared dialogue memory for {player.Username} ({player.UserId}) and key '{memoryKey}'.");
+        shell.WriteLine(Loc.GetString("wh40k-dialogue-memory-cleared",
+            ("player", player.Username),
+            ("id", player.UserId.ToString()),
+            ("key", memoryKey)));
     }
 
     public CompletionResult GetCompletion(IConsoleShell shell, string[] args)
     {
         return args.Length == 1
-            ? CompletionResult.FromHintOptions(CompletionHelper.SessionNames(), "<playerNameOrUserId>")
+            ? CompletionResult.FromHintOptions(CompletionHelper.SessionNames(), Loc.GetString("wh40k-ghostperm-hint-player"))
             : CompletionResult.Empty;
     }
 }

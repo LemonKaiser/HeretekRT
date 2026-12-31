@@ -83,12 +83,16 @@ ent-MobKoronusExpeditionHeretic = heretic depot guard
     .desc = A void-equipped heretic guarding stolen weapons with a lasgun.
 
 ent-MarkerKoronusDungeonDock = Koronus boarding collar marker
+    .desc = { "" }
     .suffix = WH40K, Map marker
 ent-MarkerKoronusDungeonObjective = Koronus objective marker
+    .desc = { "" }
     .suffix = WH40K, Map marker
 ent-MarkerKoronusDungeonHostile = Koronus hostile marker
+    .desc = { "" }
     .suffix = WH40K, Map marker
 ent-MarkerKoronusDungeonLoot = Koronus loot marker
+    .desc = { "" }
     .suffix = WH40K, Map marker
 ent-MobKoronusCorsair = corsair breacher
     .desc = A void raider carrying a boarding shotgun.

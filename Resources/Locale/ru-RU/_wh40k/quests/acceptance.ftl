@@ -79,6 +79,8 @@ ent-Wh40kQuestLoanTreatmentKit = временный перевязочный н�
     .suffix = WH40K, Снаряжение на время задания
 
 ent-SpawnMobWh40kQuestRangeCommander = { wh40k-quest-range-commander-spawner }
+    .desc = { ent-MarkerBase.desc }
     .suffix = WH40K, Испытательный причал, Маппинг
 ent-SpawnMobWh40kQuestRangeDeputy = { wh40k-quest-range-deputy-spawner }
+    .desc = { ent-MarkerBase.desc }
     .suffix = WH40K, Испытательный причал, Маппинг

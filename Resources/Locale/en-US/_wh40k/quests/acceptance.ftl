@@ -79,6 +79,8 @@ ent-Wh40kQuestLoanTreatmentKit = temporary treatment kit
     .suffix = WH40K, Quest loan
 
 ent-SpawnMobWh40kQuestRangeCommander = { wh40k-quest-range-commander-spawner }
+    .desc = { "" }
     .suffix = WH40K, Quest test deck, Mapping
 ent-SpawnMobWh40kQuestRangeDeputy = { wh40k-quest-range-deputy-spawner }
+    .desc = { "" }
     .suffix = WH40K, Quest test deck, Mapping

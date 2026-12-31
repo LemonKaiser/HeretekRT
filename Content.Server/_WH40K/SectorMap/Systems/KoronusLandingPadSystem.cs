@@ -378,9 +378,13 @@ public sealed partial class KoronusLandingPadSystem : EntitySystem
 
     private string GetDisplayName(KoronusLandingPadConsoleComponent console)
     {
-        return console.PadId == Content.Server._WH40K.ChaosDungeon.ChaosDungeonSystem.DungeonLandingSiteId
-            ? EntityManager.System<Content.Server._WH40K.ChaosDungeon.ChaosDungeonSystem>().GetPadName()
-            : SanitizeName(console.PadName);
+        if (console.PadId == Content.Server._WH40K.ChaosDungeon.ChaosDungeonSystem.DungeonLandingSiteId)
+            return EntityManager.System<Content.Server._WH40K.ChaosDungeon.ChaosDungeonSystem>().GetPadName();
+
+        var sanitized = SanitizeName(console.PadName);
+        return string.IsNullOrWhiteSpace(sanitized)
+            ? SanitizeName(Loc.GetString("koronus-landing-pad-default-name"))
+            : sanitized;
     }
 
     private static string SanitizeName(string name)

@@ -375,7 +375,9 @@ public sealed partial class PersistentInventoryLifecycleSystem : EntitySystem
                 cancel);
             return new PersistentInventoryAdminMutationResult(
                 success,
-                success ? "Привязанная жизнь инвалидирована." : "Инвалидация не подтверждена БД.");
+                Loc.GetString(success
+                    ? "persistentinv-lifecycle-invalidated"
+                    : "persistentinv-lifecycle-invalidate-unconfirmed"));
         }
 
         return await AdminTransitionAsync(
@@ -402,7 +404,7 @@ public sealed partial class PersistentInventoryLifecycleSystem : EntitySystem
         {
             return new PersistentInventoryAdminMutationResult(
                 false,
-                "Нельзя поместить снимок в карантин, пока существует активное привязанное тело.");
+                Loc.GetString("persistentinv-lifecycle-quarantine-active-body"));
         }
 
         return await AdminTransitionAsync(
@@ -430,12 +432,12 @@ public sealed partial class PersistentInventoryLifecycleSystem : EntitySystem
         {
             return new PersistentInventoryAdminMutationResult(
                 false,
-                "Rollback запрещён, пока существует активная или завершаемая привязанная жизнь.");
+                Loc.GetString("persistentinv-lifecycle-rollback-active-body"));
         }
 
         var header = await _db.GetPersistentInventoryHeaderAsync(userId, cancel);
         if (header == null)
-            return new PersistentInventoryAdminMutationResult(false, "Снимок аккаунта не найден.");
+            return new PersistentInventoryAdminMutationResult(false, Loc.GetString("persistentinv-lifecycle-account-snapshot-missing"));
 
         var result = await _db.SelectPersistentInventoryRevisionAsync(
             userId,
@@ -451,7 +453,7 @@ public sealed partial class PersistentInventoryLifecycleSystem : EntitySystem
         return await CompleteAdminMutationAsync(
             userId,
             result,
-            $"Rollback на snapshot {snapshotId} выполнен.",
+            Loc.GetString("persistentinv-lifecycle-rollback-done", ("snapshot", snapshotId.ToString())),
             cancel);
     }
 
@@ -467,16 +469,16 @@ public sealed partial class PersistentInventoryLifecycleSystem : EntitySystem
         {
             return new PersistentInventoryAdminMutationResult(
                 false,
-                "Recover-lost запрещён, пока существует активная или завершаемая привязанная жизнь.");
+                Loc.GetString("persistentinv-lifecycle-recover-active-body"));
         }
 
         var header = await _db.GetPersistentInventoryHeaderAsync(userId, cancel);
         if (header == null)
-            return new PersistentInventoryAdminMutationResult(false, "Снимок аккаунта не найден.");
+            return new PersistentInventoryAdminMutationResult(false, Loc.GetString("persistentinv-lifecycle-account-snapshot-missing"));
 
         var latestLostSnapshot = await _db.GetLatestPersistentInventoryLostSnapshotAsync(userId, cancel);
         if (latestLostSnapshot == null)
-            return new PersistentInventoryAdminMutationResult(false, "Доступный LostByDisconnect snapshot не найден.");
+            return new PersistentInventoryAdminMutationResult(false, Loc.GetString("persistentinv-lifecycle-lost-snapshot-missing"));
 
         var result = await _db.SelectPersistentInventoryRevisionAsync(
             userId,
@@ -492,7 +494,7 @@ public sealed partial class PersistentInventoryLifecycleSystem : EntitySystem
         return await CompleteAdminMutationAsync(
             userId,
             result,
-            $"Последний LostByDisconnect snapshot {latestLostSnapshot.Value} восстановлен в Active.",
+            Loc.GetString("persistentinv-lifecycle-lost-recovered", ("snapshot", latestLostSnapshot.Value.ToString())),
             cancel);
     }
 
@@ -918,7 +920,7 @@ public sealed partial class PersistentInventoryLifecycleSystem : EntitySystem
     {
         var header = await _db.GetPersistentInventoryHeaderAsync(userId, cancel);
         if (header == null)
-            return new PersistentInventoryAdminMutationResult(false, "Снимок аккаунта не найден.");
+            return new PersistentInventoryAdminMutationResult(false, Loc.GetString("persistentinv-lifecycle-account-snapshot-missing"));
 
         var result = await _db.TransitionPersistentInventoryAsync(
             userId,
@@ -933,7 +935,11 @@ public sealed partial class PersistentInventoryLifecycleSystem : EntitySystem
                 QuarantineReason: quarantineReason,
                 AuditAction: auditAction),
             cancel);
-        return await CompleteAdminMutationAsync(userId, result, $"Снимок переведён в {state}.", cancel);
+        return await CompleteAdminMutationAsync(
+            userId,
+            result,
+            Loc.GetString("persistentinv-lifecycle-transitioned", ("state", state.ToString())),
+            cancel);
     }
 
     private async Task<PersistentInventoryAdminMutationResult> CompleteAdminMutationAsync(
@@ -946,7 +952,7 @@ public sealed partial class PersistentInventoryLifecycleSystem : EntitySystem
         {
             return new PersistentInventoryAdminMutationResult(
                 false,
-                $"Операция отклонена: {result.Status}.");
+                Loc.GetString("persistentinv-lifecycle-rejected", ("status", result.Status.ToString())));
         }
 
         _manager.UpdateFromMutation(userId, result.Header);
@@ -961,7 +967,7 @@ public sealed partial class PersistentInventoryLifecycleSystem : EntitySystem
                     "but the active payload could not be loaded into cache.");
                 return new PersistentInventoryAdminMutationResult(
                     false,
-                    "Snapshot выбран в БД, но payload не загрузился в серверный кэш; spawn заблокирован.");
+                    Loc.GetString("persistentinv-lifecycle-cache-failed"));
             }
         }
 

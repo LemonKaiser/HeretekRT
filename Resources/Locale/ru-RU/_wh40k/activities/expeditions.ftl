@@ -130,12 +130,16 @@ ent-KoronusSottosRescuePod = регистратор спасательной к�
     .desc = Компактный аварийный регистратор одной из прежних ледовых экспедиций. Его можно сдать в архив.
 
 ent-MarkerKoronusDungeonDock = маркер стыковочного узла экспедиции Коронуса
+    .desc = { ent-MarkerBase.desc }
     .suffix = WH40K, Маркер карты
 ent-MarkerKoronusDungeonObjective = маркер цели экспедиции Коронуса
+    .desc = { ent-MarkerBase.desc }
     .suffix = WH40K, Маркер карты
 ent-MarkerKoronusDungeonHostile = маркер противника экспедиции Коронуса
+    .desc = { ent-MarkerBase.desc }
     .suffix = WH40K, Маркер карты
 ent-MarkerKoronusDungeonLoot = маркер добычи экспедиции Коронуса
+    .desc = { ent-MarkerBase.desc }
     .suffix = WH40K, Маркер карты
 ent-MobKoronusCorsair = корсар-абордажник
     .desc = Пустотный рейдер с абордажным дробовиком.

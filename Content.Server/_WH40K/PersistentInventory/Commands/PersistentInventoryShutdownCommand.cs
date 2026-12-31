@@ -12,12 +12,8 @@ public sealed partial class PersistentInventoryShutdownCommand : IConsoleCommand
     [Dependency] private IBaseServer _server = default!;
 
     public string Command => "persistentinv_shutdown";
-    public string Description =>
-        "Сохраняет подходящие persistent inventory и штатно останавливает сервер. / " +
-        "Saves eligible persistent inventories and gracefully shuts down the server.";
-    public string Help =>
-        "Использование: persistentinv_shutdown [причина]\n" +
-        "Usage: persistentinv_shutdown [reason]";
+    public string Description => Loc.GetString("cmd-persistentinv_shutdown-desc");
+    public string Help => Loc.GetString("cmd-persistentinv_shutdown-help");
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -38,7 +34,7 @@ public sealed partial class PersistentInventoryShutdownCommand : IConsoleCommand
 
     public CompletionResult GetCompletion(IConsoleShell shell, string[] args)
     {
-        return CompletionResult.FromHint("<reason / причина>");
+        return CompletionResult.FromHint(Loc.GetString("persistentinv-cmd-hint-reason"));
     }
 
     internal static bool TryParseReason(string argumentText, out string reason, out string error)
@@ -49,7 +45,7 @@ public sealed partial class PersistentInventoryShutdownCommand : IConsoleCommand
             reason = PersistentInventoryCommandHelpers.DefaultReason;
         else if (reason.Length > 512)
         {
-            error = "Причина не может превышать 512 символов.";
+            error = Loc.GetString("persistentinv-cmd-reason-too-long");
             return false;
         }
 

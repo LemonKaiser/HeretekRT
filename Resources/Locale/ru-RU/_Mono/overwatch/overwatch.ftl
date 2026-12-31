@@ -41,3 +41,10 @@ overwatch-title-tsf = «ГАЛЬЦИОН» ТСФ
 overwatch-title-tsfhighcomm = ВЕРХОВНОЕ КОМАНДОВАНИЕ ТСФ
 overwatch-title-ussp = СТ-НАВ
 overwatch-window-title = Консоль наблюдения
+
+overwatch-admin-create-squad-button = +
+overwatch-squad-member-count = ({ $count })
+overwatch-member-coordinates = ({ $x }, { $y })
+overwatch-member-coordinates-none = -
+overwatch-title-thevipergroup = V.NET
+overwatch-announcement-title = [{ $overwatchTitle }] - { $targetName }

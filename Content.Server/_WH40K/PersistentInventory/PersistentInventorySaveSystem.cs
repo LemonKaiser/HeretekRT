@@ -221,12 +221,12 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
     {
         var rollout = PersistentInventoryRollout.GetDecision(_configuration, request.UserId);
         if (rollout == PersistentInventoryRolloutDecision.Disabled)
-            return Result(PersistentInventorySaveStatus.Disabled, "Persistent inventory выключен.", request);
+            return Result(PersistentInventorySaveStatus.Disabled, Loc.GetString("persistentinv-save-disabled"), request);
         if (rollout == PersistentInventoryRolloutDecision.Excluded)
         {
             return Result(
                 PersistentInventorySaveStatus.RolloutExcluded,
-                "Аккаунт не входит в текущую production-выборку persistent inventory.",
+                Loc.GetString("persistentinv-save-excluded"),
                 request);
         }
 
@@ -242,21 +242,21 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
                 Log.Error($"Persistent inventory reconciliation failed: {exception}");
                 return Result(
                     PersistentInventorySaveStatus.DatabaseFailure,
-                    "Стартовая сверка persistent inventory не завершена.",
+                    Loc.GetString("persistentinv-save-reconciliation-incomplete"),
                     request);
             }
         }
 
         if (_manager.IsLifeLossPending(request.UserId))
-            return Result(PersistentInventorySaveStatus.Busy, "Для аккаунта завершается утрата прошлой жизни.", request);
+            return Result(PersistentInventorySaveStatus.Busy, Loc.GetString("persistentinv-save-life-loss-pending"), request);
 
         if (!_accountLocks.TryAdd(request.UserId, 0))
-            return Result(PersistentInventorySaveStatus.Busy, "Для аккаунта уже выполняется сохранение.", request);
+            return Result(PersistentInventorySaveStatus.Busy, Loc.GetString("persistentinv-save-already-running"), request);
 
         if (!TryEnterGlobalSlot())
         {
             _accountLocks.TryRemove(request.UserId, out _);
-            return Result(PersistentInventorySaveStatus.Busy, "Достигнут лимит одновременных сохранений.", request);
+            return Result(PersistentInventorySaveStatus.Busy, Loc.GetString("persistentinv-save-concurrency-limit"), request);
         }
 
         PersistentInventoryMetrics.ActiveSaves.Inc();
@@ -281,7 +281,7 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
             {
                 return Result(
                     PersistentInventorySaveStatus.Cooldown,
-                    $"Повторное сохранение будет доступно через {Math.Ceiling((cooldownUntil - DateTime.UtcNow).TotalSeconds)} с.",
+                    Loc.GetString("persistentinv-save-cooldown", ("seconds", Math.Ceiling((cooldownUntil - DateTime.UtcNow).TotalSeconds))),
                     request,
                     snapshotId,
                     operationId);
@@ -318,7 +318,7 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
                 {
                     return Result(
                         PersistentInventorySaveStatus.PolicyRejected,
-                        $"Dry-run isolated-проверка не пройдена: {dryRunIsolated.Error}",
+                        Loc.GetString("persistentinv-save-dryrun-isolated-failed", ("error", dryRunIsolated.Error ?? string.Empty)),
                         request,
                         snapshotId,
                         operationId);
@@ -331,7 +331,7 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
                 {
                     return Result(
                         PersistentInventorySaveStatus.PolicyRejected,
-                        $"Dry-run повторная проверка не пройдена: {dryRunRevalidation.Error}",
+                        Loc.GetString("persistentinv-save-dryrun-revalidation-failed", ("error", dryRunRevalidation.Error ?? string.Empty)),
                         request,
                         snapshotId,
                         operationId);
@@ -346,8 +346,10 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
                     $"duration {stopwatch.Elapsed.TotalMilliseconds:F0} ms, actor {request.Actor}.");
                 return Result(
                     PersistentInventorySaveStatus.DryRunSuccess,
-                    $"Dry-run пройден: {packed.RootCount} корней, {packed.EntityCount} сущностей, " +
-                    $"{packed.CompressedBytes} байт; БД и мир не изменены.",
+                    Loc.GetString("persistentinv-save-dryrun-success",
+                        ("roots", packed.RootCount),
+                        ("entities", packed.EntityCount),
+                        ("bytes", packed.CompressedBytes)),
                     request,
                     snapshotId,
                     operationId);
@@ -358,7 +360,7 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
             {
                 return Result(
                     PersistentInventorySaveStatus.Busy,
-                    "В БД уже есть незавершённый staging-кандидат.",
+                    Loc.GetString("persistentinv-save-staging-exists"),
                     request,
                     snapshotId,
                     operationId);
@@ -398,7 +400,7 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
                     return Result(PersistentInventorySaveStatus.PolicyRejected, Loc.GetString("persistentinv-storage-quota-exceeded"), request, snapshotId, operationId);
                 return Result(
                     PersistentInventorySaveStatus.DatabaseFailure,
-                    $"БД отклонила staging: {stage.Status}.",
+                    Loc.GetString("persistentinv-save-stage-rejected", ("status", stage.Status.ToString())),
                     request,
                     snapshotId,
                     operationId);
@@ -413,7 +415,7 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
             {
                 return Result(
                     PersistentInventorySaveStatus.DatabaseFailure,
-                    "Записанный staging-кандидат не найден.",
+                    Loc.GetString("persistentinv-save-staged-missing"),
                     request,
                     snapshotId,
                     operationId);
@@ -428,7 +430,7 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
             {
                 return Result(
                     PersistentInventorySaveStatus.PolicyRejected,
-                    $"Изолированная проверка кандидата не пройдена: {isolated.Error}",
+                    Loc.GetString("persistentinv-save-candidate-invalid", ("error", isolated.Error ?? string.Empty)),
                     request,
                     snapshotId,
                     operationId);
@@ -453,7 +455,7 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
             {
                 return Result(
                     PersistentInventorySaveStatus.Disabled,
-                    "Rollout остановлен до разрешения необратимой очистки мира.",
+                    Loc.GetString("persistentinv-save-rollout-stopped"),
                     request,
                     snapshotId,
                     operationId);
@@ -478,7 +480,7 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
                 cleanupAuthorized = true;
                 return Result(
                     PersistentInventorySaveStatus.PendingRecovery,
-                    "Ответ БД на разрешение очистки потерян. Мир оставлен замороженным до сверки или перезапуска.",
+                    Loc.GetString("persistentinv-save-authorize-lost"),
                     request,
                     snapshotId,
                     operationId);
@@ -488,7 +490,7 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
             {
                 return Result(
                     PersistentInventorySaveStatus.DatabaseFailure,
-                    $"БД не разрешила очистку мира: {authorization.Error}.",
+                    Loc.GetString("persistentinv-save-authorize-denied", ("error", authorization.Error ?? string.Empty)),
                     request,
                     snapshotId,
                     operationId);
@@ -518,7 +520,7 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
                     $"is awaiting startup recovery; promotion status {promoted.Status}.");
                 return Result(
                     PersistentInventorySaveStatus.PendingRecovery,
-                    "Тело удалено после durable commit, но promotion ожидает startup recovery.",
+                    Loc.GetString("persistentinv-save-pending-promotion"),
                     request,
                     snapshotId,
                     operationId);
@@ -539,7 +541,7 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
 
             return Result(
                 PersistentInventorySaveStatus.Success,
-                "Инвентарь сохранён, тело удалено, игрок возвращён в лобби.",
+                Loc.GetString("persistentinv-save-success"),
                 request,
                 snapshotId,
                 operationId);
@@ -558,8 +560,8 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
                     ? PersistentInventorySaveStatus.PendingRecovery
                     : PersistentInventorySaveStatus.DatabaseFailure,
                 cleanupAuthorized
-                    ? "Операция прошла durable commit и будет завершена startup recovery."
-                    : $"Сохранение отменено до очистки мира: {exception.GetType().Name}.",
+                    ? Loc.GetString("persistentinv-save-pending-recovery")
+                    : Loc.GetString("persistentinv-save-aborted", ("error", exception.GetType().Name)),
                 request,
                 snapshotId,
                 operationId);
@@ -591,7 +593,7 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
             !TryComp(request.Body, out MobStateComponent? mob) ||
             !_mobState.IsAlive(request.Body, mob))
         {
-            return SavePreparation.Fail(PersistentInventorySaveStatus.InvalidTarget, "Цель не является живым мобом.");
+            return SavePreparation.Fail(PersistentInventorySaveStatus.InvalidTarget, Loc.GetString("persistentinv-save-target-not-alive"));
         }
 
         if (HasComp<PersistentInventoryOperationComponent>(request.Body) ||
@@ -600,7 +602,7 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
         {
             return SavePreparation.Fail(
                 PersistentInventorySaveStatus.Busy,
-                "Тело уже заблокировано незавершённой persistent inventory операцией.");
+                Loc.GetString("persistentinv-save-body-locked"));
         }
 
         if (!_mind.TryGetMind(request.Body, out _, out var mind) ||
@@ -612,7 +614,7 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
         {
             return SavePreparation.Fail(
                 PersistentInventorySaveStatus.InvalidTarget,
-                "Attached mob, mind и владелец аккаунта не совпадают.");
+                Loc.GetString("persistentinv-save-owner-mismatch"));
         }
 
         if (request.Source == PersistentInventorySaveSource.PhysicalCryo)
@@ -624,7 +626,7 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
             {
                 return SavePreparation.Fail(
                     PersistentInventorySaveStatus.InvalidTarget,
-                    "Физический cryo требует подключённого владельца в этой капсуле.");
+                    Loc.GetString("persistentinv-save-cryo-mismatch"));
             }
 
         }
@@ -635,7 +637,7 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
         {
             return SavePreparation.Fail(
                 PersistentInventorySaveStatus.InvalidTarget,
-                "Нельзя сохранить персонажа в наручниках без --force.");
+                Loc.GetString("persistentinv-save-cuffed"));
         }
 
         var capturedAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
@@ -646,7 +648,7 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
         {
             return SavePreparation.Fail(
                 PersistentInventorySaveStatus.PolicyRejected,
-                capture.Error ?? "Policy отклонила инвентарь.");
+                capture.Error ?? Loc.GetString("persistentinv-save-policy-rejected"));
         }
 
         WarnAboutOmittedComponents(request.UserId, capture.OmittedComponents);
@@ -807,9 +809,8 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
             : string.Empty;
 
         Log.Warning(
-            $"Профиль persistent inventory {userId}: пропущено {occurrences} неподдерживаемых компонентов " +
-            $"({omitted.Count} сочетаний прототип/компонент). Предметы будут восстановлены без этих состояний. / " +
-            $"Persistent inventory profile omitted unsupported state; items will restore without it. " +
+            $"Persistent inventory profile {userId} omitted {occurrences} unsupported components " +
+            $"({omitted.Count} prototype/component pairs); items will restore without that state. " +
             $"Examples: {examples}{remainder}.");
     }
 
@@ -832,7 +833,7 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
             !TryComp(request.Body, out MobStateComponent? mob) ||
             !_mobState.IsAlive(request.Body, mob))
         {
-            return RevalidationResult.Fail("Тело или владелец изменились во время сохранения.");
+            return RevalidationResult.Fail(Loc.GetString("persistentinv-save-reval-owner-changed"));
         }
 
         if (request.Source == PersistentInventorySaveSource.PhysicalCryo)
@@ -841,7 +842,7 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
                 !Exists(pod) ||
                 !_cryo.ContainsBody(pod, request.Body))
             {
-                return RevalidationResult.Fail("Состояние физического cryo изменилось во время сохранения.");
+                return RevalidationResult.Fail(Loc.GetString("persistentinv-save-reval-cryo-changed"));
             }
         }
 
@@ -849,7 +850,7 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
             TryComp(request.Body, out CuffableComponent? cuffable) &&
             cuffable.CuffedHandCount > 0)
         {
-            return RevalidationResult.Fail("На персонаже появились наручники во время сохранения.");
+            return RevalidationResult.Fail(Loc.GetString("persistentinv-save-reval-cuffed"));
         }
 
         var capture = _serializer.CaptureOwner(
@@ -857,12 +858,12 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
             expectedCapture.Payload!.PolicyId,
             expectedCapture.Payload.CapturedAtUnixMilliseconds);
         if (!capture.IsSuccess)
-            return RevalidationResult.Fail(capture.Error ?? "Повторный capture отклонён.");
+            return RevalidationResult.Fail(capture.Error ?? Loc.GetString("persistentinv-save-reval-recapture-failed"));
 
         if (!capture.CapturedEntities.ToHashSet().SetEquals(expectedCapture.CapturedEntities) ||
             !capture.DeniedEntities.ToHashSet().SetEquals(expectedCapture.DeniedEntities))
         {
-            return RevalidationResult.Fail("Состав ECS-графа изменился во время сохранения.");
+            return RevalidationResult.Fail(Loc.GetString("persistentinv-save-reval-graph-changed"));
         }
 
         foreach (var entity in capture.CapturedEntities
@@ -874,7 +875,7 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
                 entityOperation.OperationId != operationId ||
                 entityOperation.UserId != request.UserId)
             {
-                return RevalidationResult.Fail("Блокировка ECS-графа была нарушена во время сохранения.");
+                return RevalidationResult.Fail(Loc.GetString("persistentinv-save-reval-lock-broken"));
             }
         }
 
@@ -882,7 +883,7 @@ public sealed partial class PersistentInventorySaveSystem : EntitySystem
         if (!packed.Sha256.AsSpan().SequenceEqual(expectedPacked.Sha256) ||
             !packed.Data.AsSpan().SequenceEqual(expectedPacked.Data))
         {
-            return RevalidationResult.Fail("Инвентарь изменился во время сохранения.");
+            return RevalidationResult.Fail(Loc.GetString("persistentinv-save-reval-inventory-changed"));
         }
 
         return RevalidationResult.Ok();

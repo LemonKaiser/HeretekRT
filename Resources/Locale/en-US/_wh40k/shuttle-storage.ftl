@@ -9,7 +9,7 @@ wh40k-shuttle-storage-berth-view = Shipyard
 wh40k-shuttle-storage-hangar-view = Hangar
 wh40k-shuttle-storage-projection = SCHEMATIC PROJECTION
 wh40k-shuttle-storage-bay-id = BAY A-01
-wh40k-shuttle-storage-projection-loading = Preparing projection…
+wh40k-shuttle-storage-projection-loading = Preparing projection...
 wh40k-shuttle-storage-projection-empty = Bay available
 wh40k-shuttle-storage-projection-unavailable = Projection unavailable
 wh40k-shuttle-storage-manifest-stored = VESSEL IN STORAGE
@@ -58,3 +58,8 @@ wh40k-shuttle-storage-result-recoveryrequired = This transfer needs administrato
 wh40k-shuttle-storage-result-stored = Your shuttle and its contents are now stored in the hangar.
 wh40k-shuttle-storage-result-retrieved = Your shuttle has been delivered to the station shipyard. Your storage slot is available again.
 wh40k-shuttle-storage-result-cooldown = Please wait a few seconds before starting another transfer.
+
+cmd-shuttlestorage-desc = Inspect or resolve a personal shuttle hangar transfer.
+cmd-shuttlestorage-help = shuttlestorage inspect <account UUID> | shuttlestorage <recover|restore|discard> <account UUID> <reason> | shuttlestorage return <account UUID> <console entity> <reason>
+wh40k-shuttle-storage-cmd-none = No saved shuttle.
+wh40k-shuttle-storage-cmd-inspect = { $owner }: { $state }, revision { $revision }, operation { $operation }, authorized={ $authorized }, ship={ $ship }, { $width }x{ $height }, { $bytes } bytes.

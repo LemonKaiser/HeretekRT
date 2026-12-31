@@ -43,10 +43,13 @@ ent-WH40KChaosIDCard = Chaos warband dog tag
     .desc = A defaced dog tag re-etched with the eight-pointed star.
     .suffix = WH40K, Chaos
 ent-SpawnPointWH40KHeretic = heretic spawn point
+    .desc = { "" }
     .suffix = WH40K, Job spawn
 ent-MarkerWH40KChaosQuartermaster = Chaos quartermaster spawn point
+    .desc = { "" }
     .suffix = WH40K, Chaos, Mapping
 ent-MarkerWH40KChaosDockmaster = Chaos dockmaster spawn point
+    .desc = { "" }
     .suffix = WH40K, Chaos, Mapping
 
 ent-MobWH40KChaosQuartermaster = { wh40k-chaos-quartermaster-name }

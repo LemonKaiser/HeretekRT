@@ -158,7 +158,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
                 _manager.ReleaseRestore(reservation);
                 return Outcome(
                     PersistentInventoryRestoreStatus.Disabled,
-                    "Persistent inventory или rollout был отключён до восстановления.");
+                    Loc.GetString("persistentinv-restore-disabled"));
             }
 
             PersistentInventoryPayload payload = default!;
@@ -225,7 +225,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
                         $"{exception.GetType().Name}.");
                     return Outcome(
                         PersistentInventoryRestoreStatus.DatabaseFailure,
-                        "База данных временно не подтвердила очистку устаревших предметов.");
+                        Loc.GetString("persistentinv-restore-repair-db-failed"));
                 }
 
                 if (!repair.IsSuccess ||
@@ -246,7 +246,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
                         $"Persistent inventory repair rejected for {reservation.UserId}: {repair.Status}.");
                     return Outcome(
                         PersistentInventoryRestoreStatus.RevisionConflict,
-                        "Снимок уже изменён другим процессом во время очистки.");
+                        Loc.GetString("persistentinv-restore-repair-conflict"));
                 }
 
                 var oldSnapshotId = reservation.SnapshotId;
@@ -262,7 +262,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
                         $"snapshot {repairedSnapshotId}, cache {reloaded.Status}.");
                     return Outcome(
                         PersistentInventoryRestoreStatus.DatabaseFailure,
-                        "Очищенный снимок не удалось повторно загрузить из базы данных.");
+                        Loc.GetString("persistentinv-restore-repair-reload-failed"));
                 }
 
                 reservation = repairedReservation;
@@ -325,7 +325,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
                 _manager.ReleaseRestore(reservation);
                 return Outcome(
                     PersistentInventoryRestoreStatus.IncompatibleBody,
-                    placementError ?? "Снимок несовместим с выбранным телом.");
+                    placementError ?? Loc.GetString("persistentinv-restore-incompatible-body"));
             }
 
             RebindPdas(body, isolated);
@@ -343,7 +343,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
                 _manager.ReleaseRestore(reservation);
                 return Outcome(
                     PersistentInventoryRestoreStatus.DatabaseFailure,
-                    "Игрок отключился или запуск был отменён до durable bind.");
+                    Loc.GetString("persistentinv-restore-disconnected"));
             }
 
             PersistentInventoryMutationResult binding;
@@ -383,7 +383,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
                     $"Persistent inventory bind failed for {reservation.UserId}: {exception.GetType().Name}.");
                 return Outcome(
                     PersistentInventoryRestoreStatus.DatabaseFailure,
-                    "База данных временно не подтвердила восстановление.");
+                    Loc.GetString("persistentinv-restore-bind-db-failed"));
             }
 
             if (!binding.IsSuccess ||
@@ -411,7 +411,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
                     $"Persistent inventory bind rejected for {reservation.UserId}: {binding.Status}.");
                 return Outcome(
                     PersistentInventoryRestoreStatus.RevisionConflict,
-                    "Снимок уже изменён или восстановлен другим процессом.");
+                    Loc.GetString("persistentinv-restore-bind-conflict"));
             }
 
             durableHeader = boundHeader;
@@ -433,7 +433,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
                 $"duration {stopwatch.Elapsed.TotalMilliseconds:F0} ms.");
             return Outcome(
                 PersistentInventoryRestoreStatus.Success,
-                "Persistent inventory восстановлен.");
+                Loc.GetString("persistentinv-restore-success"));
         }
         catch (OperationCanceledException)
         {
@@ -459,7 +459,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
                     $"but post-bind handling failed: {exception}.");
                 return Outcome(
                     PersistentInventoryRestoreStatus.Success,
-                    "Persistent inventory восстановлен с ошибкой постобработки.");
+                    Loc.GetString("persistentinv-restore-post-bind-error"));
             }
 
             if (isolated != null)
@@ -474,7 +474,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
                 $"Persistent inventory restore failed unexpectedly for {reservation.UserId}: {exception}.");
             return Outcome(
                 PersistentInventoryRestoreStatus.DatabaseFailure,
-                "Восстановление прервано до подтверждения выдачи.");
+                Loc.GetString("persistentinv-restore-interrupted"));
         }
         finally
         {
@@ -490,20 +490,20 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
         error = null;
         if (TerminatingOrDeleted(body))
         {
-            error = "Тело было удалено до размещения снимка.";
+            error = Loc.GetString("persistentinv-restore-body-deleted");
             return false;
         }
 
         var roots = restored.Roots.ToArray();
         if (restored.Chassis != null && !HasComp<Wh40kChassisComponent>(body))
         {
-            error = "Сохранённые компоненты шасси требуют кибернетического тела.";
+            error = Loc.GetString("persistentinv-restore-chassis-required");
             return false;
         }
 
         if (roots.Select(root => (root.Root.Kind, root.Root.Name)).Distinct().Count() != roots.Length)
         {
-            error = "Снимок содержит повторяющиеся точки размещения.";
+            error = Loc.GetString("persistentinv-restore-duplicate-roots");
             return false;
         }
 
@@ -515,7 +515,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
                     if (!_inventory.TryGetSlot(body, root.Name, out _) ||
                         _inventory.TryGetSlotEntity(body, root.Name, out _))
                     {
-                        error = $"Слот {root.Name} отсутствует или занят.";
+                        error = Loc.GetString("persistentinv-restore-slot-unavailable", ("slot", root.Name));
                         return false;
                     }
 
@@ -525,7 +525,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
                 case PersistentInventoryRootKind.ChassisCell:
                     if (restored.Chassis?.CaptureCellSlot != true || !HasComp<PowerCellComponent>(entity))
                     {
-                        error = "Сохранённая батарея несовместима с шасси.";
+                        error = Loc.GetString("persistentinv-restore-chassis-cell-incompatible");
                         return false;
                     }
 
@@ -533,7 +533,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
                 case PersistentInventoryRootKind.BodyPart:
                     if (!HasComp<BodyComponent>(body) || !HasComp<BodyPartComponent>(entity))
                     {
-                        error = $"Тело не поддерживает установку кибернетической части {root.Name}.";
+                        error = Loc.GetString("persistentinv-restore-bodypart-unsupported", ("part", root.Name));
                         return false;
                     }
 
@@ -543,7 +543,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
                         !HasComp<OrganComponent>(entity) ||
                         root.Name.LastIndexOf(':') <= 0)
                     {
-                        error = $"Тело не поддерживает установку кибернетического органа {root.Name}.";
+                        error = Loc.GetString("persistentinv-restore-organ-unsupported", ("organ", root.Name));
                         return false;
                     }
 
@@ -551,13 +551,13 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
                 case PersistentInventoryRootKind.SubdermalImplant:
                     if (!HasComp<SubdermalImplantComponent>(entity))
                     {
-                        error = $"Объект {root.Name} не является подкожным имплантом.";
+                        error = Loc.GetString("persistentinv-restore-not-subdermal", ("name", root.Name));
                         return false;
                     }
 
                     break;
                 default:
-                    error = "Снимок содержит неизвестный тип точки размещения.";
+                    error = Loc.GetString("persistentinv-restore-unknown-root");
                     return false;
             }
         }
@@ -574,7 +574,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
         {
             if (!_hands.TryGetHand(body, root.Name, out var hand) || !hand.IsEmpty)
             {
-                error = $"Рука {root.Name} отсутствует или занята.";
+                error = Loc.GetString("persistentinv-restore-hand-unavailable", ("hand", root.Name));
                 return false;
             }
         }
@@ -606,7 +606,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
 
             if (!placed)
             {
-                error = "Сохранённая экипировка несовместима со слотами выбранного вида.";
+                error = Loc.GetString("persistentinv-restore-equipment-incompatible");
                 return false;
             }
         }
@@ -623,7 +623,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
                     checkActionBlocker: false,
                     animate: false))
             {
-                error = "Сохранённый предмет несовместим с указанной рукой.";
+                error = Loc.GetString("persistentinv-restore-hand-incompatible");
                 return false;
             }
         }
@@ -655,7 +655,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
                 limb.PartType is not (BodyPartType.Arm or BodyPartType.Hand or BodyPartType.Leg or BodyPartType.Foot) ||
                 !DetachAndDiscardPartSubtree(parent, slotName, part))
             {
-                error = $"Не удалось восстановить пустое место для конечности {path}.";
+                error = Loc.GetString("persistentinv-restore-empty-limb-failed", ("path", path));
                 return false;
             }
         }
@@ -678,7 +678,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
             !_containers.TryGetContainer(body, slot.CellSlotId, out var batteryContainer) ||
             batteryContainer is not ContainerSlot batterySlot)
         {
-            error = "У тела отсутствует подходящий слот батареи шасси.";
+            error = Loc.GetString("persistentinv-restore-chassis-cell-slot-missing");
             return false;
         }
 
@@ -686,7 +686,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
         {
             if (!_containers.Remove(starter, batterySlot, force: true))
             {
-                error = "Не удалось извлечь стартовую батарею шасси.";
+                error = Loc.GetString("persistentinv-restore-chassis-starter-cell-failed");
                 return false;
             }
 
@@ -696,7 +696,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
         if (saved.Root == null || _containers.Insert(saved.Entity, batterySlot, force: true))
             return true;
 
-        error = "Не удалось установить сохранённую батарею шасси.";
+        error = Loc.GetString("persistentinv-restore-chassis-saved-cell-failed");
         return false;
     }
 
@@ -721,7 +721,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
             var segments = root.Name.Split('/', StringSplitOptions.RemoveEmptyEntries);
             if (segments.Length == 0)
             {
-                error = $"Некорректный путь кибернетической конечности: {root.Name}.";
+                error = Loc.GetString("persistentinv-restore-limb-path-invalid", ("path", root.Name));
                 return false;
             }
 
@@ -733,13 +733,13 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
             if (!TryResolveBodyPartByPath(body, parentPath, out var parentUid, out var parentComp) ||
                 !TryComp<BodyPartComponent>(partUid, out var newPartComp))
             {
-                error = $"Не удалось найти родительскую часть {parentPath} для {root.Name}.";
+                error = Loc.GetString("persistentinv-restore-limb-parent-missing", ("parent", parentPath), ("part", root.Name));
                 return false;
             }
 
             if (!_body.TryCreatePartSlot(parentUid, slotName, newPartComp.PartType, out _, parentComp))
             {
-                error = $"Не удалось подготовить слот {slotName} для {root.Name}.";
+                error = Loc.GetString("persistentinv-restore-limb-slot-failed", ("slot", slotName), ("part", root.Name));
                 return false;
             }
 
@@ -749,7 +749,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
             {
                 if (!DetachAndDiscardPartSubtree(parentUid, slotName, existingPart))
                 {
-                    error = $"Не удалось освободить место для конечности {root.Name}.";
+                    error = Loc.GetString("persistentinv-restore-limb-clear-failed", ("part", root.Name));
                     return false;
                 }
             }
@@ -757,7 +757,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
             _transform.SetCoordinates(partUid, Transform(body).Coordinates);
             if (!_body.AttachPart(parentUid, slotName, partUid, parentComp, newPartComp))
             {
-                error = $"Не удалось установить сохранённую конечность {root.Name}.";
+                error = Loc.GetString("persistentinv-restore-limb-attach-failed", ("part", root.Name));
                 return false;
             }
 
@@ -793,7 +793,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
             var separator = root.Name.LastIndexOf(':');
             if (separator <= 0 || separator >= root.Name.Length - 1)
             {
-                error = $"Некорректный путь импланта органа: {root.Name}.";
+                error = Loc.GetString("persistentinv-restore-organ-path-invalid", ("path", root.Name));
                 return false;
             }
 
@@ -801,14 +801,14 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
             var organSlotId = root.Name[(separator + 1)..];
             if (!TryResolveBodyPartByPath(body, partPath, out var partUid, out var partComp))
             {
-                error = $"Не удалось найти часть тела {partPath} для органа {organSlotId}.";
+                error = Loc.GetString("persistentinv-restore-organ-part-missing", ("part", partPath), ("organ", organSlotId));
                 return false;
             }
 
             if (TryComp<Wh40kImplantSpecComponent>(organUid, out var spec) &&
                 !Wh40kAugmentCatalog.CanHost(EntityManager, body, partUid, spec))
             {
-                error = $"Имплант {root.Name} несовместим с телом персонажа.";
+                error = Loc.GetString("persistentinv-restore-organ-incompatible", ("organ", root.Name));
                 return false;
             }
 
@@ -841,14 +841,14 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
 
             if (!_body.TryCreateOrganSlot(partUid, organSlotId, out _, partComp))
             {
-                error = $"Не удалось создать слот органа {organSlotId} в {partPath}.";
+                error = Loc.GetString("persistentinv-restore-organ-slot-failed", ("organ", organSlotId), ("part", partPath));
                 return false;
             }
 
             _transform.SetCoordinates(organUid, Transform(body).Coordinates);
             if (!_body.InsertOrgan(partUid, organUid, organSlotId, partComp))
             {
-                error = $"Не удалось установить сохранённый орган {root.Name}.";
+                error = Loc.GetString("persistentinv-restore-organ-insert-failed", ("organ", root.Name));
                 return false;
             }
         }
@@ -891,7 +891,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
         {
             if (!TryComp<SubdermalImplantComponent>(implantUid, out var implantComp))
             {
-                error = "Сохранённая сущность не содержит SubdermalImplantComponent.";
+                error = Loc.GetString("persistentinv-restore-subdermal-missing-comp");
                 return false;
             }
 
@@ -906,7 +906,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
             _subdermal.ForceImplant(body, implantUid, implantComp);
             if (!TryComp<ImplantedComponent>(body, out var restored) || !restored.ImplantContainer.Contains(implantUid))
             {
-                error = $"Не удалось восстановить подкожный имплант {ToPrettyString(implantUid)}.";
+                error = Loc.GetString("persistentinv-restore-subdermal-failed", ("implant", ToPrettyString(implantUid)));
                 return false;
             }
         }
@@ -1025,7 +1025,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
                 $"{exception.GetType().Name}.");
             return Outcome(
                 PersistentInventoryRestoreStatus.DatabaseFailure,
-                "Невалидный снимок не удалось безопасно поместить в карантин.");
+                Loc.GetString("persistentinv-restore-quarantine-failed"));
         }
 
         _manager.ReleaseRestore(reservation);
@@ -1034,7 +1034,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
             _manager.Remove(reservation.UserId);
             return Outcome(
                 PersistentInventoryRestoreStatus.DatabaseFailure,
-                "Невалидный снимок не удалось безопасно поместить в карантин.");
+                Loc.GetString("persistentinv-restore-quarantine-failed"));
         }
 
         _manager.UpdateFromMutation(reservation.UserId, result.Header);
@@ -1045,7 +1045,7 @@ public sealed partial class PersistentInventoryRestoreSystem : EntitySystem
             $"snapshot {reservation.SnapshotId}, operation {reservation.OperationId}, reason {reason}.");
         return Outcome(
             PersistentInventoryRestoreStatus.InvalidSnapshot,
-            "Снимок инвентаря признан непригодным и помещён в карантин.");
+            Loc.GetString("persistentinv-restore-quarantined"));
     }
 
     private void AddOperationLocks(

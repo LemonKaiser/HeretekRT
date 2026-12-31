@@ -1,0 +1,14 @@
+thermobath-menu-current-temperature = ПЛИТКА (K)
+thermobath-menu-solution-temperature = РАСТВОР (K)
+thermobath-menu-setpoint = УСТАВКА (K)
+thermobath-menu-operation-mode = РЕЖИМ РАБОТЫ
+thermobath-menu-mode-cooling = ОХЛАЖД.
+thermobath-menu-mode-auto = АВТО
+thermobath-menu-mode-heating = НАГРЕВ
+thermobath-menu-no-beaker = ЁМКОСТЬ НЕ ОБНАРУЖЕНА
+thermobath-menu-status-cooling = ОХЛАЖДЕНИЕ
+thermobath-menu-status-heating = НАГРЕВ
+thermobath-menu-status-power = ПИТАНИЕ
+thermobath-menu-temperature-adjust = РЕГУЛИРОВКА
+thermobath-menu-footer-warning = ОПАСНО: ГОРЯЧО!
+thermobath-menu-footer-manufacturer = Лабораторное оборудование

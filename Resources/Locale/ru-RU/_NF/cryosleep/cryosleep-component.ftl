@@ -16,7 +16,7 @@ cryo-wakeup-result-no-body = У вас нет тела в капсуле!
 cryo-wakeup-result-disabled = На этом сервере отключена возможность проснуться!
 # Cryopod
 cryopod-refuse-dead = { $cryopod } не принимает мёртвые тела.
-cryopod-refuse-organic = { $cryopod } не принимает более одного разумного существа одновременно!
+cryopod-refuse-organic = { $cryopod } обнаружила несколько разумных существ! Уберите { $name }.
 cryopod-wake-up = { $entity } возвращается из криосна!
 cryopod-verb-target-unknown = Неизвестно
 

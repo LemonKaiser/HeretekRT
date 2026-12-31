@@ -92,17 +92,21 @@ ent-Bullet825mmLong = { ent-BaseBullet }
 ent-BulletBolter = bolter bullet
 
 ent-BulletElectricArc = { ent-BaseBullet }
+    .desc = { ent-BaseBullet.desc }
     .suffix = WH40K, Adeptus Mechanicus
 
 ent-BulletElectricArm = { ent-BaseBullet }
+    .desc = { ent-BaseBullet.desc }
     .suffix = WH40K, Adeptus Mechanicus
 
 ent-BulletGalvanic = { ent-BaseBullet }
+    .desc = { ent-BaseBullet.desc }
     .suffix = WH40K, Adeptus Mechanicus
 
 ent-BulletHeavyBolter = { ent-BaseBullet }
 
 ent-BulletHeavyElectricArc = { ent-BaseBullet }
+    .desc = { ent-BaseBullet.desc }
     .suffix = WH40K, Adeptus Mechanicus
 
 ent-BulletLondoronMk2 = { ent-BaseBullet }
@@ -110,14 +114,17 @@ ent-BulletLondoronMk2 = { ent-BaseBullet }
 ent-BulletLondoronMk2Possessed = { ent-BaseBullet }
 
 ent-BulletPhosphor = { ent-BaseBullet }
+    .desc = { ent-BaseBullet.desc }
     .suffix = WH40K, Adeptus Mechanicus
 
 ent-BulletRadCarabin = bullet uranium
+    .desc = { ent-BaseBullet.desc }
     .suffix = WH40K, Adeptus Mechanicus
 
 ent-BulletSentine = sentry bullet
 
 ent-BulletSerpenta = { ent-BaseBullet }
+    .desc = { ent-BaseBullet.desc }
     .suffix = WH40K, Adeptus Mechanicus
 
 ent-Cartridge10mm = cartridge (10 mm)
@@ -143,6 +150,7 @@ ent-CartridgeElectricArc = Electric Arc Weapon Cartridge
 ent-CartridgeFlameThrower = methane
 
 ent-CartridgeGalvanic = galvanic cartridge
+    .desc = { ent-BaseCartridge.desc }
     .suffix = WH40K, Adeptus Mechanicus
 
 ent-CartridgeHeavyBolter = heavy bolter round
@@ -162,6 +170,7 @@ ent-CartridgePhosphor = Phosphor weapon cartridge
     .suffix = WH40K, Adeptus Mechanicus
 
 ent-CartridgeRadCarabin = radioactive cartridge (.308)
+    .desc = { ent-BaseCartridge.desc }
     .suffix = WH40K, Adeptus Mechanicus
 
 ent-CartridgeRocketAP = AP rocket
@@ -572,6 +581,7 @@ ent-ClothingHeadHelmetHardsuitTechpriestMarsMagos = magos hood
     .suffix = WH40K, Adeptus Mechanicus
 
 ent-ClothingHeadHelmetHardsuitUnremoableTechpriest = { ent-ClothingHeadHelmetHardsuitTechpriest }
+    .desc = { ent-ClothingHeadHelmetHardsuitTechpriest.desc }
     .suffix = WH40K, Adeptus Mechanicus
 
 ent-ClothingHeadHelmetHardsuitVoidsmanGrenadier = voidsman grenadier helmet
@@ -733,9 +743,11 @@ ent-ClothingHeadVetInquisition = Inquisition Beret
 ent-ClothingHeadsetVoxBackpack = radio operator headset
 
 ent-ClothingHeadsetVoxBackpackHeretics = heretics radio operator headset
+    .desc = An updated, modular intercom that fits over the head. Takes encryption keys.
     .suffix = WH40K, Heretics
 
 ent-ClothingHeadsetVoxBackpackImperium = imperium radio operator headset
+    .desc = An updated, modular intercom that fits over the head. Takes encryption keys.
     .suffix = WH40K, Imperium
 
 ent-ClothingMaskGasBloodPact = bloodpact mask
@@ -1270,6 +1282,7 @@ ent-ClothingOuterHardsuitTechpriestMarsSkitariiAvangard = skitarii robe
     .suffix = WH40K, Adeptus Mechanicus, Vanguard
 
 ent-ClothingOuterHardsuitTechpriestUnremoveadble = { ent-ClothingOuterHardsuitTechpriest }
+    .desc = { ent-ClothingOuterHardsuitTechpriest.desc }
     .suffix = WH40K, Adeptus Mechanicus
 
 ent-ClothingOuterHardsuitVoidsmanGrenadier = voidsman grenadier suit
@@ -1731,15 +1744,19 @@ ent-GenaWH40 = Gena
     .desc = Gene cabinet 2.5
 
 ent-GeneratorJupiter = plasma generator
+    .desc = A high efficiency thermoelectric generator.
     .suffix = WH40K, 250 kW
 
 ent-GeneratorJupiterDamaged = { ent-GeneratorJupiter }
+    .desc = A high efficiency thermoelectric generator.
     .suffix = WH40K, 250 kW, Moderately damaged
 
 ent-GeneratorJupiterHardDamaged = { ent-GeneratorJupiter }
+    .desc = A high efficiency thermoelectric generator.
     .suffix = WH40K, 250 kW, Heavily damaged
 
 ent-GeneratorJupiterLiteDamaged = { ent-GeneratorJupiter }
+    .desc = A high efficiency thermoelectric generator.
     .suffix = WH40K, 250 kW, Lightly damaged
 
 ent-GenetorDogTag = { ent-StandardDogTag }
@@ -1887,9 +1904,11 @@ ent-MagazineRadCarabin = galvanized magazine
     .suffix = WH40K, Adeptus Mechanicus
 
 ent-MagazineScreamerPistol = { ent-BaseItem }
+    .desc = { ent-BaseItem.desc }
     .suffix = WH40K, Noise Marine
 
 ent-MagazineSonicBlaster = { ent-BaseItem }
+    .desc = { ent-BaseItem.desc }
     .suffix = WH40K, Noise Marine
 
 ent-MagazineStabLMG = magazine (8.25 mm extended)
@@ -1979,6 +1998,7 @@ ent-MeltaGrenade = melta charge
     .desc = A short-range anti-tank grenade that creates a powerful melting blast capable of destroying heavily armored targets.
 
 ent-MobAstartes = Urist McAstartes
+    .desc = { ent-InventoryBase.desc }
     .suffix = Astartes
 
 ent-MobAstartesDummy = { ent-BaseSpeciesDummy }
@@ -1997,12 +2017,15 @@ ent-MobHormagaunt = Hormagaunt
     .suffix = WH40K, Tyranids
 
 ent-MobHumanWH40KHereticReinforcement = heretic reinforcement guardsman
+    .desc = { ent-BaseSpeciesDummy.desc }
     .suffix = WH40K, Hidden
 
 ent-MobHumanWH40KImperiumReinforcement = imperium reinforcement guardsman
+    .desc = { ent-BaseSpeciesDummy.desc }
     .suffix = WH40K, Hidden
 
 ent-MobOrk = Urist McMushroom
+    .desc = { ent-InventoryBase.desc }
     .suffix = Ork
 
 ent-MobOrkDummy = { ent-BaseSpeciesDummy }
@@ -2021,6 +2044,7 @@ ent-MobRavener = Ravener
     .suffix = WH40K, Tyranids
 
 ent-MobTau = Urist T'au
+    .desc = { ent-InventoryBase.desc }
     .suffix = T’au
 
 ent-MobTauDummy = { ent-BaseSpeciesDummy }
@@ -2094,9 +2118,11 @@ ent-NoizeMarineBulletScreamerPistol = { ent-BaseBullet }
 ent-NoizeMarineBulletSonicBlaster = { ent-BaseBullet }
 
 ent-NoizeMarineCartridgeScreamerPistol = { ent-BaseCartridgePistol }
+    .desc = { ent-BaseCartridgePistol.desc }
     .suffix = WH40K, Noise Marine
 
 ent-NoizeMarineCartridgeSonicBlaster = { ent-BaseCartridgePistol }
+    .desc = { ent-BaseCartridgePistol.desc }
     .suffix = WH40K, Noise Marine
 
 ent-NoviceDogTag = { ent-StandardDogTag }
@@ -2352,6 +2378,7 @@ ent-SpeedLoaderElectricArcEmpty = Empty Electric Arc Speedloader
 ent-SpeedLoaderGalvanic = galvanic cartridge speedloader
 
 ent-SpeedLoaderGalvanicEmpty = galvanic cartridge speedloader
+    .desc = { ent-BaseItem.desc }
     .suffix = WH40K, Empty
 
 ent-SpeedLoaderPhosphor = Phosphor Blast Speedloader
@@ -2470,60 +2497,79 @@ ent-TrenchKnifeChaos = chaos trench knife
 ent-VoxScoutDogTag = { ent-StandardDogTag }
 
 ent-WH40KAirlockAssemblyChaos = { ent-AirlockAssembly }
+    .desc = { ent-AirlockAssembly.desc }
     .suffix = WH40K, Chaos
 
 ent-WH40KAirlockAssemblyImperium = { ent-AirlockAssembly }
+    .desc = { ent-AirlockAssembly.desc }
     .suffix = WH40K, Imperium
 
 ent-WH40KAirlockChaos = Chaos airlock
+    .desc = It opens, it closes, and maybe crushes you.
     .suffix = WH40K, Chaos
 
 ent-WH40KAirlockChaosCargoLocked = { ent-WH40KAirlockChaos }
+    .desc = It opens, it closes, and maybe crushes you.
     .suffix = WH40K, Chaos, Cargo, Locked
 
 ent-WH40KAirlockChaosCommandLocked = { ent-WH40KAirlockChaos }
+    .desc = It opens, it closes, and maybe crushes you.
     .suffix = WH40K, Chaos, Command, Locked
 
 ent-WH40KAirlockChaosEngineeringLocked = { ent-WH40KAirlockChaos }
+    .desc = It opens, it closes, and maybe crushes you.
     .suffix = WH40K, Chaos, Engineering, Locked
 
 ent-WH40KAirlockChaosMedicalLocked = { ent-WH40KAirlockChaos }
+    .desc = It opens, it closes, and maybe crushes you.
     .suffix = WH40K, Chaos, Medical, Locked
 
 ent-WH40KAirlockChaosResearchLocked = { ent-WH40KAirlockChaos }
+    .desc = It opens, it closes, and maybe crushes you.
     .suffix = WH40K, Chaos, Research, Locked
 
 ent-WH40KAirlockImperium = Imperium airlock
+    .desc = It opens, it closes, and maybe crushes you.
     .suffix = WH40K, Imperium
 
 ent-WH40KAirlockImperiumCargoLocked = { ent-WH40KAirlockImperium }
+    .desc = It opens, it closes, and maybe crushes you.
     .suffix = WH40K, Imperium, Cargo, Locked
 
 ent-WH40KAirlockImperiumCommandLocked = { ent-WH40KAirlockImperium }
+    .desc = It opens, it closes, and maybe crushes you.
     .suffix = WH40K, Imperium, Command, Locked
 
 ent-WH40KAirlockImperiumEngineeringLocked = { ent-WH40KAirlockImperium }
+    .desc = It opens, it closes, and maybe crushes you.
     .suffix = WH40K, Imperium, Engineering, Locked
 
 ent-WH40KAirlockImperiumMedicalLocked = { ent-WH40KAirlockImperium }
+    .desc = It opens, it closes, and maybe crushes you.
     .suffix = WH40K, Imperium, Medical, Locked
 
 ent-WH40KAirlockImperiumResearchLocked = { ent-WH40KAirlockImperium }
+    .desc = It opens, it closes, and maybe crushes you.
     .suffix = WH40K, Imperium, Research, Locked
 
 ent-WH40KAirlockNecronCargoLocked = { ent-AirlockNecron }
+    .desc = { ent-AirlockNecron.desc }
     .suffix = WH40K, Necron, Cargo, Locked
 
 ent-WH40KAirlockNecronCommandLocked = { ent-AirlockNecron }
+    .desc = { ent-AirlockNecron.desc }
     .suffix = WH40K, Necron, Command, Locked
 
 ent-WH40KAirlockNecronEngineeringLocked = { ent-AirlockNecron }
+    .desc = { ent-AirlockNecron.desc }
     .suffix = WH40K, Necron, Engineering, Locked
 
 ent-WH40KAirlockNecronMedicalLocked = { ent-AirlockNecron }
+    .desc = { ent-AirlockNecron.desc }
     .suffix = WH40K, Necron, Medical, Locked
 
 ent-WH40KAirlockNecronResearchLocked = { ent-AirlockNecron }
+    .desc = { ent-AirlockNecron.desc }
     .suffix = WH40K, Necron, Research, Locked
 
 ent-WH40KAmmoBox10mm = autogun ammo box (10mm)
@@ -2654,6 +2700,7 @@ ent-WH40KChaosKhorneStealerBladeEx = blade of exaltation
     .desc = An exalted genoblade with an insatiable hunger for flesh and return fire.
 
 ent-WH40KChaosWallGirder = { ent-Girder }
+    .desc = { ent-Girder.desc }
     .suffix = WH40K, Chaos brick
 
 ent-WH40KClothingHeadToggleableHoodBase = { ent-ClothingHeadBase }
@@ -2811,18 +2858,23 @@ ent-WH40KDeployableMineKit = deployable mine kit
     .desc = Packed explosive mine for rapid field placement.
 
 ent-WH40KDoubleAirlockCargoLocked = { ent-DoubleAirlock }
+    .desc = It opens, it closes, and maybe crushes you.
     .suffix = WH40K, Double, Cargo, Locked
 
 ent-WH40KDoubleAirlockCommandLocked = { ent-DoubleAirlock }
+    .desc = It opens, it closes, and maybe crushes you.
     .suffix = WH40K, Double, Command, Locked
 
 ent-WH40KDoubleAirlockEngineeringLocked = { ent-DoubleAirlock }
+    .desc = It opens, it closes, and maybe crushes you.
     .suffix = WH40K, Double, Engineering, Locked
 
 ent-WH40KDoubleAirlockMedicalLocked = { ent-DoubleAirlock }
+    .desc = It opens, it closes, and maybe crushes you.
     .suffix = WH40K, Double, Medical, Locked
 
 ent-WH40KDoubleAirlockResearchLocked = { ent-DoubleAirlock }
+    .desc = It opens, it closes, and maybe crushes you.
     .suffix = WH40K, Double, Research, Locked
 
 ent-WH40KFloodlight = floodlight
@@ -3010,9 +3062,11 @@ ent-WH40KOreExtractorBase = ore extractor
     .desc = A legacy WH40K extractor shell preserved as decorative machinery.
 
 ent-WH40KOreExtractorHeretics = { ent-WH40KOreExtractorBase }
+    .desc = { ent-WH40KOreExtractorBase.desc }
     .suffix = WH40K, Heretics, Decor
 
 ent-WH40KOreExtractorImperium = { ent-WH40KOreExtractorBase }
+    .desc = { ent-WH40KOreExtractorBase.desc }
     .suffix = WH40K, Imperium, Decor
 
 ent-WH40KOreProcessorHeretics = Heretics ore processor
@@ -3100,63 +3154,83 @@ ent-WH40KRedMediumLaserLasgunLucius = { ent-RedMediumLaser }
 ent-WH40KRedMediumLaserVoss = { ent-RedMediumLaser }
 
 ent-WH40KReinforcementPreviewHereticsAstartes = reinforcement preview heretics astartes
+    .desc = { ent-BaseSpeciesDummy.desc }
     .suffix = WH40K, Hidden
 
 ent-WH40KReinforcementPreviewHereticsBandSupplier = reinforcement preview heretics band supplier
+    .desc = { ent-BaseSpeciesDummy.desc }
     .suffix = WH40K, Hidden
 
 ent-WH40KReinforcementPreviewHereticsGuardsman = reinforcement preview heretics guardsman
+    .desc = { ent-BaseSpeciesDummy.desc }
     .suffix = WH40K, Hidden
 
 ent-WH40KReinforcementPreviewHereticsHellishForeman = reinforcement preview heretics hellish foreman
+    .desc = { ent-BaseSpeciesDummy.desc }
     .suffix = WH40K, Hidden
 
 ent-WH40KReinforcementPreviewHereticsLexmechanic = reinforcement preview heretics lexmechanic
+    .desc = { ent-BaseSpeciesDummy.desc }
     .suffix = WH40K, Hidden
 
 ent-WH40KReinforcementPreviewHereticsLieutenant = reinforcement preview heretics lieutenant
+    .desc = { ent-BaseSpeciesDummy.desc }
     .suffix = WH40K, Hidden
 
 ent-WH40KReinforcementPreviewHereticsSergeant = reinforcement preview heretics sergeant
+    .desc = { ent-BaseSpeciesDummy.desc }
     .suffix = WH40K, Hidden
 
 ent-WH40KReinforcementPreviewImperiumAstartes = reinforcement preview imperium astartes
+    .desc = { ent-BaseSpeciesDummy.desc }
     .suffix = WH40K, Hidden
 
 ent-WH40KReinforcementPreviewImperiumChaplain = reinforcement preview imperium chaplain
+    .desc = { ent-BaseSpeciesDummy.desc }
     .suffix = WH40K, Hidden
 
 ent-WH40KReinforcementPreviewImperiumCommissar = reinforcement preview imperium commissar
+    .desc = { ent-BaseSpeciesDummy.desc }
     .suffix = WH40K, Hidden
 
 ent-WH40KReinforcementPreviewImperiumGuardsman = reinforcement preview imperium guardsman
+    .desc = { ent-BaseSpeciesDummy.desc }
     .suffix = WH40K, Hidden
 
 ent-WH40KReinforcementPreviewImperiumKasrkin = reinforcement preview imperium kasrkin
+    .desc = { ent-BaseSpeciesDummy.desc }
     .suffix = WH40K, Hidden
 
 ent-WH40KReinforcementPreviewImperiumLexmechanic = reinforcement preview imperium lexmechanic
+    .desc = { ent-BaseSpeciesDummy.desc }
     .suffix = WH40K, Hidden
 
 ent-WH40KReinforcementPreviewImperiumLieutenant = reinforcement preview imperium lieutenant
+    .desc = { ent-BaseSpeciesDummy.desc }
     .suffix = WH40K, Hidden
 
 ent-WH40KReinforcementPreviewImperiumMedic = reinforcement preview imperium medic
+    .desc = { ent-BaseSpeciesDummy.desc }
     .suffix = WH40K, Hidden
 
 ent-WH40KReinforcementPreviewImperiumMunitorumOfficer = reinforcement preview imperium munitorum officer
+    .desc = { ent-BaseSpeciesDummy.desc }
     .suffix = WH40K, Hidden
 
 ent-WH40KReinforcementPreviewImperiumPsyker = reinforcement preview imperium psyker
+    .desc = { ent-BaseSpeciesDummy.desc }
     .suffix = WH40K, Hidden
 
 ent-WH40KReinforcementPreviewImperiumSergeant = reinforcement preview imperium sergeant
+    .desc = { ent-BaseSpeciesDummy.desc }
     .suffix = WH40K, Hidden
 
 ent-WH40KReinforcementPreviewImperiumTitheSupplier = reinforcement preview imperium tithe supplier
+    .desc = { ent-BaseSpeciesDummy.desc }
     .suffix = WH40K, Hidden
 
 ent-WH40KReinforcementPreviewImperiumVoxScout = reinforcement preview imperium vox scout
+    .desc = { ent-BaseSpeciesDummy.desc }
     .suffix = WH40K, Hidden
 
 ent-WH40KResearchAndDevelopmentServer = R&D server
@@ -3352,6 +3426,7 @@ ent-WH40KVselechinTank = vselechin reservoir
     .desc = A fortified frontline reservoir filled with battlefield stabilizers.
 
 ent-WH40KWallReinforcedDiagonalDark = { ent-WallReinforcedDiagonal }
+    .desc = { ent-WallReinforcedDiagonal.desc }
     .suffix = WH40K, Dark, Diagonal, Reinforced
 
 ent-WH40KWeaponPsykerForceStaffBase = { ent-WeaponStaffBase }
@@ -3363,9 +3438,11 @@ ent-WH40KWeaponTurretDmrBase = marksman field sentry turret
     .desc = A precision sentry variant tuned for long-range anti-materiel fire.
 
 ent-WH40KWeaponTurretHeretics = { ent-WH40KWeaponTurretBallisticBase }
+    .desc = { ent-WH40KWeaponTurretBallisticBase.desc }
     .suffix = WH40K, Heretics
 
 ent-WH40KWeaponTurretHereticsDmr = { ent-WH40KWeaponTurretDmrBase }
+    .desc = { ent-WH40KWeaponTurretDmrBase.desc }
     .suffix = WH40K, Heretics, DMR
 
 ent-WH40KWeaponTurretHereticsLaser = laser field sentry turret [WH40K, Heretics]
@@ -3373,15 +3450,19 @@ ent-WH40KWeaponTurretHereticsLaser = laser field sentry turret [WH40K, Heretics]
     .suffix = WH40K, Heretics, Laser
 
 ent-WH40KWeaponTurretHereticsMini = { ent-WH40KWeaponTurretMiniBase }
+    .desc = { ent-WH40KWeaponTurretMiniBase.desc }
     .suffix = WH40K, Heretics, Mini
 
 ent-WH40KWeaponTurretHereticsShotgun = { ent-WH40KWeaponTurretShotgunBase }
+    .desc = { ent-WH40KWeaponTurretShotgunBase.desc }
     .suffix = WH40K, Heretics, Shotgun
 
 ent-WH40KWeaponTurretImperium = { ent-WH40KWeaponTurretBallisticBase }
+    .desc = { ent-WH40KWeaponTurretBallisticBase.desc }
     .suffix = WH40K, Imperium
 
 ent-WH40KWeaponTurretImperiumDmr = { ent-WH40KWeaponTurretDmrBase }
+    .desc = { ent-WH40KWeaponTurretDmrBase.desc }
     .suffix = WH40K, Imperium, DMR
 
 ent-WH40KWeaponTurretImperiumLaser = laser field sentry turret [WH40K, Imperium]
@@ -3389,9 +3470,11 @@ ent-WH40KWeaponTurretImperiumLaser = laser field sentry turret [WH40K, Imperium]
     .suffix = WH40K, Imperium, Laser
 
 ent-WH40KWeaponTurretImperiumMini = { ent-WH40KWeaponTurretMiniBase }
+    .desc = { ent-WH40KWeaponTurretMiniBase.desc }
     .suffix = WH40K, Imperium, Mini
 
 ent-WH40KWeaponTurretImperiumShotgun = { ent-WH40KWeaponTurretShotgunBase }
+    .desc = { ent-WH40KWeaponTurretShotgunBase.desc }
     .suffix = WH40K, Imperium, Shotgun
 
 ent-WH40KWeaponTurretLaserBase = multilaser field sentry turret
@@ -3460,41 +3543,55 @@ ent-WHSoupNurgl = Nurgle chan
     .desc = The vat is full... And it’s better not to know.
 
 ent-WallMetal = metal wall
+    .desc = Keeps the air in and the greytide out.
     .suffix = WH40K, Heavily reinforced
 
 ent-WallMetalChaosBrick = chaos brick wall
+    .desc = Keeps the air in and the greytide out.
     .suffix = WH40K, Chaos, Brick
 
 ent-WallMetalChaosSteel = chaos reinforced steel wall
+    .desc = Keeps the air in and the greytide out.
     .suffix = WH40K, Chaos, Reinforced steel
 
 ent-WallMetalDiagonal = metal wall
+    .desc = Keeps the air in and the greytide out.
     .suffix = WH40K, Diagonal, Heavily reinforced
 
 ent-WallMetalImperiumArmory = imperium armory wall
+    .desc = Keeps the air in and the greytide out.
     .suffix = WH40K, Armory
 
 ent-WallMetalImperiumCommand = imperium command wall
+    .desc = Keeps the air in and the greytide out.
     .suffix = WH40K, Command
 
 ent-WallMetalImperiumCommon = imperium wall
+    .desc = Keeps the air in and the greytide out.
     .suffix = WH40K, Common
 
 ent-WallMetalImperiumMedical = imperium medicae wall
+    .desc = Keeps the air in and the greytide out.
     .suffix = WH40K, Medical
 
 ent-WallMetalImperiumMess = imperium mess wall
+    .desc = Keeps the air in and the greytide out.
     .suffix = WH40K, Mess
 
 ent-WallMetalImperiumSupply = imperium supply wall
+    .desc = Keeps the air in and the greytide out.
     .suffix = WH40K, Supply
 
 ent-WallNecron = Necron wall
+    .desc = Keeps the air in and the greytide out.
     .suffix = WH40K, Necrons
 
 ent-WallRockIndestructible = hard rock
+    .desc = Keeps the air in and the greytide out.
+    .suffix = WH40K, Indestructible
 
 ent-WallSolidChaosSteel = chaos steel wall
+    .desc = Keeps the air in and the chimera out.
     .suffix = WH40K, Chaos, Steel
 
 ent-WeaponBlastmaster = blastmaster
@@ -3532,6 +3629,7 @@ ent-WeaponHeavyStubPistolBloodPact = M36 "Blood Pact" heavy stub pistol
     .suffix = WH40K, Heretics
 
 ent-WeaponHellDiverCarabin = Helldiver Carabiner
+    .desc = { ent-BaseItem.desc }
     .suffix = WH40K, Hell Brigade
 
 ent-WeaponHellgun = Mk. II Hellgun
