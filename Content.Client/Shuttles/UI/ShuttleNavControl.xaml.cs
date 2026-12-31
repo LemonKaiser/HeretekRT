@@ -16,6 +16,7 @@ using Content.Shared._WH40K.SectorMap.BUI;
 using Content.Shared._WH40K.SectorMap.Prototypes;
 using Content.Shared._Mono.Sensors;
 using Content.Shared._Mono.Shuttles.Components; // Mono
+using Content.Shared.Item; // Mono
 using Content.Shared.Shuttles.BUIStates;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
@@ -437,6 +438,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
 
         _radarModeDefaultsApplied = true;
         Draggable = ForcePannable || radar.Pannable;
+        BudgetColdHulls = radar.FollowEntity && EntManager.HasComponent<ItemComponent>(_consoleEntity); // Mono
         _angleFollow = !radar.NoRotate;
         _relativePanning = radar.RelativePanning;
     }
