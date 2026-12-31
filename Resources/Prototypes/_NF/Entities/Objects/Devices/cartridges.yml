@@ -42,7 +42,7 @@
       ui: !type:AppraisalUi
     - type: Cartridge
       programName: appraisal-program-name
-      icon: { sprite: Objects/Tools/appraisal-tool.rsi, state: icon }
+      icon: /Textures/_WH40K/Interface/PDA/Applications/appraisal.png
     - type: AppraisalCartridge
 
 - type: entity

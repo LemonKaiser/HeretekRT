@@ -4,6 +4,7 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
+using Robust.Client.ResourceManagement;
 using Robust.Shared.Input;
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Map;
@@ -14,15 +15,18 @@ namespace Content.Client._WH40K.Quests;
 
 public sealed partial class Wh40kQuestClientSystem : EntitySystem
 {
+    private const string JournalIconPath = "/Textures/_WH40K/Interface/PDA/Applications/quest.png";
+
     [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private IClyde _clyde = default!;
     [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private IResourceCache _resources = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private IGameTiming _timing = default!;
 
     private Wh40kQuestClientView _view = new();
     private Wh40kQuestJournalWindow? _window;
-    private OwnedTexture? _journalIcon;
+    private Texture? _journalIcon;
     private Dictionary<Wh40kQuestCategory, OwnedTexture>? _glyphs;
     private Wh40kQuestOverlay? _overlay;
     private Wh40kQuestNpcMarkersEvent? _npcMarkers;
@@ -31,7 +35,7 @@ public sealed partial class Wh40kQuestClientSystem : EntitySystem
     internal IReadOnlyList<Wh40kQuestGuidanceView> Guidances => _view.Guidances;
     internal event Action? JournalChanged;
     internal (int Active, int Ready) JournalCounts => _view.Counts;
-    internal Texture JournalIcon => _journalIcon ??= Wh40kQuestIcon.Create(_clyde);
+    internal Texture JournalIcon => _journalIcon ??= _resources.GetResource<TextureResource>(JournalIconPath).Texture;
 
     public override void Initialize()
     {
@@ -56,7 +60,7 @@ public sealed partial class Wh40kQuestClientSystem : EntitySystem
             _overlay.Dispose();
         }
         _window?.Close();
-        _journalIcon?.Dispose();
+        _journalIcon = null;
         if (_glyphs != null)
         {
             foreach (var texture in _glyphs.Values)

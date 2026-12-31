@@ -60,8 +60,12 @@ public sealed class DialogueOverlay : LayoutContainer
     private static readonly Color PanelInnerBackground = Wh40kInterfaceTheme.TableAlternateRow.WithAlpha(0.93f);
     private static readonly Color ChoiceTextColor = new(255, 247, 225);
     private static readonly Color ChoiceDisabledTextColor = new(218, 204, 176);
-    private static readonly Color CancelTextColor = new(178, 62, 52);
-    private static readonly Color CancelTextHoverColor = new(232, 93, 76);
+    private const string CloseIconPath = "/Textures/_WH40K/Interface/dialogue-close.svg.192dpi.png";
+    private const float CloseIconSize = 24f;
+    private static readonly Color CancelIconNormalColor = new(186, 62, 52);
+    private static readonly Color CancelIconHoverColor = new(235, 92, 76);
+    private static readonly Color CancelIconPressedColor = new(146, 46, 38);
+    private static readonly Color CancelIconDisabledColor = new Color(186, 62, 52).WithAlpha(0.35f);
     private static readonly DialogueCutCornerStyleBox DialoguePanelStyle = new()
     {
         BackgroundColor = PanelBackground,
@@ -99,6 +103,26 @@ public sealed class DialogueOverlay : LayoutContainer
         BackgroundColor = Color.Transparent,
         BorderColor = Color.Transparent,
         BorderThickness = new Thickness(0f),
+        ContentMarginLeftOverride = 0f,
+        ContentMarginRightOverride = 0f,
+        ContentMarginTopOverride = 0f,
+        ContentMarginBottomOverride = 0f
+    };
+    private static readonly StyleBoxFlat CancelButtonHoverStyle = new()
+    {
+        BackgroundColor = new Color(62, 24, 22, 165),
+        BorderColor = CancelIconHoverColor.WithAlpha(0.75f),
+        BorderThickness = new Thickness(1f),
+        ContentMarginLeftOverride = 0f,
+        ContentMarginRightOverride = 0f,
+        ContentMarginTopOverride = 0f,
+        ContentMarginBottomOverride = 0f
+    };
+    private static readonly StyleBoxFlat CancelButtonPressedStyle = new()
+    {
+        BackgroundColor = new Color(46, 18, 16, 220),
+        BorderColor = CancelIconNormalColor,
+        BorderThickness = new Thickness(1f),
         ContentMarginLeftOverride = 0f,
         ContentMarginRightOverride = 0f,
         ContentMarginTopOverride = 0f,
@@ -144,7 +168,9 @@ public sealed class DialogueOverlay : LayoutContainer
     private readonly ScrollContainer _choiceArea;
     private readonly BoxContainer _choiceList;
     private readonly BoxContainer _footer;
-    private readonly DialogueCloseButton _cancelButton;
+    private readonly ContainerButton _cancelButton;
+    private readonly TextureRect _cancelIcon;
+    private bool _cancelHovered;
     private readonly Button _continueButton;
     private readonly List<DialogueChoiceButton> _choiceButtons = new();
     private DialogueSceneData? _scene;
@@ -303,19 +329,38 @@ public sealed class DialogueOverlay : LayoutContainer
         _speakerPlate.AddChild(_speakerLabel);
         _speakerPlate.OnKeyBindDown += HandleDialoguePanelKeyBindDown;
 
-        _cancelButton = new DialogueCloseButton
+        _cancelButton = new ContainerButton
         {
             Visible = false,
-            // The transparent button retains a header-sized click target and
-            // reserves room for the close glyph without adding its own frame.
             MinSize = new Vector2(SpeakerPlateHeight, SpeakerPlateHeight),
             MaxSize = new Vector2(SpeakerPlateHeight, SpeakerPlateHeight),
-            StyleBoxOverride = CancelButtonStyle,
-            GlyphColor = CancelTextColor
+            StyleBoxOverride = CancelButtonStyle
         };
 
-        _cancelButton.OnMouseEntered += _ => ApplyCancelButtonColor(hovered: true);
-        _cancelButton.OnMouseExited += _ => ApplyCancelButtonColor(hovered: false);
+        _cancelIcon = new TextureRect
+        {
+            Texture = _resourceCache.GetResource<TextureResource>(CloseIconPath).Texture,
+            SetSize = new Vector2(CloseIconSize, CloseIconSize),
+            Stretch = TextureRect.StretchMode.KeepAspectCentered,
+            HorizontalAlignment = HAlignment.Center,
+            VerticalAlignment = VAlignment.Center,
+            MouseFilter = MouseFilterMode.Ignore,
+            ModulateSelfOverride = CancelIconNormalColor
+        };
+
+        _cancelButton.AddChild(_cancelIcon);
+        _cancelButton.OnMouseEntered += _ =>
+        {
+            _cancelHovered = true;
+            ApplyCancelButtonStyle(hovered: true);
+        };
+        _cancelButton.OnMouseExited += _ =>
+        {
+            _cancelHovered = false;
+            ApplyCancelButtonStyle(hovered: false);
+        };
+        _cancelButton.OnButtonDown += _ => ApplyCancelButtonStyle(hovered: true, pressed: true);
+        _cancelButton.OnButtonUp += _ => ApplyCancelButtonStyle(_cancelHovered);
         _cancelButton.OnPressed += _ => CancelPressed?.Invoke();
 
         _header = new BoxContainer
@@ -797,12 +842,15 @@ public sealed class DialogueOverlay : LayoutContainer
     {
         _cancelButton.Visible = visible;
         _cancelButton.Disabled = false;
+        _cancelHovered = false;
+        ApplyCancelButtonStyle(hovered: false);
         UpdateHeaderVisibility();
     }
 
     public void SetCancelDisabled(bool disabled)
     {
         _cancelButton.Disabled = disabled;
+        ApplyCancelButtonStyle(_cancelHovered);
     }
 
     protected override void KeyBindDown(GUIBoundKeyEventArgs args)
@@ -1035,56 +1083,6 @@ public sealed class DialogueOverlay : LayoutContainer
         // completes the typewriter effect, without advancing the dialogue afterwards.
         TextAreaPressed?.Invoke();
         args.Handle();
-    }
-
-    /// <summary>
-    /// Transparent click target with a large geometric close mark. It is drawn with regular UI
-    /// lines rather than the cut-corner primitive, so its dark-red palette follows normal UI colour handling.
-    /// </summary>
-    private sealed class DialogueCloseButton : Button
-    {
-        public Color GlyphColor { get; set; }
-
-        protected override void Draw(DrawingHandleScreen handle)
-        {
-            base.Draw(handle);
-
-            var size = PixelSize;
-            var crossSize = MathF.Min(size.X, size.Y) * 0.84f;
-            if (crossSize <= 0f)
-                return;
-
-            var center = size * 0.5f;
-            var halfCrossSize = crossSize * 0.5f;
-            var thickness = MathF.Max(4f, crossSize * 0.18f);
-            var topLeft = center - new Vector2(halfCrossSize, halfCrossSize);
-            var topRight = center + new Vector2(halfCrossSize, -halfCrossSize);
-            var bottomLeft = center + new Vector2(-halfCrossSize, halfCrossSize);
-            var bottomRight = center + new Vector2(halfCrossSize, halfCrossSize);
-
-            DrawThickLine(handle, topLeft, bottomRight, thickness, GlyphColor);
-            DrawThickLine(handle, topRight, bottomLeft, thickness, GlyphColor);
-        }
-
-        private static void DrawThickLine(
-            DrawingHandleScreen handle,
-            Vector2 start,
-            Vector2 end,
-            float thickness,
-            Color color)
-        {
-            var direction = Vector2.Normalize(end - start);
-            var perpendicular = new Vector2(-direction.Y, direction.X);
-            var halfThickness = thickness * 0.5f;
-
-            // A quarter-pixel spacing makes the diagonal bands overlap into one solid mark
-            // instead of leaving the striped raster gaps visible at 45 degrees.
-            for (var offset = -halfThickness; offset <= halfThickness; offset += 0.25f)
-            {
-                var lineOffset = perpendicular * offset;
-                handle.DrawLine(start + lineOffset, end + lineOffset, color);
-            }
-        }
     }
 
     /// <summary>
@@ -1618,11 +1616,25 @@ public sealed class DialogueOverlay : LayoutContainer
         _continueButton.StyleBoxOverride = ContinueIndicatorStyle;
     }
 
-    private void ApplyCancelButtonColor(bool hovered)
+    private void ApplyCancelButtonStyle(bool hovered, bool pressed = false)
     {
-        _cancelButton.GlyphColor = hovered && !_cancelButton.Disabled
-            ? CancelTextHoverColor
-            : CancelTextColor;
+        if (_cancelButton.Disabled)
+        {
+            _cancelButton.StyleBoxOverride = CancelButtonStyle;
+            _cancelIcon.ModulateSelfOverride = CancelIconDisabledColor;
+            return;
+        }
+
+        _cancelButton.StyleBoxOverride = pressed
+            ? CancelButtonPressedStyle
+            : hovered
+                ? CancelButtonHoverStyle
+                : CancelButtonStyle;
+        _cancelIcon.ModulateSelfOverride = pressed
+            ? CancelIconPressedColor
+            : hovered
+                ? CancelIconHoverColor
+                : CancelIconNormalColor;
     }
 
     private void ClearChoiceButtons()

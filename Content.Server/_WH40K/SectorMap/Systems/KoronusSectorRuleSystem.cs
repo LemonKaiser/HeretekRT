@@ -6,10 +6,12 @@ using Content.Server.GameTicking.Rules;
 using Content.Server.RoundEnd;
 using Content.Server._NF.Shuttles.Components;
 using Content.Server._NF.Shuttles.Systems;
+using Content.Server.Shuttles.Components;
 using Content.Server.Station.Systems;
 using Content.Server._WH40K.OperationalDomain;
 using Content.Server._WH40K.Bosses;
 using Content.Server._WH40K.Activities;
+using Content.Shared._Mono.Sector.Components;
 using Content.Shared._WH40K.SectorMap;
 using Content.Server._WH40K.SectorMap.Components;
 using Content.Server._WH40K.VendingMachines.Components;
@@ -388,7 +390,7 @@ public sealed partial class KoronusSectorRuleSystem : GameRuleSystem<KoronusSect
             if (!system.Enabled || system.Sector != rule.Comp.Sector || system.ID == startSystem.ID)
                 continue;
 
-            if (system.InitialStation != null)
+            if (system.InitialStation != null && system.InitialStation.gridComponents.Count == 0)
             {
                 LoadSystem(rule, system);
                 continue;
@@ -465,12 +467,13 @@ public sealed partial class KoronusSectorRuleSystem : GameRuleSystem<KoronusSect
         }
     }
 
-    private void LoadSystem(Entity<KoronusSectorRuleComponent> rule, KoronusSystemPrototype system)
+    internal void LoadSystem(Entity<KoronusSectorRuleComponent> rule, KoronusSystemPrototype system)
     {
-        var mapUid = _maps.CreateMap(out var mapId);
+        var deferMapInit = system.InitialStation is { gridComponents.Count: > 0 };
+        var mapUid = _maps.CreateMap(out var mapId, runMapInit: !deferMapInit);
         var options = DeserializationOptions.Default with
         {
-            InitializeMaps = true,
+            InitializeMaps = !deferMapInit,
             PauseMaps = true,
         };
 
@@ -490,6 +493,7 @@ public sealed partial class KoronusSectorRuleSystem : GameRuleSystem<KoronusSect
             }
 
             grid = loaded.Grids.Single();
+
             if (system.InitialGridSpawnDistance > 0f)
             {
                 var halfDiagonal = GetGridHalfDiagonal(grid.Value.Comp);
@@ -499,12 +503,10 @@ public sealed partial class KoronusSectorRuleSystem : GameRuleSystem<KoronusSect
 
                 foreach (var uid in loaded.Entities)
                 {
-                    if (uid != grid.Value.Owner && TryComp(uid, out TransformComponent? xform) && xform.ParentUid == mapUid)
+                    if (Exists(uid) && uid != grid.Value.Owner && TryComp(uid, out TransformComponent? xform) && xform.ParentUid == mapUid)
                         _transform.SetLocalPosition(uid, xform.LocalPosition + offset, xform);
                 }
             }
-
-            ConfigureInitialGrid(grid.Value.Owner, system);
         }
 
         _displayNames.SetName(mapUid, system.DisplayName);
@@ -516,12 +518,25 @@ public sealed partial class KoronusSectorRuleSystem : GameRuleSystem<KoronusSect
                 var stationUid = _stations.InitializeNewStation(station, [initialGrid.Owner], KoronusLocalization.GetString(name));
                 _displayNames.SetName(stationUid, name);
             }
+
+            if (deferMapInit)
+                _maps.InitializeMap(mapId);
+
+            ConfigureInitialGrid(initialGrid.Owner, system);
             _displayNames.SetName(initialGrid.Owner, name);
+
+            if (HasComp<StrategicOutpostComponent>(initialGrid.Owner))
+                EnsureComp<FTLBeaconComponent>(initialGrid.Owner);
+        }
+        else if (deferMapInit)
+        {
+            _maps.InitializeMap(mapId);
         }
 
+        var additionalOptions = options with { InitializeMaps = true };
         foreach (var additionalGrid in system.AdditionalGrids)
         {
-            if (!_mapLoader.TryLoadGrid(mapId, additionalGrid.MapPath, out var loadedGrid, options))
+            if (!_mapLoader.TryLoadGrid(mapId, additionalGrid.MapPath, out var loadedGrid, additionalOptions))
             {
                 QueueDel(mapUid);
                 Log.Error($"Failed to load additional grid for Koronus system {system.ID} from {additionalGrid.MapPath}.");

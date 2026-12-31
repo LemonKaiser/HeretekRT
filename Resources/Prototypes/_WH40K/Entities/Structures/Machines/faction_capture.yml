@@ -55,3 +55,21 @@
     interfaces:
       enum.FactionCaptureUiKey.Key:
         type: FactionCaptureBoundUserInterface
+
+- type: entity
+  id: WH40KStrategicControlTerminal
+  parent: ComputerStrategicControlTerminal
+  name: outpost strategic cogitator
+  description: Imperial strategic cogitator for managing outpost reserves, drydock access and faction control.
+  suffix: WH40K, Outpost
+  components:
+  - type: Sprite
+    sprite: _WH40K/Structures/Machines/Computers/srtimperium.rsi
+    drawdepth: Objects
+    layers:
+    - state: computer
+    - state: computer_on
+      shader: unshaded
+  - type: Icon
+    sprite: _WH40K/Structures/Machines/Computers/srtimperium.rsi
+    state: computer

@@ -1,0 +1,179 @@
+- type: entity
+  id: MobKoronusCorsair
+  parent: MobWH40KChaosShotgunner
+  name: corsair breacher
+  description: A void raider carrying a boarding shotgun.
+  components:
+  - type: NpcFactionMember
+    factions: [VoidRaiders]
+  - type: BreathingImmunity
+  - type: PressureImmunity
+  - type: Temperature
+    coldDamageThreshold: 0
+    heatDamageThreshold: 1000
+
+- type: entity
+  id: MobKoronusGunServitor
+  parent: MobKoronusExpeditionHeretic
+  name: gun servitor
+  description: A hardwired lasgun tracks every movement on the gun deck.
+  components:
+  - type: Sprite
+    sprite: _WH40K/Mobs/NPCs/servitors.rsi
+    layers:
+    - state: servitor2
+      map: ["enum.DamageStateVisualLayers.Base"]
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: servitor2
+      Critical:
+        Base: servitor2
+      Dead:
+        Base: servitor2
+
+- type: entity
+  id: MobKoronusForgeServitor
+  parent: MobWH40KChaosBruiser
+  name: forge servitor
+  description: Its hydraulic clamps still obey the last command of a dead overseer.
+  components:
+  - type: Sprite
+    sprite: _WH40K/Mobs/NPCs/servitors.rsi
+    layers:
+    - state: servitor3
+      map: ["enum.DamageStateVisualLayers.Base"]
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: servitor3
+      Critical:
+        Base: servitor3
+      Dead:
+        Base: servitor3
+  - type: BreathingImmunity
+  - type: PressureImmunity
+  - type: Temperature
+    coldDamageThreshold: 0
+    heatDamageThreshold: 1000
+
+- type: entity
+  id: MobKoronusLabThrall
+  parent: MobWH40KWarpRunner
+  name: grafted thrall
+  description: Flesh and augmetics stitched together on a heretek operating slab.
+  components:
+  - type: NpcFactionMember
+    factions: [Heretics]
+  - type: BreathingImmunity
+  - type: PressureImmunity
+  - type: Temperature
+    coldDamageThreshold: 0
+    heatDamageThreshold: 1000
+
+- type: entity
+  id: KoronusBoardingCache
+  parent: Wh40kLootboxTier2SingleUse
+  name: boarding strongbox
+  description: A battered arms chest bearing the tally marks of its former owners.
+  components:
+  - type: Wh40kLootbox
+    profile: KoronusBoardingCache
+
+- type: wh40kLootboxProfile
+  id: KoronusBoardingCache
+  tier: 2
+  minRolls: 3
+  maxRolls: 5
+  weapons:
+  - id: WeaponStubPistol
+  - id: WeaponStubShotgun
+  - id: CatachanMachete
+  - id: WeaponStubSMG3
+  gear:
+  - id: ClothingOuterArmorFlakVestOld
+  - id: ClothingHeadHelmetSavlar
+  - id: ClothingMaskGasGuardsman
+  materials:
+  - id: SheetSteel
+    minAmount: 2
+    maxAmount: 5
+  - id: MaterialCloth
+    minAmount: 2
+    maxAmount: 5
+  junk:
+  - id: Gauze
+  - id: Flare
+  - id: Crowbar
+  - id: Brutepack
+
+- type: entity
+  id: KoronusHeretekCache
+  parent: Wh40kLootboxTier3SingleUse
+  name: heretek reliquary
+  description: Surgical tools and forbidden spoils beneath a cracked seal.
+  components:
+  - type: Wh40kLootbox
+    profile: KoronusHeretekCache
+
+- type: wh40kLootboxProfile
+  id: KoronusHeretekCache
+  tier: 3
+  minRolls: 3
+  maxRolls: 5
+  weapons:
+  - id: WeaponHereticShortlas
+  - id: CatachanKnife
+  - id: WeaponLaserLasgunTriplex
+  gear:
+  - id: ClothingOuterArmorSavlarVest
+  - id: ClothingHeadHelmetFlakCandle
+  materials:
+  - id: IngotSilver
+    minAmount: 2
+    maxAmount: 5
+  - id: SheetGlass
+    minAmount: 2
+    maxAmount: 5
+  junk:
+  - id: TreasureSampleTube
+  - id: Bloodpack
+  - id: Gauze
+  - id: Ointment
+
+- type: entity
+  id: KoronusForgeCache
+  parent: Wh40kLootboxTier2SingleUse
+  name: forge coffer
+  description: A heavy coffer stamped with the cog of the Omnissiah.
+  components:
+  - type: Wh40kLootbox
+    profile: KoronusForgeCache
+
+- type: wh40kLootboxProfile
+  id: KoronusForgeCache
+  tier: 2
+  minRolls: 3
+  maxRolls: 5
+  weapons:
+  - id: WeaponLaserLasgunVoss
+  - id: WHSapperShovel
+  - id: WeaponStubRevolver
+  gear:
+  - id: ClothingOuterArmorMunitorumRig
+  - id: ClothingHeadHelmetFlakResp
+  materials:
+  - id: SheetPlasteel
+    minAmount: 2
+    maxAmount: 5
+  - id: SheetSteel
+    minAmount: 2
+    maxAmount: 5
+  - id: IngotSilver
+    minAmount: 2
+    maxAmount: 5
+  junk:
+  - id: Welder
+  - id: Wrench
+  - id: Wirecutter
+  - id: PowerCellMedium

@@ -28,7 +28,7 @@
     ui: !type:Wh40kFactionUi
   - type: Cartridge
     programName: wh40k-faction-program-name
-    icon: /Textures/_WH40K/Interface/PDA/Applications/party.png
+    icon: /Textures/_WH40K/Interface/PDA/Applications/faction.png
     readonly: true
   - type: Wh40kFactionCartridge
 
@@ -62,6 +62,6 @@
     ui: !type:Wh40kClassUi
   - type: Cartridge
     programName: wh40k-rpg-class-program-name
-    icon: /Textures/_WH40K/CharacterCreation/Ornaments/cog-sigil.svg.192dpi.png
+    icon: /Textures/_WH40K/Interface/PDA/Applications/class.png
     readonly: true
   - type: Wh40kClassCartridge

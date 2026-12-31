@@ -104,6 +104,12 @@ public enum KoronusActivityExecutionKind : byte
     ExpeditionScrapSurvey,
     ExpeditionInfestedShip,
     ExpeditionMachineSalvage,
+    ExpeditionPromethiumTanker,
+    ExpeditionAutomatonGunship,
+    ExpeditionImperialHauler,
+    ExpeditionHeretekBiolab,
+    ExpeditionRuinedCruiser,
+    ExpeditionCorruptedForge,
 }
 
 /// <summary>
@@ -189,8 +195,8 @@ public enum KoronusActivityRejectReason : byte
 
 public static class KoronusActivityRuntimePolicy
 {
-    public const int MinimumActiveActivities = 4;
-    public const int MaximumActiveActivities = 6;
+    public const int MinimumActiveActivities = 5;
+    public const int MaximumActiveActivities = 8;
 
     public static bool IsSystemEligible(string systemId, bool enabled, bool activityEligible)
     {
@@ -261,7 +267,8 @@ public static class KoronusActivityRuntimePolicy
     /// </summary>
     public static bool IsDockableSetPieceExecution(KoronusActivityExecutionKind execution)
     {
-        return execution == KoronusActivityExecutionKind.AivoriusSurveyCutterDockSetPiece;
+        return execution == KoronusActivityExecutionKind.AivoriusSurveyCutterDockSetPiece ||
+               KoronusExpeditionCatalog.TryGet(execution, out var expedition) && expedition.AllowsDocking;
     }
 
     public static bool RequiresSurface(KoronusActivityExecutionKind execution)

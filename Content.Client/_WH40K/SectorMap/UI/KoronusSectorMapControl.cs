@@ -305,6 +305,7 @@ public sealed partial class KoronusSectorMapControl : Control
         foreach (var node in _state.Systems)
             DrawNode(handle, node);
 
+        DrawStrategicOutposts(handle);
         DrawActivityMarkers(handle);
         DrawSystemLabels(handle);
         if (_state.WarpTravel != null)
@@ -313,6 +314,48 @@ public sealed partial class KoronusSectorMapControl : Control
             DrawSelectedSystemCard(handle);
         DrawLegend(handle);
         DrawControlsHint(handle);
+    }
+
+    private void DrawStrategicOutposts(DrawingHandleScreen handle)
+    {
+        foreach (var outpost in _state.StrategicOutposts)
+        {
+            if (!_systemsById.TryGetValue(outpost.SystemId, out var system))
+                continue;
+
+            var position = NormalizedToScreen(system.Position);
+            var color = outpost.Control switch
+            {
+                Content.Shared._Mono.Sector.Datums.SectorControl.Contested => Color.FromHex("#EDAD42"),
+                Content.Shared._Mono.Sector.Datums.SectorControl.Controlled when outpost.OwnerColor is { } ownerColor => ownerColor,
+                _ => Color.FromHex("#9DA7A3"),
+            };
+
+            // Draw a sharp tactical diamond crest offset to upper-left of the system beacon so
+            // it never collides with the activity count badge on the upper-right.
+            var badgeCenter = position + new Vector2(-13f, -12f) * UIScale;
+            var r = 4.6f * UIScale;
+            var diamond = new[]
+            {
+                badgeCenter + new Vector2(0f, -r),
+                badgeCenter + new Vector2(r, 0f),
+                badgeCenter + new Vector2(0f, r),
+                badgeCenter + new Vector2(-r, 0f),
+            };
+            handle.DrawCircle(position, (NodeRadius + 8f) * UIScale, color.WithAlpha(0.32f), filled: false);
+            handle.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, diamond, Color.Black.WithAlpha(0.9f));
+            var innerR = 3.2f * UIScale;
+            var inner = new[]
+            {
+                badgeCenter + new Vector2(0f, -innerR),
+                badgeCenter + new Vector2(innerR, 0f),
+                badgeCenter + new Vector2(0f, innerR),
+                badgeCenter + new Vector2(-innerR, 0f),
+            };
+            handle.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, inner, color.WithAlpha(0.95f));
+            for (var i = 0; i < diamond.Length; i++)
+                DrawThickSegment(handle, diamond[i], diamond[(i + 1) % diamond.Length], 1.1f * UIScale, Color.FromHex("#E4CE98"));
+        }
     }
 
     private void DrawActivityMarkers(DrawingHandleScreen handle)
@@ -1035,6 +1078,7 @@ public sealed partial class KoronusSectorMapControl : Control
             (StableRouteColor, Loc.GetString("koronus-sector-map-legend-stable")),
             (DangerousRouteColor, Loc.GetString("koronus-sector-map-legend-dangerous")),
             (ForbiddenRouteColor, Loc.GetString("koronus-sector-map-legend-unstable")),
+            (Color.FromHex("#E4CE98"), Loc.GetString("koronus-sector-map-legend-outpost")),
         };
 
         var scale = 0.7f * UIScale;

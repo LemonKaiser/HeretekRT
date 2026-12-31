@@ -6,8 +6,7 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 namespace Content.Shared._WH40K.Lootbox;
 
 /// <summary>
-/// An entity storage that generates random loot the first time it is opened and
-/// closes itself again after <see cref="ResetDelay"/>, removing the loot nobody took.
+/// Generates loot on first opening and optionally resets after <see cref="ResetDelay"/>.
 /// </summary>
 [RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class Wh40kLootboxComponent : Component
@@ -16,10 +15,19 @@ public sealed partial class Wh40kLootboxComponent : Component
     public ProtoId<Wh40kLootboxProfilePrototype> Profile;
 
     [DataField]
+    public bool AutoReset = true;
+
+    [DataField]
     public TimeSpan ResetDelay = TimeSpan.FromHours(1);
 
     /// <summary>
-    /// Set while the current cycle has already been looted. Null means the box is ready to generate loot.
+    /// A single-use box has already generated its contents. Persisted independently of the lid state.
+    /// </summary>
+    [DataField]
+    public bool Depleted;
+
+    /// <summary>
+    /// Scheduled end of a renewable loot cycle. Single-use boxes never schedule a reset.
     /// </summary>
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan? NextResetTime;

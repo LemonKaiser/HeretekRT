@@ -2,6 +2,8 @@ ent-WH40KFactionCapturePoint = vox relay capture point
     .desc = A tall vox relay that broadcasts territorial control across the sector.
 ent-WH40KFactionCaptureTerminal = territorial command terminal
     .desc = Displays the status, schedule and rewards of territorial vox relays across the sector.
+ent-WH40KStrategicControlTerminal = outpost strategic cogitator
+    .desc = Imperial strategic cogitator for managing outpost reserves, drydock access and faction control.
 
 wh40k-capture-terminal-title = Territorial control
 wh40k-capture-window-open = Capture window closes in { $time }

@@ -94,8 +94,51 @@
   uiPosition: 0.506, 0.708
   spaceMode: Planetary
   enabled: true
+  activityEligible: true
+  pauseWhenEmpty: false
   boundaryRadius: 24000
   arrivalDistance: 3000
+  initialGridPath: /Maps/_WH40K/POI/Outposts/outpost_speculum.yml
+  initialGridDisplayName: koronus-outpost-speculum-name
+  initialGridSpawnDistance: 9200
+  initialStation:
+    stationProto: RecordsFrontierOutpostCargo
+    gridComponents:
+    - type: StrategicOutpost
+      sectorRadius: 2
+      claimDuration: 75
+      passiveIncome: 1000
+      loadingLists: [DrydockStandard]
+      shopOffers:
+      - SuryaResearchSmall
+      - SuryaResearch
+      - SuryaBluespaceStorage
+      - SuryaMicroreactors
+      - SuryaConstruction
+      - SuryaShipTech
+      - SuryaShieldTech
+      - SuryaDriveTech
+      - SuryaAdvancedShieldTech
+      - SuryaExperimentalVesselBoard
+      - SuryaSynchronizerBoard
+      - SuryaArtifactCrusherBoard
+      - SuryaDataFarmBoard
+      - StrategicQuantumProcessor
+      - StrategicSuperCapacitor
+      - StrategicSuperMatterBin
+      - StrategicPicoManipulator
+    - type: Drydock
+      deedPrototype: ShuttleDeed
+      maxStoredHulls: 3
+      maxPersonalHulls: 1
+      repairRatePerSecond: 0.008
+    - type: StrategicMaterialStorage
+      maxUnits: 2000
+    - type: IFF
+      color: "#BE9E64"
+    components:
+    - type: StationJobs
+      availableJobs: {}
 
 - type: koronusSystem
   id: Omicron
@@ -106,6 +149,7 @@
   uiPosition: 0.507, 0.758
   spaceMode: Planetary
   enabled: true
+  activityEligible: true
   boundaryRadius: 24000
   arrivalDistance: 3000
 
@@ -295,8 +339,57 @@
   uiPosition: 0.550, 0.677
   spaceMode: Planetary
   enabled: true
+  activityEligible: true
+  pauseWhenEmpty: false
   boundaryRadius: 24000
   arrivalDistance: 3000
+  initialGridPath: /Maps/_WH40K/POI/Outposts/outpost_telikos.yml
+  initialGridDisplayName: koronus-outpost-telikos-name
+  initialGridSpawnDistance: 9200
+  initialStation:
+    stationProto: RecordsFrontierOutpostCargo
+    gridComponents:
+    - type: StrategicOutpost
+      sectorRadius: 2
+      claimDuration: 90
+      passiveIncome: 950
+      loadingLists: [DrydockStandard]
+      shopOffers:
+      - StrategicAmmoCrate
+      - StrategicWeaponParts
+      - Strategic9mmAP
+      - Strategic57mmAP
+      - Strategic556AP
+      - Strategic68AP
+      - Strategic762x39AP
+      - Strategic762x51AP
+      - Strategic762x54AP
+      - Strategic12GaugeAP
+      - Strategic23mmFlechette
+      - Strategic150APHE
+      - Strategic150EMP
+      - StrategicCharonAPHE
+      - StrategicCharonEMP
+      - StrategicTorpedoSACLOS
+      - StrategicTorpedoECM
+      - StrategicTorpedoLOSAT
+      - StrategicReceivers
+      - StrategicFireControl
+      - StrategicPrecisionOptics
+      - StrategicGunneryBoard
+      - StrategicHighGCSBoard
+    - type: Drydock
+      deedPrototype: ShuttleDeed
+      maxStoredHulls: 5
+      maxPersonalHulls: 1
+      repairRatePerSecond: 0.01
+    - type: StrategicMaterialStorage
+      maxUnits: 2500
+    - type: IFF
+      color: "#C48A47"
+    components:
+    - type: StationJobs
+      availableJobs: {}
 
 - type: koronusSystem
   id: CradleOfKhepri
@@ -307,9 +400,58 @@
   uiPosition: 0.584, 0.774
   spaceMode: Planetary
   enabled: true
+  activityEligible: true
+  pauseWhenEmpty: false
   boundaryRadius: 24000
   arrivalDistance: 3000
   asteroidPool: KoronusMediumLargeMiningAsteroids
+  initialGridPath: /Maps/_WH40K/POI/Outposts/outpost_khepri.yml
+  initialGridDisplayName: koronus-outpost-khepri-name
+  initialGridSpawnDistance: 9600
+  initialStation:
+    stationProto: RecordsFrontierOutpostCargo
+    gridComponents:
+    - type: StrategicOutpost
+      sectorRadius: 2
+      claimDuration: 75
+      passiveIncome: 750
+      loadingLists: [DrydockStandard]
+      shopOffers:
+      - DrillsiteCoal
+      - AramidIron
+      - AramidLithium
+      - AramidGold
+      - AramidBluespace
+      - StrategicMetals
+      - StrategicComponents
+      - StrategicShipComponents
+      - StrategicMechanicalParts
+      - StrategicElectronicParts
+      - StrategicAdvancedElectronics
+      - StrategicPlateParts
+      - StrategicShipParts
+      - StrategicComponentBrick
+      - StrategicAdvancedBrick
+      - StrategicSuperBrick
+      - StrategicElectromagnet
+      - StrategicArmorPlate
+      - StrategicMicroprocessor
+      - StrategicNanoprocessor
+      - StrategicPlatePressBoard
+      - StrategicElectronicsPressBoard
+      - StrategicThrusterBoard
+    - type: Drydock
+      deedPrototype: ShuttleDeed
+      maxStoredHulls: 4
+      maxPersonalHulls: 1
+      repairRatePerSecond: 0.0125
+    - type: StrategicMaterialStorage
+      maxUnits: 3500
+    - type: IFF
+      color: "#D1A954"
+    components:
+    - type: StationJobs
+      availableJobs: {}
 
 - type: koronusSystem
   id: PalatinumStellios
@@ -361,8 +503,48 @@
   uiPosition: 0.638, 0.742
   spaceMode: Planetary
   enabled: true
+  activityEligible: true
+  pauseWhenEmpty: false
   boundaryRadius: 24000
   arrivalDistance: 3500
+  initialGridPath: /Maps/_WH40K/POI/Outposts/outpost_twins.yml
+  initialGridDisplayName: koronus-outpost-twins-name
+  initialGridSpawnDistance: 9200
+  initialStation:
+    stationProto: RecordsFrontierOutpostCargo
+    gridComponents:
+    - type: StrategicOutpost
+      sectorRadius: 2
+      claimDuration: 60
+      passiveIncome: 700
+      loadingLists: [DrydockStandard, DrydockBorax]
+      shopOffers:
+      - DrillsiteCoal
+      - BoraxQuartz
+      - BoraxPlasma
+      - BoraxSilver
+      - BoraxBananium
+      - StrategicVolatiles
+      - StrategicChemicalSupplies
+      - StrategicPlasmaRod
+      - StrategicPyrazine
+      - StrategicCompoundMagnet
+      - StrategicSuperMagnet
+      - StrategicHellfireFreezer
+      - StrategicHellfireHeater
+      - StrategicArcFurnaceBoard
+    - type: Drydock
+      deedPrototype: ShuttleDeed
+      maxStoredHulls: 2
+      maxPersonalHulls: 1
+      repairRatePerSecond: 0.008
+    - type: StrategicMaterialStorage
+      maxUnits: 2000
+    - type: IFF
+      color: "#BE9E64"
+    components:
+    - type: StationJobs
+      availableJobs: {}
 
 - type: koronusSystem
   id: JanxIV
@@ -494,6 +676,7 @@
   parallax: WH40KKoronusAbyss
   spaceDescription: koronus-space-abyss-description
   enabled: true
+  activityEligible: true
 
 - type: koronusSystem
   id: DebrisOfBattaida
@@ -503,3 +686,4 @@
   parallax: WH40KKoronusAbyss
   spaceDescription: koronus-space-abyss-description
   enabled: true
+  activityEligible: true

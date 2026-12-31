@@ -41,8 +41,8 @@ namespace Content.Server._WH40K.Activities;
 
 /// <summary>
 /// Materializes authored Koronus locations and independent expeditions from a closed catalogue.
-/// Layouts, objectives and guardians are audited before reaching a live sector map. Only the
-/// fixed survey-cutter profile may retain one receive-only docking port.
+/// Layouts, objectives and guardians are audited before reaching a live sector map. Only
+/// approved docking profiles may receive one passive docking port.
 /// </summary>
 public sealed partial class KoronusActivitySetPieceExecutorSystem : EntitySystem
 {
@@ -67,6 +67,7 @@ public sealed partial class KoronusActivitySetPieceExecutorSystem : EntitySystem
     [Dependency] private LocalizedEntityNameSystem _displayNames = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private DungeonSystem _dungeons = default!;
+    [Dependency] private Wh40kPoiAdaptationSystem _poiAdaptation = default!;
 
     private TimeSpan _nextCheck;
     private readonly Dictionary<KoronusActivityRuntimeInstance, PendingExpedition> _pendingExpeditions = new();
@@ -159,6 +160,10 @@ public sealed partial class KoronusActivitySetPieceExecutorSystem : EntitySystem
                 return null;
             }
 
+            Wh40kDungeonAdaptationPlan? adaptationPlan = null;
+            if (expedition.DungeonTheme != null)
+                adaptationPlan = _poiAdaptation.CollectDungeonMarkers(grid.Owner);
+
             if (!_contentAudit.TrySanitizeLoadedSetPieceGrid(grid, out _) ||
                 !_contentAudit.TrySanitizeImportedSetPieceContents(grid, out _))
             {
@@ -178,7 +183,7 @@ public sealed partial class KoronusActivitySetPieceExecutorSystem : EntitySystem
                 return null;
             }
 
-            return new KoronusExpeditionLayout(stagingMap, grid);
+            return new KoronusExpeditionLayout(stagingMap, grid, adaptationPlan);
         }
         catch
         {
@@ -239,8 +244,8 @@ public sealed partial class KoronusActivitySetPieceExecutorSystem : EntitySystem
             try
             {
                 _transform.SetMapCoordinates(layout.Grid, new MapCoordinates(context.Center, context.MapId));
-                if (TryPrepareSetPieceGrid(layout.Grid, layout.Grid.Comp, instanceId, profile, context))
-                    TryCompleteMaterialization(instance, template, profile, context, layout.Grid);
+                if (TryPrepareSetPieceGrid(layout.Grid, layout.Grid.Comp, instanceId, profile, context, layout.AdaptationPlan))
+                    TryCompleteMaterialization(instance, template, profile, context, layout.Grid, layout.AdaptationPlan);
 
                 if (instance.State == KoronusActivityState.Available)
                     _director.TryTerminateObjective(instanceId, KoronusActivityTerminalReason.ContentAuditFailed);
@@ -309,11 +314,12 @@ public sealed partial class KoronusActivitySetPieceExecutorSystem : EntitySystem
         KoronusActivityTemplatePrototype template,
         in SetPieceProfile profile,
         in SetPieceSpawnContext context,
-        EntityUid grid)
+        EntityUid grid,
+        Wh40kDungeonAdaptationPlan? adaptationPlan = null)
     {
         if (!TryComp<MapGridComponent>(grid, out var gridComponent) ||
             !TryValidateSetPiece(grid, instance.SystemId, profile, context, requireSpawnClearance: true) ||
-            !TryFindObjectivePosition(grid, gridComponent, out var objectivePosition))
+            !TryFindObjectivePosition(grid, gridComponent, out var objectivePosition, adaptationPlan))
         {
             QueueDel(grid);
             _director.TryTerminateObjective(instance.Id, KoronusActivityTerminalReason.SafetyViolation);
@@ -338,7 +344,7 @@ public sealed partial class KoronusActivitySetPieceExecutorSystem : EntitySystem
         if (TryComp<KoronusActivityRecoveryPatientComponent>(objective, out var patient))
             patient.InstanceId = instance.Id;
 
-        if (!TrySpawnGuardians(instance, template, grid, gridComponent, context.Participants))
+        if (!TrySpawnGuardians(instance, template, grid, gridComponent, context.Participants, adaptationPlan))
         {
             _director.TryTerminateObjective(instance.Id, KoronusActivityTerminalReason.ContentAuditFailed);
             return;
@@ -347,13 +353,23 @@ public sealed partial class KoronusActivitySetPieceExecutorSystem : EntitySystem
         EnsureComp<FTLBeaconComponent>(grid);
 
         if (_director.TryBeginObjective(instance.Id, objective, template.Execution, requiresSystemLease: true))
+        {
+            if (KoronusExpeditionCatalog.TryGet(template.Execution, out var expedition) &&
+                expedition.DungeonTheme is { } dungeonTheme &&
+                adaptationPlan is { LootPoints.Count: > 0 })
+            {
+                _poiAdaptation.PopulateDungeonPoiLoot(grid, dungeonTheme, adaptationPlan.LootPoints, instance.ContentSeed);
+            }
+
             return;
+        }
 
         QueueDel(grid);
     }
 
     private bool TrySpawnGuardians(KoronusActivityRuntimeInstance instance, KoronusActivityTemplatePrototype template,
-        EntityUid grid, MapGridComponent gridComponent, int participants)
+        EntityUid grid, MapGridComponent gridComponent, int participants,
+        Wh40kDungeonAdaptationPlan? adaptationPlan = null)
     {
         if (template.HostilePrototype is not { } prototype)
             return true;
@@ -363,17 +379,43 @@ public sealed partial class KoronusActivitySetPieceExecutorSystem : EntitySystem
         if (instance.Objective is { } objective)
             positions.Add(Transform(objective).Coordinates.Position);
         var count = Math.Clamp(template.MaximumHostiles, 1, 3);
-        if (KoronusExpeditionCatalog.IsExpedition(template.Execution))
+        Wh40kDungeonPoiTheme? dungeonTheme = null;
+        if (KoronusExpeditionCatalog.TryGet(template.Execution, out var expedition))
         {
+            dungeonTheme = expedition.DungeonTheme;
             count = Math.Clamp(template.MinimumHostiles + Math.Max(0, participants - 1),
                 template.MinimumHostiles, template.MaximumHostiles);
         }
+
+        var authoredPoints = adaptationPlan?.HostilePoints;
+        var authoredIdx = 0;
         for (var i = 0; i < count; i++)
         {
-            if (!TryFindFreeFloorPosition(grid, gridComponent, preferEdge: true, out var position, positions))
+            Vector2 position = default;
+            var found = false;
+            if (authoredPoints != null)
+            {
+                while (authoredIdx < authoredPoints.Count)
+                {
+                    var candidate = authoredPoints[authoredIdx++];
+                    if (IsFreeExpeditionTile(grid, gridComponent, candidate) &&
+                        !positions.Any(existing => Vector2.DistanceSquared(existing, candidate) < 9f))
+                    {
+                        position = candidate;
+                        found = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!found && !TryFindFreeFloorPosition(grid, gridComponent, preferEdge: true, out position, positions))
                 return false;
+
             positions.Add(position);
-            var hostile = SpawnAttachedTo(prototype, new EntityCoordinates(grid, position));
+            var mobProto = dungeonTheme != null
+                ? _poiAdaptation.SelectDungeonHostile(dungeonTheme.Value, instance.ContentSeed, i)
+                : prototype.Id;
+            var hostile = SpawnAttachedTo(mobProto, new EntityCoordinates(grid, position));
             AssignOwned(hostile, instance.Id, KoronusActivityOwnedKind.Npc);
             if (!_contentAudit.TryPrepareHostile(hostile, out _))
                 return false;
@@ -400,7 +442,8 @@ public sealed partial class KoronusActivitySetPieceExecutorSystem : EntitySystem
         MapGridComponent gridComponent,
         long instanceId,
         in SetPieceProfile profile,
-        in SetPieceSpawnContext context)
+        in SetPieceSpawnContext context,
+        Wh40kDungeonAdaptationPlan? plan = null)
     {
         if (!TryComp<PhysicsComponent>(grid, out var physics))
         {
@@ -417,7 +460,7 @@ public sealed partial class KoronusActivitySetPieceExecutorSystem : EntitySystem
             !_contentAudit.TrySanitizeImportedSetPieceContents(grid, out _) ||
             !TryClaimImportedContents(grid, instanceId) ||
             !TryCenterSetPieceGrid(grid, gridComponent, context.Center) ||
-            !TryBuildDockingPort(grid, gridComponent, instanceId, profile))
+            !TryBuildDockingPort(grid, gridComponent, instanceId, profile, plan))
         {
             QueueDel(grid);
             return false;
@@ -449,7 +492,7 @@ public sealed partial class KoronusActivitySetPieceExecutorSystem : EntitySystem
         var query = EntityQueryEnumerator<TransformComponent>();
         while (query.MoveNext(out var uid, out var transform))
         {
-            // Imported maps are always static. The one profile that offers docking adds its
+            // Imported maps are always static. A docking profile adds its
             // collar only after this audit and only through the fixed code path below.
             if (transform.GridUid != grid && transform.ParentUid != grid)
                 continue;
@@ -467,18 +510,20 @@ public sealed partial class KoronusActivitySetPieceExecutorSystem : EntitySystem
         EntityUid grid,
         MapGridComponent gridComponent,
         long instanceId,
-        in SetPieceProfile profile)
+        in SetPieceProfile profile,
+        Wh40kDungeonAdaptationPlan? plan)
     {
         if (!profile.AllowsDocking)
             return true;
 
-        if (!TryOpenBottomDockingTile(grid, gridComponent, out var position))
+        if (!TryOpenBottomDockingTile(grid, gridComponent, out var position, plan))
             return false;
 
         // This is intentionally a code-selected prototype rather than map-authored content.
         // It is the only exception to the static-map audit, and it is placed only after a floor
         // tile exists below it so normal anchoring and docking rules still apply.
-        var port = SpawnAttachedTo("KoronusAivoriusSurveyCutterDockingPort", new EntityCoordinates(grid, position));
+        var portPrototype = plan == null ? "KoronusAivoriusSurveyCutterDockingPort" : "KoronusExpeditionDockingPort";
+        var port = SpawnAttachedTo(portPrototype, new EntityCoordinates(grid, position));
         if (!_contentAudit.TryValidateDockableSetPieceEntity(port, out _))
         {
             QueueDel(port);
@@ -490,12 +535,21 @@ public sealed partial class KoronusActivitySetPieceExecutorSystem : EntitySystem
     }
 
     /// <summary>
-    /// The stock dropship has a sealed hull. The receive-only collar replaces one bottom-facing
-    /// hull blocker over an existing floor tile, reproducing a real exterior airlock rather than
-    /// placing a dock in the middle of a room. No map-authored docking component is retained.
+    /// Expeditions reserve their boarding tile. Only the survey cutter needs a new opening in its sealed hull.
     /// </summary>
-    private bool TryOpenBottomDockingTile(EntityUid grid, MapGridComponent gridComponent, out Vector2 position)
+    internal bool TryOpenBottomDockingTile(EntityUid grid, MapGridComponent gridComponent, out Vector2 position,
+        Wh40kDungeonAdaptationPlan? plan = null)
     {
+        if (plan != null)
+        {
+            // Authored collars have a clear floor tile. Never cut into a bulkhead or delete machinery here.
+            position = plan.Dock;
+            var index = _maps.CoordinatesToTile(grid, gridComponent, new EntityCoordinates(grid, position));
+            var below = index + new Vector2i(0, -1);
+            return IsFreeExpeditionTile(grid, gridComponent, position) &&
+                   (!_maps.TryGetTileRef(grid, gridComponent, below, out var tile) || tile.Tile.IsEmpty);
+        }
+
         position = default;
         var candidateIndex = default(Vector2i);
         var bestScore = float.MaxValue;
@@ -541,9 +595,21 @@ public sealed partial class KoronusActivitySetPieceExecutorSystem : EntitySystem
                !_turf.IsTileBlocked(candidateTile, CollisionGroup.MobMask);
     }
 
-    private bool TryFindObjectivePosition(EntityUid grid, MapGridComponent gridComponent, out Vector2 position)
+    internal bool TryFindObjectivePosition(EntityUid grid, MapGridComponent gridComponent, out Vector2 position,
+        Wh40kDungeonAdaptationPlan? plan = null)
     {
-        return TryFindFreeFloorPosition(grid, gridComponent, preferEdge: false, out position);
+        if (plan == null)
+            return TryFindFreeFloorPosition(grid, gridComponent, preferEdge: false, out position);
+
+        position = plan.Objective;
+        return IsFreeExpeditionTile(grid, gridComponent, position);
+    }
+
+    internal bool IsFreeExpeditionTile(EntityUid grid, MapGridComponent gridComponent, Vector2 position)
+    {
+        var index = _maps.CoordinatesToTile(grid, gridComponent, new EntityCoordinates(grid, position));
+        return _maps.TryGetTileRef(grid, gridComponent, index, out var tile) &&
+               !tile.Tile.IsEmpty && !_turf.IsSpace(tile) && !_turf.IsTileBlocked(tile, CollisionGroup.MobMask);
     }
 
     /// <summary>
@@ -959,15 +1025,16 @@ public sealed partial class KoronusActivitySetPieceExecutorSystem : EntitySystem
 
         if (KoronusExpeditionCatalog.TryGet(template.Execution, out var expedition))
         {
+            var maxHostilesCap = expedition.DungeonTheme != null ? 10 : 6;
             if (template.HostilePrototype?.Id != expedition.Guardian ||
                 template.MinimumHostiles < 1 || template.MaximumHostiles < template.MinimumHostiles ||
-                template.MaximumHostiles > 6)
+                template.MaximumHostiles > maxHostilesCap)
                 return false;
 
-            var radius = expedition.DungeonConfig != null ? 240f : 180f;
+            var radius = expedition.DungeonConfig != null ? 240f : expedition.LayoutRadius;
             profile = new SetPieceProfile(new ResPath(expedition.SelectMap(seed) ?? "/"), null,
                 new Vector2i((int) radius * 2, (int) radius * 2), radius + 24f, radius,
-                radius + 160f, 24f, Execution: template.Execution);
+                radius + 160f, 24f, AllowsDocking: expedition.AllowsDocking, Execution: template.Execution);
             return true;
         }
 
@@ -1107,4 +1174,7 @@ public sealed partial class KoronusActivitySetPieceExecutorSystem : EntitySystem
         KoronusActivityExecutionKind Execution = KoronusActivityExecutionKind.None);
 }
 
-public readonly record struct KoronusExpeditionLayout(EntityUid StagingMap, Entity<MapGridComponent> Grid);
+public readonly record struct KoronusExpeditionLayout(
+    EntityUid StagingMap,
+    Entity<MapGridComponent> Grid,
+    Wh40kDungeonAdaptationPlan? AdaptationPlan = null);

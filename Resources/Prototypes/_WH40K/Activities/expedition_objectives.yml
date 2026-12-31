@@ -3,36 +3,60 @@
   id: KoronusExpeditionDataCore
   name: recovered voidship data core
   description: A sealed cogitator core. Extract it and deliver it to the archive intake on Footfall.
+  components:
+  - type: Sprite
+    sprite: _WH40K/Objects/Specific/intelligence_imp.rsi
+    state: datachip
 
 - type: entity
   parent: KoronusMissionBlackBox
   id: KoronusExpeditionXenoSample
   name: quarantined xenobiological sample
-  description: A sealed sample from an infested site. Extract it and deliver it to the astropathic intake on Footfall.
+  description: A quarantine vial containing a tissue sample. Deliver it to the astropathic intake on Footfall.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/sample_tubes.rsi
+    state: power
 
 - type: entity
   parent: KoronusMissionBlackBox
   id: KoronusExpeditionRelicCasket
   name: shielded xenorelic casket
   description: An isolated relic in a shielded casket. Extract it and deliver it to the astropathic intake on Footfall.
+  components:
+  - type: Sprite
+    sprite: _WH40K/Objects/Specific/artifact_square.rsi
+    state: artifact
 
 - type: entity
   parent: KoronusAivoriusCargoManifest
   id: KoronusExpeditionContrabandLedger
   name: sealed contraband ledger
-  description: A smuggler's ledger with route codes and cargo seals. Extract it and deliver it to the cargo Officio on Footfall.
+  description: A record of smuggling runs hidden under the cover of a prayer book. Deliver it to the cargo Officio on Footfall.
+  components:
+  - type: Sprite
+    sprite: _WH40K/Objects/Specific/bible.rsi
+    state: icon
 
 - type: entity
   parent: KoronusAivoriusCargoManifest
   id: KoronusExpeditionSealedBonds
   name: recovered charter bonds
   description: Sealed proof of a lost merchant charter. Extract it and deliver it to the cargo Officio on Footfall.
+  components:
+  - type: Sprite
+    sprite: _WH40K/Objects/Misc/harty_relic.rsi
+    state: icon
 
 - type: entity
   parent: KoronusFoulstoneMineCore
   id: KoronusExpeditionOreCore
   name: expedition assay core
-  description: A labelled sample from an uncharted asteroid. Extract it and deliver it to the Miners' Guild on Footfall.
+  description: A sealed assay tube from a tanker. Deliver it to the Miners’ Guild on Footfall.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/sample_tubes.rsi
+    state: reinforcer
 
 - type: entity
   parent: KoronusSottosRescuePatient

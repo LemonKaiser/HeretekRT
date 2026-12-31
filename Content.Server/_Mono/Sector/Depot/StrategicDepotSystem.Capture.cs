@@ -89,6 +89,20 @@ public sealed partial class StrategicDepotSystem
             EntityManager.System<Persistence.SectorPoiPersistenceSystem>().Captured(grid, displaced.Id);
     }
 
+    public void ApplyExternalCapture(EntityUid grid, StrategicOutpostComponent outpost, ProtoId<CompanyPrototype> company)
+    {
+        if (outpost.Owner != null && outpost.Owner != company && TryComp(grid, out DrydockComponent? drydock))
+        {
+            var removed = drydock.StoredHulls.RemoveAll(h => !h.Personal && h.Security == DrydockSecurity.SelfDestruct);
+            if (removed > 0)
+                Log.Info($"Drydock self-destructs: {removed} at {ToPrettyString(grid)} on external capture by {company} from {outpost.Owner}.");
+        }
+
+        outpost.Defenses.Clear();
+        CompleteControlChange(grid, outpost, company);
+        Dirty(grid, outpost);
+    }
+
     private void TickClaim(EntityUid grid, StrategicOutpostComponent outpost)
     {
         if (outpost.ClaimStart is not { } start)

@@ -1,0 +1,133 @@
+- type: entity
+  id: KoronusHulkMacroBattery
+  parent: WH40KDecorIndustrialPropBase
+  name: silent macro-battery
+  description: The feed chain has seized. The barrels still point into the void.
+  components:
+  - type: Transform
+    noRot: false
+  - type: Sprite
+    sprite: _WH40K/Structures/Shuttles/Weapons/doublemacrocannon.rsi
+    state: space_artillery
+    drawdepth: Mobs
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-1.31,-1.31,1.31,1.31"
+        density: 200
+        mask: [MachineMask]
+        layer: [MidImpassable, LowImpassable, BulletImpassable]
+
+- type: entity
+  id: KoronusHulkCogitator
+  parent: WH40KDecorIndustrialPropBase
+  name: choir cogitator
+  description: Banks of blackened contacts surround a single live data socket.
+  components:
+  - type: Sprite
+    sprite: _WH40K/Structures/Machines/modular_computer.rsi
+    state: base
+    drawdepth: Mobs
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-1.31,-1.31,1.31,1.31"
+        density: 200
+        mask: [MachineMask]
+        layer: [MidImpassable, LowImpassable, BulletImpassable]
+
+- type: entity
+  id: KoronusHulkReliquary
+  parent: WH40KDecorIndustrialPropBase
+  name: sealed incubation casket
+  description: The observation slit has been scratched from the inside.
+  components:
+  - type: Sprite
+    sprite: _WH40K/Structures/Machines/augmentation_capsule_chaos.rsi
+    state: closed
+    drawdepth: Mobs
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.41,-0.41,0.41,0.41"
+        density: 200
+        mask: [MachineMask]
+        layer: [MidImpassable, LowImpassable, BulletImpassable]
+
+- type: entity
+  id: KoronusHulkLoom
+  parent: WH40KDecorIndustrialPropBase
+  name: data loom
+  description: Long strips of punched prayer tape hang from the reader.
+  components:
+  - type: Sprite
+    sprite: _WH40K/Structures/Machines/data_conventer_ch.rsi
+    state: icon
+    drawdepth: Mobs
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.36,-0.36,0.36,0.36"
+        density: 200
+        mask: [MachineMask]
+        layer: [MidImpassable, LowImpassable, BulletImpassable]
+
+- type: entity
+  id: KoronusHulkPress
+  parent: WH40KDecorIndustrialPropBase
+  name: ore crusher
+  description: Flakes of oxidised metal cover the jaws.
+  components:
+  - type: Sprite
+    sprite: _WH40K/Structures/Machines/ore_extractor.rsi
+    state: icon
+    drawdepth: Mobs
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.48,-0.48,0.48,0.48"
+        density: 200
+        mask: [MachineMask]
+        layer: [MidImpassable, LowImpassable, BulletImpassable]
+
+- type: entity
+  id: KoronusHulkArm
+  parent: WH40KDecorIndustrialPropBase
+  name: dormant manipulator
+  description: A forge arm frozen in the middle of its last cycle.
+  components:
+  - type: Sprite
+    sprite: _WH40K/Structures/Machines/manipulator.rsi
+    state: icon
+    drawdepth: Mobs
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.37,-0.37,0.37,0.37"
+        density: 200
+        mask: [MachineMask]
+        layer: [MidImpassable, LowImpassable, BulletImpassable]
+
+- type: entity
+  id: KoronusHulkVotive
+  parent: WH40KDecorPropBase
+  name: votive candle
+  description: Wax runs down the rivets of a fixed brass holder.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/candles.rsi
+    layers:
+    - state: candle-big
+      color: "#decb8e"
+    - state: fire-candle-big
+      shader: unshaded
+  - type: PointLight
+    color: "#edaa57"
+    radius: 2.2
+    energy: 0.65

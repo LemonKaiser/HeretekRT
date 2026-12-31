@@ -1,7 +1,10 @@
 using System.Linq;
 using Content.Server._Mono.Company;
+using Content.Server._Mono.Sector.Depot;
 using Content.Server._NF.Bank;
 using Content.Shared._Mono.Company;
+using Content.Shared._Mono.Sector.Components;
+using Content.Shared._Mono.Sector.Datums;
 using Content.Shared._WH40K.Factions;
 using Content.Shared._WH40K.Factions.Capture;
 using Content.Shared.GameTicking;
@@ -22,6 +25,7 @@ public sealed partial class FactionCaptureSystem : EntitySystem
 {
     [Dependency] private BankSystem _bank = default!;
     [Dependency] private CompanyManager _companies = default!;
+    [Dependency] private StrategicDepotSystem _depot = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
@@ -74,6 +78,7 @@ public sealed partial class FactionCaptureSystem : EntitySystem
         foreach (var site in _sites.Values)
         {
             site.Number = ++_nextSiteNumber;
+            site.LastSyncedOwner = null;
             site.Progress.Reset(clearOwner: true);
             UpdateVisual(site);
         }
@@ -136,6 +141,7 @@ public sealed partial class FactionCaptureSystem : EntitySystem
         _windowAffiliations.Clear();
         foreach (var site in _sites.Values)
         {
+            site.LastSyncedOwner = null;
             site.Progress.Reset(clearOwner: true);
             UpdateVisual(site);
         }
@@ -156,6 +162,7 @@ public sealed partial class FactionCaptureSystem : EntitySystem
 
             site.Progress.Reset(clearOwner: false);
             UpdateVisual(site);
+            SyncStrategicOutpost(site);
         }
         _streaks.CloseWindow();
     }
@@ -222,6 +229,46 @@ public sealed partial class FactionCaptureSystem : EntitySystem
 
             site.Progress.Sample(site.Factions, elapsed, _hold);
             UpdateVisual(site);
+            SyncStrategicOutpost(site);
+        }
+    }
+
+    private void SyncStrategicOutpost(Site site)
+    {
+        if (!site.Installed || site.Grid is not { } grid || !TryComp<StrategicOutpostComponent>(grid, out var outpost))
+            return;
+
+        if (_windowEnd != null && (site.Progress.Contested || site.Progress.Challenger != null))
+        {
+            if (outpost.Control != SectorControl.Contested)
+            {
+                outpost.Control = SectorControl.Contested;
+                Dirty(grid, outpost);
+            }
+            return;
+        }
+
+        if (site.Progress.Owner is { } owner && IsValidFaction(owner))
+        {
+            if (site.LastSyncedOwner != owner)
+            {
+                site.LastSyncedOwner = owner;
+                var company = new ProtoId<CompanyPrototype>(owner);
+                if (outpost.Owner != company || outpost.Control != SectorControl.Controlled)
+                    _depot.ApplyExternalCapture(grid, outpost, company);
+            }
+            else if (outpost.Control == SectorControl.Contested && outpost.ClaimStart == null)
+            {
+                outpost.Control = outpost.Owner != null ? SectorControl.Controlled : SectorControl.Unclaimed;
+                Dirty(grid, outpost);
+            }
+            return;
+        }
+
+        if (outpost.Control == SectorControl.Contested && outpost.ClaimStart == null)
+        {
+            outpost.Control = outpost.Owner != null ? SectorControl.Controlled : SectorControl.Unclaimed;
+            Dirty(grid, outpost);
         }
     }
 
@@ -375,6 +422,7 @@ public sealed partial class FactionCaptureSystem : EntitySystem
         public System.Numerics.Vector2 Position;
         public bool Installed;
         public bool HasCapturePresence;
+        public string? LastSyncedOwner;
         public readonly HashSet<string> Factions = new();
         public readonly FactionCaptureProgress Progress = new();
     }

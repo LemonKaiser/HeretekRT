@@ -1,7 +1,9 @@
 using System.Numerics;
 using Content.Shared.Shuttles.Systems;
 using Content.Shared.Timing;
+using Content.Shared._Mono.Sector.Datums;
 using Content.Shared._WH40K.Activities;
+using Robust.Shared.Maths;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._WH40K.SectorMap.BUI;
@@ -19,6 +21,7 @@ public sealed class KoronusSectorInterfaceState
     public List<KoronusSectorRouteState> Routes;
     public List<KoronusActivityMarkerState> ActivityMarkers;
     public List<KoronusActivityDossierState> ActivityDossiers;
+    public List<KoronusStrategicOutpostState> StrategicOutposts;
     public KoronusSectorTravelState? WarpTravel;
 
     public KoronusSectorInterfaceState(
@@ -29,7 +32,8 @@ public sealed class KoronusSectorInterfaceState
         List<KoronusSectorRouteState> routes,
         KoronusSectorTravelState? warpTravel = null,
         List<KoronusActivityMarkerState>? activityMarkers = null,
-        List<KoronusActivityDossierState>? activityDossiers = null)
+        List<KoronusActivityDossierState>? activityDossiers = null,
+        List<KoronusStrategicOutpostState>? strategicOutposts = null)
     {
         Available = available;
         CanJump = canJump;
@@ -38,6 +42,7 @@ public sealed class KoronusSectorInterfaceState
         Routes = routes;
         ActivityMarkers = activityMarkers ?? [];
         ActivityDossiers = activityDossiers ?? [];
+        StrategicOutposts = strategicOutposts ?? [];
         WarpTravel = warpTravel;
     }
 
@@ -115,5 +120,47 @@ public sealed class KoronusSectorRouteState
         Enabled = enabled;
         TravelTimeMultiplier = travelTimeMultiplier;
         Bidirectional = bidirectional;
+    }
+}
+
+[Serializable, NetSerializable]
+public sealed class KoronusStrategicOutpostState
+{
+    public string SystemId;
+    public string OutpostName;
+    public SectorControl Control;
+    public string? OwnerId;
+    public string? OwnerName;
+    public Color? OwnerColor;
+    public int Fuel;
+    public int Munitions;
+    public int Parts;
+    public bool HasDrydock;
+    public Vector2? LocalSignalOffset;
+
+    public KoronusStrategicOutpostState(
+        string systemId,
+        string outpostName,
+        SectorControl control,
+        string? ownerId,
+        string? ownerName,
+        Color? ownerColor,
+        int fuel,
+        int munitions,
+        int parts,
+        bool hasDrydock,
+        Vector2? localSignalOffset = null)
+    {
+        SystemId = systemId;
+        OutpostName = outpostName;
+        Control = control;
+        OwnerId = ownerId;
+        OwnerName = ownerName;
+        OwnerColor = ownerColor;
+        Fuel = fuel;
+        Munitions = munitions;
+        Parts = parts;
+        HasDrydock = hasDrydock;
+        LocalSignalOffset = localSignalOffset;
     }
 }

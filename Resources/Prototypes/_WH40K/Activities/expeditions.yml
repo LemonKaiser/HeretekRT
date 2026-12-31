@@ -280,3 +280,141 @@
   threatLevel: Contained
   minimumHostiles: 1
   maximumHostiles: 3
+
+- type: koronusActivityTemplate
+  id: ExpeditionPromethiumTanker
+  family: VesselSignal
+  lane: Grid
+  risk: Moderate
+  reliability: Partial
+  titleLocId: koronus-expedition-tanker-title
+  summaryLocId: koronus-expedition-tanker-summary
+  preferredDayFocus: [ Trade, Raiders, Exploration ]
+  weight: 2
+  minimumLifetime: 2700
+  maximumLifetime: 4200
+  cooldown: 4200
+  execution: ExpeditionPromethiumTanker
+  objectivePrototype: KoronusExpeditionOreCore
+  minimumLivingParticipants: 1
+  participantRadius: 140
+  hostilePrototype: MobKoronusExpeditionRaider
+  threatFamily: Raider
+  threatLevel: Contained
+  minimumHostiles: 3
+  maximumHostiles: 6
+
+- type: koronusActivityTemplate
+  id: ExpeditionAutomatonGunship
+  family: Threat
+  lane: Grid
+  risk: High
+  reliability: Suspicious
+  titleLocId: koronus-expedition-zenith-title
+  summaryLocId: koronus-expedition-zenith-summary
+  preferredDayFocus: [ AncientSignal, Exploration ]
+  weight: 2
+  minimumLifetime: 2700
+  maximumLifetime: 4200
+  cooldown: 5400
+  execution: ExpeditionAutomatonGunship
+  objectivePrototype: KoronusExpeditionDataCore
+  minimumLivingParticipants: 1
+  participantRadius: 140
+  hostilePrototype: MobKoronusGunServitor
+  threatFamily: Warp
+  threatLevel: Contained
+  minimumHostiles: 3
+  maximumHostiles: 5
+
+- type: koronusActivityTemplate
+  id: ExpeditionImperialHauler
+  family: VesselSignal
+  lane: Grid
+  risk: Moderate
+  reliability: Partial
+  titleLocId: koronus-expedition-hauler-title
+  summaryLocId: koronus-expedition-hauler-summary
+  preferredDayFocus: [ Trade, Raiders, Rescue ]
+  weight: 2
+  minimumLifetime: 2700
+  maximumLifetime: 4200
+  cooldown: 4800
+  execution: ExpeditionImperialHauler
+  objectivePrototype: KoronusExpeditionSealedBonds
+  minimumLivingParticipants: 1
+  participantRadius: 160
+  hostilePrototype: MobKoronusCorsair
+  threatFamily: Raider
+  threatLevel: Contained
+  minimumHostiles: 4
+  maximumHostiles: 7
+
+- type: koronusActivityTemplate
+  id: ExpeditionHeretekBiolab
+  family: Threat
+  lane: Grid
+  risk: High
+  reliability: Suspicious
+  titleLocId: koronus-expedition-polaris-title
+  summaryLocId: koronus-expedition-polaris-summary
+  preferredDayFocus: [ Warp, AncientSignal ]
+  weight: 2
+  minimumLifetime: 2700
+  maximumLifetime: 4200
+  cooldown: 5400
+  execution: ExpeditionHeretekBiolab
+  objectivePrototype: KoronusExpeditionXenoSample
+  minimumLivingParticipants: 1
+  participantRadius: 160
+  hostilePrototype: MobKoronusExpeditionHeretic
+  threatFamily: Warp
+  threatLevel: Contained
+  minimumHostiles: 4
+  maximumHostiles: 8
+
+- type: koronusActivityTemplate
+  id: ExpeditionRuinedCruiser
+  family: Threat
+  lane: Grid
+  risk: High
+  reliability: Suspicious
+  titleLocId: koronus-expedition-jupiter-title
+  summaryLocId: koronus-expedition-jupiter-summary
+  preferredDayFocus: [ Warp, Raiders ]
+  weight: 2
+  minimumLifetime: 3000
+  maximumLifetime: 4500
+  cooldown: 6000
+  execution: ExpeditionRuinedCruiser
+  objectivePrototype: KoronusExpeditionContrabandLedger
+  minimumLivingParticipants: 1
+  participantRadius: 180
+  hostilePrototype: MobKoronusExpeditionHeretic
+  threatFamily: Warp
+  threatLevel: Contained
+  minimumHostiles: 5
+  maximumHostiles: 9
+
+- type: koronusActivityTemplate
+  id: ExpeditionCorruptedForge
+  family: Threat
+  lane: Grid
+  risk: High
+  reliability: Suspicious
+  titleLocId: koronus-expedition-sevastopol-title
+  summaryLocId: koronus-expedition-sevastopol-summary
+  preferredDayFocus: [ AncientSignal, Exploration ]
+  weight: 2
+  minimumLifetime: 3000
+  maximumLifetime: 4500
+  cooldown: 6000
+  execution: ExpeditionCorruptedForge
+  objectivePrototype: KoronusExpeditionRelicCasket
+  minimumLivingParticipants: 1
+  participantRadius: 180
+  hostilePrototype: MobKoronusForgeServitor
+  threatFamily: Warp
+  threatLevel: Contained
+  minimumHostiles: 4
+  maximumHostiles: 8

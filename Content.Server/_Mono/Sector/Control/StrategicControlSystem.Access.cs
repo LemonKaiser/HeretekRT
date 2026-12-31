@@ -52,7 +52,7 @@ public sealed partial class StrategicControlSystem
 
         var id = args.CompanyId;
         if (string.IsNullOrWhiteSpace(id) || id == "None" || id == outpost.Owner?.Id ||
-            !_protos.TryIndex<CompanyPrototype>(id, out var recipient))
+            !_protos.TryIndex<CompanyPrototype>(id, out var recipient) || recipient.Disabled)
         {
             _popup.PopupEntity(Loc.GetString("strategic-control-company-invalid"), ent.Owner, args.Actor);
             return;
@@ -82,7 +82,7 @@ public sealed partial class StrategicControlSystem
             return;
         }
 
-        if (!_protos.TryIndex<CompanyPrototype>(id, out var proto))
+        if (!_protos.TryIndex<CompanyPrototype>(id, out var proto) || proto.Disabled)
         {
             _popup.PopupEntity(Loc.GetString("strategic-control-company-unknown"), ent.Owner, args.Actor);
             UpdateUi(ent.Owner, args.Actor);
@@ -126,7 +126,7 @@ public sealed partial class StrategicControlSystem
         var removed = outpost.DrydockExtraCompanies.RemoveAll(c => c.Id == id);
         if (removed > 0)
             outpost.StockAccessRevision++;
-        if (!_protos.TryIndex<CompanyPrototype>(id, out var proto))
+        if (!_protos.TryIndex<CompanyPrototype>(id, out var proto) || proto.Disabled)
         {
             _popup.PopupEntity(Loc.GetString("strategic-control-company-unknown"), ent.Owner, args.Actor);
             UpdateUi(ent.Owner, args.Actor);

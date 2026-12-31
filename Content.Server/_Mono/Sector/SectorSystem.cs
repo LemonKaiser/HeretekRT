@@ -2,14 +2,19 @@ using System.Linq;
 using System.Numerics;
 using System.Text;
 using Content.Server.GameTicking;
+using Content.Server._WH40K.SectorMap.Systems;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Components;
 using Content.Shared._Mono.Sector.Datums;
+using Content.Shared._Mono.Sector.Drydock;
 using Content.Shared._Mono.Ships.Components;
+using Content.Shared._WH40K.SectorMap.BUI;
 using Content.Shared.GameTicking;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Station.Components;
+using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -20,6 +25,7 @@ public sealed partial class SectorSystem : EntitySystem
     [Dependency] private SharedTransformSystem _xform = default!;
     [Dependency] private GameTicker _ticker = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private KoronusSectorRuleSystem _koronusSector = default!;
 
     private const int MaxControlChanges = 128;
     private const int MaxSectionLength = 8192;
@@ -65,10 +71,10 @@ public sealed partial class SectorSystem : EntitySystem
         Dirty(outpost);
     }
 
-    public (SectorControl Control, ProtoId<CompanyPrototype>? Owner) GetSectorControl(Vector2 world)
+    public (SectorControl Control, ProtoId<CompanyPrototype>? Owner) GetSectorControl(Vector2 world, MapId? mapId = null)
     {
         _sites.Clear();
-        CollectSites(_sites);
+        CollectSites(_sites, mapId ?? _ticker.DefaultMap);
         _territories.Update(_sites);
         if (_territories.TerritoryAt(world) is not { } index)
             return (SectorControl.Unclaimed, null);
@@ -77,26 +83,75 @@ public sealed partial class SectorSystem : EntitySystem
         return (site.Control, site.Control == SectorControl.Controlled ? site.Owner : null);
     }
 
-    public SectorMapStateMessage BuildMapState()
+    public SectorMapStateMessage BuildMapState(MapId? mapId = null)
     {
         var msg = new SectorMapStateMessage();
-        CollectSites(msg.Outposts);
+        CollectSites(msg.Outposts, mapId);
         return msg;
     }
 
-    private bool IsPublicSite(EntityUid uid, IFFComponent iff, TransformComponent xform)
+    public List<KoronusStrategicOutpostState> GetKoronusOutpostStates(MapId viewerMap, Vector2 viewerWorldPos)
+    {
+        var result = new List<KoronusStrategicOutpostState>();
+        const IFFFlags excluded = IFFFlags.Hide | IFFFlags.HideLabel | IFFFlags.HideLabelAlways | IFFFlags.IsPlayerShuttle;
+        var query = AllEntityQuery<StrategicOutpostComponent, IFFComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var outpost, out var iff, out var xform))
+        {
+            if (TerminatingOrDeleted(uid) || !HasComp<StationMemberComponent>(uid) || !HasComp<MapGridComponent>(uid) ||
+                (iff.Flags & excluded) != 0 || HasComp<VesselComponent>(uid))
+                continue;
+
+            if (!_koronusSector.TryGetSystemId(xform.MapID, out var systemId))
+                continue;
+
+            string? ownerId = null;
+            string? ownerName = null;
+            Color? ownerColor = null;
+            if (outpost.Owner is { } owner && owner.Id != "None" &&
+                _prototypes.TryIndex(owner, out var companyProto) && !companyProto.Disabled)
+            {
+                ownerId = companyProto.ID;
+                ownerName = Loc.TryGetString(companyProto.Name, out var localized) ? localized : companyProto.Name;
+                ownerColor = companyProto.Color;
+            }
+
+            Vector2? localOffset = xform.MapID == viewerMap
+                ? _xform.GetWorldPosition(xform) - viewerWorldPos
+                : null;
+
+            result.Add(new KoronusStrategicOutpostState(
+                systemId,
+                Name(uid),
+                outpost.Control,
+                ownerId,
+                ownerName,
+                ownerColor,
+                outpost.Pools.GetValueOrDefault(StrategicResource.Fuel),
+                outpost.Pools.GetValueOrDefault(StrategicResource.Munitions),
+                outpost.Pools.GetValueOrDefault(StrategicResource.Parts),
+                HasComp<DrydockComponent>(uid),
+                localOffset));
+        }
+
+        return result;
+    }
+
+    private bool IsPublicSite(EntityUid uid, IFFComponent iff, TransformComponent xform, MapId? targetMap = null)
     {
         const IFFFlags excluded = IFFFlags.Hide | IFFFlags.HideLabel | IFFFlags.HideLabelAlways | IFFFlags.IsPlayerShuttle;
-        return xform.MapID == _ticker.DefaultMap && (iff.Flags & excluded) == 0 && !HasComp<VesselComponent>(uid) &&
+        var mapAllowed = targetMap != null
+            ? xform.MapID == targetMap.Value
+            : xform.MapID == _ticker.DefaultMap || _koronusSector.TryGetSystemId(xform.MapID, out _);
+        return mapAllowed && (iff.Flags & excluded) == 0 && !HasComp<VesselComponent>(uid) &&
                !EntityManager.IsQueuedForDeletion(uid);
     }
 
-    private void CollectSites(List<SectorMapOutpostDto> sites)
+    private void CollectSites(List<SectorMapOutpostDto> sites, MapId? targetMap = null)
     {
         var query = EntityQueryEnumerator<StationMemberComponent, MapGridComponent, IFFComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out _, out _, out var iff, out var xform))
         {
-            if (!IsPublicSite(uid, iff, xform))
+            if (!IsPublicSite(uid, iff, xform, targetMap))
                 continue;
 
             var site = new SectorMapOutpostDto();
@@ -111,7 +166,8 @@ public sealed partial class SectorSystem : EntitySystem
                 site.Parts = outpost.Pools.GetValueOrDefault(StrategicResource.Parts);
             }
             else if (TryComp(uid, out CompanyComponent? company) && company.CompanyName != "None" &&
-                     _prototypes.HasIndex(company.CompanyName) && !company.SectorHidden)
+                     _prototypes.TryIndex(company.CompanyName, out var companyProto) && !companyProto.Disabled &&
+                     !company.SectorHidden)
             {
                 site.SectorRadius = company.SectorRadius;
                 site.Control = SectorControl.Controlled;
@@ -248,6 +304,13 @@ public sealed partial class SectorSystem : EntitySystem
 
     private void OnRequestMap(RequestSectorMapMessage msg, EntitySessionEventArgs args)
     {
-        RaiseNetworkEvent(BuildMapState(), args.SenderSession);
+        MapId? targetMap = null;
+        if (args.SenderSession.AttachedEntity is { } actor && TryComp(actor, out TransformComponent? xform) &&
+            _koronusSector.TryGetSystemId(xform.MapID, out _))
+        {
+            targetMap = xform.MapID;
+        }
+
+        RaiseNetworkEvent(BuildMapState(targetMap), args.SenderSession);
     }
 }

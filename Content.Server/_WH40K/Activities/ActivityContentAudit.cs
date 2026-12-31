@@ -108,7 +108,7 @@ public sealed partial class ActivityContentAudit : EntitySystem
         }
 
         var discarded = new List<EntityUid>();
-        var query = EntityQueryEnumerator<TransformComponent>();
+        var query = AllEntityQuery<TransformComponent>();
         while (query.MoveNext(out var uid, out var transform))
         {
             if (uid == grid || !IsOnGrid(transform, grid))
@@ -119,7 +119,10 @@ public sealed partial class ActivityContentAudit : EntitySystem
             // Stock display surfaces can serialize references to the loot being discarded.
             // Retaining those references would send deleted entity ids to connected clients.
             RemComp<ItemPlacerComponent>(uid);
-            if (ShouldDiscardImportedSetPieceEntity(uid))
+            // Strip StationAnchorComponent before deleting so DetachEntity doesn't trigger
+            // StationAnchorSystem.OnAnchorStationChange on a grid without ShuttleComponent.
+            var isStationAnchor = RemComp<StationAnchorComponent>(uid);
+            if (isStationAnchor || ShouldDiscardImportedSetPieceEntity(uid))
                 discarded.Add(uid);
         }
 
@@ -129,7 +132,7 @@ public sealed partial class ActivityContentAudit : EntitySystem
                 Del(uid);
         }
 
-        query = EntityQueryEnumerator<TransformComponent>();
+        query = AllEntityQuery<TransformComponent>();
         while (query.MoveNext(out var uid, out var transform))
         {
             if (uid != grid && IsOnGrid(transform, grid) && !TryValidateSetPieceEntity(uid, out reason))

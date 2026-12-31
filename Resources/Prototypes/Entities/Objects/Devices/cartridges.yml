@@ -59,9 +59,7 @@
       ui: !type:NetProbeUi
     - type: Cartridge
       programName: net-probe-program-name
-      icon:
-        sprite: Structures/Machines/server.rsi
-        state: server
+      icon: /Textures/_WH40K/Interface/PDA/Applications/netprobe.png
     - type: NetProbeCartridge
 
 - type: entity
@@ -80,9 +78,7 @@
       ui: !type:LogProbeUi
     - type: Cartridge
       programName: log-probe-program-name
-      icon:
-        sprite: _NF/Structures/Doors/Airlocks/Standard/nfsd.rsi # Frontier: Swap security to NFSD
-        state: closed
+      icon: /Textures/_WH40K/Interface/PDA/Applications/logprobe.png
     - type: LogProbeCartridge
 
 - type: entity
@@ -124,9 +120,7 @@
       state: cart-med
     - type: Cartridge
       programName: med-tek-program-name
-      icon:
-        sprite: Objects/Specific/Medical/healthanalyzer.rsi
-        state: icon
+      icon: /Textures/_WH40K/Interface/PDA/Applications/medtek.png
     - type: MedTekCartridge
 
 - type: entity

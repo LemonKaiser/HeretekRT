@@ -1,6 +1,6 @@
 using System.Text;
+using Content.Client.UserInterface.Systems.Chat.RichText;
 using Content.Shared._Forge.Text;
-using Robust.Shared.Maths;
 using Robust.Shared.Utility;
 
 namespace Content.Client.UserInterface.Controls;
@@ -436,7 +436,7 @@ public sealed class FormattedMessageTypewriter
 
     private static void AddTransparentText(FormattedMessage result, string text)
     {
-        result.PushColor(Color.Transparent);
+        result.PushTag(new MarkupNode(TypewriterHiddenTag.TagName, null, null));
         result.AddText(text);
         result.Pop();
     }

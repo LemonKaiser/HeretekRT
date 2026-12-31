@@ -16,8 +16,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WH40K.Lootbox;
 
 /// <summary>
-/// Generates the contents of a lootbox when a player opens it, then closes the box again once its
-/// reset delay has passed and clears any loot that was left behind.
+/// Generates loot on opening. Renewable boxes close and clear leftover loot after their reset delay.
 /// </summary>
 public sealed class Wh40kLootboxSystem : EntitySystem
 {
@@ -47,7 +46,7 @@ public sealed class Wh40kLootboxSystem : EntitySystem
         var query = EntityQueryEnumerator<Wh40kLootboxComponent>();
         while (query.MoveNext(out var uid, out var lootbox))
         {
-            if (lootbox.NextResetTime is not { } resetTime || resetTime > _timing.CurTime)
+            if (!lootbox.AutoReset || lootbox.NextResetTime is not { } resetTime || resetTime > _timing.CurTime)
                 continue;
 
             Reset((uid, lootbox));
@@ -65,7 +64,7 @@ public sealed class Wh40kLootboxSystem : EntitySystem
     private void OnAfterOpen(Entity<Wh40kLootboxComponent> ent, ref StorageAfterOpenEvent args)
     {
         // The loot of the current cycle has already been generated, reopening only shows what is left.
-        if (ent.Comp.NextResetTime != null)
+        if (ent.Comp.Depleted || ent.Comp.NextResetTime != null)
             return;
 
         if (!_prototype.TryIndex(ent.Comp.Profile, out var profile))
@@ -74,8 +73,11 @@ public sealed class Wh40kLootboxSystem : EntitySystem
             return;
         }
 
-        ent.Comp.NextResetTime = _timing.CurTime + ent.Comp.ResetDelay;
-        ent.Comp.SpawnedLoot.Clear();
+        if (ent.Comp.AutoReset)
+            ent.Comp.NextResetTime = _timing.CurTime + ent.Comp.ResetDelay;
+        else
+            ent.Comp.Depleted = true;
+
         GenerateLoot(ent, profile);
     }
 
@@ -146,7 +148,8 @@ public sealed class Wh40kLootboxSystem : EntitySystem
             if (rollRarity)
                 _rarity.TryRollRarity(spawned, rarityCap, rarityLuck);
 
-            ent.Comp.SpawnedLoot.Add(spawned);
+            if (ent.Comp.AutoReset)
+                ent.Comp.SpawnedLoot.Add(spawned);
         }
     }
 

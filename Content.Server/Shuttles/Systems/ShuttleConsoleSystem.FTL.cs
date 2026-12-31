@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Server.Power.EntitySystems; // Mono
+using Content.Server._Mono.Sector;
 using Content.Server._WH40K.Activities;
 using Content.Server._WH40K.SectorMap.Systems;
 using Content.Server.Shuttles.Components;
@@ -34,6 +35,7 @@ public sealed partial class ShuttleConsoleSystem
     [Dependency] private KoronusSectorResidencySystem _koronusResidency = default!;
     [Dependency] private KoronusActivityDirectorSystem _koronusActivities = default!;
     [Dependency] private KoronusWarpEncounterSystem _koronusWarp = default!;
+    [Dependency] private SectorSystem _sectorSystem = default!;
     [Dependency] private LocalizedEntityNameSystem _displayNames = default!;
     [Dependency] private IRobustRandom _random = default!;
 
@@ -439,9 +441,10 @@ public sealed partial class ShuttleConsoleSystem
             sectorState = _koronusSector.GetInterfaceState(shuttleMap, mapState.FTLState == FTLState.Available);
         }
 
+        var shipPos = _transform.ToMapCoordinates(Transform(shuttleUid).Coordinates).Position;
         sectorState.ActivityMarkers = _koronusActivities.GetMarkers();
-        sectorState.ActivityDossiers = _koronusActivities.GetDossiers(shuttleMap,
-            _transform.ToMapCoordinates(Transform(shuttleUid).Coordinates).Position);
+        sectorState.ActivityDossiers = _koronusActivities.GetDossiers(shuttleMap, shipPos);
+        sectorState.StrategicOutposts = _sectorSystem.GetKoronusOutpostStates(shuttleMap, shipPos);
         return sectorState;
     }
 

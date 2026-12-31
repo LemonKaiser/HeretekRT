@@ -1,0 +1,43 @@
+- type: entity
+  id: MarkerKoronusDungeonHostile
+  parent: MarkerBase
+  name: Koronus dungeon hostile marker
+  suffix: WH40K, Map Marker
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+
+- type: entity
+  id: MarkerKoronusDungeonLoot
+  parent: MarkerBase
+  name: Koronus dungeon loot marker
+  suffix: WH40K, Map Marker
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+
+- type: entity
+  id: MarkerKoronusDungeonDock
+  parent: MarkerBase
+  name: Koronus boarding collar marker
+  suffix: WH40K, Map Marker
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: blue
+
+- type: entity
+  id: MarkerKoronusDungeonObjective
+  parent: MarkerBase
+  name: Koronus objective marker
+  suffix: WH40K, Map Marker
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: pink

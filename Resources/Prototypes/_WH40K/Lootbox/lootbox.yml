@@ -90,3 +90,35 @@
     sprite: _WH40K/Structures/Storage/Crates/lootbox_tier4.rsi
   - type: Wh40kLootbox
     profile: Wh40kLootboxTier4
+
+- type: entity
+  parent: Wh40kLootboxTier1
+  id: Wh40kLootboxTier1SingleUse
+  suffix: WH40K, Tier 1, single use
+  components:
+  - type: Wh40kLootbox
+    autoReset: false
+
+- type: entity
+  parent: Wh40kLootboxTier2
+  id: Wh40kLootboxTier2SingleUse
+  suffix: WH40K, Tier 2, single use
+  components:
+  - type: Wh40kLootbox
+    autoReset: false
+
+- type: entity
+  parent: Wh40kLootboxTier3
+  id: Wh40kLootboxTier3SingleUse
+  suffix: WH40K, Tier 3, single use
+  components:
+  - type: Wh40kLootbox
+    autoReset: false
+
+- type: entity
+  parent: Wh40kLootboxTier4
+  id: Wh40kLootboxTier4SingleUse
+  suffix: WH40K, Tier 4, single use, DO NOT MAP
+  components:
+  - type: Wh40kLootbox
+    autoReset: false

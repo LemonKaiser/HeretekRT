@@ -453,7 +453,7 @@ public sealed partial class StrategicControlWindow : FancyWindow
         {
             foreach (var company in _prototypes.EnumeratePrototypes<CompanyPrototype>().OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase))
             {
-                if (company.ID == "None" || company.ID == state.Owner?.Id)
+                if (company.ID == "None" || company.Disabled || company.ID == state.Owner?.Id)
                     continue;
 
                 RecipientOption.AddItem(company.Name);

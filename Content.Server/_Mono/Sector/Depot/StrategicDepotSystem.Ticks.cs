@@ -162,44 +162,6 @@ public sealed partial class StrategicDepotSystem
         return true;
     }
 
-    private void TickMaterialUpkeep(EntityUid grid, StrategicMaterialStorageComponent storage, StrategicOutpostComponent outpost)
-    {
-        if (storage.UpkeepIntervalSeconds <= 0f)
-            return;
-
-        if (storage.NextUpkeep <= TimeSpan.Zero)
-        {
-            storage.NextUpkeep = _timing.CurTime + TimeSpan.FromSeconds(storage.UpkeepIntervalSeconds);
-            Dirty(grid, storage);
-            return;
-        }
-
-        if (_timing.CurTime < storage.NextUpkeep)
-            return;
-
-        storage.NextUpkeep = _timing.CurTime + TimeSpan.FromSeconds(storage.UpkeepIntervalSeconds);
-
-        var n = storage.Materials.Values.Sum();
-
-        if (n <= 0)
-            return;
-
-        var cost = storage.UpkeepBaseCash
-                   + storage.UpkeepLinearPerUnit * n
-                   + storage.UpkeepQuadraticPerUnit * n * n;
-        var cash = Math.Clamp((int)Math.Ceiling(cost), 0, storage.UpkeepCashCap);
-
-        if (outpost.Balance < cash)
-        {
-            Dirty(grid, storage);
-            return;
-        }
-
-        outpost.Balance -= cash;
-        Dirty(grid, outpost);
-        Dirty(grid, storage);
-    }
-
     private void TickPassiveIncome(EntityUid grid, StrategicOutpostComponent outpost)
     {
         if (outpost.PassiveIncome <= 0 || outpost.PassiveIncomeInterval <= 0f)

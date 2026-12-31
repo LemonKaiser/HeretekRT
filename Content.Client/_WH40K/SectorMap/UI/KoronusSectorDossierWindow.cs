@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Client.UserInterface.Controls;
+using Content.Shared._Mono.Sector.Datums;
 using Content.Shared._WH40K.Activities;
 using Content.Shared._WH40K.SectorMap;
 using Content.Shared._WH40K.SectorMap.BUI;
@@ -71,6 +72,8 @@ public sealed partial class KoronusSectorDossierWindow : FancyWindow
         var signature = $"{selectedSystem}:{selected?.Name}:{selected?.Enabled}:{selected?.Current}:{state.CurrentSystem}:{state.CanJump}:" +
                         $"{state.WarpTravel?.DestinationSystem}:{state.WarpTravel?.Incident}:" +
                         string.Join(';', state.Routes.Select(route => $"{route.From}:{route.To}:{route.RouteClass}:{route.TravelTimeMultiplier}")) +
+                        string.Join(';', state.StrategicOutposts.Select(outpost =>
+                            $"{outpost.SystemId}:{outpost.OutpostName}:{outpost.Control}:{outpost.OwnerId}:{outpost.Fuel}:{outpost.Munitions}:{outpost.Parts}:{outpost.LocalSignalOffset}")) +
                         string.Join(';', state.ActivityDossiers.Select(activity =>
                             $"{activity.InstanceId}:{activity.State}:{Math.Ceiling((activity.ExpiresAt - now).TotalMinutes)}:{activity.LocalSignalOffset}"));
         if (_signature == signature)
@@ -123,6 +126,75 @@ public sealed partial class KoronusSectorDossierWindow : FancyWindow
         }
 
         _activities.RemoveAllChildren();
+        var outposts = state.StrategicOutposts
+            .Where(outpost => selected == null || outpost.SystemId == selected.Id)
+            .OrderBy(outpost => outpost.SystemId)
+            .ToArray();
+        if (outposts.Length > 0)
+        {
+            AddText(Loc.GetString("koronus-sector-dossier-outposts", ("count", outposts.Length)));
+            foreach (var outpost in outposts)
+            {
+                var entry = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4 };
+                var titleLabel = new RichTextLabel();
+                titleLabel.SetMessage(outpost.OutpostName, Color.FromHex("#E4CE98"));
+                entry.AddChild(titleLabel);
+
+                var systemName = KoronusLocalization.GetString(
+                    state.Systems.FirstOrDefault(s => s.Id == outpost.SystemId)?.Name ?? outpost.SystemId);
+                var statusText = outpost.Control switch
+                {
+                    SectorControl.Contested => Loc.GetString("koronus-sector-outpost-contested",
+                        ("owner", outpost.OwnerName ?? Loc.GetString("koronus-sector-outpost-unclaimed"))),
+                    SectorControl.Controlled when outpost.OwnerName != null => Loc.GetString("koronus-sector-outpost-controlled",
+                        ("owner", outpost.OwnerName)),
+                    _ => Loc.GetString("koronus-sector-outpost-unclaimed"),
+                };
+                var statusColor = outpost.Control switch
+                {
+                    SectorControl.Contested => Color.FromHex("#EDAD42"),
+                    SectorControl.Controlled when outpost.OwnerColor is { } ownerColor => ownerColor,
+                    _ => Color.FromHex("#9DA7A3"),
+                };
+                var statusLabel = new RichTextLabel();
+                statusLabel.SetMessage(Loc.GetString("koronus-sector-outpost-location",
+                    ("system", systemName), ("status", statusText)), statusColor);
+                entry.AddChild(statusLabel);
+
+                var resourcesLabel = new RichTextLabel();
+                var resourcesText = Loc.GetString("koronus-sector-outpost-pools",
+                    ("fuel", outpost.Fuel), ("munitions", outpost.Munitions), ("parts", outpost.Parts));
+                if (outpost.HasDrydock)
+                    resourcesText += "\n" + Loc.GetString("koronus-sector-outpost-drydock");
+                if (outpost.LocalSignalOffset is { } signalOffset)
+                    resourcesText += "\n" + Loc.GetString("koronus-sector-dossier-local-signal",
+                        ("distance", (int) MathF.Round(signalOffset.Length())),
+                        ("direction", Loc.GetString($"koronus-direction-{signalOffset.ToWorldAngle().GetDir().ToString().ToLowerInvariant()}")));
+                resourcesLabel.SetMessage(resourcesText);
+                entry.AddChild(resourcesLabel);
+
+                var locate = new Button { Text = Loc.GetString("koronus-sector-dossier-locate"), HorizontalExpand = true };
+                locate.OnPressed += _ => SystemSelected?.Invoke(outpost.SystemId);
+                entry.AddChild(locate);
+
+                var card = new PanelContainer
+                {
+                    PanelOverride = new StyleBoxFlat
+                    {
+                        BackgroundColor = Color.FromHex("#1D1710"),
+                        BorderColor = statusColor.WithAlpha(0.85f),
+                        BorderThickness = new Thickness(1),
+                        ContentMarginLeftOverride = 10,
+                        ContentMarginRightOverride = 10,
+                        ContentMarginTopOverride = 8,
+                        ContentMarginBottomOverride = 8,
+                    },
+                };
+                card.AddChild(entry);
+                _activities.AddChild(card);
+            }
+        }
+
         var activities = state.ActivityDossiers.Where(activity =>
                 activity.State is KoronusActivityState.Available or KoronusActivityState.Engaged &&
                 (selected == null || activity.SystemId == selected.Id ||

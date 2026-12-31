@@ -128,12 +128,6 @@ public sealed partial class StrategicDepotSystem : EntitySystem
             TickIo(grid, outpost);
         }
 
-        var materialQuery = EntityQueryEnumerator<StrategicMaterialStorageComponent, StrategicOutpostComponent>();
-        while (materialQuery.MoveNext(out var grid, out var storage, out var outpost))
-        {
-            TickMaterialUpkeep(grid, storage, outpost);
-        }
-
         if (_timing.CurTime < _nextUiRefresh)
             return;
 
@@ -206,7 +200,7 @@ public sealed partial class StrategicDepotSystem : EntitySystem
     {
         company = default;
         if (!TryComp(actor, out CompanyComponent? comp) || comp.CompanyName.Id is null or "None" ||
-            !_protos.HasIndex(comp.CompanyName))
+            !_protos.TryIndex(comp.CompanyName, out var proto) || proto.Disabled)
             return false;
 
         company = comp.CompanyName;
