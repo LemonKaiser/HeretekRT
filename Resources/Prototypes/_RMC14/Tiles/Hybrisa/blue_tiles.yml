@@ -24,6 +24,10 @@
   parent: RMCFloorHybrisaBlueFull
   id: RMCFloorHybrisaBlueSupermart
   sprite: /Textures/_RMC14/Tiles/hybrisa/supermartfloor1.png
+  name: tiles-hybrisa-supermartfloor1
+  variants: 1
+  placementVariants: [ 1.0 ]
+  itemDrop: RMCFloorHybrisaBlueSupermartItem
 
 - type: tile
   parent: RMCFloorHybrisaBlueFull
@@ -105,6 +109,10 @@
   parent: RMCFloorHybrisaBlueCarpet
   id: RMCFloorHybrisaBluePatternCarpet
   sprite: /Textures/_RMC14/Tiles/hybrisa/carpetpatternblue.png
+  name: tiles-hybrisa-carpetpatternblue
+  variants: 1
+  placementVariants: [ 1.0 ]
+  itemDrop: RMCFloorHybrisaBluePatternCarpetItem
 
 - type: tile
   parent: RMCFloorHybrisaBlueCarpet

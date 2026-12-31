@@ -322,9 +322,10 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             return;
 
         // Mono - MapCoordinates -> EntityCoordinates
+        var instigator = user != null && HasComp<Content.Server.Salvage.SharedDistrictComponent>(pos.MapUid) ? user : null;
         QueueExplosion(gridPos!.Value, typeId, totalIntensity, slope, maxTileIntensity, user ?? uid, tileBreakScale, maxTileBreak, canCreateVacuum,
             addLog: false, blockSpaceBossDamage: _spaceBosses.IsProtectedDamageSource(uid),
-            bossAttack: HasComp<Content.Server._WH40K.Bosses.Wh40kBossMinionComponent>(uid));
+            bossAttack: HasComp<Content.Server._WH40K.Bosses.Wh40kBossMinionComponent>(uid), instigator: instigator);
 
         if (!addLog)
             return;
@@ -368,7 +369,7 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
 
     // Mono - MapCoordinates -> EntityCoordinates
     /// <summary>
-    ///     Queue an explosion, with a specified epicenter and set of starting tiles.
+    ///     Mono - Queue an explosion, with a specified epicenter and set of starting tiles.
     /// </summary>
     public void QueueExplosion(EntityCoordinates epicenter,
         string typeId,
@@ -381,7 +382,8 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         bool canCreateVacuum = true,
         bool addLog = true,
         bool blockSpaceBossDamage = false,
-        bool bossAttack = false)
+        bool bossAttack = false,
+        EntityUid? instigator = null)
     {
         if (totalIntensity <= 0 || slope <= 0)
             return;
@@ -416,6 +418,8 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             // they are close enough to combine so just add total intensity and prevent queuing another one
             queued.TotalIntensity += totalIntensity;
             queued.CanIgnite |= canIgnite;
+            if (queued.Instigator != instigator)
+                queued.Instigator = null;
             return;
         }
 
@@ -432,7 +436,8 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             CanIgnite = canIgnite,
             Cause = cause,
             BlockSpaceBossDamage = blockSpaceBossDamage,
-            BossAttack = bossAttack
+            BossAttack = bossAttack,
+            Instigator = instigator
         };
         _explosionQueue.Enqueue(boom);
         _queuedExplosions.Add(boom);
@@ -530,7 +535,7 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             _damageableSystem,
             queued.BlockSpaceBossDamage,
             queued.BossAttack,
-            npcCombatOnly);
+            npcCombatOnly) { Instigator = queued.Instigator };
     }
 
     private void CameraShake(float range, MapCoordinates epicenter, float totalIntensity, bool npcCombatOnly = false)

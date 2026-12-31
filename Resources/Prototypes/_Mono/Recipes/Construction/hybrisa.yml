@@ -1,0 +1,229 @@
+- type: construction
+  id: RMCBenchLeft
+  name: construction-name-mono-rmcbench-left
+  description: construction-desc-mono-rmcbench-left
+  graph: RMCBenchLeft
+  startNode: start
+  targetNode: built
+  category: construction-category-furniture
+  icon: { sprite: _RMC14/Structures/Furniture/bench.rsi, state: bench_left }
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: RMCBenchLeft
+  start: start
+  graph:
+  - node: start
+    actions:
+    - !type:DestroyEntity {}
+    edges:
+    - to: built
+      completed:
+      - !type:SnapToGrid {}
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 2
+      - material: Cloth
+        amount: 1
+  - node: built
+    entity: RMCBenchLeft
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      - !type:SpawnPrototype
+        prototype: MaterialCloth1
+        amount: 1
+      steps:
+      - tool: Screwing
+        doAfter: 2
+
+- type: construction
+  id: RMCBenchRight
+  name: construction-name-mono-rmcbench-right
+  description: construction-desc-mono-rmcbench-right
+  graph: RMCBenchRight
+  startNode: start
+  targetNode: built
+  category: construction-category-furniture
+  icon: { sprite: _RMC14/Structures/Furniture/bench.rsi, state: bench_right }
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: RMCBenchRight
+  start: start
+  graph:
+  - node: start
+    actions:
+    - !type:DestroyEntity {}
+    edges:
+    - to: built
+      completed:
+      - !type:SnapToGrid {}
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 2
+      - material: Cloth
+        amount: 1
+  - node: built
+    entity: RMCBenchRight
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      - !type:SpawnPrototype
+        prototype: MaterialCloth1
+        amount: 1
+      steps:
+      - tool: Screwing
+        doAfter: 2
+
+- type: construction
+  id: CMChairComfyTeal
+  name: construction-name-mono-cmchair-comfy-teal
+  description: construction-desc-mono-cmchair-comfy-teal
+  graph: CMChairComfyTeal
+  startNode: start
+  targetNode: built
+  category: construction-category-furniture
+  icon: { sprite: _RMC14/Structures/Furniture/chairs.rsi, state: comfychair_teal }
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: CMChairComfyTeal
+  start: start
+  graph:
+  - node: start
+    actions:
+    - !type:DestroyEntity {}
+    edges:
+    - to: built
+      completed:
+      - !type:SnapToGrid {}
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 2
+      - material: Cloth
+        amount: 1
+  - node: built
+    entity: CMChairComfyTeal
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      - !type:SpawnPrototype
+        prototype: MaterialCloth1
+        amount: 1
+      steps:
+      - tool: Screwing
+        doAfter: 2
+
+- type: construction
+  id: CMChairComfyOrange
+  name: construction-name-mono-cmchair-comfy-orange
+  description: construction-desc-mono-cmchair-comfy-orange
+  graph: CMChairComfyOrange
+  startNode: start
+  targetNode: built
+  category: construction-category-furniture
+  icon: { sprite: _RMC14/Structures/Furniture/chairs.rsi, state: comfychair_orange }
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: CMChairComfyOrange
+  start: start
+  graph:
+  - node: start
+    actions:
+    - !type:DestroyEntity {}
+    edges:
+    - to: built
+      completed:
+      - !type:SnapToGrid {}
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 2
+      - material: Cloth
+        amount: 1
+  - node: built
+    entity: CMChairComfyOrange
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      - !type:SpawnPrototype
+        prototype: MaterialCloth1
+        amount: 1
+      steps:
+      - tool: Screwing
+        doAfter: 2
+
+- type: construction
+  id: RMCBookcase
+  name: construction-name-mono-rmcbookcase
+  description: construction-desc-mono-rmcbookcase
+  graph: RMCBookcase
+  startNode: start
+  targetNode: built
+  category: construction-category-furniture
+  icon: { sprite: _RMC14/Structures/Furniture/bookshelf.rsi, state: book-0 }
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: RMCBookcase
+  start: start
+  graph:
+  - node: start
+    actions:
+    - !type:DestroyEntity {}
+    edges:
+    - to: built
+      completed:
+      - !type:SnapToGrid {}
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 2
+  - node: built
+    entity: RMCBookcase
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      steps:
+      - tool: Screwing
+        doAfter: 2

@@ -58,8 +58,11 @@
 - type: tile
   parent: RMCFloorHybrisaGreenBase
   id: RMCFloorHybrisaGreenCarpet
-  name: rmc-tile-green-carpet
+  name: tiles-hybrisa-carpetgreen
   sprite: /Textures/_RMC14/Tiles/hybrisa/carpetgreen.png
+  variants: 1
+  placementVariants: [ 1.0 ]
+  itemDrop: RMCFloorHybrisaGreenCarpetItem
 
 - type: tile
   parent: RMCFloorHybrisaGreenCarpet

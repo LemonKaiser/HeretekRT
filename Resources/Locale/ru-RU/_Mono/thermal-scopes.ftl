@@ -1,0 +1,12 @@
+thermal-scope-white = Переключить на белое горячее
+thermal-scope-black = Переключить на чёрное горячее
+thermal-scope-on = Включить тепловизионный прицел
+thermal-scope-off = Выключить тепловизионный прицел
+thermal-scope-status-on = Тепловизионный прицел: включён ({$mode})
+thermal-scope-status-off = Тепловизионный прицел: выключен ({$mode})
+ui-options-function-thermalsight = Включить или выключить тепловизионный прицел
+ui-options-function-thermalpolarity = Переключить палитру тепловизора
+cmd-thermalsight-desc = Включает или выключает тепловизионный прицел в активной руке.
+cmd-thermalsight-help = Использование: thermalsight
+cmd-thermalpolarity-desc = Переключает прицел в активной руке между WHOT и BHOT.
+cmd-thermalpolarity-help = Использование: thermalpolarity

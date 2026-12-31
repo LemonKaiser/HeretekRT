@@ -1,0 +1,16 @@
+- type: construction
+  id: CivicSteelFoldingChair
+  name: construction-name-mono-civic-steel-folding-chair
+  description: construction-desc-mono-civic-steel-folding-chair
+  graph: CivicSteelFoldingChairGraph
+  startNode: start
+  targetNode: chair
+  category: construction-category-furniture
+  icon:
+    sprite: _RMC14/Structures/Furniture/folding_chair.rsi
+    state: chair
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked {}

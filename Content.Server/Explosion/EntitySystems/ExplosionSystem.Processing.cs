@@ -505,10 +505,15 @@ public sealed partial class ExplosionSystem
 
                 }
 
+                var origin = cause;
+                if (HasComp<Content.Server.Salvage.SharedDistrictComponent>(Transform(entity).MapUid))
+                {
+                    origin = TryComp<Content.Server.Salvage.DistrictTargetComponent>(entity, out var target) &&
+                        target.Order == Content.Shared.Salvage.Expeditions.DistrictOrders.Jammer
+                        ? _activeExplosion?.Instigator : null;
+                }
                 _damageableSystem.TryChangeDamage(entity, damage, ignoreResistances: true, ignoreGlobalModifiers: true,
-                // Mono: Explosion flag for plate protection
-                origin: cause,
-                originFlag: DamageableSystem.DamageOriginFlag.Explosion);
+                    origin: origin, originFlag: DamageableSystem.DamageOriginFlag.Explosion);
 
             }
         }
@@ -731,6 +736,7 @@ sealed class Explosion
     public readonly bool BlockSpaceBossDamage;
     public readonly bool BossAttack;
     private readonly bool _npcCombatOnly;
+    public EntityUid? Instigator; // Mono
 
     /// <summary>
     ///     Initialize a new instance for processing
@@ -1013,4 +1019,5 @@ public sealed class QueuedExplosion
     public bool BlockSpaceBossDamage;
     public bool BossAttack;
     public EntityUid? Cause; // The entity that exploded, for logging purposes.
+    public EntityUid? Instigator; // Mono
 }

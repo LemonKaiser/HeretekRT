@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis; // Mono
 using Content.Shared.Popups;
 using Content.Shared.Station.Components;
 using Content.Shared.Shuttles.Components;
@@ -29,7 +30,8 @@ public sealed partial class SalvageSystem
 
     private void OnSalvageClaimMessage(EntityUid uid, SalvageExpeditionConsoleComponent component, ClaimSalvageMessage args)
     {
-        if (!TryGetExpeditionOwner(uid, out var owner, out var data, out var grid) || data.Claimed || data.Cooldown)
+        if (!component.PrivateOffers || HasComp<SharedDistrictComponent>(Transform(uid).MapUid) ||
+            !TryGetExpeditionOwner(uid, out var owner, out var data, out var grid) || data.Claimed || data.Cooldown)
             return;
 
         var activeExpeditionCount = 0;
@@ -59,6 +61,9 @@ public sealed partial class SalvageSystem
                 UpdateConsoles(owner, data);
                 return;
             }
+
+            if (HasComp<SharedDistrictComponent>(Transform(grid).MapUid))
+                return;
 
             if (IsFtlActive(grid))
             {
@@ -146,6 +151,15 @@ public sealed partial class SalvageSystem
         UpdateConsoles(owner, data);
     }
 
+    // Mono
+    private bool TryGetActiveExpedition([NotNullWhen(true)] EntityUid? map, EntityUid? station, ushort mission,
+        [NotNullWhen(true)] out SalvageExpeditionComponent? expedition)
+    {
+        return TryComp(map, out expedition) && expedition.Station == station && mission != 0 &&
+            expedition.MissionParams.Index == mission && !TerminatingOrDeleted(map.Value) &&
+            !EntityManager.IsQueuedForDeletion(map.Value);
+    }
+
     // Frontier: early expedition end
     private void OnSalvageFinishMessage(EntityUid entity, SalvageExpeditionConsoleComponent component, FinishSalvageMessage e)
     {
@@ -160,6 +174,12 @@ public sealed partial class SalvageSystem
             UpdateConsoles(owner, data);
             return;
         }
+
+        // Mono Start
+        var map = xform.MapUid;
+        if (!TryGetActiveExpedition(map, owner, data.ActiveMission, out var expedition))
+            return;
+        // Mono End
 
         // Frontier: check if any player characters or friendly ghost roles are outside
         var query = EntityQueryEnumerator<MindContainerComponent, MobStateComponent, TransformComponent>();
@@ -194,11 +214,6 @@ public sealed partial class SalvageSystem
             }
         }
         // End SalvageSystem.Runner:OnConsoleFTLAttempt
-
-        var map = Transform(entity).MapUid;
-
-        if (!TryComp<SalvageExpeditionComponent>(map, out var expedition) || expedition.Station != owner)
-            return;
 
         data.CanFinish = false;
         UpdateConsoles(owner, data);
@@ -236,28 +251,25 @@ public sealed partial class SalvageSystem
 
     private void UpdateConsoles(EntityUid stationUid, SalvageExpeditionDataComponent component)
     {
-        var state = GetState(component);
-
-        if (!TryGetExpeditionGrid(stationUid, out var grid) || IsFtlActive(grid))
-            state.Cooldown = true;
-
         var query = AllEntityQuery<SalvageExpeditionConsoleComponent, UserInterfaceComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out _, out var uiComp, out _))
+        while (query.MoveNext(out var uid, out var console, out _, out _))
         {
             if (!TryGetExpeditionOwner(uid, out var owner, out _, out _) || owner != stationUid)
                 continue;
 
-            _ui.SetUiState((uid, uiComp), SalvageConsoleUiKey.Expedition, state);
+            UpdateConsole((uid, console));
         }
     }
 
     private void UpdateConsole(Entity<SalvageExpeditionConsoleComponent> component)
     {
         SalvageExpeditionConsoleState state;
+        EntityUid? owner = null;
 
-        if (TryGetExpeditionOwner(component.Owner, out _, out var dataComponent, out var grid))
+        if (TryGetExpeditionOwner(component.Owner, out var resolvedOwner, out var dataComponent, out var grid))
         {
-            state = GetState(dataComponent);
+            owner = resolvedOwner;
+            state = GetState(dataComponent, component.Comp.PrivateOffers);
             if (IsFtlActive(grid))
                 state.Cooldown = true;
         }
@@ -266,6 +278,41 @@ public sealed partial class SalvageSystem
             state = new SalvageExpeditionConsoleState(TimeSpan.Zero, false, true, false, 0, new List<SalvageMissionParams>()); // Frontier: add false as 4th param
         }
 
+        // Mono Start
+        var transform = Transform(component);
+        if (state.CanFinish && !TryGetActiveExpedition(transform.MapUid, owner, state.ActiveMission, out _))
+            state.CanFinish = false;
+
+        var balance = DistrictBalance(transform);
+        if (balance > 0)
+        {
+            state.DistrictPayout = (int) Math.Min(balance, _districtStacks.GetMaxCount("SpaceCash"));
+            state.CanCollect = transform.MapID == _gameTicker.DefaultMap;
+        }
+        if (_district != null || HasComp<SharedDistrictComponent>(transform.MapUid))
+        {
+            state.District = DistrictOffer(component.Owner, out _);
+            if (_district is { } active && (transform.MapUid == active || transform.MapID == _gameTicker.DefaultMap) &&
+                TryComp<SharedDistrictComponent>(active, out var district) && _timing.CurTime < district.Deadline)
+            {
+                state.ContractDistrict = district.Layout;
+                state.ChartDeadline = district.Deadline;
+                state.Orders = district.Orders;
+                if (district.Contracts.TryGetValue(state.Orders & DistrictOrders.North, out var north))
+                    (state.NorthReward, state.NorthRisks) = (north.Reward, north.Count);
+                if (district.Contracts.TryGetValue(state.Orders & DistrictOrders.South, out var south))
+                    (state.SouthReward, state.SouthRisks) = (south.Reward, south.Count);
+                if (district.Contracts.TryGetValue(state.Orders & DistrictOrders.Warehouse, out var warehouse))
+                    (state.WarehouseReward, state.WarehouseRisks) = (warehouse.Reward, warehouse.Count);
+            }
+            if (state.District is { Returning: true })
+            {
+                state.Claimed = false;
+                state.Missions = [];
+            }
+        }
+
+        // Mono End
         _ui.SetUiState(component.Owner, SalvageConsoleUiKey.Expedition, state);
     }
 

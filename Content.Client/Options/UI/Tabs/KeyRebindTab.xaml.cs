@@ -1,5 +1,8 @@
 using System.Numerics;
-using Content.Client._Mono.Weapons.Ranged.Systems; // Mono
+// Mono Start
+using Content.Client._Mono.Overlays;
+using Content.Client._Mono.Weapons.Ranged.Systems;
+// Mono End
 using Content.Client.Stylesheets;
 using Content.Shared.CCVar;
 using Content.Shared.Input;
@@ -209,6 +212,8 @@ namespace Content.Client.Options.UI.Tabs
             // Mono Start
             AddButton(WeaponSwitchSystem.LightCommand);
             AddButton(WeaponSwitchSystem.LaserCommand);
+            AddButton(ThermalScopeSystem.PowerCommand);
+            AddButton(ThermalScopeSystem.PolarityCommand);
             // Mono End
             AddButton(ContentKeyFunctions.SmartEquipBackpack);
             AddButton(ContentKeyFunctions.SmartEquipBelt);
@@ -461,7 +466,10 @@ namespace Content.Client.Options.UI.Tabs
 
             var function = _currentlyRebinding.KeyControl.Function;
             var bindType = KeyBindingType.State;
-            if (ToggleFunctions.Contains(function))
+            // Mono
+            if (function.FunctionName is ThermalScopeSystem.PowerCommand or ThermalScopeSystem.PolarityCommand)
+                bindType = KeyBindingType.Command;
+            else if (ToggleFunctions.Contains(function))
             {
                 bindType = KeyBindingType.Toggle;
             }

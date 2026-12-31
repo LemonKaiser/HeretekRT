@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Server._Mono.Expeditions; // Mono
 using Content.Server.Destructible; // Mono
 using Content.Server._Mono.Drone.Components;
 using Content.Server._WH40K.SectorMap.Systems;
@@ -49,9 +50,11 @@ public sealed partial class NPCCombatSystem
         _xformQuery = GetEntityQuery<TransformComponent>();
         _requireTargetQuery = GetEntityQuery<RequireProjectileTargetComponent>(); // Mono
         _factionQuery = GetEntityQuery<NpcFactionMemberComponent>(); // Mono
+        _soldiers = GetEntityQuery<ExpeditionSoldierComponent>(); // Mono
 
         SubscribeLocalEvent<NPCRangedCombatComponent, ComponentStartup>(OnRangedStartup);
         SubscribeLocalEvent<NPCRangedCombatComponent, ComponentShutdown>(OnRangedShutdown);
+        SubscribeLocalEvent<NPCRangedCombatComponent, Content.Shared.Hands.DidUnequipHandEvent>(OnDeckGunLost); // Mono
     }
 
     private void OnRangedStartup(EntityUid uid, NPCRangedCombatComponent component, ComponentStartup args)
@@ -72,6 +75,19 @@ public sealed partial class NPCCombatSystem
         {
             _combat.SetInCombatMode(uid, false, combat);
         }
+
+        // Mono Start
+        if (component.DeckGun.IsValid())
+            EndDeckBurst(component);
+        // Mono End
+
+        // Mono
+        if (_soldiers.TryGetComponent(uid, out var soldier))
+        {
+            soldier.Contact = default;
+            _steering.Unregister(uid);
+        }
+
         // Goobstation
         if (_gun.TryGetGun(uid, out var gunUid) && TryComp(gunUid, out LaserPointerComponent? laser) &&
             TryComp(gunUid, out WieldableComponent? wieldable) && TryComp(gunUid, out TransformComponent? xform))
@@ -99,7 +115,9 @@ public sealed partial class NPCCombatSystem
                 continue;
             }
 
-            if (_steeringQuery.TryGetComponent(uid, out var steering) && steering.Status == SteeringStatus.NoPath)
+            // Mono
+            if (_steeringQuery.TryGetComponent(uid, out var steering) && steering.Status == SteeringStatus.NoPath &&
+                !_soldiers.HasComponent(uid))
             {
                 comp.Status = CombatStatus.TargetUnreachable;
                 comp.ShootAccumulator = 0f;
@@ -116,13 +134,28 @@ public sealed partial class NPCCombatSystem
                 continue;
             }
 
-            if (targetXform.MapID != xform.MapID ||
-                _safety.ShouldBlockNpcTargeting(uid, comp.Target) ||
-                HasComp<HostileDroneGridComponent>(xform.GridUid) && _safety.IsProtectedSpaceTarget(comp.Target))
+            if (_safety.ShouldBlockNpcTargeting(uid, comp.Target) ||
+                HasComp<HostileDroneGridComponent>(xform.GridUid) && _safety.IsProtectedSpaceTarget(comp.Target) ||
+                comp.DeckFire == DeckFire.None && targetXform.MapID != xform.MapID)
             {
+                // Mono Start
+                if (_soldiers.TryGetComponent(uid, out var separated))
+                {
+                    ExpeditionSquadSystem.LoseContact(separated);
+                    comp.TargetInLOS = false;
+                    comp.LOSAccumulator = 0;
+                    UpdatePointerLineNoTarget(gunUid);
+                }
+                // Mono End
                 comp.Status = CombatStatus.TargetUnreachable;
                 comp.ShootAccumulator = 0f;
                 UpdatePointerLineNoTarget(gunUid);
+                continue;
+            }
+
+            if (comp.DeckFire != DeckFire.None)
+            {
+                UpdateDeckFire(uid, comp, gunUid, xform, targetXform, targetBody, frameTime);
                 continue;
             }
 
@@ -162,9 +195,14 @@ public sealed partial class NPCCombatSystem
             {
                 comp.LOSAccumulator += UnoccludedCooldown;
                 // For consistency with NPC steering.
-                var collisionGroup = comp.BulletMask != CollisionGroup.None ? comp.BulletMask :
-                    comp.UseOpaqueForLOSChecks ? CollisionGroup.Opaque : (CollisionGroup.Impassable | CollisionGroup.InteractImpassable);
-                comp.TargetInLOS = _interaction.InRangeUnobstructed(uid, comp.Target, distance + 0.1f, collisionGroup);
+                if (_soldiers.TryGetComponent(uid, out var observer))
+                    comp.TargetInLOS = ObserveExpeditionTarget(uid, observer, gunUid, comp.Target, xform, worldPos, targetPos, distance, oldInLos);
+                else
+                {
+                    var collisionGroup = comp.BulletMask != CollisionGroup.None ? comp.BulletMask :
+                        comp.UseOpaqueForLOSChecks ? CollisionGroup.Opaque : CollisionGroup.Impassable | CollisionGroup.InteractImpassable;
+                    comp.TargetInLOS = _interaction.InRangeUnobstructed(uid, comp.Target, distance + 0.1f, collisionGroup);
+                }
             }
 
             if (!comp.TargetInLOS)
@@ -194,11 +232,21 @@ public sealed partial class NPCCombatSystem
                 continue;
             }
 
+            var impact = targetPos;
+            if (_soldiers.TryGetComponent(uid, out var soldier) &&
+                (soldier.Contact != comp.Target || soldier.AimGrid != (xform.GridUid ?? EntityUid.Invalid) ||
+                 (_timing.CurTime - soldier.LastSample).TotalSeconds > 2 * UnoccludedCooldown))
+            {
+                comp.LOSAccumulator = 0;
+                continue;
+            }
             var relativeVelocity = _physics.GetMapLinearVelocity(comp.Target, targetBody) -
                                    _physics.GetMapLinearVelocity(gunUid);
-            var targetSpot = HasComp<HitscanBatteryAmmoProviderComponent>(gunUid)
-                ? targetPos
-                : GetInterceptPosition(worldPos, targetPos, relativeVelocity, gunUid.Comp.ProjectileSpeedModified);
+            var targetSpot = soldier != null
+                ? AimExpeditionGun(gunUid, soldier, xform, worldPos, out impact)
+                : HasComp<HitscanBatteryAmmoProviderComponent>(gunUid)
+                    ? targetPos
+                    : GetInterceptPosition(worldPos, targetPos, relativeVelocity, gunUid.Comp.ProjectileSpeedModified);
             // If we have a max rotation speed then do that.
             var goalRotation = (targetSpot - worldPos).ToWorldAngle();
             var rotationSpeed = comp.RotationSpeed;
@@ -221,6 +269,11 @@ public sealed partial class NPCCombatSystem
                 continue;
             }
 
+            // Mono
+            if (soldier != null &&
+                !PrepareExpeditionShot(uid, soldier, gunUid, comp.Target, xform, worldPos, impact, targetPos, ref targetSpot, distance))
+                continue;
+
             EntityCoordinates targetCordinates;
 
             if (_map.TryFindGridAt(xform.MapID, targetPos, out var gridUid, out var mapGrid))
@@ -242,7 +295,11 @@ public sealed partial class NPCCombatSystem
             }
 
             _gun.SetTarget(gunUid.Comp, comp.Target); // Frontier - This ensures that the bullet won't fly over the target if it's downed
+            var lastFire = gunUid.Comp.LastFire; // Mono
             _gun.AttemptShoot(uid, gunUid, gunUid.Comp, targetCordinates);
+            // Mono
+            if (soldier != null && lastFire != gunUid.Comp.LastFire)
+                TrackBurst(soldier, gunUid.Comp, distance);
         }
     }
 

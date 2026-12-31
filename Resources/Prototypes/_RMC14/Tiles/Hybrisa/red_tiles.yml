@@ -30,6 +30,10 @@
   parent: RMCFloorHybrisaRedCarpet
   id: RMCFloorHybrisaRedCarpetFaded
   sprite: /Textures/_RMC14/Tiles/hybrisa/carpetfadedred.png
+  name: tiles-hybrisa-carpetfadedred
+  variants: 1
+  placementVariants: [ 1.0 ]
+  itemDrop: RMCFloorHybrisaRedCarpetFadedItem
 
 - type: tile
   parent: RMCFloorHybrisaRedCarpet

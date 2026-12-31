@@ -8,6 +8,7 @@ using Content.Server._CE.ZLevels.Core.Components;
 using Content.Server.Shuttles.Systems;
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared._CE.ZLevels.Core.EntitySystems;
+using Content.Shared._Mono.Expeditions; // Mono
 using Robust.Server.GameStates;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -65,7 +66,7 @@ public sealed partial class CEZLevelsSystem
 
         var onZLevels = level != null || HasComp<CEZTransitMapComponent>(mapUid);
 
-        if (!onZLevels)
+        if (!onZLevels || HasComp<DistrictSurfaceComponent>(mapUid)) // Mono
         {
             RemComp<CEZGridFallerComponent>(grid);
             return;
@@ -85,6 +86,11 @@ public sealed partial class CEZLevelsSystem
         Entity<CEZMapComponent, MapComponent> targetMap,
         int offset)
     {
+        // Mono Start
+        if (HasComp<DistrictSurfaceComponent>(Transform(grid).MapUid))
+            return false;
+        // Mono End
+
         var movedGrids = CollectGridSet(grid);
         MoveGridSetToMap(movedGrids, targetMap.Owner, offset, targetMap.Comp1.Depth);
 
@@ -194,7 +200,7 @@ public sealed partial class CEZLevelsSystem
         if (HasComp<CEZTransitMapComponent>(currentMap))
             return false; // Already in transit.
 
-        if (!TryComp<CEZMapComponent>(currentMap, out var level) || level.ControlledGridAltitude)
+        if (!TryComp<CEZMapComponent>(currentMap, out var level) || level.ControlledGridAltitude || HasComp<DistrictSurfaceComponent>(currentMap))
             return false;
 
         EntityUid lowerMap;

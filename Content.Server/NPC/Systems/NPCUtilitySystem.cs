@@ -1,6 +1,7 @@
 using Content.Server.Atmos.Components;
 using Content.Server.Destructible; // Mono
 using Content.Server.Fluids.EntitySystems;
+using Content.Server._Mono.Expeditions; // Mono
 using Content.Server._Mono.NPC.HTN; // Mono
 using Content.Server._Mono.Drone.Components;
 using Content.Server._WH40K.SectorMap.Systems;
@@ -87,6 +88,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
     // Temporary caches.
     private List<EntityUid> _entityList = new();
     private HashSet<Entity<IComponent>> _entitySet = new();
+    private HashSet<Entity<NpcFactionMemberComponent>> _nearbyFactions = new(); // Mono
     private List<EntityPrototype.ComponentRegistryEntry> _compTypes = new();
 
     public override void Initialize()
@@ -100,7 +102,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
     }
 
     /// <summary>
-    /// Runs the UtilityQueryPrototype and returns the best-matching entities.
+    /// Mono - Runs the UtilityQueryPrototype and returns the best-matching entities.
     /// </summary>
     /// <param name="bestOnly">Should we only return the entity with the best score.</param>
     public UtilityResult GetEntities(
@@ -108,10 +110,28 @@ public sealed partial class NPCUtilitySystem : EntitySystem
         string proto,
         bool bestOnly = true)
     {
+        var results = new Dictionary<EntityUid, float>();
+        Evaluate(blackboard, proto, bestOnly, results);
+        return new UtilityResult(results);
+    }
+
+    // Mono
+    public EntityUid GetHighest(NPCBlackboard blackboard, string proto)
+    {
+        return Evaluate(blackboard, proto, true, null);
+    }
+
+    // Mono
+    private EntityUid Evaluate(NPCBlackboard blackboard, string proto, bool bestOnly, Dictionary<EntityUid, float>? results)
+    {
         // TODO: PickHostilesop or whatever needs to juse be UtilityQueryOperator
 
         var weh = _proto.Index<UtilityQueryPrototype>(proto);
         var ents = _entPool.Get();
+        // Mono Start
+        var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
+        var vision = _npcCombat.VisionRadius(owner, blackboard, out _);
+        // Mono End
 
         foreach (var query in weh.Query)
         {
@@ -121,7 +141,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
                     Filter(blackboard, ents, filter);
                     break;
                 default:
-                    Add(blackboard, ents, query);
+                    Add(owner, ents, query, vision); // Mono
                     break;
             }
         }
@@ -129,22 +149,24 @@ public sealed partial class NPCUtilitySystem : EntitySystem
         if (ents.Count == 0)
         {
             _entPool.Return(ents);
-            return UtilityResult.Empty;
+            return EntityUid.Invalid;
         }
 
-        var results = new Dictionary<EntityUid, float>();
+        var best = EntityUid.Invalid;
+        var bestScore = float.NaN;
+        var count = 0;
         var highestScore = 0f;
 
         foreach (var ent in ents)
         {
-            if (results.Count > weh.Limit)
+            if (count > weh.Limit)
                 break;
 
             var score = 1f;
 
             foreach (var con in weh.Considerations)
             {
-                var conScore = GetScore(blackboard, ent, con);
+                var conScore = GetScore(blackboard, owner, ent, con, vision); // Mono
                 var curve = con.Curve;
                 var curveScore = GetScore(curve, conScore);
 
@@ -163,13 +185,18 @@ public sealed partial class NPCUtilitySystem : EntitySystem
                 continue;
 
             highestScore = MathF.Max(score, highestScore);
-            results.Add(ent, score);
+            if (!best.IsValid() || score.CompareTo(bestScore) > 0)
+            {
+                best = ent;
+                bestScore = score;
+            }
+            count++;
+            results?.Add(ent, score);
         }
 
-        var result = new UtilityResult(results);
         blackboard.Remove<EntityUid>(NPCBlackboard.UtilityTarget);
         _entPool.Return(ents);
-        return result;
+        return best;
     }
 
     private float GetScore(IUtilityCurve curve, float conScore)
@@ -189,9 +216,9 @@ public sealed partial class NPCUtilitySystem : EntitySystem
         }
     }
 
-    private float GetScore(NPCBlackboard blackboard, EntityUid targetUid, UtilityConsideration consideration)
+    // Mono
+    private float GetScore(NPCBlackboard blackboard, EntityUid owner, EntityUid targetUid, UtilityConsideration consideration, float radius)
     {
-        var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
         switch (consideration)
         {
             case FoodValueCon:
@@ -292,8 +319,6 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             }
             case TargetDistanceCon:
             {
-                var radius = blackboard.GetValueOrDefault<float>(blackboard.GetVisionRadiusKey(EntityManager), EntityManager);
-
                 if (!TryComp(targetUid, out TransformComponent? targetXform) ||
                     !TryComp(owner, out TransformComponent? xform))
                 {
@@ -354,13 +379,13 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             }
             case TargetInLOSCon:
             {
-                var radius = blackboard.GetValueOrDefault<float>(blackboard.GetVisionRadiusKey(EntityManager), EntityManager);
-
-                return _examine.InRangeUnOccluded(owner, targetUid, radius + 0.5f, null) ? 1f : 0f;
+                return _examine.InRangeUnOccluded(owner, targetUid, radius + 0.5f, null) &&
+                       _npcCombat.CanDistinguishTarget(owner, targetUid) ? 1f : 0f;
             }
+            case ExpeditionTargetCon shot:
+                return _npcCombat.ScoreExpeditionTarget(owner, targetUid, radius, shot);
             case TargetInLOSOrCurrentCon:
             {
-                var radius = blackboard.GetValueOrDefault<float>(blackboard.GetVisionRadiusKey(EntityManager), EntityManager);
                 const float bufferRange = 0.5f;
 
                 if (blackboard.TryGetValue<EntityUid>("Target", out var currentTarget, EntityManager) &&
@@ -381,7 +406,6 @@ public sealed partial class NPCUtilitySystem : EntitySystem
                 if (!_gun.TryGetGun(owner, out var gunUid))
                     return 0f;
 
-                var radius = blackboard.GetValueOrDefault<float>(blackboard.GetVisionRadiusKey(EntityManager), EntityManager);
                 const float bufferRange = 0.5f;
 
                 return _npcCombat.InRangeGoodTarget((gunUid, gunUid.Comp), owner, targetUid, radius + bufferRange, con.ShootThroughThreshold) ? 1f : 0f;
@@ -457,11 +481,9 @@ public sealed partial class NPCUtilitySystem : EntitySystem
         return Math.Clamp(adjusted, 0f, 1f);
     }
 
-    private void Add(NPCBlackboard blackboard, HashSet<EntityUid> entities, UtilityQuery query)
+    // Mono
+    private void Add(EntityUid owner, HashSet<EntityUid> entities, UtilityQuery query, float vision)
     {
-        var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
-        var vision = blackboard.GetValueOrDefault<float>(blackboard.GetVisionRadiusKey(EntityManager), EntityManager);
-
         switch (query)
         {
             case ComponentQuery compQuery:
@@ -533,15 +555,16 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             }
             case NearbyHostilesQuery:
             {
-                foreach (var ent in _npcFaction.GetNearbyHostiles(owner, vision))
+                var hostiles = _entPool.Get();
+                _npcFaction.CollectNearbyHostiles(owner, vision, hostiles, _nearbyFactions);
+                var drone = HasComp<HostileDroneGridComponent>(Transform(owner).GridUid);
+                foreach (var ent in hostiles)
                 {
-                    if (_safety.ShouldBlockNpcTargeting(owner, ent) ||
-                        HasComp<HostileDroneGridComponent>(Transform(owner).GridUid) &&
-                        _safety.IsProtectedSpaceTarget(ent))
+                    if (_safety.ShouldBlockNpcTargeting(owner, ent) || drone && _safety.IsProtectedSpaceTarget(ent))
                         continue;
-
                     entities.Add(ent);
                 }
+                _entPool.Return(hostiles);
                 break;
             }
             // Mono - TODO: consider factions

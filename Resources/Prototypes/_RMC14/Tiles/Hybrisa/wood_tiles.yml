@@ -13,11 +13,19 @@
   parent: RMCFloorHybrisaWoodBase
   id: RMCFloorHybrisaWood
   sprite: /Textures/_RMC14/Tiles/hybrisa/darkerwood.png
+  name: tiles-hybrisa-darkerwood
+  variants: 1
+  placementVariants: [ 1.0 ]
+  itemDrop: RMCFloorHybrisaWoodItem
 
 - type: tile
   parent: RMCFloorHybrisaWoodBase
   id: RMCFloorHybrisaWoodGrey
   sprite: /Textures/_RMC14/Tiles/hybrisa/greywood.png
+  name: tiles-hybrisa-greywood
+  variants: 1
+  placementVariants: [ 1.0 ]
+  itemDrop: RMCFloorHybrisaWoodGreyItem
 
 - type: tile
   parent: RMCFloorHybrisaWoodBase

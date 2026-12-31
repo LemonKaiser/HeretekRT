@@ -1,0 +1,17 @@
+- type: construction
+  id: WoodenRoadBarrier
+  name: construction-name-mono-wooden-road-barrier
+  description: construction-desc-mono-wooden-road-barrier
+  graph: WoodenRoadBarrier
+  startNode: start
+  targetNode: barrier
+  category: construction-category-furniture
+  icon:
+    sprite: _Nuclear14/Structures/Decoration/barriers.rsi
+    state: road_barrier
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canRotate: true
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked {}

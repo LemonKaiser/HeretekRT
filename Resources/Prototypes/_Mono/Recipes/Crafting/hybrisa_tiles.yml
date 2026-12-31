@@ -1,0 +1,269 @@
+- type: construction
+  id: RMCFloorHybrisaBeigeBigLight
+  name: construction-name-mono-rmcfloor-hybrisa-beige-big-light
+  graph: RMCFloorHybrisaBeigeBigLight
+  startNode: start
+  targetNode: tile
+  category: construction-category-tiles
+  description: construction-desc-mono-rmcfloor-hybrisa-beige-big-light
+  icon: { sprite: Objects/Tiles/tile.rsi, state: lino }
+  objectType: Item
+
+- type: constructionGraph
+  id: RMCFloorHybrisaBeigeBigLight
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: tile
+      completed:
+      - !type:SetStackCount
+        amount: 4
+      steps:
+      - material: Steel
+        amount: 1
+  - node: tile
+    entity: RMCFloorHybrisaBeigeBigLightItem
+
+- type: construction
+  id: RMCFloorHybrisaDarkGrey
+  name: construction-name-mono-rmcfloor-hybrisa-dark-grey
+  graph: RMCFloorHybrisaDarkGrey
+  startNode: start
+  targetNode: tile
+  category: construction-category-tiles
+  description: construction-desc-mono-rmcfloor-hybrisa-dark-grey
+  icon: { sprite: Objects/Tiles/tile.rsi, state: lino }
+  objectType: Item
+
+- type: constructionGraph
+  id: RMCFloorHybrisaDarkGrey
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: tile
+      completed:
+      - !type:SetStackCount
+        amount: 4
+      steps:
+      - material: Steel
+        amount: 1
+  - node: tile
+    entity: RMCFloorHybrisaDarkGreyItem
+
+- type: construction
+  id: RMCFloorHybrisaBeigeSupermart
+  name: construction-name-mono-rmcfloor-hybrisa-beige-supermart
+  graph: RMCFloorHybrisaBeigeSupermart
+  startNode: start
+  targetNode: tile
+  category: construction-category-tiles
+  description: construction-desc-mono-rmcfloor-hybrisa-beige-supermart
+  icon: { sprite: Objects/Tiles/tile.rsi, state: lino }
+  objectType: Item
+
+- type: constructionGraph
+  id: RMCFloorHybrisaBeigeSupermart
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: tile
+      completed:
+      - !type:SetStackCount
+        amount: 4
+      steps:
+      - material: Steel
+        amount: 1
+  - node: tile
+    entity: RMCFloorHybrisaBeigeSupermartItem
+
+- type: construction
+  id: RMCFloorHybrisaBlueSupermart
+  name: construction-name-mono-rmcfloor-hybrisa-blue-supermart
+  graph: RMCFloorHybrisaBlueSupermart
+  startNode: start
+  targetNode: tile
+  category: construction-category-tiles
+  description: construction-desc-mono-rmcfloor-hybrisa-blue-supermart
+  icon: { sprite: Objects/Tiles/tile.rsi, state: lino }
+  objectType: Item
+
+- type: constructionGraph
+  id: RMCFloorHybrisaBlueSupermart
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: tile
+      completed:
+      - !type:SetStackCount
+        amount: 4
+      steps:
+      - material: Steel
+        amount: 1
+  - node: tile
+    entity: RMCFloorHybrisaBlueSupermartItem
+
+- type: construction
+  id: RMCFloorHybrisaWood
+  name: construction-name-mono-rmcfloor-hybrisa-wood
+  graph: RMCFloorHybrisaWood
+  startNode: start
+  targetNode: tile
+  category: construction-category-tiles
+  description: construction-desc-mono-rmcfloor-hybrisa-wood
+  icon: { sprite: Objects/Tiles/tile.rsi, state: wood }
+  objectType: Item
+
+- type: constructionGraph
+  id: RMCFloorHybrisaWood
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: tile
+      completed:
+      - !type:SetStackCount
+        amount: 4
+      steps:
+      - material: WoodPlank
+        amount: 1
+  - node: tile
+    entity: RMCFloorHybrisaWoodItem
+
+- type: construction
+  id: RMCFloorHybrisaWoodGrey
+  name: construction-name-mono-rmcfloor-hybrisa-wood-grey
+  graph: RMCFloorHybrisaWoodGrey
+  startNode: start
+  targetNode: tile
+  category: construction-category-tiles
+  description: construction-desc-mono-rmcfloor-hybrisa-wood-grey
+  icon: { sprite: Objects/Tiles/tile.rsi, state: wood }
+  objectType: Item
+
+- type: constructionGraph
+  id: RMCFloorHybrisaWoodGrey
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: tile
+      completed:
+      - !type:SetStackCount
+        amount: 4
+      steps:
+      - material: WoodPlank
+        amount: 1
+  - node: tile
+    entity: RMCFloorHybrisaWoodGreyItem
+
+- type: construction
+  id: RMCFloorHybrisaBluePatternCarpet
+  name: construction-name-mono-rmcfloor-hybrisa-blue-pattern-carpet
+  graph: RMCFloorHybrisaBluePatternCarpet
+  startNode: start
+  targetNode: tile
+  category: construction-category-tiles
+  description: construction-desc-mono-rmcfloor-hybrisa-blue-pattern-carpet
+  icon: { sprite: Objects/Tiles/tile.rsi, state: carpetoffice }
+  objectType: Item
+
+- type: constructionGraph
+  id: RMCFloorHybrisaBluePatternCarpet
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: tile
+      completed:
+      - !type:SetStackCount
+        amount: 4
+      steps:
+      - material: Cloth
+        amount: 1
+  - node: tile
+    entity: RMCFloorHybrisaBluePatternCarpetItem
+
+- type: construction
+  id: RMCFloorHybrisaBrownPatternCarpet
+  name: construction-name-mono-rmcfloor-hybrisa-brown-pattern-carpet
+  graph: RMCFloorHybrisaBrownPatternCarpet
+  startNode: start
+  targetNode: tile
+  category: construction-category-tiles
+  description: construction-desc-mono-rmcfloor-hybrisa-brown-pattern-carpet
+  icon: { sprite: Objects/Tiles/tile.rsi, state: carpetoffice }
+  objectType: Item
+
+- type: constructionGraph
+  id: RMCFloorHybrisaBrownPatternCarpet
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: tile
+      completed:
+      - !type:SetStackCount
+        amount: 4
+      steps:
+      - material: Cloth
+        amount: 1
+  - node: tile
+    entity: RMCFloorHybrisaBrownPatternCarpetItem
+
+- type: construction
+  id: RMCFloorHybrisaGreenCarpet
+  name: construction-name-mono-rmcfloor-hybrisa-green-carpet
+  graph: RMCFloorHybrisaGreenCarpet
+  startNode: start
+  targetNode: tile
+  category: construction-category-tiles
+  description: construction-desc-mono-rmcfloor-hybrisa-green-carpet
+  icon: { sprite: Objects/Tiles/tile.rsi, state: carpetoffice }
+  objectType: Item
+
+- type: constructionGraph
+  id: RMCFloorHybrisaGreenCarpet
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: tile
+      completed:
+      - !type:SetStackCount
+        amount: 4
+      steps:
+      - material: Cloth
+        amount: 1
+  - node: tile
+    entity: RMCFloorHybrisaGreenCarpetItem
+
+- type: construction
+  id: RMCFloorHybrisaRedCarpetFaded
+  name: construction-name-mono-rmcfloor-hybrisa-red-carpet-faded
+  graph: RMCFloorHybrisaRedCarpetFaded
+  startNode: start
+  targetNode: tile
+  category: construction-category-tiles
+  description: construction-desc-mono-rmcfloor-hybrisa-red-carpet-faded
+  icon: { sprite: Objects/Tiles/tile.rsi, state: carpetoffice }
+  objectType: Item
+
+- type: constructionGraph
+  id: RMCFloorHybrisaRedCarpetFaded
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: tile
+      completed:
+      - !type:SetStackCount
+        amount: 4
+      steps:
+      - material: Cloth
+        amount: 1
+  - node: tile
+    entity: RMCFloorHybrisaRedCarpetFadedItem

@@ -8,6 +8,7 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Content.Server.Chat.Managers;
 using Content.Server.Gravity;
+using Content.Server.GameTicking;
 using Content.Server.Parallax;
 using Content.Server.Procedural;
 using Content.Server.Shuttles.Systems;
@@ -27,6 +28,7 @@ namespace Content.Server.Salvage
     public sealed partial class SalvageSystem : SharedSalvageSystem
     {
         [Dependency] private IChatManager _chat = default!;
+        [Dependency] private GameTicker _gameTicker = default!;
         [Dependency] private IGameTiming _timing = default!;
         [Dependency] private IPrototypeManager _prototypeManager = default!;
         [Dependency] private IRobustRandom _random = default!;

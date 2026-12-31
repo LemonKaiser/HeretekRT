@@ -1,0 +1,10 @@
+tiles-hybrisa-lightbeige_bigtile = плитка цвета слоновой кости
+tiles-hybrisa-darkgrey_bigtile = тёмно-серая плитка
+tiles-hybrisa-supermartfloor2 = бежевая клетчатая плитка
+tiles-hybrisa-supermartfloor1 = серая клетчатая плитка
+tiles-hybrisa-darkerwood = пол из тёмного дерева
+tiles-hybrisa-greywood = пол из выветренного дерева
+tiles-hybrisa-carpetpatternblue = синий ковёр с узором
+tiles-hybrisa-carpetpatternbrown = коричневый ковёр с узором
+tiles-hybrisa-carpetgreen = зелёный ковёр
+tiles-hybrisa-carpetfadedred = выцветший красный ковёр

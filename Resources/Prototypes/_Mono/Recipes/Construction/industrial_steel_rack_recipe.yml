@@ -1,0 +1,18 @@
+- type: construction
+  id: MonoIndustrialSteelRack
+  name: construction-name-mono-mono-industrial-steel-rack
+  description: construction-desc-mono-mono-industrial-steel-rack
+  graph: MonoIndustrialSteelRack
+  startNode: start
+  targetNode: rack
+  category: construction-category-furniture
+  icon:
+    sprite: _RMC14/Structures/Storage/rack.rsi
+    state: rack
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  canRotate: false
+  conditions:
+  - !type:TileNotBlocked
+    filterMobs: true

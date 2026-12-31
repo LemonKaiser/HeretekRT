@@ -1,8 +1,10 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Server._WH40K.Quests;
-using Content.Server._Mono.Drone.Components; // Mono
+using Content.Server._Mono.Drone.Components;
+using Content.Server._Mono.Expeditions;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
+using Content.Server.Salvage.Expeditions; // Mono
 using Content.Shared.CCVar;
 using Content.Shared.Ghost;
 using Content.Shared.Mind.Components;
@@ -36,11 +38,14 @@ namespace Content.Server.NPC.Systems
         [Dependency] private NPCSteeringSystem _steering = default!;
         [Dependency] private SharedTransformSystem _transform = default!;
         [Dependency] private IPlayerManager _playerManager = default!;
+        [Dependency] private Robust.Shared.Timing.IGameTiming _timing = default!; // Mono
 
         /// <summary>
         /// Whether any NPCs are allowed to run at all.
         /// </summary>
         public bool Enabled { get; set; } = true;
+
+        [Dependency] private NPCCombatSystem _combat = default!; // Mono
 
         private int _maxUpdates;
 
@@ -50,7 +55,7 @@ namespace Content.Server.NPC.Systems
         private float _playerPauseDistance;
         private float _playerDistanceCheckTimer;
         private const float PlayerDistanceCheckInterval = 2.0f; // Check every 2 seconds
-        private readonly List<MapCoordinates> _nearbyPlayers = new();
+        private readonly List<(MapCoordinates Coordinates, TransformComponent Transform)> _nearbyPlayers = new();
 
         /// <inheritdoc />
         public override void Initialize()
@@ -142,7 +147,11 @@ namespace Content.Server.NPC.Systems
             // Don't bother with an event
             if (TryComp<HTNComponent>(uid, out var htn))
             {
-                if (htn.Plan != null)
+                // Mono Start
+                if (HasComp<ExpeditionSoldierComponent>(uid))
+                    _htn.InterruptPlan(htn);
+                else if (htn.Plan != null)
+                // Mono End
                 {
                     var currentOperator = htn.Plan.CurrentOperator;
                     _htn.ShutdownTask(currentOperator, htn.Blackboard, HTNOperatorStatus.Failed);
@@ -192,7 +201,7 @@ namespace Content.Server.NPC.Systems
                     !TryComp(player, out TransformComponent? playerTransform) ||
                     playerTransform.MapID == MapId.Nullspace)
                     continue;
-                _nearbyPlayers.Add(_transform.GetMapCoordinates(player, playerTransform));
+                _nearbyPlayers.Add((_transform.GetMapCoordinates(player, playerTransform), playerTransform));
             }
 
             // Get all NPCs with HTN components (both active and inactive).
@@ -219,6 +228,18 @@ namespace Content.Server.NPC.Systems
                     continue;
                 }
 
+                if (npcTransform.GridUid is { } grid &&
+                    (HasComp<SalvageExpeditionComponent>(grid) ||
+                     TryComp<ExpeditionSoldierComponent>(npcUid, out var guard) &&
+                     (guard.StairAwakeUntil > _timing.CurTime &&
+                      (guard.Crossing || guard.Pursuit != null || guard.ReturnStairs is { Count: > 0 }) ||
+                      guard.Squad is { } squad && (squad.KeepAwake || grid == npcTransform.MapUid && squad.Patrol?.Grid == grid))))
+                {
+                    if (!IsAwake(npcUid, htn))
+                        WakeNPC(npcUid, htn);
+                    continue;
+                }
+
                 var npcCoords = _transform.GetMapCoordinates(npcUid, npcTransform);
                 var hasNearbyPlayer = EntityManager.System<Content.Server._WH40K.Waypoints.Wh40kWaypointSystem>().AutopilotEngaged(npcUid, htn);
 
@@ -233,11 +254,11 @@ namespace Content.Server.NPC.Systems
                 // Check distance to all players.
                 if (!hasNearbyPlayer)
                 {
-                    foreach (var playerCoords in _nearbyPlayers)
+                    foreach (var (playerCoords, playerTransform) in _nearbyPlayers)
                     {
-                        if (minDistance >= 0f && npcCoords.MapId == playerCoords.MapId &&
-                            System.Numerics.Vector2.DistanceSquared(npcCoords.Position, playerCoords.Position) <=
-                            minDistance * minDistance)
+                        if (minDistance >= 0f && (npcCoords.MapId == playerCoords.MapId
+                            ? System.Numerics.Vector2.DistanceSquared(npcCoords.Position, playerCoords.Position) <= minDistance * minDistance
+                            : _combat.NearbyDeckShooter(npcUid, npcTransform, playerTransform, minDistance)))
                         {
                             hasNearbyPlayer = true;
                             break;

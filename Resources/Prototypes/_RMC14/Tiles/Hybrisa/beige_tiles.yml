@@ -34,11 +34,19 @@
   parent: RMCFloorHybrisaBeige
   id: RMCFloorHybrisaBeigeBigLight
   sprite: /Textures/_RMC14/Tiles/hybrisa/lightbeige_bigtile.png
+  name: tiles-hybrisa-lightbeige_bigtile
+  variants: 1
+  placementVariants: [ 1.0 ]
+  itemDrop: RMCFloorHybrisaBeigeBigLightItem
 
 - type: tile
   parent: RMCFloorHybrisaBeige
   id: RMCFloorHybrisaBeigeSupermart
   sprite: /Textures/_RMC14/Tiles/hybrisa/supermartfloor2.png
+  name: tiles-hybrisa-supermartfloor2
+  variants: 1
+  placementVariants: [ 1.0 ]
+  itemDrop: RMCFloorHybrisaBeigeSupermartItem
 
 - type: tile
   parent: RMCFloorHybrisaBeigeBase
@@ -54,5 +62,8 @@
 - type: tile
   parent: RMCFloorHybrisaBeigeCarpet
   id: RMCFloorHybrisaBrownPatternCarpet
-  name: rmc-tile-brown-metal-tile
+  name: tiles-hybrisa-carpetpatternbrown
   sprite: /Textures/_RMC14/Tiles/hybrisa/carpetpatternbrown.png
+  variants: 1
+  placementVariants: [ 1.0 ]
+  itemDrop: RMCFloorHybrisaBrownPatternCarpetItem

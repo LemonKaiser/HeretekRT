@@ -1260,6 +1260,7 @@
             True: { visible: false }
             False: { visible: true }
     - type: SalvageExpeditionConsole
+      privateOffers: true
     - type: ActivatableUI
       key: enum.SalvageConsoleUiKey.Expedition
     - type: ActivatableUIRequiresPower

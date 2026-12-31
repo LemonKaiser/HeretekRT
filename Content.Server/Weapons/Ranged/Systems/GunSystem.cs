@@ -7,6 +7,7 @@ using Content.Server._Mono.FireControl;
 using Content.Server._Mono.Weapons.Ranged.Systems; // Mono
 using Content.Server.Cargo.Systems;
 using Content.Server.Particles;
+using Content.Server.NPC.Components; // Mono
 using Content.Server.Power.EntitySystems;
 using Content.Server.Projectiles; // Mono
 using Content.Server.Weapons.Ranged.Components;
@@ -46,6 +47,7 @@ namespace Content.Server.Weapons.Ranged.Systems;
 
 public sealed partial class GunSystem : SharedGunSystem
 {
+    [Dependency] private Content.Server._Mono.Expeditions.ExpeditionSquadSystem _expeditions = default!; // Mono
     [Dependency] private DamageExamineSystem _damageExamine = default!;
     [Dependency] private PricingSystem _pricing = default!;
     [Dependency] private SharedColorFlashEffectSystem _color = default!;
@@ -63,6 +65,8 @@ public sealed partial class GunSystem : SharedGunSystem
     [Dependency] private EntityQuery<ProjectileComponent> _projectileQuery = default!; // Mono
     [Dependency] private EntityQuery<HitscanBasicDamageComponent> _hitscanDamageQuery = default!; // Mono
 
+
+    [Dependency] private InfantryShotVisualsSystem _shotVisuals = default!;
 
     private const float DamagePitchVariation = 0.05f;
 
@@ -123,7 +127,10 @@ public sealed partial class GunSystem : SharedGunSystem
         var toMap = aim.Position;
         var zShot = throwItems || gun.PhaseProjectiles || HasComp<FireControllableComponent>(gunUid)
             ? null
-            : _serverProjectiles.PlanZShot(user, fromMap, aim);
+            : TryComp<NPCRangedCombatComponent>(user, out var ranged) && ranged.DeckGun == gunUid &&
+              ranged.DeckShot is { } shot && shot.Aim == aim.Position && shot.Origin == fromMap.Position
+                ? shot
+                : _serverProjectiles.PlanZShot(user, fromMap, aim);
         // Mono End
         var mapDirection = toMap - fromMap.Position;
         var mapAngle = mapDirection.ToAngle();
@@ -140,8 +147,9 @@ public sealed partial class GunSystem : SharedGunSystem
         // I must be high because this was getting tripped even when true.
         // DebugTools.Assert(direction != Vector2.Zero);
         var shotProjectiles = new List<EntityUid>(ammo.Count);
-        // Mono Start
-        // Mono End
+        byte muzzleProfile = 0;
+        if (!throwItems)
+            _shotVisuals.ResolveShot(gunUid, out muzzleProfile);
 
         var offset = -1f; // Mono
         foreach (var (ent, shootable) in ammo)
@@ -258,11 +266,12 @@ public sealed partial class GunSystem : SharedGunSystem
                 shotProjectiles.Add(ammoEnt);
             }
             MuzzleFlash(gunUid, muzzle, mapDirection.ToAngle(), user);
-            // Remote fire control runs only on the server; its operator has no predicted shot audio.
+            var shotSound = sound ?? gun.SoundGunshotModified;
             if (HasComp<FireControllableComponent>(gunUid))
-                Audio.PlayPvs(sound ?? gun.SoundGunshotModified, gunUid);
+                Audio.PlayPvs(shotSound, gunUid);
             else
-                Audio.PlayPredicted(sound ?? gun.SoundGunshotModified, gunUid, user);
+                PlayGunshot(gunUid, user, fromMap, shotSound, muzzleProfile, ammoSpreadComp != null);
+            _expeditions.HearShot(user, fromMap, shotSound);
         }
     }
 

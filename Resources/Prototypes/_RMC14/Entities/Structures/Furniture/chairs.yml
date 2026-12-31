@@ -38,22 +38,49 @@
 - type: entity
   parent: [ CMSeatBase, ChairFolding ]
   id: CMChair
-  name: chair
-  description: A rectangular metallic frame sitting on four legs with a back panel. Designed to fit the sitting position, more or less comfortably.
+  name: steel folding chair
+  description: A slatted steel chair that folds flat for transport.
+  placement:
+    mode: SnapgridCenter
   components:
   - type: Transform
     anchored: true
   - type: Physics
     bodyType: Static
-  - type: Foldable
+    fixedRotation: true
+  - type: Rotatable
+    rotateWhilePulling: false
   - type: Sprite
     sprite: _RMC14/Structures/Furniture/folding_chair.rsi
     layers:
     - state: chair
-      map: ["unfoldedLayer"]
+      map: [unfoldedLayer]
     - state: chair_folded
-      map: ["foldedLayer"]
+      map: [foldedLayer]
       visible: false
+  - type: Item
+    sprite: _RMC14/Structures/Furniture/folding_chair.rsi
+    storedSprite:
+      sprite: _RMC14/Structures/Furniture/folding_chair.rsi
+      state: chair_folded
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger { damage: 100 }
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [Destruction]
+    - trigger: !type:DamageTrigger { damage: 50 }
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound: { collection: MetalBreak }
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          PartRodMetal1: { min: 1, max: 1 }
+      - !type:DoActsBehavior
+        acts: [Destruction]
+  - type: Construction
+    graph: CivicSteelFoldingChairGraph
+    node: chair
 
 - type: entity
   parent: CMChair
@@ -165,18 +192,30 @@
 - type: entity
   parent: CMChairComfy
   id: CMChairComfyOrange
+  name: orange lounge chair
+  description: A padded chair with an adjustable headrest.
   suffix: RMC|Orange
   components:
   - type: Sprite
+    sprite: _RMC14/Structures/Furniture/chairs.rsi
     state: comfychair_orange
+  - type: Construction
+    graph: CMChairComfyOrange
+    node: built
 
 - type: entity
   parent: CMChairComfy
   id: CMChairComfyTeal
+  name: teal lounge chair
+  description: A padded chair with an adjustable headrest.
   suffix: RMC|Teal
   components:
   - type: Sprite
+    sprite: _RMC14/Structures/Furniture/chairs.rsi
     state: comfychair_teal
+  - type: Construction
+    graph: CMChairComfyTeal
+    node: built
 
 - type: entity
   parent: CMChairComfy

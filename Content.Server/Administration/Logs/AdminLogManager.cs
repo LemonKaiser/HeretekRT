@@ -77,6 +77,7 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
     private int _currentLogId;
     private int NextLogId => Interlocked.Increment(ref _currentLogId);
     private GameRunLevel _runLevel = GameRunLevel.PreRoundLobby;
+    private bool IsPreRound => _currentRoundId == 0 || _runLevel == GameRunLevel.PreRoundLobby;
 
     // 1 when saving, 0 otherwise
     private int _savingLogs;
@@ -138,7 +139,7 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
     {
         try
         {
-            if (_runLevel == GameRunLevel.PreRoundLobby)
+            if (IsPreRound)
             {
                 await PreRoundUpdate();
                 return;
@@ -244,7 +245,7 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
         }
 
         var preRoundCount = _preRoundLogQueue.Count;
-        if (_runLevel == GameRunLevel.PreRoundLobby && preRoundCount > 0)
+        if (IsPreRound && preRoundCount > 0)
         {
             _sawmill.Error($"Dropping {preRoundCount} pre-round logs. Current cap: {_preRoundQueueMax}");
             DrainQueue(_preRoundLogQueue, null);
@@ -342,7 +343,7 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
         _runLevel = level;
 
         // Mono Start - WizDen #33278
-        if (level == GameRunLevel.InRound)
+        if (level == GameRunLevel.InRound && _currentRoundId != 0)
         {
             while (_preRoundLogQueue.TryDequeue(out var log))
             {
@@ -386,7 +387,7 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
 
     private void Add(LogType type, LogImpact impact, string message, JsonDocument json, HashSet<Guid> players)
     {
-        var preRound = _runLevel == GameRunLevel.PreRoundLobby;
+        var preRound = IsPreRound;
         var count = preRound ? _preRoundLogQueue.Count : _logQueue.Count;
         if (count >= _dropThreshold)
         {

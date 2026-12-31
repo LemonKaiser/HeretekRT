@@ -24,6 +24,10 @@
   parent: RMCFloorHybrisaBlack
   id: RMCFloorHybrisaDarkGrey
   sprite: /Textures/_RMC14/Tiles/hybrisa/darkgrey_bigtile.png
+  name: tiles-hybrisa-darkgrey_bigtile
+  variants: 1
+  placementVariants: [ 1.0 ]
+  itemDrop: RMCFloorHybrisaDarkGreyItem
 
 - type: tile
   parent: RMCFloorHybrisaBlack

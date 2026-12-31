@@ -9,6 +9,7 @@ using Content.Server._CE.ZLevels.Core.Components;
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared.Gravity;
 using Content.Shared.Movement.Systems;
+using Content.Shared._Mono.Expeditions; // Mono
 using Content.Shared.Shuttles.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -163,7 +164,7 @@ public sealed partial class CEZLevelsSystem
 
             // Transit maps are already in the air. If you're landed on a transit map you have much, MUCH bigger problems.
             var mapUid = Transform(gridUid).MapUid;
-            if (!TryComp<CEZMapComponent>(mapUid, out var level) || level.ControlledGridAltitude)
+            if (!TryComp<CEZMapComponent>(mapUid, out var level) || level.ControlledGridAltitude || HasComp<DistrictSurfaceComponent>(mapUid))
                 continue;
 
             // No gravgen, dumbass.
