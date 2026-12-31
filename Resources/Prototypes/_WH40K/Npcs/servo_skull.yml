@@ -1,0 +1,20 @@
+# Камикадзе-череп: находит ближайшую враждебную цель и летит прямо на неё.
+# Без MeleeOperator (укус) и без JukeOperator (отскок) — только преследование.
+# Взрыв при касании делает TriggerOnProximity на самом мобе (см. servo_skulls.yml).
+- type: htnCompound
+  id: ServoSkullKamikazeCompound
+  branches:
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:UtilityOperator
+        proto: NearbyMeleeTargets
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        pathfindInPlanning: true
+        targetKey: TargetCoordinates
+        pathfindKey: TargetPathfind
+        rangeKey: MovementRange
+        removeKeyOnFinish: false
+  - tasks:
+    - !type:HTNCompoundTask
+      task: IdleCompound

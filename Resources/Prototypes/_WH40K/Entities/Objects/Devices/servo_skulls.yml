@@ -84,7 +84,7 @@
 
 - type: entity
   id: WH40KServoSkullMobSlaanesh
-  parent: WH40KServoSkullMobBase
+  parent: [ SimpleSpaceMobBase, FlyingMobBase ]
   name: slaanesh servo skull
   suffix: WH40K, Slaanesh
   components:
@@ -92,7 +92,57 @@
     drawdepth: Mobs
     noRot: false
     sprite: _WH40K/Objects/Devices/servo_skull_slaanesh.rsi
-    state: icon
+    layers:
+    - map: [ "servo" ]
+      state: icon
+  - type: NpcFactionMember
+    factions:
+    - Heretics
+  - type: HTN
+    rootTask:
+      task: ServoSkullKamikazeCompound
+    blackboard:
+      MovementRange: !type:Single
+        0.3
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      10: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3
+    baseSprintSpeed: 6
+  - type: TriggerOnMobstateChange
+    mobState:
+    - Dead
+  - type: TriggerOnProximity
+    requiresAnchored: false
+    triggerSpeed: 0
+    repeating: false
+    shape:
+      !type:PhysShapeCircle
+      radius: 0.7
+    whitelist:
+      components:
+      - MobState
+  - type: ExplodeOnTrigger
+  - type: GibOnTrigger
+  - type: Explosive
+    explosionType: Minibomb
+    totalIntensity: 200
+    intensitySlope: 30
+    maxIntensity: 60
+  - type: SpriteMovement
+    movementLayers:
+      servo:
+        state: icon
+    noMovementLayers:
+      servo:
+        state: deactivate
+  - type: AmbientSound
+    range: 7
+    volume: -8
+    sound:
+      path: /Audio/_WH40K/Npcs/servoskull.ogg
 
 - type: entity
   id: WH40KServoSkullMeltaMob
@@ -104,3 +154,22 @@
     noRot: false
     sprite: _WH40K/Objects/Devices/servo_skull_melta.rsi
     state: icon
+
+- type: entity
+  id: Wh40kServoSkullSpawner
+  parent: MarkerBase
+  name: servo skull spawner
+  description: A spawn point for a pack of heretical Slaanesh servo skulls.
+  components:
+  - type: Transform
+    anchored: false
+  - type: Sprite
+    layers:
+    - state: blue
+    - sprite: _WH40K/Objects/Devices/servo_skull_slaanesh.rsi
+      state: icon
+  - type: Wh40kFaunaSpawner
+    mob: WH40KServoSkullMobSlaanesh
+    respawnInterval: 600
+    population: 3
+    spawnRadius: 5

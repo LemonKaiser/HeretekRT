@@ -3278,12 +3278,15 @@ ent-WH40KServoSkullMobBase = servo skull
     .desc = A preserved floating servo skull shell for later reuse.
 
 ent-WH40KServoSkullMobSlaanesh = Servo-Skull of Slaanesh
-    .desc = You seriously wasted a man and an anti-gravity engine on an "aesthetic" flashlight? Are you an idiot?
+    .desc = A heretical servo skull packed with a minibomb. It patrols slowly or waits in ambush, then lunges at anyone it sees and detonates on contact or when destroyed.
     .suffix = WH40K, Slaanesh
 
 ent-WH40KServoSkullSlaanesh = Servo-Skull of Slaanesh
     .desc = You seriously wasted a man and an anti-gravity engine on an "aesthetic" flashlight? Are you an idiot?
     .suffix = WH40K, Slaanesh
+
+ent-Wh40kServoSkullSpawner = servo skull spawner
+    .desc = A spawn point for a pack of heretical Slaanesh servo skulls.
 
 ent-WH40KShortlasBeam = { ent-WH40KRedHeavyLaserAstartesPistol }
 
