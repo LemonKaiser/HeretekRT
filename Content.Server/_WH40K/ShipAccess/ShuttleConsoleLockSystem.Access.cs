@@ -118,7 +118,7 @@ public sealed partial class ShuttleConsoleLockSystem
 
     internal EntityUid? GetVoxGrid(EntityUid console)
     {
-        return _consoleSystem.GetDroneConsole(console) is { } helm && TryComp<TransformComponent>(helm, out var transform)
+        return _consoleSystem.GetDroneConsole(console) is { } helm && TryComp(helm, out TransformComponent? transform)
             ? transform.GridUid
             : null;
     }

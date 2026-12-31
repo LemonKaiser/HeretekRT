@@ -4,7 +4,6 @@ using Content.Shared._Crescent.DroneControl;
 using Content.Shared._Mono.Drone;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
-using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -13,7 +12,6 @@ namespace Content.Client._Crescent.DroneControl;
 
 public sealed partial class DroneConsoleWindow
 {
-    [Dependency] private IUserInterfaceManager _interface = default!;
     [Dependency] private IResourceCache _resources = default!;
     private Font? _waypointFont;
     private Popup? _waypointPopup;
@@ -33,8 +31,7 @@ public sealed partial class DroneConsoleWindow
 
     private void OnOrderClick(EntityCoordinates coords, bool append)
     {
-        _waypointPopup?.Dispose();
-        _waypointPopup = null;
+        _waypointPopup?.Close();
         if (SelectedDrones.Count == 0)
             return;
 
@@ -46,7 +43,7 @@ public sealed partial class DroneConsoleWindow
 
         var popup = new Popup();
         _waypointPopup = popup;
-        _interface.ModalRoot.AddChild(popup);
+        popup.OnPopupHide += () => _waypointPopup = null;
         var panel = new PanelContainer { StyleClasses = { "PanelDark" } };
         popup.AddChild(panel);
         var buttons = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical };
@@ -76,8 +73,7 @@ public sealed partial class DroneConsoleWindow
             };
         }
 
-        var position = _interface.MousePositionScaled.Position;
-        popup.Open(new UIBox2(position, position));
+        popup.OpenAtMouse();
     }
 
     private void SetWaypoints(NetEntity drone, List<DroneWaypoint> waypoints)
@@ -196,10 +192,9 @@ public sealed partial class DroneConsoleWindow
         handle.DrawLine(center - x, center - y, color);
     }
 
-    protected override void Dispose(bool disposing)
+    protected override void ExitedTree()
     {
-        if (disposing)
-            _waypointPopup?.Dispose();
-        base.Dispose(disposing);
+        _waypointPopup?.Close();
+        base.ExitedTree();
     }
 }

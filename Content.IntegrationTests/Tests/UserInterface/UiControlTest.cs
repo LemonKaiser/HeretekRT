@@ -26,7 +26,7 @@ public sealed class UiControlTest
     [Test]
     public async Task TestWindows()
     {
-        var pair = await PoolManager.GetServerClient(new PoolSettings()
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings()
         {
             Connected = true,
         });
@@ -34,26 +34,25 @@ public sealed class UiControlTest
         var refManager = pair.Client.ResolveDependency<IReflectionManager>();
         var loader = pair.Client.ResolveDependency<IModLoader>();
 
-        await pair.Client.WaitAssertion(() =>
+        Type[][] groups = [];
+        await pair.Client.WaitPost(() =>
         {
-            foreach (var type in refManager.GetAllChildren(typeof(BaseWindow)))
-            {
-                if (type.IsAbstract || _ignored.Contains(type))
-                    continue;
-
-                if (!loader.IsContentType(type))
-                    continue;
-
-                // If it has no empty ctor then skip it instead of figuring out what args it needs.
-                var ctor = type.GetConstructor(Type.EmptyTypes);
-
-                if (ctor == null)
-                    continue;
-
-                // Don't inject because the control themselves have to do it.
-                activator.CreateInstance(type, oneOff: true, inject: false);
-            }
+            groups = refManager.GetAllChildren(typeof(BaseWindow))
+                .Where(type => !type.IsAbstract && !_ignored.Contains(type) && loader.IsContentType(type) &&
+                    type.GetConstructor(Type.EmptyTypes) != null)
+                .Chunk(16).ToArray();
         });
+
+        // Give the client time to drain the style queue between groups of windows.
+        foreach (var group in groups)
+        {
+            await pair.Client.WaitAssertion(() =>
+            {
+                foreach (var type in group)
+                    activator.CreateInstance(type, oneOff: true, inject: false);
+            });
+            await pair.RunTicksSync(1);
+        }
 
         await pair.CleanReturnAsync();
     }

@@ -19,7 +19,7 @@ public sealed partial class Wh40kQuestItemSystem : EntitySystem
         if (HasComp<Wh40kQuestItemComponent>(uid))
             return true;
 
-        if (!TryComp<TransformComponent>(uid, out var xform))
+        if (!TryComp(uid, out TransformComponent? xform))
             return false;
 
         var children = xform.ChildEnumerator;

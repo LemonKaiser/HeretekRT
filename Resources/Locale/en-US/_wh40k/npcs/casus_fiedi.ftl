@@ -1,0 +1,22 @@
+wh40k-casus-kasballica-officer-name = Kasballica representative
+wh40k-casus-kasballica-officer-desc = A representative of the Kasballica Mission stationed at Casus Fiedi.
+wh40k-casus-kasballica-officer-marker = Casus Fiedi Kasballica representative marker
+wh40k-casus-kasballica-officer-intro = Welcome to Casus Fiedi. If you have business with the Mission, we can discuss it here.
+wh40k-casus-kasballica-merchant-name = Kasballica merchant
+wh40k-casus-kasballica-merchant-desc = A Kasballica dealer responsible for the outpost's stock.
+wh40k-casus-kasballica-merchant-marker = Casus Fiedi Kasballica merchant marker
+wh40k-casus-kasballica-merchant-title = Casus Fiedi — Mission stock
+wh40k-casus-kasballica-merchant-intro = Looking for equipment or ammunition? Take a look at the current stock.
+
+ent-MobWH40KCasusKasballicaOfficer = { wh40k-casus-kasballica-officer-name }
+    .desc = { wh40k-casus-kasballica-officer-desc }
+    .suffix = WH40K, Casus Fiedi, Kasballica, Officer
+ent-MarkerWH40KCasusKasballicaOfficer = { wh40k-casus-kasballica-officer-marker }
+    .desc = { wh40k-footfall-kasballica-marker-desc }
+    .suffix = WH40K, Casus Fiedi, Mapping, Officer
+ent-MobWH40KCasusKasballicaMerchant = { wh40k-casus-kasballica-merchant-name }
+    .desc = { wh40k-casus-kasballica-merchant-desc }
+    .suffix = WH40K, Casus Fiedi, Kasballica, Merchant
+ent-MarkerWH40KCasusKasballicaMerchant = { wh40k-casus-kasballica-merchant-marker }
+    .desc = { wh40k-footfall-kasballica-marker-desc }
+    .suffix = WH40K, Casus Fiedi, Mapping, Merchant

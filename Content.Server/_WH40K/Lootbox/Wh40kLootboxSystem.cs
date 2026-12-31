@@ -18,7 +18,7 @@ namespace Content.Server._WH40K.Lootbox;
 /// <summary>
 /// Generates loot on opening. Renewable boxes close and clear leftover loot after their reset delay.
 /// </summary>
-public sealed class Wh40kLootboxSystem : EntitySystem
+public sealed partial class Wh40kLootboxSystem : EntitySystem
 {
     private const float ScatterRadius = 0.3f;
 
@@ -131,7 +131,7 @@ public sealed class Wh40kLootboxSystem : EntitySystem
         }
 
         var amount = _random.Next(entry.MinAmount, Math.Max(entry.MinAmount, entry.MaxAmount) + 1);
-        var isStack = proto.TryGetComponent<StackComponent>(out _, EntityManager.ComponentFactory);
+        var isStack = proto.TryComp<StackComponent>(out _, EntityManager.ComponentFactory);
         var spawnCount = isStack ? 1 : Math.Max(1, amount);
 
         for (var i = 0; i < spawnCount; i++)

@@ -13,7 +13,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Client._Mono.Explosion;
 
-internal sealed class ExplosionShockwaveOverlay : Overlay
+internal sealed partial class ExplosionShockwaveOverlay : Overlay
 {
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;

@@ -1,0 +1,146 @@
+- type: wh40kNpcProfile
+  id: CasusKasballicaOfficer
+  name: wh40k-casus-kasballica-officer-name
+  description: wh40k-casus-kasballica-officer-desc
+  role: KasballicaOfficer
+  department: kasballica
+  kind: Special
+  exclusivity: VenueUnique
+  faction: FootfallKasballicaMission
+  gear: WH40KFootfallKasballicaOfficerGear
+  services: [Faction, Social]
+  dialogue: WH40KCasusKasballicaOfficer
+
+- type: wh40kNpcAnchor
+  id: CasusKasballicaOfficer
+  profile: CasusKasballicaOfficer
+
+- type: entity
+  parent: MobWH40KFootfallNpcBase
+  id: MobWH40KCasusKasballicaOfficer
+  name: wh40k-casus-kasballica-officer-name
+  description: wh40k-casus-kasballica-officer-desc
+  suffix: WH40K, Casus Fiedi, Kasballica, Officer
+  components:
+  - type: HumanoidAppearance
+    initial: WH40KFootfallKasballicaOfficerAppearance
+  - type: Wh40kNpcIdentity
+    anchor: CasusKasballicaOfficer
+  - type: Wh40kNpcScene
+    pose: Standing
+  - type: Loadout
+    prototypes: [WH40KFootfallKasballicaOfficerGear]
+  - type: DialogueInteractable
+    dialogue: WH40KCasusKasballicaOfficer
+    interactionRange: 3
+    maxDialogueRange: 3
+    requireLineOfSight: true
+
+- type: entity
+  parent: MarkerWH40KFootfallNpcBase
+  id: MarkerWH40KCasusKasballicaOfficer
+  name: wh40k-casus-kasballica-officer-marker
+  description: wh40k-footfall-kasballica-marker-desc
+  suffix: WH40K, Casus Fiedi, Mapping, Officer
+  components:
+  - type: Wh40kNpcAnchor
+    anchor: CasusKasballicaOfficer
+  - type: Wh40kNpcSpawn
+    prototype: MobWH40KCasusKasballicaOfficer
+
+- type: wh40kNpcProfile
+  id: CasusKasballicaMerchant
+  name: wh40k-casus-kasballica-merchant-name
+  description: wh40k-casus-kasballica-merchant-desc
+  role: KasballicaMerchant
+  department: kasballica
+  kind: Special
+  exclusivity: VenueUnique
+  faction: FootfallKasballicaMission
+  gear: WH40KFootfallKasballicaMerchantGear
+  services: [Trade, Social]
+  dialogue: WH40KCasusKasballicaMerchant
+
+- type: wh40kNpcAnchor
+  id: CasusKasballicaMerchant
+  profile: CasusKasballicaMerchant
+
+- type: entity
+  parent: MobWH40KFootfallKasballicaMerchant
+  id: MobWH40KCasusKasballicaMerchant
+  name: wh40k-casus-kasballica-merchant-name
+  description: wh40k-casus-kasballica-merchant-desc
+  suffix: WH40K, Casus Fiedi, Kasballica, Merchant
+  components:
+  - type: Wh40kNpcIdentity
+    anchor: CasusKasballicaMerchant
+  - type: DialogueInteractable
+    dialogue: WH40KCasusKasballicaMerchant
+  - type: Merchant
+    title: wh40k-casus-kasballica-merchant-title
+
+- type: entity
+  parent: MarkerWH40KFootfallNpcBase
+  id: MarkerWH40KCasusKasballicaMerchant
+  name: wh40k-casus-kasballica-merchant-marker
+  description: wh40k-footfall-kasballica-marker-desc
+  suffix: WH40K, Casus Fiedi, Mapping, Merchant
+  components:
+  - type: Wh40kNpcAnchor
+    anchor: CasusKasballicaMerchant
+  - type: Wh40kNpcSpawn
+    prototype: MobWH40KCasusKasballicaMerchant
+
+- type: wh40kDialogue
+  id: WH40KCasusKasballicaOfficer
+  interactionMode: Personal
+  repeatable: true
+  scene:
+    resumeMode: Restart
+  steps:
+  - id: service
+    type: Choice
+    speaker: npc
+    text: wh40k-casus-kasballica-officer-intro
+    choices:
+    - text: wh40k-footfall-dialogue-kasballicaofficer-mission-choice
+      responseSteps:
+      - speaker: npc
+        text: wh40k-footfall-dialogue-kasballicaofficer-mission-reply
+        nextStep: service
+    - text: wh40k-footfall-dialogue-kasballicaofficer-coldtrade-choice
+      responseSteps:
+      - speaker: npc
+        text: wh40k-footfall-dialogue-kasballicaofficer-coldtrade-reply
+        nextStep: service
+    - text: wh40k-footfall-dialogue-leave
+      nextStep: end
+  - id: end
+    speaker: npc
+    text: wh40k-footfall-dialogue-kasballicaofficer-farewell
+
+- type: wh40kDialogue
+  id: WH40KCasusKasballicaMerchant
+  interactionMode: Personal
+  repeatable: true
+  scene:
+    resumeMode: Restart
+  steps:
+  - id: service
+    type: Choice
+    speaker: npc
+    text: wh40k-casus-kasballica-merchant-intro
+    choices:
+    - text: wh40k-service-open-shop
+      actions:
+      - type: OpenMerchant
+    - text: wh40k-footfall-dialogue-kasballicamerchant-stock-choice
+      responseSteps:
+      - speaker: npc
+        text: wh40k-footfall-dialogue-kasballicamerchant-stock-reply
+        nextStep: service
+    - text: wh40k-footfall-dialogue-leave
+      nextStep: end
+  - id: end
+    speaker: npc
+    text: wh40k-footfall-dialogue-kasballicamerchant-farewell

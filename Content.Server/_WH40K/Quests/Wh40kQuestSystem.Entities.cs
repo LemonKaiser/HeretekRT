@@ -28,6 +28,7 @@ using Content.Shared.Pulling.Events;
 using Content.Shared.Storage;
 using Content.Shared.Throwing;
 using Robust.Shared;
+using Robust.Shared.Audio;
 using Robust.Shared.Configuration;
 using Robust.Shared.Containers;
 using Robust.Shared.Enums;
@@ -537,7 +538,7 @@ public sealed partial class Wh40kQuestSystem
             if (!TryActor(user, out session, out body) || body != actor || TerminatingOrDeleted(target))
                 return true;
 
-            _audio.PlayStatic("/Audio/Effects/thudswoosh.ogg", actor, Transform(target).Coordinates);
+            _audio.PlayStatic(new ResolvedPathSpecifier("/Audio/Effects/thudswoosh.ogg"), actor, Transform(target).Coordinates);
             if (loan.Definition.DeliveryThanks is { } thanks)
                 EntityManager.System<Content.Server._WH40K.Story.Wh40kStoryPrivateSceneSystem>()
                     .SendPrivateSpeech(session, target, _questCulture.GetPlayerString(actor, thanks));

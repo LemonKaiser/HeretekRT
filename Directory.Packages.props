@@ -19,5 +19,6 @@
     <PackageVersion Include="OpenTK" Version="4.9.4" />
     <PackageVersion Include="Veldrid" Version="4.8.0" />
     <PackageVersion Include="Veldrid.SPIRV" Version="1.0.15" />
+    <PackageVersion Update="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 </Project>

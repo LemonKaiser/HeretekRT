@@ -117,14 +117,14 @@ internal static class Wh40kQuestValidator
                     Wh40kQuestObjectiveType.Interact => target && (goal.MaxCount ?? goal.Count) <= (spawn?.Count ?? 1),
                     Wh40kQuestObjectiveType.CollectTrash => spawn is { ServerEntity: true, Visibility: Wh40kQuestVisibility.OwnerOnly } &&
                         goal.RequiredLoan != null && (goal.MaxCount ?? goal.Count) <= spawn.Count &&
-                        prototypes.Index(spawn.Prototype).TryGetComponent<ItemComponent>(out _, components) &&
-                        spawn.Prototypes.All(proto => prototypes.Index(proto).TryGetComponent<ItemComponent>(out _, components)),
+                        prototypes.Index(spawn.Prototype).TryComp<ItemComponent>(out _, components) &&
+                        spawn.Prototypes.All(proto => prototypes.Index(proto).TryComp<ItemComponent>(out _, components)),
                     Wh40kQuestObjectiveType.ReachArea => target && spawn == null && goal.Count == 1,
                     Wh40kQuestObjectiveType.TalkTo => target && spawn == null && goal.Count == 1,
                     Wh40kQuestObjectiveType.StoryObjective => target && spawn == null && goal.Count == 1,
                     Wh40kQuestObjectiveType.ForensicScan => spawn is { ServerEntity: true, Visibility: Wh40kQuestVisibility.OwnerOnly } &&
                         goal.Count <= spawn.Count &&
-                        prototypes.Index(spawn.Prototype).TryGetComponent<ForensicsComponent>(out _, components),
+                        prototypes.Index(spawn.Prototype).TryComp<ForensicsComponent>(out _, components),
                     Wh40kQuestObjectiveType.Defeat => spawn != null
                         ? goal.Count <= spawn.Count && (spawn.Visibility == Wh40kQuestVisibility.Shared ||
                             spawn is { ServerEntity: true, Visibility: Wh40kQuestVisibility.OwnerOnly } && HasPrivateCombat(spawn))
@@ -135,8 +135,8 @@ internal static class Wh40kQuestValidator
                         goal.Count <= spawn.Count,
                     Wh40kQuestObjectiveType.Heal => spawn is { ServerEntity: true, Visibility: Wh40kQuestVisibility.OwnerOnly } &&
                         HasPatient(spawn) && goal.Count <= spawn.Count &&
-                        prototypes.Index(spawn.Prototype).TryGetComponent<DamageableComponent>(out _, components) &&
-                        prototypes.Index(spawn.Prototype).TryGetComponent<BloodstreamComponent>(out _, components),
+                        prototypes.Index(spawn.Prototype).TryComp<DamageableComponent>(out _, components) &&
+                        prototypes.Index(spawn.Prototype).TryComp<BloodstreamComponent>(out _, components),
                     Wh40kQuestObjectiveType.Surgery => spawn is { ServerEntity: true, Visibility: Wh40kQuestVisibility.OwnerOnly } &&
                         HasSurgeryPatient(spawn) && goal.Count <= spawn.Count,
                     Wh40kQuestObjectiveType.DeliverReagent => !string.IsNullOrWhiteSpace(goal.Reagent) &&
@@ -155,10 +155,10 @@ internal static class Wh40kQuestValidator
                     Wh40kQuestObjectiveType.DefeatHostileMonsters => goal.Count >= 1,
                     Wh40kQuestObjectiveType.Dispose => spawn != null && (goal.MaxCount ?? goal.Count) <= spawn.Count &&
                         (spawn.ServerEntity || spawn.Visibility == Wh40kQuestVisibility.Shared) &&
-                        prototypes.Index(spawn.Prototype).TryGetComponent<ItemComponent>(out _, components),
+                        prototypes.Index(spawn.Prototype).TryComp<ItemComponent>(out _, components),
                     Wh40kQuestObjectiveType.Mop => spawn is { ServerEntity: true, Visibility: Wh40kQuestVisibility.OwnerOnly } &&
                         goal.Count <= spawn.Count &&
-                        prototypes.Index(spawn.Prototype).TryGetComponent<PuddleComponent>(out var puddle, components) && puddle.Isolated,
+                        prototypes.Index(spawn.Prototype).TryComp<PuddleComponent>(out var puddle, components) && puddle.Isolated,
                     Wh40kQuestObjectiveType.HaulToPallet => spawn is { ServerEntity: true, Visibility: Wh40kQuestVisibility.OwnerOnly } &&
                         goal.Count <= spawn.Count && HasPullable(spawn),
                     Wh40kQuestObjectiveType.DungeonBossDefeated => !string.IsNullOrWhiteSpace(goal.Dungeon) &&
@@ -171,26 +171,26 @@ internal static class Wh40kQuestValidator
         }
 
         bool HasPrivateCombat(Wh40kQuestSpawn spawn) =>
-            prototypes.Index(spawn.Prototype).TryGetComponent<Wh40kQuestPrivateCombatComponent>(out _, components);
+            prototypes.Index(spawn.Prototype).TryComp<Wh40kQuestPrivateCombatComponent>(out _, components);
         bool HasCuffable(Wh40kQuestSpawn spawn) =>
-            prototypes.Index(spawn.Prototype).TryGetComponent<CuffableComponent>(out _, components);
+            prototypes.Index(spawn.Prototype).TryComp<CuffableComponent>(out _, components);
         bool HasPullable(Wh40kQuestSpawn spawn) =>
-            prototypes.Index(spawn.Prototype).TryGetComponent<PullableComponent>(out _, components);
+            prototypes.Index(spawn.Prototype).TryComp<PullableComponent>(out _, components);
         bool HasPatient(Wh40kQuestSpawn spawn) =>
-            prototypes.Index(spawn.Prototype).TryGetComponent<Wh40kQuestPatientComponent>(out _, components);
+            prototypes.Index(spawn.Prototype).TryComp<Wh40kQuestPatientComponent>(out _, components);
         bool HasSurgeryPatient(Wh40kQuestSpawn spawn) =>
-            prototypes.Index(spawn.Prototype).TryGetComponent<Wh40kQuestSurgeryPatientComponent>(out _, components);
+            prototypes.Index(spawn.Prototype).TryComp<Wh40kQuestSurgeryPatientComponent>(out _, components);
         bool HasFaultyConduit(Wh40kQuestSpawn spawn) =>
-            prototypes.Index(spawn.Prototype).TryGetComponent<Wh40kQuestFaultyConduitComponent>(out _, components);
+            prototypes.Index(spawn.Prototype).TryComp<Wh40kQuestFaultyConduitComponent>(out _, components);
 
         bool ValidLoan(Wh40kQuestLoan loan, IEnumerable<Wh40kQuestObjective> goals)
         {
             if (!prototypes.TryIndex(loan.Prototype, out var item) ||
-                !item.TryGetComponent<ItemComponent>(out _, components) ||
+                !item.TryComp<ItemComponent>(out _, components) ||
                 loan.Use is not (Wh40kQuestLoanUse.Utility or Wh40kQuestLoanUse.CollectTrash) &&
-                    !item.TryGetComponent<LightReplacerComponent>(out _, components) &&
-                    !item.TryGetComponent<SprayComponent>(out _, components) && (item.TryGetComponent<StackComponent>(out _, components) ||
-                    item.TryGetComponent<ContainerManagerComponent>(out _, components)) ||
+                    !item.TryComp<LightReplacerComponent>(out _, components) &&
+                    !item.TryComp<SprayComponent>(out _, components) && (item.TryComp<StackComponent>(out _, components) ||
+                    item.TryComp<ContainerManagerComponent>(out _, components)) ||
                 loan.UseArea != null && string.IsNullOrWhiteSpace(loan.UseArea))
                 return false;
 
@@ -198,18 +198,18 @@ internal static class Wh40kQuestValidator
             {
                 Wh40kQuestLoanUse.Interact => (loan.UseArea != null || loan.AllowStorage) && goals.Any(goal => goal.RequiredLoan == loan.Id),
                 Wh40kQuestLoanUse.CollectTrash => loan.AllowStorage &&
-                    item.TryGetComponent<StorageComponent>(out _, components) && goals.Any(goal =>
+                    item.TryComp<StorageComponent>(out _, components) && goals.Any(goal =>
                         goal.Type == Wh40kQuestObjectiveType.CollectTrash && goal.RequiredLoan == loan.Id),
-                Wh40kQuestLoanUse.Cuff => item.TryGetComponent<HandcuffComponent>(out _, components) &&
+                Wh40kQuestLoanUse.Cuff => item.TryComp<HandcuffComponent>(out _, components) &&
                     !string.IsNullOrWhiteSpace(loan.Target) && goals.Any(goal =>
                         goal.Type == Wh40kQuestObjectiveType.Capture && goal.Target == loan.Target),
-                Wh40kQuestLoanUse.Heal => item.TryGetComponent<HealingComponent>(out _, components) &&
+                Wh40kQuestLoanUse.Heal => item.TryComp<HealingComponent>(out _, components) &&
                     !string.IsNullOrWhiteSpace(loan.Target) && goals.Any(goal =>
                         goal.Type == Wh40kQuestObjectiveType.Heal && goal.Target == loan.Target),
-                Wh40kQuestLoanUse.Mop => item.TryGetComponent<AbsorbentComponent>(out _, components) &&
+                Wh40kQuestLoanUse.Mop => item.TryComp<AbsorbentComponent>(out _, components) &&
                     !string.IsNullOrWhiteSpace(loan.Target) && goals.Any(goal =>
                         goal.Type == Wh40kQuestObjectiveType.Mop && goal.Target == loan.Target),
-                Wh40kQuestLoanUse.Melee => item.TryGetComponent<MeleeWeaponComponent>(out _, components) &&
+                Wh40kQuestLoanUse.Melee => item.TryComp<MeleeWeaponComponent>(out _, components) &&
                     !string.IsNullOrWhiteSpace(loan.Target) && goals.Any(goal =>
                         goal.Type is Wh40kQuestObjectiveType.Capture or Wh40kQuestObjectiveType.Defeat && goal.Target == loan.Target),
                 Wh40kQuestLoanUse.DeliverParcel => !string.IsNullOrWhiteSpace(loan.Target) &&

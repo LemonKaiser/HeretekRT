@@ -35981,14 +35981,14 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 13.5,-4.5
-- proto: MarkerWH40KFootfallKasballicaMerchant
+- proto: MarkerWH40KCasusKasballicaMerchant
   entities:
   - uid: 5417
     components:
     - type: Transform
       parent: 1
       pos: 21.5,-27.5
-- proto: MarkerWH40KFootfallKasballicaOfficer
+- proto: MarkerWH40KCasusKasballicaOfficer
   entities:
   - uid: 5300
     components:

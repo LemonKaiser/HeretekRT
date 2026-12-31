@@ -5,7 +5,7 @@ using Content.Shared._NF.Bank.Events;
 
 namespace Content.Client.Cargo.BUI;
 
-public sealed class BankATMMenuBoundUserInterface : BoundUserInterface
+public sealed partial class BankATMMenuBoundUserInterface : BoundUserInterface
 {
     [Dependency] private MonoCoinsManager _coins = default!;
     private BankATMMenu? _menu;

@@ -45,6 +45,7 @@ using Content.Shared._WH40K.PersistentInventory;
 using Content.Shared._Mono.Fuel;
 using Robust.Shared.Configuration;
 using Robust.Shared.Containers;
+using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
@@ -153,6 +154,7 @@ public sealed partial class PersistentInventorySnapshotSerializer : EntitySystem
     [Dependency] private ComponentTogglerSystem _componentTogglers = default!;
     [Dependency] private SharedAccessSystem _access = default!;
     [Dependency] private SharedIdCardSystem _idCards = default!;
+    [Dependency] private ILocalizationManager _localization = default!;
     [Dependency] private BatterySystem _batteries = default!;
     [Dependency] private Wh40kDeployableImplantSystem _deployableImplants = default!;
     [Dependency] private DamageableSystem _damageable = default!;
@@ -191,7 +193,7 @@ public sealed partial class PersistentInventorySnapshotSerializer : EntitySystem
         _adapters.Add(new Content.Server._WH40K.Merchant.MerchantItemStateAdapter(EntityManager));
         _adapters.Add(new Content.Server._WH40K.Story.ShipyardVoucherItemStateAdapter(EntityManager));
         _adapters.Add(new LimitedChargesItemStateAdapter(EntityManager, _charges));
-        _adapters.Add(new IdCardItemStateAdapter(EntityManager, _prototypes, _idCards));
+        _adapters.Add(new IdCardItemStateAdapter(EntityManager, _prototypes, _idCards, _localization));
         _adapters.Add(new AccessItemStateAdapter(EntityManager, _prototypes, _access));
         _adapters.Add(new BatteryItemStateAdapter(EntityManager, _batteries));
         _adapters.Add(new ArmLaserItemStateAdapter(EntityManager, _deployableImplants));

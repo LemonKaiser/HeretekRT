@@ -51,6 +51,7 @@ using Content.Shared.Stacks;
 using Content.Shared.StatusIcon;
 using Content.Shared.Sprite;
 using Content.Shared.Weapons.Ranged.Components;
+using Robust.Shared.Localization;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -362,17 +363,20 @@ public sealed class IdCardItemStateAdapter : IItemStateAdapter
     private readonly IEntityManager _entities;
     private readonly IPrototypeManager _prototypes;
     private readonly SharedIdCardSystem _idCards;
+    private readonly ILocalizationManager _localization;
 
     public string ComponentId => "IdCard";
 
     public IdCardItemStateAdapter(
         IEntityManager entities,
         IPrototypeManager prototypes,
-        SharedIdCardSystem idCards)
+        SharedIdCardSystem idCards,
+        ILocalizationManager localization)
     {
         _entities = entities;
         _prototypes = prototypes;
         _idCards = idCards;
+        _localization = localization;
     }
 
     public bool Handles(IComponent component)
@@ -468,7 +472,7 @@ public sealed class IdCardItemStateAdapter : IItemStateAdapter
         }
 
         if (state.Fields.TryGetValue("jobTitleKey", out var jobTitleKey) &&
-            Robust.Shared.Localization.Loc.TryGetString(jobTitleKey, out _))
+            _localization.TryGetString(jobTitleKey, out _))
             _idCards.SetJobTitleKey((uid, card), jobTitleKey);
 
         error = null;

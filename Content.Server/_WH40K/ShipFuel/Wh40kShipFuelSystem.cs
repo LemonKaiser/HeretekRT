@@ -1,3 +1,4 @@
+using Content.Server._Mono.Power;
 using Content.Server.Ame.Components;
 using Content.Server.Ame.EntitySystems;
 using Content.Server.Power.Generator;
@@ -5,6 +6,7 @@ using Content.Server.Shuttles.Systems;
 using Content.Shared._FarHorizons.Materials;
 using Content.Shared._FarHorizons.Power.Generation.FissionGenerator;
 using Content.Shared._WH40K.ShipFuel;
+using Content.Shared.Atmos;
 using Content.Shared.Power.Generator;
 using Content.Shared.Shuttles.Components;
 using Robust.Shared.Prototypes;
@@ -72,6 +74,8 @@ public sealed partial class Wh40kShipFuelSystem : EntitySystem
                 fraction = _ame.GetLocalFuelFraction(controller);
             else if (TryComp<NuclearReactorComponent>(uid, out var reactor))
                 fraction = ReadReactor(reactor);
+            else if (TryComp<PlasmaTurbineComponent>(uid, out var turbine))
+                fraction = ReadTurbineReserve(uid, turbine);
             else
                 continue;
 
@@ -83,6 +87,21 @@ public sealed partial class Wh40kShipFuelSystem : EntitySystem
         }
 
         return new Wh40kShipFuelReading(sources > unknown ? reserve / (sources - unknown) : 0f, sources, unknown);
+    }
+
+    private float? ReadTurbineReserve(EntityUid uid, PlasmaTurbineComponent turbine)
+    {
+        if (turbine.Reserve is not { } reserve || MetaData(uid).EntityPrototype is not { } prototype ||
+            !prototype.TryComp<PlasmaTurbineComponent>(out var configured, EntityManager.ComponentFactory) ||
+            configured.Reserve is not { } initialReserve)
+            return null;
+
+        var capacity = initialReserve.GetMoles(Gas.Plasma);
+        var remaining = reserve.GetMoles(Gas.Plasma);
+        if (!float.IsFinite(capacity) || capacity <= 0f || !float.IsFinite(remaining))
+            return null;
+
+        return Math.Clamp(remaining / capacity, 0f, 1f);
     }
 
     private float? ReadReactor(NuclearReactorComponent reactor)

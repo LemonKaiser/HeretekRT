@@ -1101,7 +1101,7 @@ public sealed partial class Wh40kQuestSystem
 
         if (spawn.Visibility == Wh40kQuestVisibility.OwnerOnly && spawn.ServerEntity &&
             _prototypes.TryIndex(spawn.Prototype, out var spawnProto) &&
-            spawnProto.TryGetComponent<Wh40kQuestPrivateCombatComponent>(out var combat, EntityManager.ComponentFactory) &&
+            spawnProto.TryComp<Wh40kQuestPrivateCombatComponent>(out var combat, EntityManager.ComponentFactory) &&
             combat.AllowSafeZone)
             return true;
 

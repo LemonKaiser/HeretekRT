@@ -1937,7 +1937,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         var shields = EntManager.AllEntityQueryEnumerator<ShipShieldVisualsComponent, FixturesComponent, TransformComponent>();
         while (shields.MoveNext(out var uid, out var visuals, out var fixtures, out var xform))
         {
-            if (xform.GridUid is not { } gridUid || !EntManager.TryGetComponent<TransformComponent>(gridUid, out var parentXform))
+            if (xform.GridUid is not { } gridUid)
                 continue;
 
             if (xform.MapID != consoleXform.MapID)
@@ -1947,7 +1947,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
             if (EntManager.HasComponent<FTLComponent>(gridUid))
                 continue;
 
-            if (parentXform.Owner != consoleXform.GridUid && !_visibleGridsSet.Contains(parentXform.Owner)) // Mono
+            if (gridUid != consoleXform.GridUid && !_visibleGridsSet.Contains(gridUid)) // Mono
                 continue;
 
             var shieldFixture = fixtures.Fixtures.TryGetValue("shield", out var fixture) ? fixture : null;

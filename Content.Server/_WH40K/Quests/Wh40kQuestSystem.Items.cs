@@ -98,7 +98,7 @@ public sealed partial class Wh40kQuestSystem
         {
             if (current == borrower)
                 return true;
-            if (!TryComp<TransformComponent>(current, out var xform))
+            if (!TryComp(current, out TransformComponent? xform))
                 break;
             current = xform.ParentUid;
         }
@@ -573,7 +573,7 @@ public sealed partial class Wh40kQuestSystem
 
     private bool MatchesPrototypeSolutions(EntityUid item, EntityPrototype prototype)
     {
-        if (!prototype.TryGetComponent<SolutionContainerManagerComponent>(out var expectedManager, EntityManager.ComponentFactory) ||
+        if (!prototype.TryComp<SolutionContainerManagerComponent>(out var expectedManager, EntityManager.ComponentFactory) ||
             expectedManager.Solutions == null || expectedManager.Solutions.Count == 0)
             return true;
 

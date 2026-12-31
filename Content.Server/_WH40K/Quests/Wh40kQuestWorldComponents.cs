@@ -56,7 +56,7 @@ public sealed partial class Wh40kQuestPatientComponent : Component
     [DataField(required: true)] public DamageSpecifier InitialDamage = default!;
     [DataField] public float InitialBleeding;
     [DataField] public List<EntProtoId> TreatmentInjectors = [];
-    public bool Initialized;
+    public bool Prepared;
     public bool Treated;
 }
 
@@ -85,7 +85,7 @@ public sealed partial class Wh40kQuestSurgeryPatientComponent : Component
     [DataField] public string BurnedLungsPrototype = "Wh40kQuestBurnedLungs";
     [DataField] public string HealthyLungsPrototype = "Wh40kQuestHealthyLungs";
     [DataField] public string AssistantAnchor = "FootfallOperatingSurgeon";
-    public bool Initialized;
+    public bool Prepared;
     public bool PendingFailure;
     public int LastHintPhase = -1;
     public int InitialBodyPartCount;

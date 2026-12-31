@@ -49,7 +49,7 @@ public sealed partial class Wh40kQuestSystem
             _questDamage.SetDamage(uid, damage, damage.Damage + patient.InitialDamage);
         if (patient.InitialBleeding > 0)
             _questBloodstream.TryModifyBleedAmount(uid, patient.InitialBleeding);
-        patient.Initialized = true;
+        patient.Prepared = true;
     }
 
     private void PrepareSurgeryPatient(EntityUid uid, Wh40kQuestSurgeryPatientComponent surgery, NetUserId user,
@@ -77,7 +77,7 @@ public sealed partial class Wh40kQuestSystem
         }
         surgery.LastHintPhase = -1;
         surgery.PendingFailure = false;
-        surgery.Initialized = true;
+        surgery.Prepared = true;
     }
 
     private void OnPatientCollide(EntityUid uid, Wh40kQuestPatientComponent patient, ref PreventCollideEvent args)
@@ -108,14 +108,14 @@ public sealed partial class Wh40kQuestSystem
 
     internal bool CanOperateOnQuestPatient(EntityUid actor, Entity<Wh40kQuestSurgeryPatientComponent> patient)
     {
-        return patient.Comp.Initialized &&
+        return patient.Comp.Prepared &&
             TryComp<Wh40kQuestSpawnedComponent>(patient.Owner, out var owner) && owner.Private && IsQuestOwner(actor, owner) &&
             _interaction.InRangeUnobstructed(actor, patient.Owner);
     }
 
     private void OnPatientDamage(EntityUid uid, Wh40kQuestPatientComponent patient, ref BeforeDamageChangedEvent args)
     {
-        if (!patient.Initialized)
+        if (!patient.Prepared)
             return;
 
         if (args.Damage.AnyPositive())
@@ -137,7 +137,7 @@ public sealed partial class Wh40kQuestSystem
 
     private void OnSurgeryPatientDamage(EntityUid uid, Wh40kQuestSurgeryPatientComponent patient, ref BeforeDamageChangedEvent args)
     {
-        if (!patient.Initialized)
+        if (!patient.Prepared)
             return;
 
         if (args.Damage.AnyPositive())
@@ -228,7 +228,7 @@ public sealed partial class Wh40kQuestSystem
             {
                 if (slot.Target != goal.Target || slot.PendingObjective != null ||
                     slot.Entity is not { } uid || TerminatingOrDeleted(uid) ||
-                    !TryComp<Wh40kQuestSurgeryPatientComponent>(uid, out var surgery) || !surgery.Initialized ||
+                    !TryComp<Wh40kQuestSurgeryPatientComponent>(uid, out var surgery) || !surgery.Prepared ||
                     !TryComp<BodyComponent>(uid, out var body))
                     continue;
 

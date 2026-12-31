@@ -1,0 +1,22 @@
+wh40k-casus-kasballica-officer-name = Представительница Касбаллики
+wh40k-casus-kasballica-officer-desc = Представительница Миссии Касбаллики на станции «Казус Фиеди».
+wh40k-casus-kasballica-officer-marker = Маркер представительницы Касбаллики на Казус Фиеди
+wh40k-casus-kasballica-officer-intro = Добро пожаловать на Казус Фиеди. Если у вас есть дела с Миссией, мы можем обсудить их здесь.
+wh40k-casus-kasballica-merchant-name = Торговец Касбаллики
+wh40k-casus-kasballica-merchant-desc = Торговец Касбаллики, отвечающий за запасы форпоста.
+wh40k-casus-kasballica-merchant-marker = Маркер торговца Касбаллики на Казус Фиеди
+wh40k-casus-kasballica-merchant-title = Казус Фиеди — запасы Миссии
+wh40k-casus-kasballica-merchant-intro = Ищете снаряжение или патроны? Посмотрите, что сейчас есть в наличии.
+
+ent-MobWH40KCasusKasballicaOfficer = { wh40k-casus-kasballica-officer-name }
+    .desc = { wh40k-casus-kasballica-officer-desc }
+    .suffix = WH40K, Казус Фиеди, Касбаллика, Офицер
+ent-MarkerWH40KCasusKasballicaOfficer = { wh40k-casus-kasballica-officer-marker }
+    .desc = { wh40k-footfall-kasballica-marker-desc }
+    .suffix = WH40K, Казус Фиеди, Маппинг, Офицер
+ent-MobWH40KCasusKasballicaMerchant = { wh40k-casus-kasballica-merchant-name }
+    .desc = { wh40k-casus-kasballica-merchant-desc }
+    .suffix = WH40K, Казус Фиеди, Касбаллика, Торговец
+ent-MarkerWH40KCasusKasballicaMerchant = { wh40k-casus-kasballica-merchant-marker }
+    .desc = { wh40k-footfall-kasballica-marker-desc }
+    .suffix = WH40K, Казус Фиеди, Маппинг, Торговец
