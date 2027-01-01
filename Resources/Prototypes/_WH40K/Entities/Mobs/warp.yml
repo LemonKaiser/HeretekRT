@@ -443,3 +443,119 @@
     energy: 2.8
     color: "#ff4058"
     castShadows: false
+
+# Fauna-style respawning markers for warp daemons (one mob each).
+
+- type: entity
+  id: WH40KWarpRunnerSpawner
+  parent: MarkerBase
+  name: warp runner spawner
+  description: A spawn point for a warp runner.
+  components:
+  - type: Transform
+    anchored: false
+  - type: Sprite
+    layers:
+    - state: blue
+    - sprite: _WH40K/Mobs/Warp/runner.rsi
+      state: alive
+  - type: Wh40kFaunaSpawner
+    mob: MobWH40KWarpRunner
+    respawnInterval: 900
+    population: 1
+    spawnRadius: 3
+
+- type: entity
+  id: WH40KWarpRunnerAlphaSpawner
+  parent: MarkerBase
+  name: greater warp runner spawner
+  description: A spawn point for a greater warp runner.
+  components:
+  - type: Transform
+    anchored: false
+  - type: Sprite
+    layers:
+    - state: blue
+    - sprite: _WH40K/Mobs/Warp/runner2.rsi
+      state: alive
+  - type: Wh40kFaunaSpawner
+    mob: MobWH40KWarpRunnerAlpha
+    respawnInterval: 900
+    population: 1
+    spawnRadius: 3
+
+- type: entity
+  id: WH40KWarpSpitterSpawner
+  parent: MarkerBase
+  name: warp spitter spawner
+  description: A spawn point for a warp spitter.
+  components:
+  - type: Transform
+    anchored: false
+  - type: Sprite
+    layers:
+    - state: blue
+    - sprite: _WH40K/Mobs/Warp/spitter.rsi
+      state: alive
+  - type: Wh40kFaunaSpawner
+    mob: MobWH40KWarpSpitter
+    respawnInterval: 900
+    population: 1
+    spawnRadius: 3
+
+- type: entity
+  id: WH40KWarpSpitterAlphaSpawner
+  parent: MarkerBase
+  name: bloated warp spitter spawner
+  description: A spawn point for a bloated warp spitter.
+  components:
+  - type: Transform
+    anchored: false
+  - type: Sprite
+    layers:
+    - state: blue
+    - sprite: _WH40K/Mobs/Warp/spitter2.rsi
+      state: alive
+  - type: Wh40kFaunaSpawner
+    mob: MobWH40KWarpSpitterAlpha
+    respawnInterval: 900
+    population: 1
+    spawnRadius: 3
+
+- type: entity
+  id: WH40KWarpTankSpawner
+  parent: MarkerBase
+  name: warp brute spawner
+  description: A spawn point for a warp brute.
+  components:
+  - type: Transform
+    anchored: false
+  - type: Sprite
+    layers:
+    - state: blue
+    - sprite: _WH40K/Mobs/Warp/tank.rsi
+      state: alive
+  - type: Wh40kFaunaSpawner
+    mob: MobWH40KWarpTank
+    respawnInterval: 900
+    population: 1
+    spawnRadius: 3
+
+- type: entity
+  id: WH40KWarpTankAlphaSpawner
+  parent: MarkerBase
+  name: towering warp brute spawner
+  description: A spawn point for a towering warp brute.
+  components:
+  - type: Transform
+    anchored: false
+  - type: Sprite
+    layers:
+    - state: blue
+    - sprite: _WH40K/Mobs/Warp/tank2.rsi
+      state: alive
+  - type: Wh40kFaunaSpawner
+    mob: MobWH40KWarpTankAlpha
+    respawnInterval: 900
+    population: 1
+    spawnRadius: 3

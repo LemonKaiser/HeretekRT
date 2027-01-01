@@ -1,0 +1,91 @@
+- type: entity
+  abstract: true
+  parent: MarkerBase
+  id: BaseSpawnWH40KHorror
+  suffix: WH40K, Fauna, Mapping
+  components:
+  - type: RandomSpawner
+    chance: 1
+    offset: 0
+
+- type: entity
+  parent: BaseSpawnWH40KHorror
+  id: SpawnWH40KDerelictHorror
+  name: derelict horror spawner
+  description: Spawns one derelict horror exactly at the marker when the map initializes.
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _WH40K/Fauna/Mobs/CitadelRP/derelict_horror.rsi
+      state: horror
+    - state: ai
+  - type: RandomSpawner
+    prototypes:
+    - CitadelRPMobDerelictHorror
+
+- type: entity
+  parent: BaseSpawnWH40KHorror
+  id: SpawnWH40KFleshBrute
+  name: flesh brute spawner
+  description: Spawns one flesh brute exactly at the marker when the map initializes.
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _WH40K/Fauna/Mobs/DS13/brute.rsi
+      state: brute_l_leg
+      scale: 0.5, 0.5
+    - sprite: _WH40K/Fauna/Mobs/DS13/brute.rsi
+      state: brute_r_leg
+      scale: 0.5, 0.5
+    - sprite: _WH40K/Fauna/Mobs/DS13/brute.rsi
+      state: brute_chest
+      scale: 0.5, 0.5
+    - sprite: _WH40K/Fauna/Mobs/DS13/brute.rsi
+      state: brute_head
+      scale: 0.5, 0.5
+    - sprite: _WH40K/Fauna/Mobs/DS13/brute.rsi
+      state: brute_l_arm
+      scale: 0.5, 0.5
+    - sprite: _WH40K/Fauna/Mobs/DS13/brute.rsi
+      state: brute_r_arm
+      scale: 0.5, 0.5
+    - state: ai
+  - type: RandomSpawner
+    prototypes:
+    - DS13MobBrute
+
+- type: entity
+  parent: BaseSpawnWH40KHorror
+  id: SpawnWH40KNightmareStalker
+  name: nightmare stalker spawner
+  description: Spawns one nightmare stalker exactly at the marker when the map initializes.
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _WH40K/Fauna/Mobs/Sojourn/nightmare.rsi
+      state: nightmare
+      scale: 0.5, 0.5
+    - state: ai
+  - type: RandomSpawner
+    prototypes:
+    - SojournMobNightmareStalker
+
+- type: entity
+  parent: BaseSpawnWH40KHorror
+  id: SpawnWH40KWendigo
+  name: wendigo spawner
+  description: Spawns one wendigo exactly at the marker when the map initializes.
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _WH40K/Fauna/Mobs/Shiptest/wendigo.rsi
+      state: wendigo
+      scale: 0.5, 0.5
+    - state: ai
+  - type: RandomSpawner
+    prototypes:
+    - ShiptestMobWendigo

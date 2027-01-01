@@ -2098,6 +2098,24 @@ ent-MobWH40KWarpTank = warp brute
 ent-MobWH40KWarpTankAlpha = towering warp brute
     .desc = A slow, towering daemon with enough mass to break a line.
 
+ent-WH40KWarpRunnerSpawner = warp runner spawner
+    .desc = A spawn point for a warp runner.
+
+ent-WH40KWarpRunnerAlphaSpawner = greater warp runner spawner
+    .desc = A spawn point for a greater warp runner.
+
+ent-WH40KWarpSpitterSpawner = warp spitter spawner
+    .desc = A spawn point for a warp spitter.
+
+ent-WH40KWarpSpitterAlphaSpawner = bloated warp spitter spawner
+    .desc = A spawn point for a bloated warp spitter.
+
+ent-WH40KWarpTankSpawner = warp brute spawner
+    .desc = A spawn point for a warp brute.
+
+ent-WH40KWarpTankAlphaSpawner = towering warp brute spawner
+    .desc = A spawn point for a towering warp brute.
+
 ent-MobZoanthrope = zoanthrope
     .desc = An extremely dangerous creature that uses its psionic powers to destroy enemies.
     .suffix = WH40K, Tyranids

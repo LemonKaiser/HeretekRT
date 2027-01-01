@@ -137,4 +137,3 @@
     respawnInterval: 900
     population: 5
     spawnRadius: 3
-    allowedTiles: [FloorChromite]
