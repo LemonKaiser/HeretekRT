@@ -1,0 +1,44 @@
+-wh40k-lootbox-spawner-suffix-imperial = WH40K, Империя, маппинг
+-wh40k-lootbox-spawner-suffix-chaos = WH40K, Хаос, маппинг
+-wh40k-lootbox-spawner-suffix-tau = WH40K, Тау, маппинг
+-wh40k-lootbox-spawner-desc = Создаёт один лутбокс WH40K выбранной фракции и тира при инициализации карты.
+-wh40k-lootbox-spawner-random-desc = Создаёт один случайный лутбокс WH40K выбранной фракции (тир 1–3) при инициализации карты.
+
+ent-SpawnWH40KLootboxImperialTier1 = спавнер имперского лутбокса — тир 1
+    .desc = { -wh40k-lootbox-spawner-desc }
+    .suffix = { -wh40k-lootbox-spawner-suffix-imperial }
+ent-SpawnWH40KLootboxImperialTier2 = спавнер имперского лутбокса — тир 2
+    .desc = { -wh40k-lootbox-spawner-desc }
+    .suffix = { -wh40k-lootbox-spawner-suffix-imperial }
+ent-SpawnWH40KLootboxImperialTier3 = спавнер имперского лутбокса — тир 3
+    .desc = { -wh40k-lootbox-spawner-desc }
+    .suffix = { -wh40k-lootbox-spawner-suffix-imperial }
+ent-SpawnWH40KLootboxImperialRandomTier1to3 = спавнер случайного имперского лутбокса — тир 1–3
+    .desc = { -wh40k-lootbox-spawner-random-desc }
+    .suffix = { -wh40k-lootbox-spawner-suffix-imperial }
+
+ent-SpawnWH40KLootboxChaosTier1 = спавнер лутбокса Хаоса — тир 1
+    .desc = { -wh40k-lootbox-spawner-desc }
+    .suffix = { -wh40k-lootbox-spawner-suffix-chaos }
+ent-SpawnWH40KLootboxChaosTier2 = спавнер лутбокса Хаоса — тир 2
+    .desc = { -wh40k-lootbox-spawner-desc }
+    .suffix = { -wh40k-lootbox-spawner-suffix-chaos }
+ent-SpawnWH40KLootboxChaosTier3 = спавнер лутбокса Хаоса — тир 3
+    .desc = { -wh40k-lootbox-spawner-desc }
+    .suffix = { -wh40k-lootbox-spawner-suffix-chaos }
+ent-SpawnWH40KLootboxChaosRandomTier1to3 = спавнер случайного лутбокса Хаоса — тир 1–3
+    .desc = { -wh40k-lootbox-spawner-random-desc }
+    .suffix = { -wh40k-lootbox-spawner-suffix-chaos }
+
+ent-SpawnWH40KLootboxTauTier1 = спавнер лутбокса Тау — тир 1
+    .desc = { -wh40k-lootbox-spawner-desc }
+    .suffix = { -wh40k-lootbox-spawner-suffix-tau }
+ent-SpawnWH40KLootboxTauTier2 = спавнер лутбокса Тау — тир 2
+    .desc = { -wh40k-lootbox-spawner-desc }
+    .suffix = { -wh40k-lootbox-spawner-suffix-tau }
+ent-SpawnWH40KLootboxTauTier3 = спавнер лутбокса Тау — тир 3
+    .desc = { -wh40k-lootbox-spawner-desc }
+    .suffix = { -wh40k-lootbox-spawner-suffix-tau }
+ent-SpawnWH40KLootboxTauRandomTier1to3 = спавнер случайного лутбокса Тау — тир 1–3
+    .desc = { -wh40k-lootbox-spawner-random-desc }
+    .suffix = { -wh40k-lootbox-spawner-suffix-tau }

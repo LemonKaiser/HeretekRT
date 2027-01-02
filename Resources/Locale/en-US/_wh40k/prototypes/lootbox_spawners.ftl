@@ -1,0 +1,44 @@
+-wh40k-lootbox-spawner-suffix-imperial = WH40K, Imperial, Mapping
+-wh40k-lootbox-spawner-suffix-chaos = WH40K, Chaos, Mapping
+-wh40k-lootbox-spawner-suffix-tau = WH40K, Tau, Mapping
+-wh40k-lootbox-spawner-desc = Spawns one WH40K lootbox of the selected faction and tier when the map initializes.
+-wh40k-lootbox-spawner-random-desc = Spawns one random WH40K lootbox of the selected faction (tier 1–3) when the map initializes.
+
+ent-SpawnWH40KLootboxImperialTier1 = Imperial lootbox spawner — Tier 1
+    .desc = { -wh40k-lootbox-spawner-desc }
+    .suffix = { -wh40k-lootbox-spawner-suffix-imperial }
+ent-SpawnWH40KLootboxImperialTier2 = Imperial lootbox spawner — Tier 2
+    .desc = { -wh40k-lootbox-spawner-desc }
+    .suffix = { -wh40k-lootbox-spawner-suffix-imperial }
+ent-SpawnWH40KLootboxImperialTier3 = Imperial lootbox spawner — Tier 3
+    .desc = { -wh40k-lootbox-spawner-desc }
+    .suffix = { -wh40k-lootbox-spawner-suffix-imperial }
+ent-SpawnWH40KLootboxImperialRandomTier1to3 = Imperial random lootbox spawner — Tier 1–3
+    .desc = { -wh40k-lootbox-spawner-random-desc }
+    .suffix = { -wh40k-lootbox-spawner-suffix-imperial }
+
+ent-SpawnWH40KLootboxChaosTier1 = Chaos lootbox spawner — Tier 1
+    .desc = { -wh40k-lootbox-spawner-desc }
+    .suffix = { -wh40k-lootbox-spawner-suffix-chaos }
+ent-SpawnWH40KLootboxChaosTier2 = Chaos lootbox spawner — Tier 2
+    .desc = { -wh40k-lootbox-spawner-desc }
+    .suffix = { -wh40k-lootbox-spawner-suffix-chaos }
+ent-SpawnWH40KLootboxChaosTier3 = Chaos lootbox spawner — Tier 3
+    .desc = { -wh40k-lootbox-spawner-desc }
+    .suffix = { -wh40k-lootbox-spawner-suffix-chaos }
+ent-SpawnWH40KLootboxChaosRandomTier1to3 = Chaos random lootbox spawner — Tier 1–3
+    .desc = { -wh40k-lootbox-spawner-random-desc }
+    .suffix = { -wh40k-lootbox-spawner-suffix-chaos }
+
+ent-SpawnWH40KLootboxTauTier1 = Tau lootbox spawner — Tier 1
+    .desc = { -wh40k-lootbox-spawner-desc }
+    .suffix = { -wh40k-lootbox-spawner-suffix-tau }
+ent-SpawnWH40KLootboxTauTier2 = Tau lootbox spawner — Tier 2
+    .desc = { -wh40k-lootbox-spawner-desc }
+    .suffix = { -wh40k-lootbox-spawner-suffix-tau }
+ent-SpawnWH40KLootboxTauTier3 = Tau lootbox spawner — Tier 3
+    .desc = { -wh40k-lootbox-spawner-desc }
+    .suffix = { -wh40k-lootbox-spawner-suffix-tau }
+ent-SpawnWH40KLootboxTauRandomTier1to3 = Tau random lootbox spawner — Tier 1–3
+    .desc = { -wh40k-lootbox-spawner-random-desc }
+    .suffix = { -wh40k-lootbox-spawner-suffix-tau }

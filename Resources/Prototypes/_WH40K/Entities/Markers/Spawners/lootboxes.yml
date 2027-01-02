@@ -1,0 +1,178 @@
+- type: entity
+  id: BaseSpawnWH40KLootbox
+  parent: MarkerBase
+  abstract: true
+  components:
+  - type: RandomSpawner
+    chance: 1
+    offset: 0
+
+- type: entity
+  id: SpawnWH40KLootboxImperialTier1
+  parent: BaseSpawnWH40KLootbox
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _WH40K/Structures/Storage/Crates/lootbox_tier1.rsi
+      state: icon
+  - type: RandomSpawner
+    prototypes:
+    - Wh40kLootboxTier1
+
+- type: entity
+  id: SpawnWH40KLootboxImperialTier2
+  parent: BaseSpawnWH40KLootbox
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _WH40K/Structures/Storage/Crates/lootbox_tier2.rsi
+      state: icon
+  - type: RandomSpawner
+    prototypes:
+    - Wh40kLootboxTier2
+
+- type: entity
+  id: SpawnWH40KLootboxImperialTier3
+  parent: BaseSpawnWH40KLootbox
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _WH40K/Structures/Storage/Crates/lootbox_tier3.rsi
+      state: icon
+  - type: RandomSpawner
+    prototypes:
+    - Wh40kLootboxTier3
+
+- type: entity
+  id: SpawnWH40KLootboxChaosTier1
+  parent: BaseSpawnWH40KLootbox
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _WH40K/Structures/Storage/Crates/lootbox_tier1.rsi
+      state: icon
+      color: "#8B1E1E"
+  - type: RandomSpawner
+    prototypes:
+    - Wh40kLootboxChaosTier1
+
+- type: entity
+  id: SpawnWH40KLootboxChaosTier2
+  parent: BaseSpawnWH40KLootbox
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _WH40K/Structures/Storage/Crates/lootbox_tier2.rsi
+      state: icon
+      color: "#8B1E1E"
+  - type: RandomSpawner
+    prototypes:
+    - Wh40kLootboxChaosTier2
+
+- type: entity
+  id: SpawnWH40KLootboxChaosTier3
+  parent: BaseSpawnWH40KLootbox
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _WH40K/Structures/Storage/Crates/lootbox_tier3.rsi
+      state: icon
+      color: "#8B1E1E"
+  - type: RandomSpawner
+    prototypes:
+    - Wh40kLootboxChaosTier3
+
+- type: entity
+  id: SpawnWH40KLootboxTauTier1
+  parent: BaseSpawnWH40KLootbox
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _WH40K/Structures/Storage/Crates/lootbox_tier1.rsi
+      state: icon
+      color: "#C9A66B"
+  - type: RandomSpawner
+    prototypes:
+    - Wh40kLootboxTauTier1
+
+- type: entity
+  id: SpawnWH40KLootboxTauTier2
+  parent: BaseSpawnWH40KLootbox
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _WH40K/Structures/Storage/Crates/lootbox_tier2.rsi
+      state: icon
+      color: "#C9A66B"
+  - type: RandomSpawner
+    prototypes:
+    - Wh40kLootboxTauTier2
+
+- type: entity
+  id: SpawnWH40KLootboxTauTier3
+  parent: BaseSpawnWH40KLootbox
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _WH40K/Structures/Storage/Crates/lootbox_tier3.rsi
+      state: icon
+      color: "#C9A66B"
+  - type: RandomSpawner
+    prototypes:
+    - Wh40kLootboxTauTier3
+
+- type: entity
+  id: SpawnWH40KLootboxImperialRandomTier1to3
+  parent: BaseSpawnWH40KLootbox
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _WH40K/Structures/Storage/Crates/lootbox_tier1.rsi
+      state: icon
+  - type: RandomSpawner
+    prototypes:
+    - Wh40kLootboxTier1
+    - Wh40kLootboxTier2
+    - Wh40kLootboxTier3
+
+- type: entity
+  id: SpawnWH40KLootboxChaosRandomTier1to3
+  parent: BaseSpawnWH40KLootbox
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _WH40K/Structures/Storage/Crates/lootbox_tier1.rsi
+      state: icon
+      color: "#8B1E1E"
+  - type: RandomSpawner
+    prototypes:
+    - Wh40kLootboxChaosTier1
+    - Wh40kLootboxChaosTier2
+    - Wh40kLootboxChaosTier3
+
+- type: entity
+  id: SpawnWH40KLootboxTauRandomTier1to3
+  parent: BaseSpawnWH40KLootbox
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _WH40K/Structures/Storage/Crates/lootbox_tier1.rsi
+      state: icon
+      color: "#C9A66B"
+  - type: RandomSpawner
+    prototypes:
+    - Wh40kLootboxTauTier1
+    - Wh40kLootboxTauTier2
+    - Wh40kLootboxTauTier3

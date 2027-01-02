@@ -1272,8 +1272,6 @@
     weight: 0.5
   - id: MiningDrillDiamond
     weight: 0.5
-  - id: WH40KMiningDrillVoidpiercer
-    weight: 0.5
   - id: RCDRecharging
     weight: 0.5
   - id: WelderExperimental
