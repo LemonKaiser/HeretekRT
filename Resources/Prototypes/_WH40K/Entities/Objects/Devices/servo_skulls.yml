@@ -122,8 +122,10 @@
       !type:PhysShapeCircle
       radius: 0.7
     whitelist:
+      requireAll: true
       components:
       - MobState
+      - Actor
   - type: ExplodeOnTrigger
   - type: GibOnTrigger
   - type: Explosive
