@@ -108,6 +108,172 @@
     weight: 1
 
 - type: wh40kLootboxProfile
+  id: Wh40kLootboxChaosTier2
+  tier: 2
+  minRolls: 4
+  maxRolls: 6
+  weaponWeight: 20
+  gearWeight: 9
+  materialWeight: 41
+  junkWeight: 30
+  weaponMaxRarityTier: 4
+  weaponRarityLuck: 2.5
+  gearMaxRarityTier: 3
+  gearRarityLuck: 1.5
+  weapons:
+  - id: WeaponStubSMG
+    weight: 5
+  - id: WeaponHeavyStubPistolBloodPact
+    weight: 3
+  - id: WeaponChsStubSMG2
+    weight: 4
+  - id: WeaponChsStubSMG3
+    weight: 5
+  - id: WeaponChsStubShotgun
+    weight: 3
+  - id: WeaponAutogunKalashnikov
+    weight: 3
+  - id: TrenchKnifeChaos
+    weight: 5
+  - id: WeaponHereticShortlas
+    weight: 5
+  - id: WeaponHereticLaserLasgun
+    weight: 5
+  - id: ChaosMachete
+    weight: 5
+  - id: AxeChaos
+    weight: 5
+  - id: Chaosclub
+    weight: 5
+  - id: WH40KChainswordChaosUndivided
+    weight: 4
+  - id: WeaponHereticLaserLasgunTriplex
+    weight: 2
+  - id: WeaponHereticLaserLasgunPink
+    weight: 4
+  gear:
+  - id: ClothingOuterArmorFlakVestHeretic
+    weight: 5
+  - id: ClothingOuterArmorsmugCoat
+    weight: 5
+  - id: ClothingHeadHelmetFlakCHAOS
+    weight: 5
+  - id: ClothingOuterArmorChaosVest
+    weight: 5
+  - id: ClothingHeadHelmetrHeresy
+    weight: 5
+  - id: ClothingOuterArmorBloodpact
+    weight: 5
+  - id: ClothingOuterArmorChaosFlak
+    weight: 5
+  - id: ClothingHeadHelmetFlakCandleChaos
+    weight: 5
+  - id: ClothingMaskGasChaosCultist1
+    weight: 5
+  - id: ClothingMaskGasChaosCultist2
+    weight: 5
+  - id: ClothingHeadScarfChaos
+    weight: 5
+  - id: ClothingHeadArafatkaChaos
+    weight: 5
+  - id: ClothingNeckCloakRainChs
+    weight: 4
+  - id: ClothingMaskGasHellishForeman
+    weight: 4
+  - id: ClothingHeadHelmetBloodPact
+    weight: 4
+  - id: ClothingOuterArmorSlaanech
+    weight: 2
+  - id: ClothingOuterArmorCultistCoat
+    weight: 2
+  - id: ClothingOuterArmorTzeentchLiet
+    weight: 2
+  - id: ClothingOuterChaosSlaaneshCultistArmor
+    weight: 2
+  materials:
+  - id: SheetSteel
+    weight: 10
+    minAmount: 10
+    maxAmount: 25
+  - id: SheetGlass
+    weight: 8
+    minAmount: 10
+    maxAmount: 20
+  - id: SheetPlasteel
+    weight: 6
+    minAmount: 3
+    maxAmount: 8
+  - id: SheetRGlass
+    weight: 4
+    minAmount: 3
+    maxAmount: 8
+  - id: SheetPlastic
+    weight: 4
+    minAmount: 5
+    maxAmount: 12
+  - id: IngotSilver
+    weight: 3
+    minAmount: 1
+    maxAmount: 3
+  - id: MaterialDurathread
+    weight: 3
+    minAmount: 1
+    maxAmount: 3
+  junk:
+  - id: Welder
+    weight: 3
+  - id: Wirecutter
+    weight: 3
+  - id: Multitool
+    weight: 2
+  - id: FlashlightLantern
+    weight: 3
+  - id: Brutepack
+    weight: 4
+    minAmount: 1
+    maxAmount: 2
+  - id: Ointment
+    weight: 4
+  - id: Bloodpack
+    weight: 3
+  - id: PowerCellMedium
+    weight: 3
+  - id: RadioHandheld
+    weight: 2
+  - id: EmergencyOxygenTank
+    weight: 2
+  - id: CapacitorStockPart
+    weight: 2
+  - id: MicroManipulatorStockPart
+    weight: 2
+  - id: Wrench
+    weight: 4
+  - id: Crowbar
+    weight: 4
+  - id: Screwdriver
+    weight: 4
+  - id: Flare
+    weight: 4
+    minAmount: 1
+    maxAmount: 2
+  - id: Lighter
+    weight: 3
+  - id: Matchbox
+    weight: 3
+  - id: Gauze
+    weight: 4
+  - id: FoodSnackChocolate
+    weight: 3
+  - id: DrinkBeerCan
+    weight: 3
+  - id: PowerCellSmall
+    weight: 3
+  - id: Binoculars
+    weight: 1
+  - id: EmergencyMedipen
+    weight: 1
+
+- type: wh40kLootboxProfile
   id: Wh40kLootboxTier2
   tier: 2
   minRolls: 4
@@ -586,3 +752,629 @@
     weight: 3
     minAmount: 2
     maxAmount: 3
+
+- type: wh40kLootboxProfile
+  id: Wh40kLootboxChaosTier1
+  tier: 1
+  minRolls: 3
+  maxRolls: 5
+  weaponWeight: 15
+  gearWeight: 6
+  materialWeight: 34
+  junkWeight: 45
+  weaponMaxRarityTier: 3
+  weaponRarityLuck: 1
+  gearMaxRarityTier: 2
+  gearRarityLuck: 0.6
+  weapons:
+  - id: WeaponChsStubSMG3
+    weight: 1
+  - id: TrenchKnifeChaos
+    weight: 1
+  - id: WeaponStubSMG
+    weight: 1
+  - id: WeaponHereticShortlas
+    weight: 1
+  - id: WeaponHereticLaserLasgun
+    weight: 1
+  - id: ChaosMachete
+    weight: 1
+  - id: AxeChaos
+    weight: 1
+  - id: Chaosclub
+    weight: 1
+  gear:
+  - id: ClothingOuterArmorFlakVestHeretic
+    weight: 1
+  - id: ClothingOuterArmorsmugCoat
+    weight: 1
+  - id: ClothingHeadHelmetFlakCHAOS
+    weight: 1
+  - id: ClothingOuterArmorChaosVest
+    weight: 1
+  - id: ClothingHeadHelmetrHeresy
+    weight: 1
+  - id: ClothingOuterArmorBloodpact
+    weight: 1
+  - id: ClothingOuterArmorChaosFlak
+    weight: 1
+  - id: ClothingHeadHelmetFlakCandleChaos
+    weight: 1
+  - id: ClothingMaskGasChaosCultist1
+    weight: 1
+  - id: ClothingMaskGasChaosCultist2
+    weight: 1
+  - id: ClothingHeadScarfChaos
+    weight: 1
+  - id: ClothingHeadArafatkaChaos
+    weight: 1
+  materials:
+  - id: SheetSteel
+    weight: 10
+    minAmount: 5
+    maxAmount: 15
+  - id: SheetGlass
+    weight: 8
+    minAmount: 5
+    maxAmount: 10
+  - id: PartRodMetal
+    weight: 6
+    minAmount: 4
+    maxAmount: 10
+  - id: SheetPlastic
+    weight: 4
+    minAmount: 3
+    maxAmount: 8
+  - id: MaterialWoodPlank
+    weight: 4
+    minAmount: 4
+    maxAmount: 8
+  - id: MaterialCloth
+    weight: 4
+    minAmount: 2
+    maxAmount: 5
+  junk:
+  - id: Wrench
+    weight: 4
+  - id: Crowbar
+    weight: 4
+  - id: Screwdriver
+    weight: 4
+  - id: Flare
+    weight: 4
+    minAmount: 1
+    maxAmount: 2
+  - id: Lighter
+    weight: 3
+  - id: Matchbox
+    weight: 3
+  - id: Gauze
+    weight: 4
+  - id: Brutepack
+    weight: 4
+  - id: FoodSnackChocolate
+    weight: 3
+  - id: DrinkBeerCan
+    weight: 3
+  - id: PowerCellSmall
+    weight: 3
+  - id: Binoculars
+    weight: 1
+  - id: Ointment
+    weight: 1
+  - id: EmergencyMedipen
+    weight: 1
+
+- type: wh40kLootboxProfile
+  id: Wh40kLootboxChaosTier3
+  tier: 3
+  minRolls: 5
+  maxRolls: 7
+  weaponWeight: 25
+  gearWeight: 12
+  materialWeight: 44
+  junkWeight: 19
+  weaponMaxRarityTier: 5
+  weaponRarityLuck: 4
+  gearMaxRarityTier: 4
+  gearRarityLuck: 2.5
+  weapons:
+  - id: WeaponStubSMG
+    weight: 5
+  - id: WeaponHeavyStubPistolBloodPact
+    weight: 3
+  - id: WeaponChsStubSMG2
+    weight: 4
+  - id: WeaponChsStubSMG3
+    weight: 5
+  - id: WeaponChsStubShotgun
+    weight: 3
+  - id: WeaponAutogunKalashnikov
+    weight: 3
+  - id: TrenchKnifeChaos
+    weight: 5
+  - id: WeaponHereticShortlas
+    weight: 5
+  - id: WeaponHereticLaserLasgun
+    weight: 5
+  - id: ChaosMachete
+    weight: 5
+  - id: AxeChaos
+    weight: 5
+  - id: Chaosclub
+    weight: 5
+  - id: WH40KChainswordChaosUndivided
+    weight: 4
+  - id: WeaponHereticLaserLasgunTriplex
+    weight: 2
+  - id: WeaponSniperLondoronMk2BloodPact
+    weight: 0.75
+  - id: WeaponSniperLondoronMk2Vengeance
+    weight: 0.75
+  - id: WeaponStubMG
+    weight: 4
+  - id: WeaponStubLMG
+    weight: 4
+  - id: WeaponChsCombatShotgun
+    weight: 4
+  - id: WHHereticPowerFist
+    weight: 2
+  - id: WHPowerSaberImperial
+    weight: 0.5
+  - id: WeaponHereticLaserLasgunPink
+    weight: 4
+  gear:
+  - id: ClothingOuterArmorFlakVestHeretic
+    weight: 5
+  - id: ClothingOuterArmorsmugCoat
+    weight: 5
+  - id: ClothingHeadHelmetFlakCHAOS
+    weight: 5
+  - id: ClothingOuterArmorChaosVest
+    weight: 5
+  - id: ClothingHeadHelmetrHeresy
+    weight: 5
+  - id: ClothingOuterArmorBloodpact
+    weight: 5
+  - id: ClothingOuterArmorChaosFlak
+    weight: 5
+  - id: ClothingHeadHelmetFlakCandleChaos
+    weight: 5
+  - id: ClothingMaskGasChaosCultist1
+    weight: 5
+  - id: ClothingMaskGasChaosCultist2
+    weight: 5
+  - id: ClothingHeadScarfChaos
+    weight: 5
+  - id: ClothingHeadArafatkaChaos
+    weight: 5
+  - id: ClothingNeckCloakRainChs
+    weight: 4
+  - id: ClothingMaskGasHellishForeman
+    weight: 4
+  - id: ClothingHeadHelmetBloodPact
+    weight: 4
+  - id: ClothingOuterArmorSlaanech
+    weight: 2
+  - id: ClothingOuterArmorCultistCoat
+    weight: 2
+  - id: ClothingOuterArmorTzeentchLiet
+    weight: 2
+  - id: ClothingOuterChaosSlaaneshCultistArmor
+    weight: 2
+  - id: NecklaceChaosCultistReflectWeak
+    weight: 4
+  - id: ClothingOuterArmorAdvancedFlakVestHeretic
+    weight: 4
+  - id: ClothingHeadHelmetFlakAdvHeresy
+    weight: 4
+  - id: ClothingOuterArmorHeresiarchChaos
+    weight: 4
+  materials:
+  - id: SheetSteel
+    weight: 8
+    minAmount: 20
+    maxAmount: 40
+  - id: SheetPlasteel
+    weight: 8
+    minAmount: 8
+    maxAmount: 20
+  - id: SheetPGlass
+    weight: 4
+    minAmount: 5
+    maxAmount: 12
+  - id: IngotSilver
+    weight: 5
+    minAmount: 3
+    maxAmount: 6
+  - id: IngotGold
+    weight: 4
+    minAmount: 2
+    maxAmount: 5
+  - id: SheetPlasma
+    weight: 4
+    minAmount: 3
+    maxAmount: 8
+  - id: SheetUranium
+    weight: 3
+    minAmount: 2
+    maxAmount: 6
+  - id: MaterialDurathread
+    weight: 4
+    minAmount: 3
+    maxAmount: 6
+  - id: WH40KArtifactSquare
+    weight: 1
+  - id: WH40KArtifactTriangle
+    weight: 1
+  junk:
+  - id: Multitool
+    weight: 3
+  - id: PowerCellHigh
+    weight: 3
+  - id: RadioHandheld
+    weight: 2
+  - id: HandHeldMassScanner
+    weight: 2
+  - id: ClothingBeltUtility
+    weight: 3
+  - id: Bloodpack
+    weight: 3
+    minAmount: 1
+    maxAmount: 2
+  - id: Brutepack
+    weight: 3
+    minAmount: 2
+    maxAmount: 3
+  - id: AdvancedCapacitorStockPart
+    weight: 2
+  - id: MatterBinStockPart
+    weight: 2
+  - id: MicroManipulatorStockPart
+    weight: 2
+  - id: Welder
+    weight: 3
+  - id: Wirecutter
+    weight: 3
+  - id: FlashlightLantern
+    weight: 3
+  - id: Ointment
+    weight: 4
+  - id: PowerCellMedium
+    weight: 3
+  - id: EmergencyOxygenTank
+    weight: 2
+  - id: CapacitorStockPart
+    weight: 2
+  - id: Wrench
+    weight: 4
+  - id: Crowbar
+    weight: 4
+  - id: Screwdriver
+    weight: 4
+  - id: Flare
+    weight: 4
+    minAmount: 1
+    maxAmount: 2
+  - id: Lighter
+    weight: 3
+  - id: Matchbox
+    weight: 3
+  - id: Gauze
+    weight: 4
+  - id: FoodSnackChocolate
+    weight: 3
+  - id: DrinkBeerCan
+    weight: 3
+  - id: PowerCellSmall
+    weight: 3
+  - id: Binoculars
+    weight: 1
+  - id: EmergencyMedipen
+    weight: 1
+
+- type: wh40kLootboxProfile
+  id: Wh40kLootboxTauTier1
+  tier: 1
+  minRolls: 3
+  maxRolls: 5
+  weaponWeight: 15
+  gearWeight: 6
+  materialWeight: 34
+  junkWeight: 45
+  weaponMaxRarityTier: 3
+  weaponRarityLuck: 1
+  gearMaxRarityTier: 2
+  gearRarityLuck: 0.6
+  weapons:
+  - id: WeaponTauPulsePistol
+    weight: 1
+  - id: WeaponTauPulseRifle
+    weight: 1
+  gear:
+  - id: ClothingOuterArmorTauPathfinder
+    weight: 1
+  - id: ClothingOuterArmorTauStandard
+    weight: 1
+  - id: ClothingHeadHelmetTau
+    weight: 1
+  - id: ClothingUniformJumpsuitTau
+    weight: 1
+  - id: ClothingShoesBootsTau
+    weight: 1
+  - id: ClothingHandsGlovesTau
+    weight: 1
+  - id: ClothingBeltTau
+    weight: 1
+  - id: ClothingBackpackTau
+    weight: 1
+  materials:
+  - id: SheetPlasteel
+    weight: 10
+    minAmount: 10
+    maxAmount: 20
+  - id: SheetPlasma
+    weight: 8
+    minAmount: 6
+    maxAmount: 12
+  - id: SheetUranium
+    weight: 6
+    minAmount: 4
+    maxAmount: 8
+  junk:
+  - id: Wrench
+    weight: 4
+  - id: Crowbar
+    weight: 4
+  - id: Screwdriver
+    weight: 4
+  - id: Flare
+    weight: 4
+    minAmount: 1
+    maxAmount: 2
+  - id: Lighter
+    weight: 3
+  - id: Matchbox
+    weight: 3
+  - id: Gauze
+    weight: 4
+  - id: Brutepack
+    weight: 4
+  - id: FoodTauSublimatedMeat
+    weight: 3
+  - id: DrinkTauNutriLiquid
+    weight: 3
+  - id: Binoculars
+    weight: 1
+  - id: Ointment
+    weight: 1
+  - id: EmergencyMedipen
+    weight: 1
+  - id: TauPulseCellRifle
+    weight: 1
+  - id: TauPulseCellCarbine
+    weight: 1
+  - id: TauPulseCellBlaster
+    weight: 1
+  - id: TauPulseCellSniper
+    weight: 1
+  - id: TauRailgunCell
+    weight: 1
+
+- type: wh40kLootboxProfile
+  id: Wh40kLootboxTauTier3
+  tier: 3
+  minRolls: 5
+  maxRolls: 7
+  weaponWeight: 25
+  gearWeight: 12
+  materialWeight: 44
+  junkWeight: 19
+  weaponMaxRarityTier: 5
+  weaponRarityLuck: 4
+  gearMaxRarityTier: 4
+  gearRarityLuck: 2.5
+  weapons:
+  - id: WeaponTauPulsePistol
+    weight: 5
+  - id: WeaponTauPulseRifle
+    weight: 5
+  - id: WeaponTauPulseCarbine
+    weight: 3
+  - id: WeaponTauPulseBlaster
+    weight: 3
+  - id: WeaponTauPulseRifleVeteran
+    weight: 3
+  - id: WeaponTauPulseCarbineVeteran
+    weight: 3
+  - id: WeaponTauPulseSniperRifle
+    weight: 1
+  - id: WeaponTauPulseSniperRifleVeteran
+    weight: 0.75
+  - id: WeaponTauRailgun
+    weight: 0.75
+  gear:
+  - id: ClothingOuterArmorTauPathfinder
+    weight: 5
+  - id: ClothingOuterArmorTauStandard
+    weight: 5
+  - id: ClothingHeadHelmetTau
+    weight: 5
+  - id: ClothingUniformJumpsuitTau
+    weight: 5
+  - id: ClothingShoesBootsTau
+    weight: 5
+  - id: ClothingHandsGlovesTau
+    weight: 5
+  - id: ClothingBeltTau
+    weight: 5
+  - id: ClothingBackpackTau
+    weight: 5
+  - id: ClothingOuterArmorTauOfficer
+    weight: 3
+  - id: ClothingHeadHelmetTauBreach
+    weight: 3
+  - id: ClothingOuterArmorTauCommander
+    weight: 2
+  - id: ClothingOuterArmorTauEthereal
+    weight: 1
+  - id: ClothingUniformJumpsuitTauEthereal
+    weight: 2
+  - id: ClothingBeltTauEthereal
+    weight: 2
+  - id: ClothingNeckCloakTauCommander
+    weight: 2
+  materials:
+  - id: SheetPlasteel
+    weight: 10
+    minAmount: 20
+    maxAmount: 40
+  - id: SheetPlasma
+    weight: 8
+    minAmount: 10
+    maxAmount: 20
+  - id: SheetUranium
+    weight: 6
+    minAmount: 8
+    maxAmount: 16
+  junk:
+  - id: Gauze
+    weight: 4
+  - id: Brutepack
+    weight: 4
+  - id: FoodTauSublimatedMeat
+    weight: 3
+  - id: FoodTauSublimatedVegetables
+    weight: 3
+  - id: DrinkTauNutriLiquid
+    weight: 3
+  - id: DrinkTauFlask
+    weight: 3
+  - id: Binoculars
+    weight: 1
+  - id: Ointment
+    weight: 1
+  - id: EmergencyMedipen
+    weight: 1
+  - id: TauPulseCellRifle
+    weight: 1
+  - id: TauPulseCellCarbine
+    weight: 1
+  - id: TauPulseCellBlaster
+    weight: 1
+  - id: TauPulseCellSniper
+    weight: 1
+  - id: TauRailgunCell
+    weight: 1
+  - id: JawsOfLife
+    weight: 0.5
+  - id: PowerDrill
+    weight: 0.5
+  - id: MiningDrillDiamond
+    weight: 0.5
+  - id: WH40KMiningDrillVoidpiercer
+    weight: 0.5
+  - id: RCDRecharging
+    weight: 0.5
+  - id: WelderExperimental
+    weight: 0.5
+
+- type: wh40kLootboxProfile
+  id: Wh40kLootboxTauTier2
+  tier: 2
+  minRolls: 4
+  maxRolls: 6
+  weaponWeight: 20
+  gearWeight: 9
+  materialWeight: 41
+  junkWeight: 30
+  weaponMaxRarityTier: 4
+  weaponRarityLuck: 2.5
+  gearMaxRarityTier: 3
+  gearRarityLuck: 1.5
+  weapons:
+  - id: WeaponTauPulsePistol
+    weight: 5
+  - id: WeaponTauPulseRifle
+    weight: 5
+  - id: WeaponTauPulseCarbine
+    weight: 3
+  - id: WeaponTauPulseBlaster
+    weight: 3
+  gear:
+  - id: ClothingOuterArmorTauPathfinder
+    weight: 5
+  - id: ClothingOuterArmorTauStandard
+    weight: 5
+  - id: ClothingHeadHelmetTau
+    weight: 5
+  - id: ClothingUniformJumpsuitTau
+    weight: 5
+  - id: ClothingShoesBootsTau
+    weight: 5
+  - id: ClothingHandsGlovesTau
+    weight: 5
+  - id: ClothingBeltTau
+    weight: 5
+  - id: ClothingBackpackTau
+    weight: 5
+  - id: ClothingOuterArmorTauOfficer
+    weight: 3
+  - id: ClothingHeadHelmetTauBreach
+    weight: 3
+  materials:
+  - id: SheetPlasteel
+    weight: 10
+    minAmount: 15
+    maxAmount: 30
+  - id: SheetPlasma
+    weight: 8
+    minAmount: 8
+    maxAmount: 16
+  - id: SheetUranium
+    weight: 6
+    minAmount: 6
+    maxAmount: 12
+  junk:
+  - id: Wrench
+    weight: 4
+  - id: Crowbar
+    weight: 4
+  - id: Screwdriver
+    weight: 4
+  - id: Flare
+    weight: 4
+    minAmount: 1
+    maxAmount: 2
+  - id: Lighter
+    weight: 3
+  - id: Matchbox
+    weight: 3
+  - id: Gauze
+    weight: 4
+  - id: Brutepack
+    weight: 4
+  - id: FoodTauSublimatedMeat
+    weight: 3
+  - id: FoodTauSublimatedVegetables
+    weight: 3
+  - id: DrinkTauNutriLiquid
+    weight: 3
+  - id: DrinkTauFlask
+    weight: 3
+  - id: Binoculars
+    weight: 1
+  - id: Ointment
+    weight: 1
+  - id: EmergencyMedipen
+    weight: 1
+  - id: TauPulseCellRifle
+    weight: 1
+  - id: TauPulseCellCarbine
+    weight: 1
+  - id: TauPulseCellBlaster
+    weight: 1
+  - id: TauPulseCellSniper
+    weight: 1
+  - id: TauRailgunCell
+    weight: 1
